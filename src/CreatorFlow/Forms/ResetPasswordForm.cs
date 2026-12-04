@@ -1,6 +1,6 @@
+using CreatorFlow.Controls;
 using CreatorFlow.Helpers;
 using CreatorFlow.Services;
-using CreatorFlow.Controls;
 
 namespace CreatorFlow.Forms;
 
@@ -33,42 +33,46 @@ public partial class ResetPasswordForm : Form
 
     private void ConfigureDesignableControls()
     {
+        UiTheme.StyleAuthCard(formColumn);
+        UiTheme.StyleAuthBanner(messageLabel);
         AuthenticationLayout.ConfigureResponsiveLayout(columns, brandingPanel, formArea, formColumn);
+
         UiTheme.StyleField(emailFieldBorder, emailTextBox);
-        UiTheme.StyleField(codeFieldBorder, codeTextBox);
-        UiTheme.StyleField(passwordFieldBorder, passwordTextBox);
-        UiTheme.StyleField(confirmFieldBorder, confirmTextBox);
-        UiTheme.StyleButton(resetButton);
+        UiTheme.StyleField(codeFieldBorder, codeTextBox, isOtp: true);
+        UiTheme.StyleField(passwordFieldBorder, passwordTextBox, isPassword: true);
+        UiTheme.StyleField(confirmFieldBorder, confirmTextBox, isPassword: true);
+        UiTheme.StyleAuthLink(resendLink, bold: false);
+        UiTheme.StyleAuthLink(backLink, bold: false);
+
         fields.Add("Code", codeField);
         fields.Add("NewPassword", passwordField);
         fields.Add("ConfirmPassword", confirmField);
+
         resetButton.Click += ResetButton_Click;
         resendLink.LinkClicked += ResendLink_Click;
         backLink.LinkClicked += BackLink_LinkClicked;
-        showPassword.CheckedChanged += ShowPassword_CheckedChanged;
         cooldownTimer.Tick += CooldownTimer_Tick;
-        emailTextBox.TextChanged += (_, _) => UiTheme.SetFieldError(emailField, null);
-        codeTextBox.TextChanged += (_, _) => UiTheme.SetFieldError(fields["Code"], null);
-        passwordTextBox.TextChanged += (_, _) => UiTheme.SetFieldError(fields["NewPassword"], null);
-        confirmTextBox.TextChanged += (_, _) => UiTheme.SetFieldError(fields["ConfirmPassword"], null);
-        formColumn.SizeChanged += FormColumn_SizeChanged;
-        FormColumn_SizeChanged(this, EventArgs.Empty);
+
+        emailTextBox.TextChanged += (_, _) => ClearFieldAndBanner(emailField);
+        codeTextBox.TextChanged += (_, _) => ClearFieldAndBanner(fields["Code"]);
+        passwordTextBox.TextChanged += (_, _) => ClearFieldAndBanner(fields["NewPassword"]);
+        confirmTextBox.TextChanged += (_, _) => ClearFieldAndBanner(fields["ConfirmPassword"]);
     }
 
-    private void FormColumn_SizeChanged(object? sender, EventArgs e)
+    private void ClearFieldAndBanner(Panel field)
     {
-        foreach (Panel field in new[] { emailField, fields["Code"], fields["NewPassword"], fields["ConfirmPassword"] })
-        {
-            if (field.Controls["fieldError"] is Label error)
-                error.MaximumSize = new Size(Math.Max(1, formColumn.ClientSize.Width), 0);
-        }
+        UiTheme.SetFieldError(field, null);
+        if (messageLabel.Tag is AuthBannerKind.Error) UiTheme.ShowBanner(messageLabel, null, AuthBannerKind.Info);
+    }
+
+    protected override void OnShown(EventArgs e)
+    {
+        base.OnShown(e);
+        codeTextBox.Focus();
     }
 
     private void BackLink_LinkClicked(object? sender, LinkLabelLinkClickedEventArgs e) =>
         LoginRequested?.Invoke(_email);
-
-    private void ShowPassword_CheckedChanged(object? sender, EventArgs e) =>
-        passwordTextBox.UseSystemPasswordChar = confirmTextBox.UseSystemPasswordChar = !showPassword.Checked;
 
     private void CooldownTimer_Tick(object? sender, EventArgs e) => UpdateCooldown();
 
@@ -79,7 +83,7 @@ public partial class ResetPasswordForm : Form
         _pending = cancellation;
         SetBusy(true);
         foreach (Panel field in fields.Values) UiTheme.SetFieldError(field, null);
-        messageLabel.Text = "Đang đặt lại mật khẩu…";
+        UiTheme.ShowBanner(messageLabel, null, AuthBannerKind.Info);
         try
         {
             PasswordResetResult result = await _authService.ResetPasswordAsync(_requestId,
@@ -91,7 +95,7 @@ public partial class ResetPasswordForm : Form
                 PasswordReset?.Invoke(_email, result.Message);
                 return;
             }
-            messageLabel.Text = result.Message;
+            UiTheme.ShowBanner(messageLabel, result.Message, AuthBannerKind.Error);
             if (result.ErrorField is { } key && fields.TryGetValue(key, out Panel? field))
                 UiTheme.SetFieldError(field, result.Message);
         }
@@ -105,12 +109,12 @@ public partial class ResetPasswordForm : Form
         using var cancellation = new CancellationTokenSource();
         _pending = cancellation;
         SetBusy(true);
-        messageLabel.Text = "Đang xử lý yêu cầu…";
+        UiTheme.ShowBanner(messageLabel, null, AuthBannerKind.Info);
         try
         {
             PasswordResetResult result = await _authService.ResendPasswordResetAsync(_email, cancellation.Token);
             if (_closing || IsDisposed || cancellation.IsCancellationRequested) return;
-            messageLabel.Text = result.Message;
+            UiTheme.ShowBanner(messageLabel, result.Message, result.Succeeded ? AuthBannerKind.Success : AuthBannerKind.Error);
             if (result.Succeeded && result.RequestId is { } requestId)
             {
                 _requestId = requestId;
@@ -133,16 +137,16 @@ public partial class ResetPasswordForm : Form
     private void UpdateCooldown()
     {
         long seconds = Math.Max(0, (_resendAt - Environment.TickCount64 + 999) / 1000);
-        resendLink.Text = seconds > 0 ? $"Gửi lại mã sau {seconds}s" : "Gửi lại mã";
+        resendLink.Text = seconds > 0 ? $"Gửi lại sau {seconds}s" : "Gửi lại mã";
         resendLink.Enabled = seconds == 0 && _pending is null;
         if (seconds == 0) cooldownTimer.Stop();
     }
 
     private void SetBusy(bool busy)
     {
-        resetButton.Enabled = backLink.Enabled = showPassword.Enabled = !busy;
+        resetButton.SetLoading(busy, "Đang đặt lại…");
+        backLink.Enabled = !busy;
         codeTextBox.Enabled = passwordTextBox.Enabled = confirmTextBox.Enabled = !busy;
-        resetButton.Text = busy ? "Đang xử lý…" : "Đặt lại mật khẩu";
         UseWaitCursor = busy;
         UpdateCooldown();
     }
@@ -162,11 +166,5 @@ public partial class ResetPasswordForm : Form
         _pending?.Cancel();
         cooldownTimer.Stop();
         ClearSecrets();
-    }
-
-    protected override void Dispose(bool disposing)
-    {
-        if (disposing && !IsDisposed) cooldownTimer.Dispose();
-        base.Dispose(disposing);
     }
 }

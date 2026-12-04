@@ -1,6 +1,6 @@
+using CreatorFlow.Controls;
 using CreatorFlow.Helpers;
 using CreatorFlow.Services;
-using CreatorFlow.Controls;
 
 namespace CreatorFlow.Forms;
 
@@ -31,28 +31,27 @@ public partial class VerifyEmailForm : Form
 
     private void ConfigureDesignableControls()
     {
+        UiTheme.StyleAuthCard(formColumn);
+        UiTheme.StyleAuthBanner(messageLabel);
         AuthenticationLayout.ConfigureResponsiveLayout(columns, brandingPanel, formArea, formColumn);
+
         UiTheme.StyleField(emailFieldBorder, emailTextBox);
-        UiTheme.StyleField(codeFieldBorder, codeTextBox);
-        UiTheme.StyleButton(resetButton);
+        UiTheme.StyleField(codeFieldBorder, codeTextBox, isOtp: true);
+        UiTheme.StyleAuthLink(resendLink, bold: false);
+        UiTheme.StyleAuthLink(backLink, bold: false);
+
         fields.Add("Code", codeField);
         resetButton.Click += ResetButton_Click;
         resendLink.LinkClicked += ResendLink_Click;
         backLink.LinkClicked += BackLink_LinkClicked;
         cooldownTimer.Tick += CooldownTimer_Tick;
-        emailTextBox.TextChanged += (_, _) => UiTheme.SetFieldError(emailField, null);
-        codeTextBox.TextChanged += (_, _) => UiTheme.SetFieldError(fields["Code"], null);
-        formColumn.SizeChanged += FormColumn_SizeChanged;
-        FormColumn_SizeChanged(this, EventArgs.Empty);
-    }
 
-    private void FormColumn_SizeChanged(object? sender, EventArgs e)
-    {
-        foreach (Panel field in new[] { emailField, fields["Code"] })
+        emailTextBox.TextChanged += (_, _) => UiTheme.SetFieldError(emailField, null);
+        codeTextBox.TextChanged += (_, _) =>
         {
-            if (field.Controls["fieldError"] is Label error)
-                error.MaximumSize = new Size(Math.Max(1, formColumn.ClientSize.Width), 0);
-        }
+            UiTheme.SetFieldError(fields["Code"], null);
+            if (messageLabel.Tag is AuthBannerKind.Error) UiTheme.ShowBanner(messageLabel, null, AuthBannerKind.Info);
+        };
     }
 
     private void BackLink_LinkClicked(object? sender, LinkLabelLinkClickedEventArgs e) =>
@@ -63,6 +62,7 @@ public partial class VerifyEmailForm : Form
     protected override void OnShown(EventArgs e)
     {
         base.OnShown(e);
+        codeTextBox.Focus();
         if (_authService is not null) ResendLink_Click(this, null!);
     }
 
@@ -73,7 +73,7 @@ public partial class VerifyEmailForm : Form
         _pending = cancellation;
         SetBusy(true);
         foreach (Panel field in fields.Values) UiTheme.SetFieldError(field, null);
-        messageLabel.Text = "Đang xác minh email…";
+        UiTheme.ShowBanner(messageLabel, null, AuthBannerKind.Info);
         try
         {
             PasswordResetResult result = await _authService.VerifyEmailAsync(_requestId, codeTextBox.Text, cancellation.Token);
@@ -84,7 +84,7 @@ public partial class VerifyEmailForm : Form
                 EmailVerified?.Invoke(_email, result.Message);
                 return;
             }
-            messageLabel.Text = result.Message;
+            UiTheme.ShowBanner(messageLabel, result.Message, AuthBannerKind.Error);
             if (result.ErrorField is { } key && fields.TryGetValue(key, out Panel? field))
                 UiTheme.SetFieldError(field, result.Message);
         }
@@ -98,12 +98,12 @@ public partial class VerifyEmailForm : Form
         using var cancellation = new CancellationTokenSource();
         _pending = cancellation;
         SetBusy(true);
-        messageLabel.Text = "Đang xử lý yêu cầu…";
+        UiTheme.ShowBanner(messageLabel, null, AuthBannerKind.Info);
         try
         {
             PasswordResetResult result = await _authService.RequestEmailVerificationAsync(_email, cancellation.Token);
             if (_closing || IsDisposed || cancellation.IsCancellationRequested) return;
-            messageLabel.Text = result.Message;
+            UiTheme.ShowBanner(messageLabel, result.Message, result.Succeeded ? AuthBannerKind.Success : AuthBannerKind.Error);
             if (result.RequestId is { } requestId)
             {
                 _requestId = requestId;
@@ -126,17 +126,17 @@ public partial class VerifyEmailForm : Form
     private void UpdateCooldown()
     {
         long seconds = Math.Max(0, (_resendAt - Environment.TickCount64 + 999) / 1000);
-        resendLink.Text = seconds > 0 ? $"Gửi lại mã sau {seconds}s" : "Gửi lại mã";
+        resendLink.Text = seconds > 0 ? $"Gửi lại sau {seconds}s" : "Gửi lại mã";
         resendLink.Enabled = seconds == 0 && _pending is null;
         if (seconds == 0) cooldownTimer.Stop();
     }
 
     private void SetBusy(bool busy)
     {
-        resetButton.Enabled = !busy && _requestId != Guid.Empty;
+        resetButton.SetLoading(busy, "Đang xác minh…");
+        if (!busy) resetButton.Enabled = _requestId != Guid.Empty;
         backLink.Enabled = !busy;
         codeTextBox.Enabled = !busy;
-        resetButton.Text = busy ? "Đang xử lý…" : "Xác minh email";
         UseWaitCursor = busy;
         UpdateCooldown();
     }
@@ -154,11 +154,5 @@ public partial class VerifyEmailForm : Form
         _pending?.Cancel();
         cooldownTimer.Stop();
         ClearSecrets();
-    }
-
-    protected override void Dispose(bool disposing)
-    {
-        if (disposing && !IsDisposed) cooldownTimer.Dispose();
-        base.Dispose(disposing);
     }
 }
