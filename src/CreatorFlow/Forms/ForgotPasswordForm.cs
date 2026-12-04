@@ -1,6 +1,6 @@
+using CreatorFlow.Controls;
 using CreatorFlow.Helpers;
 using CreatorFlow.Services;
-using CreatorFlow.Controls;
 
 namespace CreatorFlow.Forms;
 
@@ -26,12 +26,26 @@ public partial class ForgotPasswordForm : Form
 
     private void ConfigureDesignableControls()
     {
+        UiTheme.StyleAuthCard(formColumn);
+        UiTheme.StyleAuthBanner(messageLabel);
         AuthenticationLayout.ConfigureResponsiveLayout(columns, brandingPanel, formArea, formColumn);
+
         UiTheme.StyleField(emailFieldBorder, emailTextBox);
-        UiTheme.StyleButton(sendButton);
+        UiTheme.StyleAuthLink(backLink, bold: false);
+
         sendButton.Click += SendButton_Click;
         backLink.LinkClicked += BackLink_LinkClicked;
-        emailTextBox.TextChanged += (_, _) => UiTheme.SetFieldError(emailField, null);
+        emailTextBox.TextChanged += (_, _) =>
+        {
+            UiTheme.SetFieldError(emailField, null);
+            if (messageLabel.Tag is AuthBannerKind.Error) UiTheme.ShowBanner(messageLabel, null, AuthBannerKind.Info);
+        };
+    }
+
+    protected override void OnShown(EventArgs e)
+    {
+        base.OnShown(e);
+        emailTextBox.Focus();
     }
 
     private void BackLink_LinkClicked(object? sender, LinkLabelLinkClickedEventArgs e) =>
@@ -44,7 +58,7 @@ public partial class ForgotPasswordForm : Form
         _pending = cancellation;
         SetBusy(true);
         UiTheme.SetFieldError(emailField, null);
-        messageLabel.Text = "Đang xử lý yêu cầu…";
+        UiTheme.ShowBanner(messageLabel, null, AuthBannerKind.Info);
         try
         {
             PasswordResetResult result = await _authService.RequestPasswordResetAsync(emailTextBox.Text, cancellation.Token);
@@ -54,7 +68,7 @@ public partial class ForgotPasswordForm : Form
                 CodeRequested?.Invoke(emailTextBox.Text.Trim(), requestId);
                 return;
             }
-            messageLabel.Text = result.Message;
+            UiTheme.ShowBanner(messageLabel, result.Message, result.Succeeded ? AuthBannerKind.Success : AuthBannerKind.Error);
             if (result.ErrorField == "Email") UiTheme.SetFieldError(emailField, result.Message);
         }
         catch (OperationCanceledException) when (cancellation.IsCancellationRequested) { }
@@ -63,8 +77,8 @@ public partial class ForgotPasswordForm : Form
 
     private void SetBusy(bool busy)
     {
-        sendButton.Enabled = backLink.Enabled = emailTextBox.Enabled = !busy;
-        sendButton.Text = busy ? "Đang xử lý…" : "Gửi mã xác nhận";
+        sendButton.SetLoading(busy, "Đang xử lý…");
+        backLink.Enabled = emailTextBox.Enabled = !busy;
         UseWaitCursor = busy;
     }
 

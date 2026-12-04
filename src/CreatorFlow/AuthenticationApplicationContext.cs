@@ -29,7 +29,7 @@ internal sealed class AuthenticationApplicationContext : ApplicationContext
         projects.Context.Changed += ProjectContextChanged;
         expiryTimer.Tick += (_, _) =>
         {
-            if (!switching && (MainForm is BoardForm or ProjectSelectionForm) && !auth.Session.IsAuthenticated)
+            if (!switching && IsAuthenticatedScreenActive() && !auth.Session.IsAuthenticated)
                 auth.Logout();
         };
         expiryTimer.Start();
@@ -43,7 +43,7 @@ internal sealed class AuthenticationApplicationContext : ApplicationContext
         CurrentSession.CurrentProjectId = 0;
         CurrentSession.CurrentProjectName = string.Empty;
         CurrentSession.CurrentUserRole = null;
-        if (MainForm is not (BoardForm or ProjectSelectionForm)) return;
+        if (!IsAuthenticatedScreenActive()) return;
         long generation = auth.Session.Generation;
         if (MainForm is { IsHandleCreated: true, IsDisposed: false } pending)
             pending.BeginInvoke(new Action(() =>
@@ -52,6 +52,10 @@ internal sealed class AuthenticationApplicationContext : ApplicationContext
                     generation == auth.Session.Generation && !auth.Session.IsAuthenticated) ShowLogin();
             }));
     }
+
+    private bool IsAuthenticatedScreenActive() =>
+        MainForm is BoardForm or ProjectSelectionForm ||
+        (MainForm is AuthenticationHostForm && authenticationHost?.CurrentPage is ProjectSelectionForm);
 
     private void ProjectContextChanged(object? sender, EventArgs e)
     {
@@ -89,10 +93,12 @@ internal sealed class AuthenticationApplicationContext : ApplicationContext
         var form = new ProjectSelectionForm(auth, projects, invitationInbox);
         form.ProjectReady += (_, _) =>
         {
-            if (!ReferenceEquals(MainForm, form) || !auth.Session.IsAuthenticated || projects.Context.Current is null) return;
+            bool isActiveSelection = ReferenceEquals(MainForm, form) ||
+                ReferenceEquals(authenticationHost?.CurrentPage, form);
+            if (!isActiveSelection || !auth.Session.IsAuthenticated || projects.Context.Current is null) return;
             SwitchMainForm(createShell());
         };
-        SwitchMainForm(form);
+        ShowAuthenticationPage(form);
     }
 
     private void ShowRegister()

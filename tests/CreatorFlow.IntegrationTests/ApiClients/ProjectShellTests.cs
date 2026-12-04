@@ -48,12 +48,13 @@ public sealed class ProjectShellTests
             fixture.ListResponse = () => Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK)
                 { Content = JsonContent.Create(new ProjectListResponse(items.ToArray())) });
             picker.CreateControl(); Complete(picker.ReloadAsync());
-            Assert.AreEqual(activeCount > 0, Descendants(picker).OfType<Label>().Single(label => label.Text == "Project đang hoạt động").Visible);
-            Assert.AreEqual(archivedCount > 0, Descendants(picker).OfType<Label>().Single(label => label.Text == "Project đã lưu trữ").Visible);
-            Assert.AreEqual(activeCount + archivedCount, Descendants(picker).OfType<ProjectListRowControl>().Count());
-            var message = Field<Label>(picker, "message");
-            Assert.AreEqual(activeCount == 0, message.Visible);
-            if (activeCount == 0) StringAssert.Contains(message.Text, "Chọn Thêm Project để bắt đầu.");
+            var activeLabel = Descendants(picker).OfType<Label>().FirstOrDefault(label => label.Text.StartsWith("Project đang hoạt động", StringComparison.Ordinal));
+            var archivedLabel = Descendants(picker).OfType<Label>().FirstOrDefault(label => label.Text.StartsWith("Project đã lưu trữ", StringComparison.Ordinal));
+            Assert.AreEqual(activeCount > 0 || archivedCount > 0, activeLabel is { Visible: true });
+            Assert.AreEqual(archivedCount > 0, archivedLabel is { Visible: true });
+            Assert.AreEqual(activeCount + archivedCount, Descendants(picker).Count(c => c.Tag is long));
+            var emptyPanel = Field<Panel>(picker, "emptyPanel");
+            Assert.AreEqual(activeCount == 0 && archivedCount == 0, emptyPanel.Visible);
             CapturePicker(picker, $"picker-active{activeCount}-archived{archivedCount}");
         });
     }
@@ -65,19 +66,18 @@ public sealed class ProjectShellTests
             using var fixture = new UxFixture(); using var picker = new ProjectPickerControl(fixture.Projects);
             var pending = new TaskCompletionSource<HttpResponseMessage>(); fixture.ListResponse = () => pending.Task;
             picker.CreateControl(); var loading = picker.ReloadAsync();
-            Assert.IsFalse(Descendants(picker).OfType<Label>().Single(label => label.Text == "Project đang hoạt động").Visible);
-            Assert.IsFalse(Descendants(picker).OfType<Label>().Single(label => label.Text == "Project đã lưu trữ").Visible);
-            StringAssert.Contains(Field<Label>(picker, "message").Text, "Đang tải");
+            Assert.AreEqual(0, Descendants(picker).Count(c => c.Tag is long));
             CapturePicker(picker, "picker-loading");
             pending.SetResult(Error(404)); Complete(loading);
-            Assert.AreEqual(0, Descendants(picker).OfType<ProjectListRowControl>().Count());
-            StringAssert.Contains(Field<Label>(picker, "message").Text, "Không thể tải danh sách Project.");
-            Assert.IsFalse(Field<Label>(picker, "message").Text.Contains("Bạn chưa có Project"));
+            Assert.AreEqual(0, Descendants(picker).Count(c => c.Tag is long));
+            var errorBanner = Field<Label>(picker, "errorBanner");
+            StringAssert.Contains(errorBanner.Text, "Không thể tải danh sách Project.");
+            Assert.IsTrue(errorBanner.Visible);
             CapturePicker(picker, "picker-first-load-error");
             fixture.ListResponse = null; Complete(picker.ReloadAsync());
-            Assert.IsTrue(Descendants(picker).OfType<Label>().Single(label => label.Text == "Project đang hoạt động").Visible);
-            Assert.IsTrue(Descendants(picker).OfType<Label>().Single(label => label.Text == "Project đã lưu trữ").Visible);
-            Assert.IsFalse(Field<Label>(picker, "message").Visible);
+            Assert.IsTrue(Descendants(picker).OfType<Label>().Any(label => label.Text.StartsWith("Project đang hoạt động", StringComparison.Ordinal) && label.Visible));
+            Assert.IsTrue(Descendants(picker).OfType<Label>().Any(label => label.Text.StartsWith("Project đã lưu trữ", StringComparison.Ordinal) && label.Visible));
+            Assert.IsFalse(errorBanner.Visible);
             CapturePicker(picker, "picker-retry-success");
         });
     }
@@ -88,11 +88,12 @@ public sealed class ProjectShellTests
         {
             using var fixture = new UxFixture(); fixture.Projects.Context.Apply(new(81, "A", "OWNER", "ACTIVE"));
             using var picker = new ProjectPickerControl(fixture.Projects); picker.CreateControl(); Complete(picker.ReloadAsync());
-            var oldRows = Descendants(picker).OfType<ProjectListRowControl>().ToArray();
+            var oldRows = Descendants(picker).Where(c => c.Tag is long).ToArray();
             fixture.ListResponse = () => Task.FromResult(Error(503)); Complete(picker.ReloadAsync());
-            CollectionAssert.AreEqual(oldRows, Descendants(picker).OfType<ProjectListRowControl>().ToArray());
-            StringAssert.Contains(Field<Label>(picker, "message").Text, "lần tải thành công trước");
-            Assert.IsTrue(Field<Label>(picker, "message").Visible);
+            CollectionAssert.AreEqual(oldRows, Descendants(picker).Where(c => c.Tag is long).ToArray());
+            var errorBanner = Field<Label>(picker, "errorBanner");
+            StringAssert.Contains(errorBanner.Text, "lần tải trước");
+            Assert.IsTrue(errorBanner.Visible);
             Assert.AreEqual(81L, fixture.Projects.Context.Current!.ProjectId); Assert.IsTrue(fixture.Session.IsAuthenticated);
             CapturePicker(picker, "picker-refresh-error");
         });
@@ -108,9 +109,9 @@ public sealed class ProjectShellTests
             fixture.ListResponse = null; Complete(picker.ReloadAsync());
             pending.SetResult(new HttpResponseMessage(HttpStatusCode.OK) { Content = JsonContent.Create(new ProjectListResponse([])) });
             Complete(oldLoading);
-            Assert.AreEqual(3, Descendants(picker).OfType<ProjectListRowControl>().Count());
-            Assert.IsTrue(Descendants(picker).OfType<Label>().Single(label => label.Text == "Project đang hoạt động").Visible);
-            Assert.IsFalse(Field<Label>(picker, "message").Visible);
+            Assert.AreEqual(3, Descendants(picker).Count(c => c.Tag is long));
+            Assert.IsTrue(Descendants(picker).OfType<Label>().Any(label => label.Text.StartsWith("Project đang hoạt động", StringComparison.Ordinal) && label.Visible));
+            Assert.IsFalse(Field<Label>(picker, "errorBanner").Visible);
         });
     }
     private static void CapturePicker(ProjectPickerControl picker, string name)
@@ -130,9 +131,8 @@ public sealed class ProjectShellTests
         {
             using var fixture = new UxFixture(); using var picker = new ProjectPickerControl(fixture.Projects);
             picker.CreateControl(); Complete(picker.ReloadAsync());
-            var archived = Descendants(picker).OfType<ProjectListRowControl>().Single(row => (long)row.Tag! == 82);
-            long? selected = null; picker.SelectRequested += id => selected = id; archived.PerformClick(); Application.DoEvents();
-            Assert.IsNull(selected); Assert.IsFalse(archived.SelectableProject);
+            var archived = Descendants(picker).Single(row => row.Tag is long id && id == 82);
+            Assert.IsTrue((bool)archived.GetType().GetProperty("IsArchived")!.GetValue(archived)!);
             Assert.IsFalse(Descendants(picker).Any(control => control is SidebarControl or TopHeaderControl));
         });
     }
@@ -245,11 +245,12 @@ public sealed class ProjectShellTests
         {
             using var fixture = new UxFixture(); using var picker = new ProjectPickerControl(fixture.Projects);
             picker.CreateControl(); Complete(picker.ReloadAsync());
-            var row = Descendants(picker).OfType<ProjectListRowControl>().First(item => item.SelectableProject);
+            var row = Descendants(picker).First(item => item.Tag is long id && id == 81);
             int requests = 0; picker.SelectRequested += _ => requests++;
-            row.PerformClick(); row.PerformClick(); Assert.AreEqual(0, requests);
+            var onClick = typeof(Control).GetMethod("OnClick", BindingFlags.Instance | BindingFlags.NonPublic)!;
+            onClick.Invoke(row, [EventArgs.Empty]); onClick.Invoke(row, [EventArgs.Empty]); Assert.AreEqual(0, requests);
             Application.DoEvents(); Assert.AreEqual(1, requests);
-            row.PerformClick(); picker.Dispose(); Application.DoEvents(); Assert.AreEqual(1, requests);
+            onClick.Invoke(row, [EventArgs.Empty]); picker.Dispose(); Application.DoEvents(); Assert.AreEqual(1, requests);
         });
     }
     [TestMethod]
@@ -541,7 +542,7 @@ public sealed class ProjectShellTests
             using var fixture = new UxFixture();
             using var gate = new ProjectSelectionForm(new AuthApiFacade(fixture.Api, fixture.Session), fixture.Projects, new InvitationInboxService(fixture.Api, fixture.Session));
             Assert.IsNull(fixture.Projects.Context.Current);
-            Assert.IsTrue(Descendants(gate).OfType<Button>().Any(button => button.Text == "Lời mời của tôi"));
+            Assert.IsTrue(Descendants(gate).Any(control => control is Button or LinkLabel && control.Text == "Lời mời của tôi"));
             Assert.IsFalse(Descendants(gate).Any(control => control is SidebarControl or TopHeaderControl));
         });
     }

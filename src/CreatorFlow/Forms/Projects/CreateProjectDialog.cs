@@ -1,3 +1,5 @@
+using System.Drawing.Drawing2D;
+using System.Drawing.Text;
 using CreatorFlow.ApiClients;
 using CreatorFlow.Contracts.Projects;
 using CreatorFlow.Helpers;
@@ -10,29 +12,78 @@ public sealed class CreateProjectDialog : ProjectModalForm
 {
     private readonly ProjectApiFacade projects;
     private readonly CancellationTokenSource lifetime = new();
-    private readonly TextBox name = new() { MaxLength = 0, AccessibleName = "Tên Project" };
+    private readonly TextBox name = new()
+    {
+        MaxLength = 0,
+        AccessibleName = "Tên Project",
+        PlaceholderText = "Ví dụ: Kênh YouTube Tech Review"
+    };
     private readonly TextBox description = new()
     {
-        MaxLength = 0, Multiline = true, AcceptsReturn = true,
-        ScrollBars = ScrollBars.Vertical, AccessibleName = "Mô tả"
+        MaxLength = 0,
+        Multiline = true,
+        AcceptsReturn = true,
+        ScrollBars = ScrollBars.None,
+        AccessibleName = "Mô tả",
+        PlaceholderText = "Mô tả ngắn về mục tiêu hoặc chủ đề của Project…"
     };
-    private readonly Label message = new() { AutoSize = true, Visible = false, ForeColor = UITheme.Danger };
+    private readonly Label message = new() { AutoSize = true, Visible = false };
+    private readonly LiveProjectPreviewCard previewCard = new();
     private readonly Panel nameField;
     private readonly Panel descriptionField;
     private bool released;
+
     public ProjectResponse? CreatedProject { get; private set; }
 
     public CreateProjectDialog(ProjectApiFacade projects, bool discardDraft = false)
-        : base("Tạo Project", discardDraft ? "Project mới sẽ được mở sau khi tạo. Bản nháp chưa lưu sẽ bị bỏ." : "Tạo không gian làm việc cho nội dung và thành viên của bạn.", "Tạo Project", 288)
+        : base(
+            "Tạo Project",
+            discardDraft
+                ? "Project mới sẽ được mở sau khi tạo. Bản nháp chưa lưu sẽ bị bỏ."
+                : "Tạo không gian làm việc mới cho nội dung và thành viên.",
+            "Tạo Project",
+            bodyHeight: 416)
     {
         this.projects = projects;
+        Body.AutoScroll = false;
+
         var layout = UiTheme.CreateFormBody();
-        layout.ColumnStyles.Add(new(SizeType.Percent, 100));
+        layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+
+        // 1. Live Preview Card (cập nhật theo thời gian thực khi gõ)
+        previewCard.Height = 76;
+        UiTheme.AddRow(layout, previewCard, 20);
+
+        // 2. Banner lỗi chung (ẩn khi không có lỗi)
+        UiTheme.StyleAuthBanner(message);
+        UiTheme.AddRow(layout, message, 12);
+
+        // 3. Trường Tên Project & Mô tả
         nameField = UiTheme.AddField(layout, "Tên Project", name);
         descriptionField = UiTheme.AddField(layout, "Mô tả (tùy chọn)", description);
-        descriptionField.Controls["fieldBorder"]!.Height = 100;
-        UiTheme.AddRow(layout, message, 0);
-        layout.SizeChanged += (_, _) => message.MaximumSize = new(Math.Max(1, layout.ClientSize.Width), 0);
+
+        if (descriptionField.Controls["fieldBorder"] is Panel descBorder)
+        {
+            descBorder.Height = 96;
+            descBorder.SizeChanged += (_, _) =>
+            {
+                float scale = descBorder.DeviceDpi / 96f;
+                int padX = (int)Math.Round(14 * scale);
+                int padY = (int)Math.Round(10 * scale);
+                description.SetBounds(padX, padY, Math.Max(10, descBorder.ClientSize.Width - padX * 2), Math.Max(20, descBorder.ClientSize.Height - padY * 2));
+            };
+        }
+
+        name.TextChanged += (_, _) =>
+        {
+            previewCard.UpdatePreview(name.Text, description.Text);
+            if (message.Tag is AuthBannerKind.Error) UiTheme.ShowBanner(message, null, AuthBannerKind.Info);
+        };
+        description.TextChanged += (_, _) =>
+        {
+            previewCard.UpdatePreview(name.Text, description.Text);
+        };
+
         Body.Controls.Add(layout);
         Confirm.Click += Save;
         Shown += (_, _) => name.Focus();
@@ -43,9 +94,9 @@ public sealed class CreateProjectDialog : ProjectModalForm
         if (!Confirm.Enabled) return;
         UiTheme.SetFieldError(nameField, null);
         UiTheme.SetFieldError(descriptionField, null);
+        UiTheme.ShowBanner(message, null, AuthBannerKind.Info);
         Confirm.Enabled = false;
-        message.Text = "Đang tạo Project…";
-        message.Visible = true;
+        Confirm.Text = "Đang tạo…";
 
         try
         {
@@ -63,17 +114,19 @@ public sealed class CreateProjectDialog : ProjectModalForm
             if (error is ApiBusinessException business && business.ErrorField is "Name" or "Description")
             {
                 UiTheme.SetFieldError(business.ErrorField == "Name" ? nameField : descriptionField, business.Message);
-                message.Visible = false;
             }
             else
             {
-                message.Text = error.Message;
-                message.Visible = true;
+                UiTheme.ShowBanner(message, error.Message, AuthBannerKind.Error);
             }
         }
         finally
         {
-            if (!IsDisposed) Confirm.Enabled = true;
+            if (!IsDisposed)
+            {
+                Confirm.Text = "Tạo Project";
+                Confirm.Enabled = true;
+            }
         }
     }
 
@@ -86,5 +139,79 @@ public sealed class CreateProjectDialog : ProjectModalForm
             lifetime.Dispose();
         }
         base.Dispose(disposing);
+    }
+
+    private sealed class LiveProjectPreviewCard : Panel
+    {
+        private string _projectName = string.Empty;
+        private string _projectDesc = string.Empty;
+
+        public LiveProjectPreviewCard()
+        {
+            SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true);
+            BackColor = UITheme.White;
+            TabStop = false;
+        }
+
+        public void UpdatePreview(string nameText, string descText)
+        {
+            _projectName = nameText.Trim();
+            _projectDesc = descText.Trim();
+            Invalidate();
+        }
+
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            Graphics g = e.Graphics;
+            g.SmoothingMode = SmoothingMode.AntiAlias;
+            g.TextRenderingHint = TextRenderingHint.ClearTypeGridFit;
+            g.Clear(UITheme.White);
+
+            float scale = DeviceDpi / 96f;
+            int S(int px) => (int)Math.Round(px * scale);
+
+            var rect = new Rectangle(0, 0, Width - 1, Height - 1);
+            using (GraphicsPath path = UITheme.CreateRoundedRectanglePath(rect, S(10)))
+            {
+                using var bg = new SolidBrush(UITheme.Neutral50);
+                g.FillPath(bg, path);
+                using var pen = new Pen(UITheme.Neutral200, 1f);
+                g.DrawPath(pen, path);
+            }
+
+            int avSize = S(42);
+            var avRect = new Rectangle(S(14), (Height - avSize) / 2, avSize, avSize);
+            using (GraphicsPath avPath = UITheme.CreateRoundedRectanglePath(avRect, S(10)))
+            using (var avBrush = new SolidBrush(string.IsNullOrEmpty(_projectName) ? UITheme.Neutral300 : UITheme.Black))
+            {
+                g.FillPath(avBrush, avPath);
+            }
+
+            string initial = string.IsNullOrEmpty(_projectName) ? "P" : _projectName[0].ToString().ToUpperInvariant();
+            TextRenderer.DrawText(g, initial, UITheme.FontAuthBodySemibold, avRect, UITheme.White,
+                TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
+
+            int textX = avRect.Right + S(14);
+            int textW = Math.Max(40, Width - textX - S(14));
+
+            string displayTitle = string.IsNullOrEmpty(_projectName) ? "Tên Project mới" : _projectName;
+            string displaySub = string.IsNullOrEmpty(_projectDesc) ? "OWNER · Xem trước thẻ Project của bạn" : $"OWNER · {_projectDesc}";
+
+            int titleH = TextRenderer.MeasureText(g, displayTitle, UITheme.FontAuthBodySemibold, new Size(textW, 0), TextFormatFlags.SingleLine | TextFormatFlags.NoPadding).Height;
+            int subH = TextRenderer.MeasureText(g, displaySub, UITheme.FontAuthError, new Size(textW, 0), TextFormatFlags.SingleLine | TextFormatFlags.NoPadding).Height;
+            int top = (Height - (titleH + S(4) + subH)) / 2;
+
+            TextRenderer.DrawText(
+                g, displayTitle, UITheme.FontAuthBodySemibold,
+                new Rectangle(textX, top, textW, titleH),
+                string.IsNullOrEmpty(_projectName) ? UITheme.Neutral400 : UITheme.AuthTextPrimary,
+                TextFormatFlags.Left | TextFormatFlags.SingleLine | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPadding | TextFormatFlags.NoPrefix);
+
+            TextRenderer.DrawText(
+                g, displaySub, UITheme.FontAuthError,
+                new Rectangle(textX, top + titleH + S(4), textW, subH),
+                UITheme.AuthTextSecondary,
+                TextFormatFlags.Left | TextFormatFlags.SingleLine | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPadding | TextFormatFlags.NoPrefix);
+        }
     }
 }
