@@ -27,26 +27,38 @@ public partial class LoginForm : Form
     {
         _authService = authService;
         emailTextBox.Text = email ?? string.Empty;
-        messageLabel.Text = message ?? string.Empty;
-        messageLabel.ForeColor = UiTheme.Muted;
+        if (!string.IsNullOrWhiteSpace(message))
+        {
+            UiTheme.ShowBanner(messageLabel, message, AuthBannerKind.Success);
+        }
     }
 
     private void ConfigureDesignableControls()
     {
+        UiTheme.StyleAuthCard(formColumn);
+        UiTheme.StyleAuthBanner(messageLabel);
         AuthenticationLayout.ConfigureResponsiveLayout(columns, brandingPanel, formArea, formColumn);
+
         UiTheme.StyleField(emailBorder, emailTextBox);
-        UiTheme.StyleField(passwordBorder, passwordTextBox);
-        UiTheme.StyleButton(loginButton);
-        showPassword.CheckedChanged += ShowPassword_CheckedChanged;
+        UiTheme.StyleField(passwordBorder, passwordTextBox, isPassword: true);
+        UiTheme.StyleAuthLink(forgotLink, bold: false);
+        UiTheme.StyleAuthLink(registerLink, bold: true);
+
         forgotLink.LinkClicked += ForgotLink_LinkClicked;
         registerLink.LinkClicked += RegisterLink_LinkClicked;
         loginButton.Click += LoginButton_Click;
-        emailTextBox.TextChanged += (_, _) => UiTheme.SetFieldError(emailField, null);
-        passwordTextBox.TextChanged += (_, _) => UiTheme.SetFieldError(passwordField, null);
-    }
 
-    private void ShowPassword_CheckedChanged(object? sender, EventArgs e) =>
-        passwordTextBox.UseSystemPasswordChar = !showPassword.Checked;
+        emailTextBox.TextChanged += (_, _) =>
+        {
+            UiTheme.SetFieldError(emailField, null);
+            if (messageLabel.Tag is AuthBannerKind.Error) UiTheme.ShowBanner(messageLabel, null, AuthBannerKind.Info);
+        };
+        passwordTextBox.TextChanged += (_, _) =>
+        {
+            UiTheme.SetFieldError(passwordField, null);
+            if (messageLabel.Tag is AuthBannerKind.Error) UiTheme.ShowBanner(messageLabel, null, AuthBannerKind.Info);
+        };
+    }
 
     private void ForgotLink_LinkClicked(object? sender, LinkLabelLinkClickedEventArgs e) =>
         ForgotPasswordRequested?.Invoke(emailTextBox.Text.Trim());
@@ -66,8 +78,7 @@ public partial class LoginForm : Form
         SetBusy(true);
         UiTheme.SetFieldError(emailField, null);
         UiTheme.SetFieldError(passwordField, null);
-        messageLabel.ForeColor = UiTheme.Muted;
-        messageLabel.Text = "Đang đăng nhập…";
+        UiTheme.ShowBanner(messageLabel, null, AuthBannerKind.Info);
 
         try
         {
@@ -92,8 +103,7 @@ public partial class LoginForm : Form
                 return;
             }
 
-            messageLabel.ForeColor = UiTheme.Error;
-            messageLabel.Text = result.ErrorMessage;
+            UiTheme.ShowBanner(messageLabel, result.ErrorMessage, AuthBannerKind.Error);
             UiTheme.SetFieldError(emailField, string.Empty);
             UiTheme.SetFieldError(passwordField, string.Empty);
         }
@@ -115,6 +125,9 @@ public partial class LoginForm : Form
     protected override async void OnShown(EventArgs e)
     {
         base.OnShown(e);
+        if (string.IsNullOrWhiteSpace(emailTextBox.Text)) emailTextBox.Focus();
+        else passwordTextBox.Focus();
+
         if (_authService is null) return;
         using var cancellation = new CancellationTokenSource();
         _readinessCancellation = cancellation;
@@ -145,13 +158,11 @@ public partial class LoginForm : Form
 
     private void SetBusy(bool busy)
     {
-        loginButton.Enabled = !busy;
+        loginButton.SetLoading(busy, "Đang đăng nhập…");
         emailTextBox.Enabled = !busy;
         passwordTextBox.Enabled = !busy;
-        showPassword.Enabled = !busy;
         registerLink.Enabled = !busy;
         forgotLink.Enabled = !busy && _resetAvailable;
-        loginButton.Text = busy ? "Đang đăng nhập…" : "Đăng nhập";
         UseWaitCursor = busy;
     }
 }

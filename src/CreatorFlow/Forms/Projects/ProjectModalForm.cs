@@ -5,73 +5,125 @@ namespace CreatorFlow.Forms.Projects;
 
 public class ProjectModalForm : Form
 {
-    protected Panel Body { get; } = new() { Dock = DockStyle.Fill, Padding = new(24), AutoScroll = true };
-    protected ProjectActionButton Confirm { get; } = new() { Name = "projectConfirm", Text = "Xác nhận", Width = 160, Height = 36 };
-    private readonly ProjectActionButton cancel = new() { Name = "projectCancel", Text = "Hủy", Style = RoundButtonStyle.Secondary, Width = 92, Height = 36, DialogResult = DialogResult.Cancel };
-    private Form? overlay;
-    private Form? modalOwner;
+    protected Panel Body { get; } = new() { Dock = DockStyle.Fill, Padding = new(28, 22, 28, 22), AutoScroll = true, BackColor = UITheme.White };
+    protected ProjectActionButton Confirm { get; } = new() { Name = "projectConfirm", Text = "Xác nhận", Width = 156, Height = 42 };
+    private readonly ProjectActionButton cancel = new() { Name = "projectCancel", Text = "Hủy", Style = RoundButtonStyle.Secondary, Width = 104, Height = 42, DialogResult = DialogResult.Cancel };
+
     public ProjectModalForm(string title, string description, string action, int bodyHeight = 200, bool closeOnConfirm = false)
     {
-        Text = title; Name = GetType().Name; Font = UITheme.FontBody; BackColor = UITheme.White;
-        FormBorderStyle = FormBorderStyle.None; MaximizeBox = false; MinimizeBox = false; ShowInTaskbar = false; StartPosition = FormStartPosition.CenterParent;
-        ClientSize = new(520, bodyHeight + 160); Padding = new(1); Confirm.Text = action;
-        var header = new Panel { Dock = DockStyle.Top, Height = 92, Padding = new(24) };
-        var heading = new Label { Text = title, Font = UITheme.FontH2, Bounds = new(24, 16, 440, 28), AutoEllipsis = true };
-        var explanation = new Label { Text = description, ForeColor = UITheme.Neutral600, Bounds = new(24, 48, 450, 36), AutoEllipsis = true };
-        var close = new ProjectActionButton { Name = "projectClose", Text = "×", AccessibleName = "Đóng", Style = RoundButtonStyle.Ghost, Size = new(32, 32), DialogResult = DialogResult.Cancel };
-        header.Controls.AddRange([heading, explanation, close]);
+        Text = title.StartsWith("CreatorFlow", StringComparison.Ordinal) ? title : $"CreatorFlow — {title}";
+        Name = GetType().Name;
+        AutoScaleMode = AutoScaleMode.Dpi;
+        Font = UITheme.FontAuthBody;
+        BackColor = UITheme.White;
+        FormBorderStyle = FormBorderStyle.FixedSingle;
+        ShowIcon = true;
+        MaximizeBox = false;
+        MinimizeBox = false;
+        ShowInTaskbar = false;
+        StartPosition = FormStartPosition.Manual;
+
+        ClientSize = new Size(500, bodyHeight + 184);
+        Confirm.Text = action;
+
+        var header = new Panel { Dock = DockStyle.Top, Height = 108, Padding = new(28, 22, 28, 16), BackColor = UITheme.White };
+        var heading = new Label
+        {
+            Text = title,
+            Font = UITheme.FontAuthTitle,
+            ForeColor = UITheme.AuthTextPrimary,
+            AutoSize = true,
+            Location = new Point(25, 18)
+        };
+        var explanation = new Label
+        {
+            Text = description,
+            Font = UITheme.FontAuthBody,
+            ForeColor = UITheme.AuthTextSecondary,
+            AutoSize = true,
+            Location = new Point(28, 68)
+        };
+        header.Controls.AddRange([heading, explanation]);
         header.Layout += (_, _) =>
         {
-            close.Location = new(Math.Max(0, header.ClientSize.Width - 16 - close.Width), 12);
-            heading.Width = Math.Max(1, close.Left - heading.Left - 8);
-            explanation.Width = Math.Max(1, header.ClientSize.Width - 48);
+            if (header.ClientSize.Width < 200) return;
+            float scale = DeviceDpi / 96f;
+            int padX = (int)Math.Round(28 * scale);
+            int w = Math.Max(1, header.ClientSize.Width - padX * 2);
+            heading.MaximumSize = new Size(w, 0);
+            explanation.MaximumSize = new Size(w, 0);
+            explanation.Top = heading.Bottom + (int)Math.Round(8 * scale);
+            int targetH = Math.Max((int)Math.Round(104 * scale), explanation.Bottom + (int)Math.Round(16 * scale));
+            if (header.Height != targetH) header.Height = targetH;
         };
-        header.Paint += (_, e) => e.Graphics.DrawLine(Pens.Gainsboro, 0, header.Height - 1, header.Width, header.Height - 1);
-        var footer = new Panel { Dock = DockStyle.Bottom, Height = 68, Padding = new(24, 16, 24, 16) };
-        var buttons = new FlowLayoutPanel { Dock = DockStyle.Right, Width = 268, FlowDirection = FlowDirection.LeftToRight, WrapContents = false };
-        cancel.Margin = new(0, 0, 8, 0); Confirm.Margin = Padding.Empty; buttons.Controls.AddRange([cancel, Confirm]); footer.Controls.Add(buttons);
-        footer.Paint += (_, e) => e.Graphics.DrawLine(Pens.Gainsboro, 0, 0, footer.Width, 0);
-        Controls.Add(Body); Controls.Add(footer); Controls.Add(header); CancelButton = cancel;
+        header.Paint += (_, e) =>
+        {
+            using var pen = new Pen(UITheme.Neutral200, 1f);
+            e.Graphics.DrawLine(pen, 0, header.Height - 1, header.Width, header.Height - 1);
+        };
+
+        var footer = new Panel { Dock = DockStyle.Bottom, Height = 76, Padding = new(28, 17, 28, 17), BackColor = UITheme.Neutral50 };
+        var buttons = new FlowLayoutPanel
+        {
+            Dock = DockStyle.Right,
+            AutoSize = true,
+            AutoSizeMode = AutoSizeMode.GrowAndShrink,
+            FlowDirection = FlowDirection.LeftToRight,
+            WrapContents = false,
+            BackColor = UITheme.Neutral50,
+            Margin = Padding.Empty
+        };
+        cancel.Margin = new Padding(0, 0, 10, 0);
+        Confirm.Margin = Padding.Empty;
+        buttons.Controls.AddRange([cancel, Confirm]);
+        footer.Controls.Add(buttons);
+        footer.Paint += (_, e) =>
+        {
+            using var pen = new Pen(UITheme.Neutral200, 1f);
+            e.Graphics.DrawLine(pen, 0, 0, footer.Width, 0);
+        };
+
+        Controls.Add(Body);
+        Controls.Add(footer);
+        Controls.Add(header);
+
+        AcceptButton = Confirm;
+        CancelButton = cancel;
         if (closeOnConfirm) Confirm.Click += (_, _) => DialogResult = DialogResult.OK;
-        SizeChanged += (_, _) =>
-        {
-            using var path = UITheme.CreateRoundedRectanglePath(new Rectangle(0, 0, Width, Height), 12);
-            var old = Region; Region = new Region(path); old?.Dispose();
-        };
-        Paint += (_, e) => { using var path = UITheme.CreateRoundedRectanglePath(new Rectangle(0, 0, Width - 1, Height - 1), 12); using var pen = new Pen(UITheme.Neutral200); e.Graphics.DrawPath(pen, path); };
-        Shown += (_, _) =>
-        {
-            using var path = UITheme.CreateRoundedRectanglePath(new Rectangle(0, 0, Width, Height), 12);
-            var old = Region; Region = new Region(path); old?.Dispose(); cancel.Focus();
-        };
+        Shown += (_, _) => Confirm.Focus();
     }
+
     public DialogResult ShowProjectDialog(Control owner)
     {
-        modalOwner = owner.FindForm();
-        if (modalOwner is null) return ShowDialog(owner);
-        overlay = new Form { FormBorderStyle = FormBorderStyle.None, ShowInTaskbar = false, BackColor = Color.Black, Opacity = .6, Bounds = modalOwner.Bounds, StartPosition = FormStartPosition.Manual };
-        modalOwner.LocationChanged += OwnerBoundsChanged; modalOwner.SizeChanged += OwnerBoundsChanged;
-        try
+        // Lấy cửa sổ TopLevel (AuthenticationHostForm hoặc BoardForm) để căn chính giữa trung tâm
+        Form? modalOwner = owner.TopLevelControl as Form ?? owner.FindForm();
+        if (modalOwner?.Icon is not null) Icon = modalOwner.Icon;
+        if (modalOwner is null)
         {
-            overlay.Show(modalOwner);
-            var screen = Screen.FromControl(modalOwner).WorkingArea;
-            Size = new(Math.Min(Width, screen.Width - 32), Math.Min(Height, screen.Height - 32));
-            return ShowDialog(overlay);
+            StartPosition = FormStartPosition.CenterScreen;
+            return ShowDialog(owner);
         }
-        finally
-        {
-            modalOwner.LocationChanged -= OwnerBoundsChanged; modalOwner.SizeChanged -= OwnerBoundsChanged;
-            overlay.Close(); overlay.Dispose(); overlay = null; modalOwner = null;
-        }
+
+        Rectangle hostBounds = modalOwner.Bounds;
+        Rectangle screen = Screen.FromControl(modalOwner).WorkingArea;
+        int w = Math.Min(Width, screen.Width - 32);
+        int h = Math.Min(Height, screen.Height - 32);
+        Size = new Size(w, h);
+        int x = hostBounds.Left + (hostBounds.Width - w) / 2;
+        int y = hostBounds.Top + (hostBounds.Height - h) / 2;
+        Location = new Point(
+            Math.Clamp(x, screen.Left + 16, Math.Max(screen.Left + 16, screen.Right - w - 16)),
+            Math.Clamp(y, screen.Top + 16, Math.Max(screen.Top + 16, screen.Bottom - h - 16)));
+        return ShowDialog(modalOwner);
     }
-    private void OwnerBoundsChanged(object? sender, EventArgs e) { if (overlay is not null && modalOwner is not null) overlay.Bounds = modalOwner.Bounds; }
+
     protected override bool ProcessDialogKey(Keys keyData)
     {
-        if (keyData == Keys.Enter && ActiveControl is Button button) { button.PerformClick(); return true; }
+        if (keyData == Keys.Enter && ActiveControl is Button button)
+        {
+            button.PerformClick();
+            return true;
+        }
         return base.ProcessDialogKey(keyData);
-    }
-    protected override CreateParams CreateParams
-    {
-        get { var parameters = base.CreateParams; parameters.ClassStyle |= 0x00020000; return parameters; }
     }
 }

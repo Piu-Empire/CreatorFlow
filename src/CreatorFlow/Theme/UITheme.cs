@@ -69,6 +69,15 @@ public static class UITheme
     public static readonly Color OverdueBg = ColorTranslator.FromHtml("#FFF1F2");
     public static readonly Color OverdueText = ColorTranslator.FromHtml("#DC2626");
 
+    // Auth Monochrome Editorial
+    public static readonly Color AuthTextPrimary = ColorTranslator.FromHtml("#0A0A0A");
+    public static readonly Color AuthTextSecondary = ColorTranslator.FromHtml("#737373");
+    public static readonly Color AuthBannerErrorBg = ColorTranslator.FromHtml("#FEF2F2");
+    public static readonly Color AuthBannerErrorBorder = ColorTranslator.FromHtml("#FECACA");
+    public static readonly Color AuthBannerSuccessBg = ColorTranslator.FromHtml("#F0FDF4");
+    public static readonly Color AuthBannerSuccessBorder = ColorTranslator.FromHtml("#BBF7D0");
+    public static readonly Color AuthBannerSuccessText = ColorTranslator.FromHtml("#166534");
+
     // Platform Badges
     public static readonly Color YouTubeBg = ColorTranslator.FromHtml("#FFDAD6");
     public static readonly Color YouTubeText = ColorTranslator.FromHtml("#DC2626");
@@ -98,6 +107,19 @@ public static class UITheme
     public static readonly Font FontPageTitle = new("Segoe UI", 20F, FontStyle.Bold);  // "Production Board"
     public static readonly Font FontCardTitle = new("Segoe UI", 10.5F, FontStyle.Bold);
     public static readonly Font FontNav = new("Segoe UI Semibold", 10.5F, FontStyle.Regular);
+
+    // Auth Typography (3 cấp chuẩn + ngoại lệ OTP)
+    public static readonly Font FontAuthTitle = new("Segoe UI Semibold", 24F, FontStyle.Regular);
+    public static readonly Font FontAuthBody = new("Segoe UI", 10F, FontStyle.Regular);
+    public static readonly Font FontAuthBodySemibold = new("Segoe UI Semibold", 10F, FontStyle.Regular);
+    public static readonly Font FontAuthLabel = new("Segoe UI Semibold", 9F, FontStyle.Regular);
+    public static readonly Font FontAuthError = new("Segoe UI", 9F, FontStyle.Regular);
+    public static readonly Font FontAuthOtp = new("Consolas", 22F, FontStyle.Bold);
+    public static readonly Font FontAuthBrandName = new("Segoe UI Semibold", 15F, FontStyle.Regular);
+    public static readonly Font FontAuthLogoMark = new("Segoe UI", 17F, FontStyle.Bold);
+    public static readonly Font FontAuthHero = new("Segoe UI Semibold", 28F, FontStyle.Regular);
+    public static readonly Font FontAuthFeatureTitle = new("Segoe UI Semibold", 10.5F, FontStyle.Regular);
+    public static readonly Font FontAuthFeatureSub = new("Segoe UI", 9.5F, FontStyle.Regular);
 
     // ==========================================
     // 3. PIPELINE STAGES (Giai đoạn quy trình)
@@ -164,13 +186,13 @@ public static class UITheme
     public static GraphicsPath CreateRoundedRectanglePath(Rectangle bounds, int radius)
     {
         var path = new GraphicsPath();
-        if (radius <= 0)
+        if (bounds.Width <= 0 || bounds.Height <= 0) return path;
+        int d = Math.Min(radius * 2, Math.Min(bounds.Width, bounds.Height));
+        if (d <= 0)
         {
             path.AddRectangle(bounds);
             return path;
         }
-
-        int d = radius * 2;
         var arc = new Rectangle(bounds.X, bounds.Y, d, d);
 
         // Top left

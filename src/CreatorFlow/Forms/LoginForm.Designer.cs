@@ -1,38 +1,29 @@
-using CreatorFlow.Helpers;
+using CreatorFlow.Controls;
+using CreatorFlow.Theme;
 
 namespace CreatorFlow.Forms;
 
 partial class LoginForm
 {
-    private TableLayoutPanel columns = null!, brandingStory = null!, formColumn = null!, bodyLayout = null!,
-        passwordActions = null!;
-    private Panel brandingPanel = null!, formArea = null!, emailBorder = null!, passwordBorder = null!;
-    private Label emailCaption = null!, passwordCaption = null!, emailError = null!, passwordError = null!;
-    private Label brandName = null!, brandHeadline = null!, brandDescription = null!, brandFooter = null!;
-    private Label formBrand = null!, formTitle = null!, formSubtitle = null!;
+    private TableLayoutPanel columns = null!, formColumn = null!, emailField = null!, passwordField = null!;
+    private AuthBrandingPanel brandingPanel = null!;
+    private Panel formArea = null!, emailBorder = null!, passwordBorder = null!, footerRow = null!;
+    private FlowLayoutPanel forgotRow = null!, footerFlow = null!;
+    private Label formTitle = null!, formSubtitle = null!, emailCaption = null!, passwordCaption = null!, emailError = null!, passwordError = null!;
+    private Label messageLabel = null!, registerPrompt = null!;
     private TextBox emailTextBox = null!, passwordTextBox = null!;
-    private Button loginButton = null!;
-    private Label messageLabel = null!;
-    private CheckBox showPassword = null!;
-    private LinkLabel registerLink = null!;
-    private LinkLabel forgotLink = null!;
-    private TableLayoutPanel emailField = null!, passwordField = null!;
+    private AuthPrimaryButton loginButton = null!;
+    private LinkLabel registerLink = null!, forgotLink = null!;
 
     private void InitializeComponent()
     {
         columns = new TableLayoutPanel();
-        brandingPanel = new Panel();
-        brandingStory = new TableLayoutPanel();
-        brandName = new Label();
-        brandHeadline = new Label();
-        brandDescription = new Label();
-        brandFooter = new Label();
+        brandingPanel = new AuthBrandingPanel();
         formArea = new Panel();
         formColumn = new TableLayoutPanel();
-        formBrand = new Label();
         formTitle = new Label();
         formSubtitle = new Label();
-        bodyLayout = new TableLayoutPanel();
+        messageLabel = new Label();
         emailField = new TableLayoutPanel();
         emailCaption = new Label();
         emailBorder = new Panel();
@@ -43,480 +34,276 @@ partial class LoginForm
         passwordBorder = new Panel();
         passwordTextBox = new TextBox();
         passwordError = new Label();
-        passwordActions = new TableLayoutPanel();
-        showPassword = new CheckBox();
+        forgotRow = new FlowLayoutPanel();
         forgotLink = new LinkLabel();
-        messageLabel = new Label();
-        loginButton = new Button();
+        loginButton = new AuthPrimaryButton();
+        footerRow = new Panel();
+        footerFlow = new FlowLayoutPanel();
+        registerPrompt = new Label();
         registerLink = new LinkLabel();
+
         columns.SuspendLayout();
-        brandingPanel.SuspendLayout();
-        brandingStory.SuspendLayout();
         formArea.SuspendLayout();
         formColumn.SuspendLayout();
-        bodyLayout.SuspendLayout();
         emailField.SuspendLayout();
-        emailBorder.SuspendLayout();
         passwordField.SuspendLayout();
-        passwordBorder.SuspendLayout();
-        passwordActions.SuspendLayout();
+        forgotRow.SuspendLayout();
+        footerRow.SuspendLayout();
+        footerFlow.SuspendLayout();
         SuspendLayout();
-        // 
-        // columns
-        // 
+
+        // columns (50 / 50)
         columns.ColumnCount = 2;
-        columns.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 42F));
-        columns.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 58F));
+        columns.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F));
+        columns.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F));
         columns.Controls.Add(brandingPanel, 0, 0);
         columns.Controls.Add(formArea, 1, 0);
         columns.Dock = DockStyle.Fill;
-        columns.Location = new Point(0, 0);
-        columns.Margin = new Padding(0);
+        columns.Margin = Padding.Empty;
         columns.Name = "columns";
         columns.RowCount = 1;
         columns.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
-        columns.Size = new Size(1120, 760);
-        columns.TabIndex = 0;
-        // 
+
         // brandingPanel
-        // 
-        brandingPanel.BackColor = Color.Black;
-        brandingPanel.Controls.Add(brandingStory);
-        brandingPanel.Dock = DockStyle.Fill;
-        brandingPanel.Location = new Point(3, 3);
         brandingPanel.Name = "brandingPanel";
-        brandingPanel.Padding = new Padding(48);
-        brandingPanel.Size = new Size(464, 754);
         brandingPanel.TabIndex = 0;
-        // 
-        // brandingStory
-        // 
-        brandingStory.ColumnCount = 1;
-        brandingStory.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
-        brandingStory.Controls.Add(brandName, 0, 0);
-        brandingStory.Controls.Add(brandHeadline, 0, 1);
-        brandingStory.Controls.Add(brandDescription, 0, 2);
-        brandingStory.Controls.Add(brandFooter, 0, 3);
-        brandingStory.Dock = DockStyle.Fill;
-        brandingStory.Location = new Point(48, 48);
-        brandingStory.Margin = new Padding(0);
-        brandingStory.Name = "brandingStory";
-        brandingStory.RowCount = 4;
-        brandingStory.RowStyles.Add(new RowStyle());
-        brandingStory.RowStyles.Add(new RowStyle());
-        brandingStory.RowStyles.Add(new RowStyle());
-        brandingStory.RowStyles.Add(new RowStyle());
-        brandingStory.Size = new Size(368, 658);
-        brandingStory.TabIndex = 0;
-        // 
-        // brandName
-        // 
-        brandName.AutoSize = true;
-        brandName.Dock = DockStyle.Top;
-        brandName.Font = new Font("Segoe UI", 22F, FontStyle.Bold);
-        brandName.ForeColor = Color.White;
-        brandName.Location = new Point(0, 0);
-        brandName.Margin = new Padding(0, 0, 0, 48);
-        brandName.Name = "brandName";
-        brandName.Size = new Size(368, 50);
-        brandName.TabIndex = 0;
-        brandName.Text = "CreatorFlow";
-        // 
-        // brandHeadline
-        // 
-        brandHeadline.AutoSize = true;
-        brandHeadline.Dock = DockStyle.Top;
-        brandHeadline.Font = new Font("Segoe UI", 22F, FontStyle.Bold);
-        brandHeadline.ForeColor = Color.White;
-        brandHeadline.Location = new Point(0, 98);
-        brandHeadline.Margin = new Padding(0, 0, 0, 24);
-        brandHeadline.MaximumSize = new Size(320, 0);
-        brandHeadline.Name = "brandHeadline";
-        brandHeadline.Size = new Size(320, 150);
-        brandHeadline.TabIndex = 1;
-        brandHeadline.Text = "Từ ý tưởng\nđến nội dung hoàn chỉnh.";
-        // 
-        // brandDescription
-        // 
-        brandDescription.AutoSize = true;
-        brandDescription.Dock = DockStyle.Top;
-        brandDescription.ForeColor = Color.FromArgb(207, 196, 197);
-        brandDescription.Location = new Point(0, 272);
-        brandDescription.Margin = new Padding(0, 0, 0, 32);
-        brandDescription.MaximumSize = new Size(320, 0);
-        brandDescription.Name = "brandDescription";
-        brandDescription.Size = new Size(320, 46);
-        brandDescription.TabIndex = 2;
-        brandDescription.Text = "Lên kế hoạch, phối hợp cùng nhóm và theo dõi hành trình sáng tạo ở một nơi.";
-        // 
-        // brandFooter
-        // 
-        brandFooter.AutoSize = true;
-        brandFooter.Dock = DockStyle.Top;
-        brandFooter.ForeColor = Color.FromArgb(163, 163, 163);
-        brandFooter.Location = new Point(3, 350);
-        brandFooter.Name = "brandFooter";
-        brandFooter.Size = new Size(362, 23);
-        brandFooter.TabIndex = 3;
-        brandFooter.Text = "Ý tưởng  ·  Sản xuất  ·  Kiểm duyệt";
-        // 
-        // formArea
-        // 
+
+        // formArea (#FAFAFA)
         formArea.AutoScroll = true;
-        formArea.BackColor = Color.White;
+        formArea.BackColor = UITheme.Neutral50;
         formArea.Controls.Add(formColumn);
         formArea.Dock = DockStyle.Fill;
-        formArea.Location = new Point(473, 3);
+        formArea.Margin = Padding.Empty;
         formArea.Name = "formArea";
-        formArea.Padding = new Padding(48, 32, 48, 32);
-        formArea.Size = new Size(644, 754);
-        formArea.TabIndex = 1;
-        // 
-        // formColumn
-        // 
+
+        // formColumn (Card 420px, padding 40px)
         formColumn.AutoSize = true;
         formColumn.AutoSizeMode = AutoSizeMode.GrowAndShrink;
+        formColumn.BackColor = UITheme.White;
         formColumn.ColumnCount = 1;
         formColumn.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
-        formColumn.Controls.Add(formBrand, 0, 0);
-        formColumn.Controls.Add(formTitle, 0, 1);
-        formColumn.Controls.Add(formSubtitle, 0, 2);
-        formColumn.Controls.Add(bodyLayout, 0, 3);
-        formColumn.Location = new Point(0, 0);
-        formColumn.Margin = new Padding(0);
         formColumn.Name = "formColumn";
-        formColumn.RowCount = 4;
-        formColumn.RowStyles.Add(new RowStyle());
-        formColumn.RowStyles.Add(new RowStyle());
-        formColumn.RowStyles.Add(new RowStyle());
-        formColumn.RowStyles.Add(new RowStyle());
-        formColumn.Size = new Size(338, 533);
-        formColumn.TabIndex = 0;
-        // 
-        // formBrand
-        // 
-        formBrand.AutoSize = true;
-        formBrand.Dock = DockStyle.Top;
-        formBrand.Font = new Font("Segoe UI", 8.25F, FontStyle.Bold);
-        formBrand.ForeColor = Color.FromArgb(82, 82, 82);
-        formBrand.Location = new Point(0, 0);
-        formBrand.Margin = new Padding(0, 0, 0, 24);
-        formBrand.Name = "formBrand";
-        formBrand.Size = new Size(338, 19);
-        formBrand.TabIndex = 0;
-        formBrand.Text = "CREATORFLOW";
-        // 
-        // formTitle
-        // 
+        formColumn.Padding = new Padding(40);
+        formColumn.RowCount = 8;
+        for (int i = 0; i < 8; i++) formColumn.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+
+        // formTitle -> 8px
         formTitle.AutoSize = true;
         formTitle.Dock = DockStyle.Top;
-        formTitle.Font = new Font("Segoe UI", 22F, FontStyle.Bold);
-        formTitle.ForeColor = Color.FromArgb(21, 28, 39);
-        formTitle.Location = new Point(0, 43);
-        formTitle.Margin = new Padding(0, 0, 0, 8);
+        formTitle.Font = UITheme.FontAuthTitle;
+        formTitle.ForeColor = UITheme.AuthTextPrimary;
+        formTitle.Margin = new Padding(-3, 0, 0, 8);
         formTitle.Name = "formTitle";
-        formTitle.Size = new Size(338, 50);
-        formTitle.TabIndex = 1;
+        formTitle.Padding = Padding.Empty;
         formTitle.Text = "Chào mừng trở lại";
-        // 
-        // formSubtitle
-        // 
+
+        // formSubtitle -> 32px
         formSubtitle.AutoSize = true;
         formSubtitle.Dock = DockStyle.Top;
-        formSubtitle.ForeColor = Color.FromArgb(82, 82, 82);
-        formSubtitle.Location = new Point(0, 101);
+        formSubtitle.Font = UITheme.FontAuthBody;
+        formSubtitle.ForeColor = UITheme.AuthTextSecondary;
         formSubtitle.Margin = new Padding(0, 0, 0, 32);
-        formSubtitle.MaximumSize = new Size(440, 0);
         formSubtitle.Name = "formSubtitle";
-        formSubtitle.Size = new Size(338, 23);
-        formSubtitle.TabIndex = 2;
-        formSubtitle.Text = "Đăng nhập để tiếp tục công việc của bạn.";
-        // 
-        // bodyLayout
-        // 
-        bodyLayout.AutoSize = true;
-        bodyLayout.AutoSizeMode = AutoSizeMode.GrowAndShrink;
-        bodyLayout.ColumnCount = 1;
-        bodyLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
-        bodyLayout.Controls.Add(emailField, 0, 0);
-        bodyLayout.Controls.Add(passwordField, 0, 1);
-        bodyLayout.Controls.Add(passwordActions, 0, 2);
-        bodyLayout.Controls.Add(messageLabel, 0, 3);
-        bodyLayout.Controls.Add(loginButton, 0, 4);
-        bodyLayout.Controls.Add(registerLink, 0, 5);
-        bodyLayout.Dock = DockStyle.Top;
-        bodyLayout.Location = new Point(0, 156);
-        bodyLayout.Margin = new Padding(0);
-        bodyLayout.Name = "bodyLayout";
-        bodyLayout.RowCount = 6;
-        bodyLayout.RowStyles.Add(new RowStyle());
-        bodyLayout.RowStyles.Add(new RowStyle());
-        bodyLayout.RowStyles.Add(new RowStyle());
-        bodyLayout.RowStyles.Add(new RowStyle());
-        bodyLayout.RowStyles.Add(new RowStyle());
-        bodyLayout.RowStyles.Add(new RowStyle());
-        bodyLayout.Size = new Size(338, 377);
-        bodyLayout.TabIndex = 3;
-        // 
-        // emailField
-        // 
+        formSubtitle.Padding = Padding.Empty;
+        formSubtitle.Text = "Đăng nhập vào không gian làm việc của bạn";
+
+        // messageLabel (banner trên trường đầu)
+        messageLabel.AutoSize = true;
+        messageLabel.Dock = DockStyle.Top;
+        messageLabel.Margin = new Padding(0, 0, 0, 16);
+        messageLabel.MaximumSize = new Size(340, 0);
+        messageLabel.Name = "messageLabel";
+        messageLabel.Visible = false;
+
+        // emailField -> 20px
         emailField.AutoSize = true;
         emailField.AutoSizeMode = AutoSizeMode.GrowAndShrink;
         emailField.ColumnCount = 1;
         emailField.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+        emailField.Dock = DockStyle.Top;
+        emailField.Margin = new Padding(0, 0, 0, 20);
+        emailField.Name = "emailField";
+        emailField.RowCount = 3;
+        emailField.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+        emailField.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+        emailField.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+
+        emailCaption.AutoSize = true;
+        emailCaption.Dock = DockStyle.Top;
+        emailCaption.Font = UITheme.FontAuthLabel;
+        emailCaption.ForeColor = UITheme.Neutral600;
+        emailCaption.Margin = new Padding(0, 0, 0, 8);
+        emailCaption.Name = "emailCaption";
+        emailCaption.Text = "Email";
+
+        emailBorder.Controls.Add(emailTextBox);
+        emailBorder.Dock = DockStyle.Top;
+        emailBorder.Height = 44;
+        emailBorder.Margin = Padding.Empty;
+        emailBorder.Name = "fieldBorder";
+
+        emailTextBox.AccessibleName = "Email";
+        emailTextBox.BorderStyle = BorderStyle.None;
+        emailTextBox.Name = "emailTextBox";
+        emailTextBox.PlaceholderText = "ten@example.com";
+        emailTextBox.TabIndex = 0;
+
+        emailError.AutoSize = true;
+        emailError.Dock = DockStyle.Top;
+        emailError.Font = UITheme.FontAuthError;
+        emailError.ForeColor = UITheme.Danger;
+        emailError.Margin = new Padding(0, 4, 0, 0);
+        emailError.MaximumSize = new Size(340, 0);
+        emailError.Name = "fieldError";
+        emailError.Visible = false;
+
         emailField.Controls.Add(emailCaption, 0, 0);
         emailField.Controls.Add(emailBorder, 0, 1);
         emailField.Controls.Add(emailError, 0, 2);
-        emailField.Dock = DockStyle.Top;
-        emailField.Location = new Point(0, 0);
-        emailField.Margin = new Padding(0, 0, 0, 16);
-        emailField.Name = "emailField";
-        emailField.RowCount = 3;
-        emailField.RowStyles.Add(new RowStyle());
-        emailField.RowStyles.Add(new RowStyle(SizeType.Absolute, 44F));
-        emailField.RowStyles.Add(new RowStyle());
-        emailField.Size = new Size(338, 86);
-        emailField.TabIndex = 0;
-        // 
-        // emailCaption
-        // 
-        emailCaption.AutoSize = true;
-        emailCaption.Dock = DockStyle.Top;
-        emailCaption.Font = new Font("Segoe UI", 8.25F, FontStyle.Bold);
-        emailCaption.ForeColor = Color.FromArgb(82, 82, 82);
-        emailCaption.Location = new Point(0, 0);
-        emailCaption.Margin = new Padding(0, 0, 0, 4);
-        emailCaption.Name = "emailCaption";
-        emailCaption.Size = new Size(338, 19);
-        emailCaption.TabIndex = 0;
-        emailCaption.Text = "Email";
-        // 
-        // emailBorder
-        // 
-        emailBorder.BackColor = Color.White;
-        emailBorder.Controls.Add(emailTextBox);
-        emailBorder.Dock = DockStyle.Fill;
-        emailBorder.Location = new Point(0, 23);
-        emailBorder.Margin = new Padding(0, 0, 0, 4);
-        emailBorder.Name = "emailBorder";
-        emailBorder.Padding = new Padding(12, 10, 12, 8);
-        emailBorder.Size = new Size(338, 40);
-        emailBorder.TabIndex = 1;
-        // 
-        // emailTextBox
-        // 
-        emailTextBox.AccessibleName = "Email";
-        emailTextBox.BackColor = Color.White;
-        emailTextBox.BorderStyle = BorderStyle.None;
-        emailTextBox.Dock = DockStyle.Fill;
-        emailTextBox.Font = new Font("Segoe UI", 9.75F);
-        emailTextBox.ForeColor = Color.FromArgb(21, 28, 39);
-        emailTextBox.Location = new Point(12, 10);
-        emailTextBox.MaxLength = 255;
-        emailTextBox.Name = "emailTextBox";
-        emailTextBox.Size = new Size(314, 22);
-        emailTextBox.TabIndex = 0;
-        // 
-        // emailError
-        // 
-        emailError.AutoSize = true;
-        emailError.Dock = DockStyle.Top;
-        emailError.Font = new Font("Segoe UI", 8.25F);
-        emailError.ForeColor = Color.FromArgb(220, 38, 38);
-        emailError.Location = new Point(3, 67);
-        emailError.Name = "emailError";
-        emailError.Size = new Size(332, 19);
-        emailError.TabIndex = 2;
-        emailError.Visible = false;
-        // 
-        // passwordField
-        // 
+
+        // passwordField -> 8px (đến Quên mật khẩu?)
         passwordField.AutoSize = true;
         passwordField.AutoSizeMode = AutoSizeMode.GrowAndShrink;
         passwordField.ColumnCount = 1;
         passwordField.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+        passwordField.Dock = DockStyle.Top;
+        passwordField.Margin = new Padding(0, 0, 0, 8);
+        passwordField.Name = "passwordField";
+        passwordField.RowCount = 3;
+        passwordField.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+        passwordField.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+        passwordField.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+
+        passwordCaption.AutoSize = true;
+        passwordCaption.Dock = DockStyle.Top;
+        passwordCaption.Font = UITheme.FontAuthLabel;
+        passwordCaption.ForeColor = UITheme.Neutral600;
+        passwordCaption.Margin = new Padding(0, 0, 0, 8);
+        passwordCaption.Name = "passwordCaption";
+        passwordCaption.Text = "Mật khẩu";
+
+        passwordBorder.Controls.Add(passwordTextBox);
+        passwordBorder.Dock = DockStyle.Top;
+        passwordBorder.Height = 44;
+        passwordBorder.Margin = Padding.Empty;
+        passwordBorder.Name = "fieldBorder";
+
+        passwordTextBox.AccessibleName = "Mật khẩu";
+        passwordTextBox.BorderStyle = BorderStyle.None;
+        passwordTextBox.Name = "passwordTextBox";
+        passwordTextBox.PlaceholderText = "Nhập mật khẩu";
+        passwordTextBox.TabIndex = 1;
+        passwordTextBox.UseSystemPasswordChar = true;
+
+        passwordError.AutoSize = true;
+        passwordError.Dock = DockStyle.Top;
+        passwordError.Font = UITheme.FontAuthError;
+        passwordError.ForeColor = UITheme.Danger;
+        passwordError.Margin = new Padding(0, 4, 0, 0);
+        passwordError.MaximumSize = new Size(340, 0);
+        passwordError.Name = "fieldError";
+        passwordError.Visible = false;
+
         passwordField.Controls.Add(passwordCaption, 0, 0);
         passwordField.Controls.Add(passwordBorder, 0, 1);
         passwordField.Controls.Add(passwordError, 0, 2);
-        passwordField.Dock = DockStyle.Top;
-        passwordField.Location = new Point(0, 102);
-        passwordField.Margin = new Padding(0, 0, 0, 16);
-        passwordField.Name = "passwordField";
-        passwordField.RowCount = 3;
-        passwordField.RowStyles.Add(new RowStyle());
-        passwordField.RowStyles.Add(new RowStyle(SizeType.Absolute, 44F));
-        passwordField.RowStyles.Add(new RowStyle());
-        passwordField.Size = new Size(338, 86);
-        passwordField.TabIndex = 1;
-        // 
-        // passwordCaption
-        // 
-        passwordCaption.AutoSize = true;
-        passwordCaption.Dock = DockStyle.Top;
-        passwordCaption.Font = new Font("Segoe UI", 8.25F, FontStyle.Bold);
-        passwordCaption.ForeColor = Color.FromArgb(82, 82, 82);
-        passwordCaption.Location = new Point(0, 0);
-        passwordCaption.Margin = new Padding(0, 0, 0, 4);
-        passwordCaption.Name = "passwordCaption";
-        passwordCaption.Size = new Size(338, 19);
-        passwordCaption.TabIndex = 0;
-        passwordCaption.Text = "Mật khẩu";
-        // 
-        // passwordBorder
-        // 
-        passwordBorder.BackColor = Color.White;
-        passwordBorder.Controls.Add(passwordTextBox);
-        passwordBorder.Dock = DockStyle.Fill;
-        passwordBorder.Location = new Point(0, 23);
-        passwordBorder.Margin = new Padding(0, 0, 0, 4);
-        passwordBorder.Name = "passwordBorder";
-        passwordBorder.Padding = new Padding(12, 10, 12, 8);
-        passwordBorder.Size = new Size(338, 40);
-        passwordBorder.TabIndex = 1;
-        // 
-        // passwordTextBox
-        // 
-        passwordTextBox.AccessibleName = "Mật khẩu";
-        passwordTextBox.BackColor = Color.White;
-        passwordTextBox.BorderStyle = BorderStyle.None;
-        passwordTextBox.Dock = DockStyle.Fill;
-        passwordTextBox.Font = new Font("Segoe UI", 9.75F);
-        passwordTextBox.ForeColor = Color.FromArgb(21, 28, 39);
-        passwordTextBox.Location = new Point(12, 10);
-        passwordTextBox.Name = "passwordTextBox";
-        passwordTextBox.Size = new Size(314, 22);
-        passwordTextBox.TabIndex = 0;
-        passwordTextBox.UseSystemPasswordChar = true;
-        // 
-        // passwordError
-        // 
-        passwordError.AutoSize = true;
-        passwordError.Dock = DockStyle.Top;
-        passwordError.Font = new Font("Segoe UI", 8.25F);
-        passwordError.ForeColor = Color.FromArgb(220, 38, 38);
-        passwordError.Location = new Point(3, 67);
-        passwordError.Name = "passwordError";
-        passwordError.Size = new Size(332, 19);
-        passwordError.TabIndex = 2;
-        passwordError.Visible = false;
-        // 
-        // passwordActions
-        // 
-        passwordActions.AutoSize = true;
-        passwordActions.AutoSizeMode = AutoSizeMode.GrowAndShrink;
-        passwordActions.ColumnCount = 2;
-        passwordActions.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F));
-        passwordActions.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F));
-        passwordActions.Controls.Add(showPassword, 0, 0);
-        passwordActions.Controls.Add(forgotLink, 1, 0);
-        passwordActions.Dock = DockStyle.Top;
-        passwordActions.Location = new Point(0, 204);
-        passwordActions.Margin = new Padding(0, 0, 0, 16);
-        passwordActions.Name = "passwordActions";
-        passwordActions.RowCount = 1;
-        passwordActions.RowStyles.Add(new RowStyle());
-        passwordActions.Size = new Size(338, 27);
-        passwordActions.TabIndex = 2;
-        // 
-        // showPassword
-        // 
-        showPassword.AutoSize = true;
-        showPassword.Location = new Point(0, 0);
-        showPassword.Margin = new Padding(0);
-        showPassword.Name = "showPassword";
-        showPassword.Size = new Size(144, 27);
-        showPassword.TabIndex = 0;
-        showPassword.Text = "Hiện mật khẩu";
-        // 
-        // forgotLink
-        // 
-        forgotLink.ActiveLinkColor = Color.Black;
-        forgotLink.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+
+        // forgotRow (căn phải) -> 28px đến nút chính
+        forgotRow.AutoSize = true;
+        forgotRow.AutoSizeMode = AutoSizeMode.GrowAndShrink;
+        forgotRow.Dock = DockStyle.Top;
+        forgotRow.FlowDirection = FlowDirection.RightToLeft;
+        forgotRow.Margin = new Padding(0, 0, 0, 28);
+        forgotRow.Name = "forgotRow";
+        forgotRow.WrapContents = false;
+
         forgotLink.AutoSize = true;
         forgotLink.Enabled = false;
-        forgotLink.Font = new Font("Segoe UI", 9.75F);
-        forgotLink.LinkBehavior = LinkBehavior.HoverUnderline;
-        forgotLink.LinkColor = Color.FromArgb(21, 28, 39);
-        forgotLink.Location = new Point(198, 0);
+        forgotLink.Margin = Padding.Empty;
         forgotLink.Name = "forgotLink";
-        forgotLink.Size = new Size(137, 23);
-        forgotLink.TabIndex = 1;
+        forgotLink.TabIndex = 2;
         forgotLink.TabStop = true;
         forgotLink.Text = "Quên mật khẩu?";
-        forgotLink.VisitedLinkColor = Color.FromArgb(21, 28, 39);
-        // 
-        // messageLabel
-        // 
-        messageLabel.AutoSize = true;
-        messageLabel.Dock = DockStyle.Top;
-        messageLabel.ForeColor = Color.FromArgb(220, 38, 38);
-        messageLabel.Location = new Point(0, 247);
-        messageLabel.Margin = new Padding(0, 0, 0, 16);
-        messageLabel.MaximumSize = new Size(440, 0);
-        messageLabel.Name = "messageLabel";
-        messageLabel.Size = new Size(338, 23);
-        messageLabel.TabIndex = 3;
-        // 
-        // loginButton
-        // 
-        loginButton.Cursor = Cursors.Hand;
+        forgotRow.Controls.Add(forgotLink);
+
+        // loginButton (full-width 44px) -> 24px đến dòng link cuối
+        loginButton.AccessibleName = "Đăng nhập";
         loginButton.Dock = DockStyle.Top;
-        loginButton.Location = new Point(0, 286);
+        loginButton.Height = 44;
         loginButton.Margin = new Padding(0, 0, 0, 24);
         loginButton.Name = "loginButton";
-        loginButton.Size = new Size(338, 44);
-        loginButton.TabIndex = 4;
+        loginButton.TabIndex = 3;
         loginButton.Text = "Đăng nhập";
-        // 
-        // registerLink
-        // 
-        registerLink.ActiveLinkColor = Color.Black;
+
+        // footerRow ("Chưa có tài khoản? Đăng ký" căn giữa card)
+        footerRow.AutoSize = true;
+        footerRow.AutoSizeMode = AutoSizeMode.GrowAndShrink;
+        footerRow.Dock = DockStyle.Top;
+        footerRow.Margin = Padding.Empty;
+        footerRow.Name = "footerRow";
+
+        footerFlow.AutoSize = true;
+        footerFlow.AutoSizeMode = AutoSizeMode.GrowAndShrink;
+        footerFlow.Margin = Padding.Empty;
+        footerFlow.Name = "footerFlow";
+        footerFlow.WrapContents = false;
+
+        registerPrompt.AutoSize = true;
+        registerPrompt.Font = UITheme.FontAuthBody;
+        registerPrompt.ForeColor = UITheme.AuthTextSecondary;
+        registerPrompt.Margin = new Padding(0, 0, 4, 0);
+        registerPrompt.Text = "Chưa có tài khoản?";
+
         registerLink.AutoSize = true;
-        registerLink.Dock = DockStyle.Top;
-        registerLink.Font = new Font("Segoe UI", 9.75F);
-        registerLink.LinkBehavior = LinkBehavior.HoverUnderline;
-        registerLink.LinkColor = Color.FromArgb(21, 28, 39);
-        registerLink.Location = new Point(0, 354);
-        registerLink.Margin = new Padding(0);
+        registerLink.Margin = Padding.Empty;
         registerLink.Name = "registerLink";
-        registerLink.Size = new Size(338, 23);
-        registerLink.TabIndex = 5;
+        registerLink.TabIndex = 4;
         registerLink.TabStop = true;
-        registerLink.Text = "Chưa có tài khoản? Đăng ký";
-        registerLink.VisitedLinkColor = Color.FromArgb(21, 28, 39);
-        // 
+        registerLink.Text = "Đăng ký";
+
+        footerFlow.Controls.Add(registerPrompt);
+        footerFlow.Controls.Add(registerLink);
+        footerRow.Controls.Add(footerFlow);
+        footerRow.SizeChanged += (_, _) =>
+        {
+            footerFlow.Left = Math.Max(0, (footerRow.ClientSize.Width - footerFlow.Width) / 2);
+        };
+
+        formColumn.Controls.Add(formTitle, 0, 0);
+        formColumn.Controls.Add(formSubtitle, 0, 1);
+        formColumn.Controls.Add(messageLabel, 0, 2);
+        formColumn.Controls.Add(emailField, 0, 3);
+        formColumn.Controls.Add(passwordField, 0, 4);
+        formColumn.Controls.Add(forgotRow, 0, 5);
+        formColumn.Controls.Add(loginButton, 0, 6);
+        formColumn.Controls.Add(footerRow, 0, 7);
+
         // LoginForm
-        // 
         AcceptButton = loginButton;
-        AutoScaleDimensions = new SizeF(120F, 120F);
         AutoScaleMode = AutoScaleMode.Dpi;
-        ClientSize = new Size(1120, 760);
+        BackColor = UITheme.Neutral50;
+        ClientSize = new Size(1120, 700);
         Controls.Add(columns);
-        Font = new Font("Segoe UI", 9.75F);
-        MinimumSize = new Size(540, 620);
+        Font = UITheme.FontAuthBody;
         Name = "LoginForm";
         StartPosition = FormStartPosition.CenterScreen;
-        Text = "CreatorFlow · Đăng nhập";
+        Text = "CreatorFlow — Đăng nhập";
+
         columns.ResumeLayout(false);
-        brandingPanel.ResumeLayout(false);
-        brandingStory.ResumeLayout(false);
-        brandingStory.PerformLayout();
         formArea.ResumeLayout(false);
         formArea.PerformLayout();
         formColumn.ResumeLayout(false);
         formColumn.PerformLayout();
-        bodyLayout.ResumeLayout(false);
-        bodyLayout.PerformLayout();
         emailField.ResumeLayout(false);
         emailField.PerformLayout();
-        emailBorder.ResumeLayout(false);
-        emailBorder.PerformLayout();
         passwordField.ResumeLayout(false);
         passwordField.PerformLayout();
-        passwordBorder.ResumeLayout(false);
-        passwordBorder.PerformLayout();
-        passwordActions.ResumeLayout(false);
-        passwordActions.PerformLayout();
+        forgotRow.ResumeLayout(false);
+        forgotRow.PerformLayout();
+        footerRow.ResumeLayout(false);
+        footerRow.PerformLayout();
+        footerFlow.ResumeLayout(false);
+        footerFlow.PerformLayout();
         ResumeLayout(false);
     }
 }
