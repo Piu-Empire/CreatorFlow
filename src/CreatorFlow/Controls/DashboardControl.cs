@@ -1,37 +1,76 @@
 using System.Drawing.Drawing2D;
+using System.Drawing.Text;
+using System.Globalization;
 using CreatorFlow.Models;
+using CreatorFlow.Models.Enums;
+using CreatorFlow.Services;
 using CreatorFlow.Theme;
 
 namespace CreatorFlow.Controls;
 
 /// <summary>
-/// Màn hình Tổng quan Project (Dashboard): 6 chỉ số content của Project đang mở.
-/// Dựng layout bằng code (không cần Designer). Nguồn dữ liệu do BoardForm gán qua <see cref="CardProvider"/>
-/// (dùng chung _allCards với Board/Calendar) nên số liệu khớp với dữ liệu Board/DB.
-/// Thẻ chỉ số vẽ trực tiếp theo .stat-card trong UI Style Guide (icon chip + nhãn + số lớn + chú thích).
+/// Màn hình Tổng quan Project (Summary / Dashboard) theo phong cách Monochrome Editorial.
+/// Chỉ đọc dữ liệu từ <see cref="CardProvider"/> và giữ nguyên 100% cách tính 6 KPI qua <see cref="DashboardMetrics.From"/>.
 /// </summary>
 public sealed class DashboardControl : UserControl
 {
-    private const int CardGap = 16;
-    private const int CardHeight = 132;   // gồm cả margin dưới; chiều cao thẻ thực tế ≈ 116
-    private static readonly Font StatValueFont = new("Consolas", 20F, FontStyle.Bold);
+    // 7 sắc xám–đen đều nhau từ Idea (#BFBFBF) đến Published (#000000)
+    private static readonly (ContentStatus Status, string Label, Color Shade)[] StageDefs =
+    {
+        (ContentStatus.Idea,       "Idea",       ColorTranslator.FromHtml("#BFBFBF")),
+        (ContentStatus.Script,     "Script",     ColorTranslator.FromHtml("#A6A6A6")),
+        (ContentStatus.Production, "Production", ColorTranslator.FromHtml("#8C8C8C")),
+        (ContentStatus.Editing,    "Editing",    ColorTranslator.FromHtml("#737373")),
+        (ContentStatus.Review,     "Review",     ColorTranslator.FromHtml("#525252")),
+        (ContentStatus.Ready,      "Ready",      ColorTranslator.FromHtml("#262626")),
+        (ContentStatus.Published,  "Published",  ColorTranslator.FromHtml("#000000")),
+    };
 
-    private readonly StatCard _total =
-        new("Total", "Tất cả content của Project", UITheme.Neutral800, UITheme.Ink, UIIcons.List);
-    private readonly StatCard _inProgress =
-        new("In Progress", "Đang sản xuất & chỉnh sửa", UITheme.Info, UITheme.Ink, UIIcons.Chart);
-    private readonly StatCard _waitingReview =
-        new("Waiting Review", "Đang chờ kiểm duyệt", UITheme.Warning, UITheme.Ink, UIIcons.ReviewQueue);
-    private readonly StatCard _ready =
-        new("Ready", "Sẵn sàng xuất bản", UITheme.Success, UITheme.Ink, UIIcons.CheckCircle);
-    private readonly StatCard _published =
-        new("Published", "Đã xuất bản", UITheme.Ink, UITheme.Ink, UIIcons.Upload);
-    private readonly StatCard _overdue =
-        new("Overdue", "Quá hạn, chưa đăng", UITheme.Danger, UITheme.Danger, UIIcons.Warning);
+    internal sealed record StageSlice(ContentStatus Status, string Label, Color Shade, int Count, int Percent);
 
-    private readonly TableLayoutPanel _cards;
-    private readonly Label _loading;
-    private readonly Label _state;
+    internal sealed record AttentionRow(ContentBoardCard Card, string Title, string StageLabel, string DueBadge, bool IsOverdue, int SortOrder);
+
+    internal sealed record SummarySnapshot(
+        DashboardCounts Counts,
+        int CompletionPercent,
+        StageSlice[] Stages,
+        int OverdueAttentionCount,
+        int UpcomingAttentionCount,
+        AttentionRow[] VisibleAttention,
+        int HiddenAttentionCount);
+
+    private readonly Panel _scrollHost;
+    private readonly Panel _contentCanvas;
+    private readonly Panel _headerPanel;
+    private readonly Label _titleLabel;
+    private readonly Label _subtitleLabel;
+    private readonly CompletionPill _completionPill;
+
+    private readonly StatCard _total;
+    private readonly StatCard _inProgress;
+    private readonly StatCard _waitingReview;
+    private readonly StatCard _ready;
+    private readonly StatCard _published;
+    private readonly StatCard _overdue;
+    private readonly StatCard[] _allKpis;
+
+    private readonly PipelineBreakdownCard _pipelineCard;
+    private readonly AttentionCard _attentionCard;
+    private readonly Panel _stateCard;
+    private readonly Label _stateLabel;
+
+    private readonly SkeletonCard[] _kpiSkeletons = new SkeletonCard[6];
+    private readonly SkeletonCard _leftSkeleton = new();
+    private readonly SkeletonCard _rightSkeleton = new();
+
+    private readonly ToolTip _toolTip = new();
+
+    private bool _isLoading;
+    private bool _hasData;
+    private string? _stateMessage;
+
+    /// <summary>Phát ra khi người dùng bấm vào một bài trong khối "Cần chú ý".</summary>
+    public event EventHandler<ContentBoardCard>? ContentSelected;
 
     /// <summary>Nguồn cards dùng chung với Board (BoardForm gán khi mở màn hình; null = chưa chọn project).</summary>
     public Func<List<ContentBoardCard>?>? CardProvider { get; set; }
@@ -41,82 +80,113 @@ public sealed class DashboardControl : UserControl
 
     public DashboardControl()
     {
+        SetStyle(ControlStyles.OptimizedDoubleBuffer | ControlStyles.AllPaintingInWmPaint | ControlStyles.ResizeRedraw, true);
+        DoubleBuffered = true;
         BackColor = UITheme.Neutral50;
-        Padding = new Padding(32, 24, 32, 24);
+        Font = UITheme.FontAuthBody;
 
-        var header = new Panel { Dock = DockStyle.Top, Height = 72, BackColor = UITheme.Neutral50 };
-        header.Controls.Add(new Label
+        _scrollHost = new DoubleBufferedPanel
         {
-            Text = "Số liệu content của Project đang mở theo từng giai đoạn.",
-            Font = UITheme.FontBody,
-            ForeColor = UITheme.Neutral600,
-            AutoSize = true,
-            Location = new Point(1, 40),
-            BackColor = Color.Transparent,
-        });
-        header.Controls.Add(new Label
+            Dock = DockStyle.Fill,
+            BackColor = UITheme.Neutral50,
+            AutoScroll = true
+        };
+        _scrollHost.HorizontalScroll.Maximum = 0;
+        _scrollHost.HorizontalScroll.Enabled = false;
+        _scrollHost.HorizontalScroll.Visible = false;
+
+        _contentCanvas = new DoubleBufferedPanel
+        {
+            BackColor = UITheme.Neutral50,
+            Location = Point.Empty
+        };
+
+        // Tầng 1: Header
+        _headerPanel = new DoubleBufferedPanel { BackColor = UITheme.Neutral50 };
+        _titleLabel = new Label
         {
             Text = "Tổng quan Project",
-            Font = UITheme.FontPageTitle,
-            ForeColor = UITheme.Ink,
+            Font = UITheme.FontAuthTitle,
+            ForeColor = UITheme.AuthTextPrimary,
             AutoSize = true,
-            Location = new Point(0, 0),
             BackColor = Color.Transparent,
-        });
-
-        _cards = new TableLayoutPanel
-        {
-            Dock = DockStyle.Top,
-            ColumnCount = 3,
-            RowCount = 2,
-            Height = CardHeight * 2,
-            BackColor = UITheme.Neutral50,
+            Margin = Padding.Empty,
+            Padding = Padding.Empty
         };
-        for (int c = 0; c < 3; c++) _cards.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f / 3));
-        for (int r = 0; r < 2; r++) _cards.RowStyles.Add(new RowStyle(SizeType.Absolute, CardHeight));
-
-        StatCard[] all = [_total, _inProgress, _waitingReview, _ready, _published, _overdue];
-        for (int i = 0; i < all.Length; i++)
+        _subtitleLabel = new Label
         {
-            int column = i % 3, row = i / 3;
-            StatCard card = all[i];
-            card.Dock = DockStyle.Fill;
-            card.Margin = new Padding(0, 0, column < 2 ? CardGap : 0, CardGap);
-            _cards.Controls.Add(card, column, row);
+            Text = "Số liệu content của Project đang mở theo từng giai đoạn.",
+            Font = UITheme.FontAuthBody,
+            ForeColor = UITheme.AuthTextSecondary,
+            AutoSize = true,
+            BackColor = Color.Transparent,
+            Margin = Padding.Empty,
+            Padding = Padding.Empty
+        };
+        _completionPill = new CompletionPill { Visible = false };
+        _headerPanel.Controls.Add(_titleLabel);
+        _headerPanel.Controls.Add(_subtitleLabel);
+        _headerPanel.Controls.Add(_completionPill);
+
+        // Tầng 2: 6 thẻ KPI đơn sắc (icon chip nền #F5F5F5, icon #171717, không hover)
+        _total = new StatCard("Total", "Tất cả content của Project", false, UIIcons.List, _toolTip);
+        _inProgress = new StatCard("In Progress", "Đang sản xuất & chỉnh sửa", false, UIIcons.Chart, _toolTip);
+        _waitingReview = new StatCard("Waiting Review", "Đang chờ kiểm duyệt", false, UIIcons.ReviewQueue, _toolTip);
+        _ready = new StatCard("Ready", "Sẵn sàng xuất bản", false, UIIcons.CheckCircle, _toolTip);
+        _published = new StatCard("Published", "Đã xuất bản", false, UIIcons.Upload, _toolTip);
+        _overdue = new StatCard("Overdue", "Quá hạn, chưa đăng", true, UIIcons.Warning, _toolTip);
+        _allKpis = [_total, _inProgress, _waitingReview, _ready, _published, _overdue];
+
+        // Tầng 3: 2 khối đối xứng
+        _pipelineCard = new PipelineBreakdownCard();
+        _attentionCard = new AttentionCard();
+        _attentionCard.RowClicked += (_, card) => ContentSelected?.Invoke(this, card);
+
+        // Trạng thái thông báo / chưa chọn project
+        _stateCard = new MessageCard();
+        _stateLabel = new Label
+        {
+            Dock = DockStyle.Fill,
+            TextAlign = ContentAlignment.MiddleCenter,
+            Font = UITheme.FontAuthBody,
+            ForeColor = UITheme.AuthTextSecondary,
+            BackColor = UITheme.White,
+            Padding = new Padding(24)
+        };
+        _stateCard.Controls.Add(_stateLabel);
+        _stateCard.Visible = false;
+
+        _contentCanvas.Controls.Add(_headerPanel);
+        foreach (StatCard kpi in _allKpis) _contentCanvas.Controls.Add(kpi);
+        _contentCanvas.Controls.Add(_pipelineCard);
+        _contentCanvas.Controls.Add(_attentionCard);
+        _contentCanvas.Controls.Add(_stateCard);
+
+        for (int i = 0; i < _kpiSkeletons.Length; i++)
+        {
+            _kpiSkeletons[i] = new SkeletonCard { Visible = false };
+            _contentCanvas.Controls.Add(_kpiSkeletons[i]);
         }
+        _leftSkeleton.Visible = false;
+        _rightSkeleton.Visible = false;
+        _contentCanvas.Controls.Add(_leftSkeleton);
+        _contentCanvas.Controls.Add(_rightSkeleton);
 
-        _state = new Label
-        {
-            Dock = DockStyle.Fill,
-            TextAlign = ContentAlignment.MiddleCenter,
-            Font = UITheme.FontBody,
-            ForeColor = UITheme.Neutral600,
-            BackColor = UITheme.Neutral50,
-            Visible = false,
-        };
-        _loading = new Label
-        {
-            Dock = DockStyle.Fill,
-            Text = "Đang tải…",
-            TextAlign = ContentAlignment.MiddleCenter,
-            Font = UITheme.FontBody,
-            ForeColor = UITheme.Neutral600,
-            BackColor = UITheme.Neutral50,
-            Visible = false,
-        };
+        _scrollHost.Controls.Add(_contentCanvas);
+        Controls.Add(_scrollHost);
 
-        Controls.Add(_cards);
-        Controls.Add(_state);
-        Controls.Add(_loading);
-        Controls.Add(header);
+        _scrollHost.SizeChanged += (_, _) => PerformResponsiveLayout();
+        SizeChanged += (_, _) => PerformResponsiveLayout();
     }
 
-    /// <summary>Hiện trạng thái "đang tải" trong lúc chờ BoardForm nạp lại card cho Project mới.</summary>
+    /// <summary>Hiện trạng thái "đang tải" (skeleton #F5F5F5) trong lúc chờ BoardForm nạp lại card.</summary>
     public void BeginLoading()
     {
-        _cards.Visible = false;
-        _state.Visible = false;
-        _loading.Visible = true;
+        _isLoading = true;
+        _hasData = false;
+        _stateMessage = null;
+        _completionPill.Visible = false;
+        ApplyVisibilityAndLayout();
     }
 
     /// <summary>Hiện một thông báo trạng thái (vd. lỗi tải dữ liệu) thay cho lưới chỉ số.</summary>
@@ -148,80 +218,1010 @@ public sealed class DashboardControl : UserControl
             return;
         }
 
-        DashboardCounts counts = DashboardMetrics.From(cards, DateTime.Today);
-        _total.SetValue(counts.Total);
-        _inProgress.SetValue(counts.InProgress);
-        _waitingReview.SetValue(counts.WaitingReview);
-        _ready.SetValue(counts.Ready);
-        _published.SetValue(counts.Published);
-        _overdue.SetValue(counts.Overdue);
+        Point savedScroll = _scrollHost.AutoScrollPosition;
+        _scrollHost.SuspendLayout();
+        _contentCanvas.SuspendLayout();
+        try
+        {
+            SummarySnapshot snapshot = BuildSnapshot(cards, DateTime.Today);
 
-        _loading.Visible = false;
-        _state.Visible = false;
-        _cards.Visible = true;
+            _total.SetValue(snapshot.Counts.Total);
+            _inProgress.SetValue(snapshot.Counts.InProgress);
+            _waitingReview.SetValue(snapshot.Counts.WaitingReview);
+            _ready.SetValue(snapshot.Counts.Ready);
+            _published.SetValue(snapshot.Counts.Published);
+            _overdue.SetValue(snapshot.Counts.Overdue);
+
+            _completionPill.SetData(snapshot.Counts.Published, snapshot.Counts.Total, snapshot.CompletionPercent);
+            _pipelineCard.SetData(snapshot.Counts.Total, snapshot.Stages);
+            _attentionCard.SetData(
+                snapshot.OverdueAttentionCount + snapshot.UpcomingAttentionCount,
+                snapshot.VisibleAttention,
+                snapshot.HiddenAttentionCount);
+
+            _isLoading = false;
+            _hasData = true;
+            _stateMessage = null;
+            ApplyVisibilityAndLayout();
+        }
+        finally
+        {
+            _contentCanvas.ResumeLayout(true);
+            _scrollHost.ResumeLayout(true);
+            if (_scrollHost.AutoScroll)
+            {
+                _scrollHost.AutoScrollPosition = new Point(0, Math.Abs(savedScroll.Y));
+            }
+        }
     }
 
     private void ShowState(string message)
     {
-        _loading.Visible = false;
-        _cards.Visible = false;
-        _state.Text = message;
-        _state.Visible = true;
+        _isLoading = false;
+        _hasData = false;
+        _stateMessage = message;
+        _stateLabel.Text = message;
+        _completionPill.Visible = false;
+        ApplyVisibilityAndLayout();
     }
 
-    /// <summary>
-    /// Thẻ chỉ số: icon chip (nền màu nhạt + icon theo màu chỉ số) góc phải trên, nhãn, con số lớn, chú thích ngữ cảnh.
-    /// Vẽ trực tiếp để kiểm soát vị trí, đồng bộ với .stat-card trong UI Style Guide.
-    /// </summary>
-    private sealed class StatCard : RoundedPanel
+    private void ApplyVisibilityAndLayout()
+    {
+        bool showData = _hasData && !_isLoading && _stateMessage is null;
+        bool showSkeleton = _isLoading;
+        bool showState = !showData && !showSkeleton;
+
+        foreach (StatCard kpi in _allKpis) kpi.Visible = showData;
+        _pipelineCard.Visible = showData;
+        _attentionCard.Visible = showData;
+
+        foreach (SkeletonCard sk in _kpiSkeletons) sk.Visible = showSkeleton;
+        _leftSkeleton.Visible = showSkeleton;
+        _rightSkeleton.Visible = showSkeleton;
+
+        _stateCard.Visible = showState;
+        PerformResponsiveLayout();
+    }
+
+    private void PerformResponsiveLayout()
+    {
+        if (ClientSize.Width <= 0 || ClientSize.Height <= 0) return;
+
+        float scale = DeviceDpi / 96f;
+        int S(int px) => (int)Math.Round(px * scale);
+
+        int margin = S(32);
+        int marginV = S(20);
+        int tierGap = S(16);
+        int cardGap = S(16);
+        int maxContentW = S(1200);
+
+        int viewportW = _scrollHost.ClientSize.Width;
+        int viewportH = _scrollHost.ClientSize.Height;
+
+        // Đo chiều cao tự nhiên của các phần để biết có cần thanh cuộn dọc hay không
+        int availW = Math.Max(S(280), viewportW - margin * 2);
+        int contentW = Math.Min(maxContentW, availW);
+        int logicalContentW = (int)Math.Round(contentW / scale);
+
+        // Responsive breakpoints theo chiều rộng nội dung (logical px)
+        int kpiCols = logicalContentW >= 900 ? 3 : (logicalContentW >= 600 ? 2 : 1);
+        int kpiRows = (int)Math.Ceiling(6.0 / kpiCols);
+        bool stackTier3 = logicalContentW < 600 || (logicalContentW < 900 && (contentW - cardGap) / 2 < S(300));
+        bool stackPill = logicalContentW < 600;
+
+        // Tầng 1: Header (không cắt chân chữ)
+        int titleH = _titleLabel.PreferredHeight;
+        int subH = _subtitleLabel.PreferredHeight;
+        int pillW = _completionPill.Visible ? _completionPill.PreferredWidth(scale) : 0;
+        int pillH = S(32);
+
+        int headerH;
+        _titleLabel.Location = new Point(-S(3), 0);
+        if (stackPill && _completionPill.Visible)
+        {
+            _subtitleLabel.MaximumSize = new Size(contentW, 0);
+            _subtitleLabel.Location = new Point(0, titleH + S(8));
+            _completionPill.SetBounds(0, _subtitleLabel.Bottom + S(12), pillW, pillH);
+            headerH = _completionPill.Bottom;
+        }
+        else
+        {
+            int leftMaxW = _completionPill.Visible ? Math.Max(S(180), contentW - pillW - S(16)) : contentW;
+            _subtitleLabel.MaximumSize = new Size(leftMaxW, 0);
+            _subtitleLabel.Location = new Point(0, titleH + S(8));
+            headerH = Math.Max(titleH + S(8) + _subtitleLabel.PreferredHeight, pillH);
+            if (_completionPill.Visible)
+            {
+                _completionPill.SetBounds(contentW - pillW, (headerH - pillH) / 2, pillW, pillH);
+            }
+        }
+
+        int kpiCardH = S(114);
+        int kpiTotalH = kpiRows * kpiCardH + (kpiRows - 1) * cardGap;
+
+        int minTier3H = S(260);
+        int tier3H;
+        if (stackTier3)
+        {
+            tier3H = Math.Max(S(296), minTier3H);
+        }
+        else
+        {
+            int remainingH = viewportH - marginV - headerH - tierGap - kpiTotalH - tierGap - marginV;
+            tier3H = Math.Max(minTier3H, remainingH);
+        }
+
+        int totalContentH;
+        if (_stateCard.Visible)
+        {
+            int stateH = Math.Max(S(240), viewportH - marginV * 2 - headerH - tierGap);
+            totalContentH = marginV + headerH + tierGap + stateH + marginV;
+        }
+        else
+        {
+            int tier3TotalH = stackTier3 ? (tier3H * 2 + cardGap) : tier3H;
+            totalContentH = marginV + headerH + tierGap + kpiTotalH + tierGap + tier3TotalH + marginV;
+        }
+
+        // Lề trái = lề phải = 32px kể cả khi có thanh cuộn dọc; tắt AutoScroll khi vừa khít 1 màn hình
+        bool needsVScroll = totalContentH > viewportH;
+        if (_scrollHost.AutoScroll != needsVScroll)
+        {
+            _scrollHost.AutoScroll = needsVScroll;
+        }
+        int scrollBarW = needsVScroll ? SystemInformation.VerticalScrollBarWidth : 0;
+        int effectiveViewportW = Math.Max(S(320), _scrollHost.Width - scrollBarW);
+        contentW = Math.Min(maxContentW, Math.Max(S(280), effectiveViewportW - margin * 2));
+        int leftX = margin + Math.Max(0, (effectiveViewportW - margin * 2 - contentW) / 2);
+
+        _scrollHost.HorizontalScroll.Maximum = 0;
+        _scrollHost.HorizontalScroll.Enabled = false;
+        _scrollHost.HorizontalScroll.Visible = false;
+
+        _contentCanvas.Size = new Size(effectiveViewportW, needsVScroll ? totalContentH : viewportH);
+
+        int y = marginV;
+        _headerPanel.SetBounds(leftX, y, contentW, headerH);
+        if (!stackPill && _completionPill.Visible)
+        {
+            _completionPill.Left = contentW - pillW;
+        }
+        y += headerH + tierGap;
+
+        if (_stateCard.Visible)
+        {
+            int stateH = Math.Max(S(240), viewportH - marginV * 2 - headerH - tierGap);
+            _stateCard.SetBounds(leftX, y, contentW, stateH);
+            return;
+        }
+
+        // Đặt 6 thẻ KPI (hoặc 6 skeleton) thẳng mép trái & mép phải
+        int kpiW = (contentW - cardGap * (kpiCols - 1)) / kpiCols;
+        int kpiRemainder = contentW - (kpiW * kpiCols + cardGap * (kpiCols - 1));
+        for (int i = 0; i < 6; i++)
+        {
+            int col = i % kpiCols;
+            int row = i / kpiCols;
+            int cx = leftX + col * (kpiW + cardGap);
+            int cy = y + row * (kpiCardH + cardGap);
+            int cw = col == kpiCols - 1 ? kpiW + kpiRemainder : kpiW;
+            Control target = _isLoading ? _kpiSkeletons[i] : _allKpis[i];
+            target.SetBounds(cx, cy, cw, kpiCardH);
+        }
+
+        y += kpiTotalH + tierGap;
+
+        // Đặt tầng 3 (2 khối đối xứng cao bằng nhau)
+        Control leftBlock = _isLoading ? _leftSkeleton : _pipelineCard;
+        Control rightBlock = _isLoading ? _rightSkeleton : _attentionCard;
+
+        if (stackTier3)
+        {
+            leftBlock.SetBounds(leftX, y, contentW, tier3H);
+            rightBlock.SetBounds(leftX, y + tier3H + cardGap, contentW, tier3H);
+        }
+        else
+        {
+            int halfW = (contentW - cardGap) / 2;
+            int rightW = contentW - halfW - cardGap;
+            leftBlock.SetBounds(leftX, y, halfW, tier3H);
+            rightBlock.SetBounds(leftX + halfW + cardGap, y, rightW, tier3H);
+        }
+    }
+
+    // =========================================================================
+    // LOGIC TÍNH TOÁN DÙNG CHUNG (Giữ nguyên 100% DashboardMetrics.From)
+    // =========================================================================
+
+    internal static SummarySnapshot BuildSnapshot(IReadOnlyList<ContentBoardCard> cards, DateTime today)
+    {
+        DashboardCounts counts = DashboardMetrics.From(cards, today);
+        int completionPct = counts.Total > 0 ? (int)Math.Round(counts.Published * 100.0 / counts.Total) : 0;
+
+        // Đếm 7 giai đoạn (mọi card đều được map vào 1 trong 7 giai đoạn để tổng = Total)
+        int[] rawCounts = new int[StageDefs.Length];
+        var overdueList = new List<(ContentBoardCard Card, int DaysOverdue)>();
+        var upcomingList = new List<(ContentBoardCard Card, int DaysLeft)>();
+
+        DateTime todayDate = today.Date;
+        foreach (ContentBoardCard card in cards)
+        {
+            int stageIdx = MapStageIndex(card.Status);
+            rawCounts[stageIdx]++;
+
+            // Dùng ĐÚNG điều kiện Overdue của DashboardMetrics
+            if (TaskRules.IsOverdue(card.Deadline, card.Status == ContentStatus.Published, today))
+            {
+                int daysOver = card.Deadline.HasValue ? Math.Max(1, (todayDate - card.Deadline.Value.Date).Days) : 1;
+                overdueList.Add((card, daysOver));
+            }
+            else if (card.Status != ContentStatus.Published && card.Deadline.HasValue)
+            {
+                int daysLeft = (card.Deadline.Value.Date - todayDate).Days;
+                if (daysLeft >= 0 && daysLeft <= 7)
+                {
+                    upcomingList.Add((card, daysLeft));
+                }
+            }
+        }
+
+        // Làm tròn % theo phương pháp phần dư lớn nhất (largest remainder) để tổng luôn = 100% khi Total > 0
+        int[] percents = ComputeLargestRemainderPercents(rawCounts, counts.Total);
+        var stages = new StageSlice[StageDefs.Length];
+        for (int i = 0; i < StageDefs.Length; i++)
+        {
+            stages[i] = new StageSlice(StageDefs[i].Status, StageDefs[i].Label, StageDefs[i].Shade, rawCounts[i], percents[i]);
+        }
+
+        // Sắp xếp Cần chú ý: Quá hạn lâu nhất -> Sắp đến hạn gần nhất -> Tên A→Z
+        var combined = new List<AttentionRow>(overdueList.Count + upcomingList.Count);
+        foreach (var item in overdueList
+            .OrderByDescending(x => x.DaysOverdue)
+            .ThenBy(x => x.Card.Title, StringComparer.CurrentCultureIgnoreCase))
+        {
+            string title = string.IsNullOrWhiteSpace(item.Card.Title) ? "(Chưa đặt tiêu đề)" : item.Card.Title;
+            combined.Add(new AttentionRow(
+                item.Card,
+                title,
+                StageDefs[MapStageIndex(item.Card.Status)].Label,
+                $"Quá hạn {item.DaysOverdue} ngày",
+                IsOverdue: true,
+                SortOrder: -item.DaysOverdue));
+        }
+
+        foreach (var item in upcomingList
+            .OrderBy(x => x.DaysLeft)
+            .ThenBy(x => x.Card.Title, StringComparer.CurrentCultureIgnoreCase))
+        {
+            string title = string.IsNullOrWhiteSpace(item.Card.Title) ? "(Chưa đặt tiêu đề)" : item.Card.Title;
+            string dueText = item.DaysLeft == 0 ? "Hôm nay" : $"Còn {item.DaysLeft} ngày";
+            combined.Add(new AttentionRow(
+                item.Card,
+                title,
+                StageDefs[MapStageIndex(item.Card.Status)].Label,
+                dueText,
+                IsOverdue: false,
+                SortOrder: item.DaysLeft));
+        }
+
+        AttentionRow[] allAttention = combined.ToArray();
+
+        return new SummarySnapshot(
+            counts,
+            completionPct,
+            stages,
+            overdueList.Count,
+            upcomingList.Count,
+            allAttention,
+            0);
+    }
+
+    private static int MapStageIndex(ContentStatus status) => status switch
+    {
+        ContentStatus.Idea => 0,
+        ContentStatus.Script => 1,
+        ContentStatus.Production => 2,
+        ContentStatus.Editing => 3,
+        ContentStatus.Review => 4,
+        ContentStatus.Ready => 5,
+        ContentStatus.Published => 6,
+        _ => 0
+    };
+
+    private static int[] ComputeLargestRemainderPercents(int[] counts, int total)
+    {
+        int[] result = new int[counts.Length];
+        if (total <= 0) return result;
+
+        double[] remainders = new double[counts.Length];
+        int sum = 0;
+        for (int i = 0; i < counts.Length; i++)
+        {
+            double exact = counts[i] * 100.0 / total;
+            int floor = (int)Math.Floor(exact);
+            result[i] = floor;
+            remainders[i] = exact - floor;
+            sum += floor;
+        }
+
+        int missing = 100 - sum;
+        int[] order = Enumerable.Range(0, counts.Length)
+            .OrderByDescending(i => remainders[i])
+            .ThenByDescending(i => counts[i])
+            .ToArray();
+
+        for (int i = 0; i < missing && i < order.Length; i++)
+        {
+            result[order[i]]++;
+        }
+
+        return result;
+    }
+
+    protected override void Dispose(bool disposing)
+    {
+        if (disposing) _toolTip.Dispose();
+        base.Dispose(disposing);
+    }
+
+    // =========================================================================
+    // SUB-CONTROLS (Đơn sắc tuyệt đối, GDI+ AntiAlias, không cắt Region)
+    // =========================================================================
+
+    private sealed class DoubleBufferedPanel : Panel
+    {
+        public DoubleBufferedPanel()
+        {
+            SetStyle(ControlStyles.OptimizedDoubleBuffer | ControlStyles.AllPaintingInWmPaint | ControlStyles.ResizeRedraw, true);
+            DoubleBuffered = true;
+        }
+    }
+
+    private static void DrawFlatCard(Graphics g, Rectangle bounds, int radius, Color fill, Color border, float scale)
+    {
+        if (bounds.Width <= 2 || bounds.Height <= 2) return;
+        g.SmoothingMode = SmoothingMode.AntiAlias;
+        g.PixelOffsetMode = PixelOffsetMode.HighQuality;
+        float inset = 0.5f;
+        var rect = new RectangleF(bounds.X + inset, bounds.Y + inset, bounds.Width - 1.5f, bounds.Height - 1.5f);
+        using GraphicsPath path = CreateRoundedRectF(rect, radius * scale);
+        using (var bg = new SolidBrush(fill)) g.FillPath(bg, path);
+        using (var pen = new Pen(border, 1f)) g.DrawPath(pen, path);
+    }
+
+    private static GraphicsPath CreateRoundedRectF(RectangleF bounds, float radius)
+    {
+        var path = new GraphicsPath();
+        if (bounds.Width <= 0.5f || bounds.Height <= 0.5f) return path;
+        float d = Math.Min(radius * 2f, Math.Min(bounds.Width, bounds.Height));
+        if (d <= 0.5f) { path.AddRectangle(bounds); return path; }
+        path.AddArc(bounds.Left, bounds.Top, d, d, 180, 90);
+        path.AddArc(bounds.Right - d, bounds.Top, d, d, 270, 90);
+        path.AddArc(bounds.Right - d, bounds.Bottom - d, d, d, 0, 90);
+        path.AddArc(bounds.Left, bounds.Bottom - d, d, d, 90, 90);
+        path.CloseFigure();
+        return path;
+    }
+
+    private sealed class CompletionPill : Control
+    {
+        private string _text = string.Empty;
+
+        public CompletionPill()
+        {
+            SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true);
+            BackColor = UITheme.Neutral50;
+            TabStop = false;
+        }
+
+        public void SetData(int published, int total, int percent)
+        {
+            Visible = total > 0;
+            _text = $"Hoàn thành: {published.ToString("N0", CultureInfo.CurrentCulture)}/{total.ToString("N0", CultureInfo.CurrentCulture)} · {percent}%";
+            AccessibleName = _text;
+            Invalidate();
+        }
+
+        public int PreferredWidth(float scale)
+        {
+            Size sz = TextRenderer.MeasureText(_text, UITheme.FontAuthLabel, Size.Empty, TextFormatFlags.NoPadding);
+            return sz.Width + (int)Math.Round(28 * scale);
+        }
+
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            if (Width <= 2 || Height <= 2) return;
+            Graphics g = e.Graphics;
+            g.TextRenderingHint = TextRenderingHint.ClearTypeGridFit;
+            g.Clear(UITheme.Neutral50);
+            float scale = DeviceDpi / 96f;
+            DrawFlatCard(g, new Rectangle(0, 0, Width, Height), 8, UITheme.White, UITheme.Neutral200, scale);
+            TextRenderer.DrawText(g, _text, UITheme.FontAuthLabel, new Rectangle(0, 0, Width, Height),
+                UITheme.AuthTextPrimary, TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
+        }
+    }
+
+    private sealed class StatCard : Control
     {
         private readonly string _label;
         private readonly string _caption;
-        private readonly Color _accent;
-        private readonly Color _valueColor;
+        private readonly bool _isOverdueCard;
         private readonly Action<Graphics, Rectangle, Color> _icon;
-        private string _value = "0";
+        private readonly ToolTip _toolTip;
+        private int _rawValue;
+        private string _formattedValue = "0";
 
-        public StatCard(
-            string label, string caption, Color accent, Color valueColor, Action<Graphics, Rectangle, Color> icon)
+        public StatCard(string label, string caption, bool isOverdueCard, Action<Graphics, Rectangle, Color> icon, ToolTip toolTip)
         {
             _label = label;
             _caption = caption;
-            _accent = accent;
-            _valueColor = valueColor;
+            _isOverdueCard = isOverdueCard;
             _icon = icon;
-            Radius = 12;
-            FillColor = UITheme.White;
-            BorderColor = UITheme.Neutral200;
+            _toolTip = toolTip;
+
+            SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true);
+            BackColor = UITheme.Neutral50;
+            Cursor = Cursors.Default;
+            TabStop = false;
+            UpdateAccessibility();
         }
 
         public void SetValue(int value)
         {
-            _value = value.ToString();
+            _rawValue = value;
+            _formattedValue = value >= 1000 ? value.ToString("N0", CultureInfo.CurrentCulture) : value.ToString(CultureInfo.CurrentCulture);
+            UpdateAccessibility();
+            Invalidate();
+        }
+
+        private void UpdateAccessibility()
+        {
+            AccessibleName = $"{_label}: {_formattedValue}";
+            AccessibleDescription = _caption;
+            _toolTip.SetToolTip(this, $"{_label}: {_formattedValue} — {_caption}");
+        }
+
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            if (Width <= 2 || Height <= 2) return;
+            Graphics g = e.Graphics;
+            g.TextRenderingHint = TextRenderingHint.ClearTypeGridFit;
+            g.Clear(UITheme.Neutral50);
+
+            float scale = DeviceDpi / 96f;
+            int S(int px) => (int)Math.Round(px * scale);
+
+            DrawFlatCard(g, new Rectangle(0, 0, Width, Height), 12, UITheme.White, UITheme.Neutral200, scale);
+
+            int pad = S(24);
+            int padV = S(16);
+            int chipSize = S(36);
+            var chipRect = new Rectangle(Width - pad - chipSize, padV, chipSize, chipSize);
+            DrawFlatCard(g, chipRect, 8, UITheme.Neutral100, UITheme.Neutral100, scale);
+            int iconSize = S(18);
+            _icon(g, new Rectangle(chipRect.X + (chipSize - iconSize) / 2, chipRect.Y + (chipSize - iconSize) / 2, iconSize, iconSize), UITheme.Neutral900);
+
+            int leftTextW = Math.Max(S(40), chipRect.Left - pad - S(12));
+            int fullTextW = Math.Max(S(40), Width - pad * 2);
+
+            int labelH = TextRenderer.MeasureText(g, _label, UITheme.FontAuthLabel, new Size(leftTextW, 0), TextFormatFlags.SingleLine | TextFormatFlags.NoPadding | TextFormatFlags.NoPrefix).Height;
+            TextRenderer.DrawText(
+                g, _label, UITheme.FontAuthLabel,
+                new Rectangle(pad, padV, leftTextW, labelH),
+                UITheme.Neutral600,
+                TextFormatFlags.Left | TextFormatFlags.SingleLine | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPadding | TextFormatFlags.NoPrefix);
+
+            // Số KPI 24pt Semibold (tự thu xuống 10pt Semibold nếu quá rộng)
+            Font valueFont = UITheme.FontAuthTitle;
+            Size valSize = TextRenderer.MeasureText(g, _formattedValue, valueFont, Size.Empty, TextFormatFlags.SingleLine | TextFormatFlags.NoPadding);
+            if (valSize.Width > leftTextW)
+            {
+                valueFont = UITheme.FontAuthBodySemibold;
+                valSize = TextRenderer.MeasureText(g, _formattedValue, valueFont, Size.Empty, TextFormatFlags.SingleLine | TextFormatFlags.NoPadding);
+            }
+
+            Color valueColor = (_isOverdueCard && _rawValue > 0) ? UITheme.Danger : UITheme.AuthTextPrimary;
+            int valueTop = padV + labelH + S(4);
+            TextRenderer.DrawText(
+                g, _formattedValue, valueFont,
+                new Rectangle(pad - S(2), valueTop, fullTextW, valSize.Height),
+                valueColor,
+                TextFormatFlags.Left | TextFormatFlags.SingleLine | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPadding);
+
+            int capH = TextRenderer.MeasureText(g, _caption, UITheme.FontAuthError, new Size(fullTextW, 0), TextFormatFlags.SingleLine | TextFormatFlags.NoPadding | TextFormatFlags.NoPrefix).Height;
+            int capTop = valueTop + valSize.Height + S(4);
+            TextRenderer.DrawText(
+                g, _caption, UITheme.FontAuthError,
+                new Rectangle(pad, capTop, fullTextW, capH),
+                UITheme.AuthTextSecondary,
+                TextFormatFlags.Left | TextFormatFlags.SingleLine | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPadding | TextFormatFlags.NoPrefix);
+        }
+    }
+
+    private sealed class PipelineBreakdownCard : Control
+    {
+        private int _total;
+        private StageSlice[] _stages = Array.Empty<StageSlice>();
+
+        public PipelineBreakdownCard()
+        {
+            SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true);
+            BackColor = UITheme.Neutral50;
+            Cursor = Cursors.Default;
+            TabStop = false;
+            AccessibleName = "Phân bổ theo giai đoạn";
+        }
+
+        public void SetData(int total, StageSlice[] stages)
+        {
+            _total = total;
+            _stages = stages;
+            AccessibleDescription = string.Join("; ", stages.Select(s => $"{s.Label}: {s.Count} ({s.Percent}%)"));
             Invalidate();
         }
 
         protected override void OnPaint(PaintEventArgs e)
         {
-            base.OnPaint(e);
+            if (Width <= 2 || Height <= 2) return;
             Graphics g = e.Graphics;
+            g.TextRenderingHint = TextRenderingHint.ClearTypeGridFit;
+            g.Clear(UITheme.Neutral50);
+
+            float scale = DeviceDpi / 96f;
+            int S(int px) => (int)Math.Round(px * scale);
+
+            DrawFlatCard(g, new Rectangle(0, 0, Width, Height), 12, UITheme.White, UITheme.Neutral200, scale);
+
+            int pad = S(24);
+            int innerW = Math.Max(S(100), Width - pad * 2);
+            int y = pad;
+
+            // Header khối
+            int titleH = TextRenderer.MeasureText(g, "Phân bổ theo giai đoạn", UITheme.FontAuthBodySemibold, new Size(innerW, 0), TextFormatFlags.SingleLine | TextFormatFlags.NoPadding).Height;
+            TextRenderer.DrawText(g, "Phân bổ theo giai đoạn", UITheme.FontAuthBodySemibold,
+                new Rectangle(pad, y, innerW, titleH), UITheme.AuthTextPrimary,
+                TextFormatFlags.Left | TextFormatFlags.SingleLine | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPadding);
+            y += titleH + S(4);
+
+            int subH = TextRenderer.MeasureText(g, "Tỷ trọng content trên 7 bước quy trình.", UITheme.FontAuthError, new Size(innerW, 0), TextFormatFlags.SingleLine | TextFormatFlags.NoPadding).Height;
+            TextRenderer.DrawText(g, "Tỷ trọng content trên 7 bước quy trình.", UITheme.FontAuthError,
+                new Rectangle(pad, y, innerW, subH), UITheme.AuthTextSecondary,
+                TextFormatFlags.Left | TextFormatFlags.SingleLine | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPadding);
+            y += subH + S(16);
+
+            // Thanh tổng hợp ngang (cao 8px, khe 2px #FFFFFF, đoạn > 0 tối thiểu 4px)
+            int barH = S(8);
+            var barRect = new Rectangle(pad, y, innerW, barH);
+            DrawStackedBar(g, barRect, scale);
+            y += barH + S(20);
+
+            // 7 hàng giai đoạn (tự co nhẹ nếu khung nhỏ để luôn hiện đủ 7 hàng không bị cắt)
+            int availRowsH = Math.Max(S(140), Height - pad - y);
+            int rowGap = S(4);
+            int rowH = Math.Min(S(28), Math.Max(S(20), (availRowsH - rowGap * 6) / 7));
+            int dotSize = S(8);
+            int labelColW = S(92);
+            int statColW = S(76);
+            int progressW = Math.Max(S(40), innerW - dotSize - S(10) - labelColW - S(12) - statColW - S(12));
+
+            foreach (StageSlice stage in _stages)
+            {
+                int cy = y + rowH / 2;
+                using (var dotBrush = new SolidBrush(stage.Shade))
+                {
+                    g.SmoothingMode = SmoothingMode.AntiAlias;
+                    g.FillEllipse(dotBrush, pad, cy - dotSize / 2, dotSize, dotSize);
+                }
+
+                int labelX = pad + dotSize + S(10);
+                TextRenderer.DrawText(g, stage.Label, UITheme.FontAuthLabel,
+                    new Rectangle(labelX, y, labelColW, rowH), UITheme.AuthTextPrimary,
+                    TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.NoPadding);
+
+                int progX = labelX + labelColW + S(12);
+                int progH = S(6);
+                var trackRect = new RectangleF(progX, cy - progH / 2f, progressW, progH);
+                using (GraphicsPath trackPath = CreateRoundedRectF(trackRect, progH / 2f))
+                using (var trackBrush = new SolidBrush(UITheme.Neutral100))
+                {
+                    g.FillPath(trackBrush, trackPath);
+                }
+
+                if (_total > 0 && stage.Count > 0)
+                {
+                    float fillW = Math.Max(S(4), progressW * (stage.Count / (float)_total));
+                    var fillRect = new RectangleF(progX, cy - progH / 2f, Math.Min(progressW, fillW), progH);
+                    using GraphicsPath fillPath = CreateRoundedRectF(fillRect, progH / 2f);
+                    using var fillBrush = new SolidBrush(stage.Shade);
+                    g.FillPath(fillBrush, fillPath);
+                }
+
+                string statText = $"{stage.Count} · {stage.Percent}%";
+                TextRenderer.DrawText(g, statText, UITheme.FontAuthError,
+                    new Rectangle(pad + innerW - statColW, y, statColW, rowH), UITheme.AuthTextSecondary,
+                    TextFormatFlags.Right | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.NoPadding);
+
+                y += rowH + rowGap;
+            }
+        }
+
+        private void DrawStackedBar(Graphics g, Rectangle barRect, float scale)
+        {
             g.SmoothingMode = SmoothingMode.AntiAlias;
+            using GraphicsPath clipPath = CreateRoundedRectF(barRect, barRect.Height / 2f);
 
-            var chip = new Rectangle(Width - 56, 16, 40, 40);
-            using (var path = UITheme.CreateRoundedRectanglePath(chip, 10))
-            using (var fill = new SolidBrush(Color.FromArgb(30, _accent)))
-                g.FillPath(fill, path);
-            _icon(g, new Rectangle(chip.X + 10, chip.Y + 10, 20, 20), _accent);
+            if (_total <= 0)
+            {
+                using var emptyBrush = new SolidBrush(UITheme.Neutral100);
+                g.FillPath(emptyBrush, clipPath);
+                return;
+            }
 
-            TextRenderer.DrawText(g, _label, UITheme.FontLabelBold,
-                new Rectangle(18, 18, Width - 78, 16), UITheme.Neutral600,
-                TextFormatFlags.Left | TextFormatFlags.NoPadding | TextFormatFlags.EndEllipsis);
-            TextRenderer.DrawText(g, _value, StatValueFont,
-                new Rectangle(18, 36, Width - 36, 38), _valueColor,
-                TextFormatFlags.Left | TextFormatFlags.NoPadding | TextFormatFlags.EndEllipsis);
-            TextRenderer.DrawText(g, _caption, UITheme.FontLabel,
-                new Rectangle(18, Height - 30, Width - 36, 16), UITheme.Neutral400,
-                TextFormatFlags.Left | TextFormatFlags.NoPadding | TextFormatFlags.EndEllipsis);
+            List<StageSlice> nonZero = _stages.Where(s => s.Count > 0).ToList();
+            if (nonZero.Count == 0)
+            {
+                using var emptyBrush = new SolidBrush(UITheme.Neutral100);
+                g.FillPath(emptyBrush, clipPath);
+                return;
+            }
+
+            int gap = Math.Max(1, (int)Math.Round(2 * scale));
+            int minSeg = Math.Max(4, (int)Math.Round(4 * scale));
+            int usableW = Math.Max(nonZero.Count * minSeg, barRect.Width - gap * (nonZero.Count - 1));
+
+            int[] widths = new int[nonZero.Count];
+            int sumW = 0;
+            int largestIdx = 0;
+            for (int i = 0; i < nonZero.Count; i++)
+            {
+                widths[i] = Math.Max(minSeg, (int)Math.Round(usableW * (nonZero[i].Count / (double)_total)));
+                sumW += widths[i];
+                if (nonZero[i].Count > nonZero[largestIdx].Count) largestIdx = i;
+            }
+
+            // Điều chỉnh phần dư vào đoạn lớn nhất để tổng khít 100%
+            widths[largestIdx] = Math.Max(minSeg, widths[largestIdx] + (usableW - sumW));
+
+            GraphicsState saved = g.Save();
+            g.SetClip(clipPath);
+            using (var bg = new SolidBrush(UITheme.White)) g.FillRectangle(bg, barRect);
+
+            int x = barRect.Left;
+            for (int i = 0; i < nonZero.Count; i++)
+            {
+                using var brush = new SolidBrush(nonZero[i].Shade);
+                g.FillRectangle(brush, x, barRect.Top, widths[i], barRect.Height);
+                x += widths[i] + gap;
+            }
+            g.Restore(saved);
+        }
+    }
+
+    private sealed class AttentionCard : Control
+    {
+        public event EventHandler<ContentBoardCard>? RowClicked;
+
+        private int _totalCount;
+        private AttentionRow[] _rows = Array.Empty<AttentionRow>();
+
+        private int _scrollOffset;
+        private bool _isHovered;
+        private bool _isDraggingThumb;
+        private int _dragStartY;
+        private int _dragStartOffset;
+        private Rectangle _thumbRect;
+        private Rectangle _viewportRect;
+        private int _maxScroll;
+        private int _hoveredRowIndex = -1;
+        private int _rowH;
+        private int _rowGap;
+        private int _rowW;
+
+        public AttentionCard()
+        {
+            SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true);
+            BackColor = UITheme.Neutral50;
+            Cursor = Cursors.Default;
+            TabStop = false;
+            AccessibleName = "Cần chú ý";
+        }
+
+        public void SetData(int totalCount, AttentionRow[] rows, int hiddenCount)
+        {
+            _totalCount = totalCount;
+            _rows = rows;
+            _ = hiddenCount;
+            _scrollOffset = Math.Clamp(_scrollOffset, 0, Math.Max(0, _maxScroll));
+            AccessibleDescription = totalCount == 0
+                ? "Tất cả nội dung đều đang đúng tiến độ."
+                : $"{totalCount} bài cần chú ý: " + string.Join("; ", rows.Take(5).Select(r => $"{r.Title} ({r.StageLabel}, {r.DueBadge})"));
+            Invalidate();
+        }
+
+        protected override void OnMouseEnter(EventArgs e)
+        {
+            base.OnMouseEnter(e);
+            _isHovered = true;
+            if (_maxScroll > 0) Invalidate();
+        }
+
+        protected override void OnMouseLeave(EventArgs e)
+        {
+            base.OnMouseLeave(e);
+            _isHovered = false;
+            if (_hoveredRowIndex != -1)
+            {
+                _hoveredRowIndex = -1;
+                Cursor = Cursors.Default;
+                Invalidate();
+            }
+            else if (!_isDraggingThumb && _maxScroll > 0)
+            {
+                Invalidate();
+            }
+        }
+
+        private int HitTestRow(Point pt)
+        {
+            if (_rows.Length == 0 || !_viewportRect.Contains(pt)) return -1;
+            if (pt.X > _viewportRect.Left + _rowW) return -1;
+            int step = _rowH + _rowGap;
+            if (step <= 0) return -1;
+            int relY = pt.Y - _viewportRect.Top + _scrollOffset;
+            if (relY < 0) return -1;
+            int idx = relY / step;
+            int within = relY % step;
+            if (idx >= 0 && idx < _rows.Length && within < _rowH)
+                return idx;
+            return -1;
+        }
+
+        protected override void OnMouseWheel(MouseEventArgs e)
+        {
+            base.OnMouseWheel(e);
+            if (_maxScroll <= 0) return;
+            if (e is HandledMouseEventArgs handled)
+            {
+                handled.Handled = true;
+            }
+            float scale = DeviceDpi / 96f;
+            int step = (int)Math.Round(54 * scale);
+            int next = Math.Clamp(_scrollOffset - Math.Sign(e.Delta) * step, 0, _maxScroll);
+            if (next != _scrollOffset)
+            {
+                _scrollOffset = next;
+                Invalidate();
+            }
+        }
+
+        protected override void OnMouseDown(MouseEventArgs e)
+        {
+            base.OnMouseDown(e);
+            if (e.Button != MouseButtons.Left) return;
+            if (_maxScroll > 0 && _thumbRect.Contains(e.Location))
+            {
+                _isDraggingThumb = true;
+                _dragStartY = e.Y;
+                _dragStartOffset = _scrollOffset;
+                Capture = true;
+                Invalidate();
+                return;
+            }
+
+            int idx = HitTestRow(e.Location);
+            if (idx >= 0 && idx < _rows.Length)
+            {
+                RowClicked?.Invoke(this, _rows[idx].Card);
+            }
+        }
+
+        protected override void OnMouseMove(MouseEventArgs e)
+        {
+            base.OnMouseMove(e);
+            if (_isDraggingThumb && _maxScroll > 0)
+            {
+                int trackRange = Math.Max(1, _viewportRect.Height - _thumbRect.Height);
+                int deltaY = e.Y - _dragStartY;
+                int next = Math.Clamp(_dragStartOffset + (int)Math.Round(deltaY * (_maxScroll / (double)trackRange)), 0, _maxScroll);
+                if (next != _scrollOffset)
+                {
+                    _scrollOffset = next;
+                    Invalidate();
+                }
+                return;
+            }
+
+            int hit = HitTestRow(e.Location);
+            if (hit != _hoveredRowIndex)
+            {
+                _hoveredRowIndex = hit;
+                Cursor = hit >= 0 ? Cursors.Hand : Cursors.Default;
+                Invalidate();
+            }
+        }
+
+        protected override void OnMouseUp(MouseEventArgs e)
+        {
+            base.OnMouseUp(e);
+            if (_isDraggingThumb)
+            {
+                _isDraggingThumb = false;
+                Capture = false;
+                Invalidate();
+            }
+        }
+
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            if (Width <= 2 || Height <= 2) return;
+            Graphics g = e.Graphics;
+            g.TextRenderingHint = TextRenderingHint.ClearTypeGridFit;
+            g.Clear(UITheme.Neutral50);
+
+            float scale = DeviceDpi / 96f;
+            int S(int px) => (int)Math.Round(px * scale);
+
+            DrawFlatCard(g, new Rectangle(0, 0, Width, Height), 12, UITheme.White, UITheme.Neutral200, scale);
+
+            int pad = S(24);
+            int innerW = Math.Max(S(100), Width - pad * 2);
+            int y = pad;
+
+            // Header + badge đếm tổng số bài cần chú ý (đứng yên khi cuộn)
+            int titleH = TextRenderer.MeasureText(g, "Cần chú ý", UITheme.FontAuthBodySemibold, Size.Empty, TextFormatFlags.SingleLine | TextFormatFlags.NoPadding).Height;
+            Size titleSize = TextRenderer.MeasureText(g, "Cần chú ý", UITheme.FontAuthBodySemibold, Size.Empty, TextFormatFlags.SingleLine | TextFormatFlags.NoPadding);
+            TextRenderer.DrawText(g, "Cần chú ý", UITheme.FontAuthBodySemibold,
+                new Rectangle(pad, y, titleSize.Width + S(4), titleH), UITheme.AuthTextPrimary,
+                TextFormatFlags.Left | TextFormatFlags.SingleLine | TextFormatFlags.NoPadding);
+
+            string badgeText = _totalCount.ToString(CultureInfo.CurrentCulture);
+            Size badgeSz = TextRenderer.MeasureText(g, badgeText, UITheme.FontAuthLabel, Size.Empty, TextFormatFlags.NoPadding);
+            int badgeW = Math.Max(S(22), badgeSz.Width + S(12));
+            int badgeH = S(20);
+            var badgeRect = new Rectangle(pad + titleSize.Width + S(8), y + (titleH - badgeH) / 2, badgeW, badgeH);
+            Color badgeBg = _totalCount > 0 ? UITheme.AuthBannerErrorBg : UITheme.Neutral100;
+            Color badgeFg = _totalCount > 0 ? UITheme.Danger : UITheme.Neutral600;
+            DrawFlatCard(g, badgeRect, 10, badgeBg, badgeBg, scale);
+            TextRenderer.DrawText(g, badgeText, UITheme.FontAuthLabel, badgeRect, badgeFg,
+                TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
+
+            y += titleH + S(4);
+            int subH = TextRenderer.MeasureText(g, "Bài quá hạn và sắp đến hạn trong 7 ngày tới.", UITheme.FontAuthError, new Size(innerW, 0), TextFormatFlags.SingleLine | TextFormatFlags.NoPadding).Height;
+            TextRenderer.DrawText(g, "Bài quá hạn và sắp đến hạn trong 7 ngày tới.", UITheme.FontAuthError,
+                new Rectangle(pad, y, innerW, subH), UITheme.AuthTextSecondary,
+                TextFormatFlags.Left | TextFormatFlags.SingleLine | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPadding);
+            y += subH + S(16);
+
+            _viewportRect = new Rectangle(pad, y, innerW, Math.Max(S(40), Height - pad - y));
+
+            // Trạng thái trống: căn giữa dọc + ngang trong phần thân còn lại của khối
+            if (_rows.Length == 0)
+            {
+                _maxScroll = 0;
+                _scrollOffset = 0;
+                _thumbRect = Rectangle.Empty;
+                TextRenderer.DrawText(g, "Tất cả nội dung đều đang đúng tiến độ.", UITheme.FontAuthBody,
+                    _viewportRect, UITheme.AuthTextSecondary,
+                    TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.WordBreak | TextFormatFlags.NoPadding);
+                return;
+            }
+
+            // Danh sách toàn bộ bài cần chú ý, cuộn mượt bằng con lăn chuột hoặc thanh cuộn mảnh 4px
+            int rowH = S(46);
+            int rowGap = S(8);
+            int totalListH = _rows.Length * rowH + Math.Max(0, _rows.Length - 1) * rowGap;
+            _maxScroll = Math.Max(0, totalListH - _viewportRect.Height);
+            _scrollOffset = Math.Clamp(_scrollOffset, 0, _maxScroll);
+
+            int scrollReserve = _maxScroll > 0 ? S(10) : 0;
+            int rowW = Math.Max(S(100), innerW - scrollReserve);
+            _rowH = rowH;
+            _rowGap = rowGap;
+            _rowW = rowW;
+
+            GraphicsState savedState = g.Save();
+            g.SetClip(_viewportRect);
+
+            int rowY = _viewportRect.Top - _scrollOffset;
+            for (int i = 0; i < _rows.Length; i++)
+            {
+                AttentionRow row = _rows[i];
+                if (rowY + rowH >= _viewportRect.Top && rowY <= _viewportRect.Bottom)
+                {
+                    var rowRect = new Rectangle(pad, rowY, rowW, rowH);
+                    Color rowBorder = i == _hoveredRowIndex ? UITheme.Neutral900 : UITheme.Neutral200;
+                    DrawFlatCard(g, rowRect, 8, UITheme.White, rowBorder, scale);
+
+                    int rxPad = S(12);
+                    // 1. Nhãn hạn chót: giữ nguyên chiều rộng theo nội dung, sát mép phải hàng
+                    Size dueSz = TextRenderer.MeasureText(g, row.DueBadge, UITheme.FontAuthLabel, Size.Empty, TextFormatFlags.SingleLine | TextFormatFlags.NoPadding);
+                    int dueW = dueSz.Width + S(14);
+                    int dueH = S(22);
+                    var dueRect = new Rectangle(rowRect.Right - rxPad - dueW, rowRect.Top + (rowH - dueH) / 2, dueW, dueH);
+                    Color dueBg = row.IsOverdue ? UITheme.AuthBannerErrorBg : UITheme.Neutral100;
+                    Color dueFg = row.IsOverdue ? UITheme.Danger : UITheme.Neutral600;
+                    DrawFlatCard(g, dueRect, 6, dueBg, dueBg, scale);
+                    TextRenderer.DrawText(g, row.DueBadge, UITheme.FontAuthLabel, dueRect, dueFg,
+                        TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.NoPadding);
+
+                    // 2. Badge giai đoạn: đặt ngay bên trái nhãn hạn chót, không bị đẩy ra ngoài
+                    Size stageSz = TextRenderer.MeasureText(g, row.StageLabel, UITheme.FontAuthError, Size.Empty, TextFormatFlags.SingleLine | TextFormatFlags.NoPadding);
+                    int stageW = stageSz.Width + S(12);
+                    int stageH = S(22);
+                    var stageRect = new Rectangle(dueRect.Left - S(8) - stageW, rowRect.Top + (rowH - stageH) / 2, stageW, stageH);
+                    DrawFlatCard(g, stageRect, 4, UITheme.Neutral100, UITheme.Neutral100, scale);
+                    TextRenderer.DrawText(g, row.StageLabel, UITheme.FontAuthError, stageRect, UITheme.Neutral600,
+                        TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.NoPadding);
+
+                    // 3. Tên content: tự co và cắt "…" trong phần còn lại
+                    int titleMaxW = Math.Max(S(40), stageRect.Left - (rowRect.Left + rxPad) - S(10));
+                    TextRenderer.DrawText(g, row.Title, UITheme.FontAuthBodySemibold,
+                        new Rectangle(rowRect.Left + rxPad, rowRect.Top, titleMaxW, rowH),
+                        UITheme.AuthTextPrimary,
+                        TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPadding | TextFormatFlags.NoPrefix);
+                }
+
+                rowY += rowH + rowGap;
+            }
+
+            g.Restore(savedState);
+
+            // Thanh cuộn mảnh 4px bo tròn bên phải vùng danh sách
+            if (_maxScroll > 0)
+            {
+                int trackW = S(4);
+                int trackX = _viewportRect.Right - trackW;
+                int thumbH = Math.Max(S(28), (int)Math.Round(_viewportRect.Height * (_viewportRect.Height / (double)totalListH)));
+                int trackRange = Math.Max(1, _viewportRect.Height - thumbH);
+                int thumbY = _viewportRect.Top + (int)Math.Round((_scrollOffset / (double)_maxScroll) * trackRange);
+                _thumbRect = new Rectangle(trackX - S(4), thumbY, trackW + S(8), thumbH);
+
+                Color thumbColor = _isDraggingThumb
+                    ? UITheme.Neutral600
+                    : (_isHovered ? UITheme.Neutral400 : UITheme.Neutral300);
+
+                g.SmoothingMode = SmoothingMode.AntiAlias;
+                using GraphicsPath thumbPath = CreateRoundedRectF(new RectangleF(trackX, thumbY, trackW, thumbH), trackW / 2f);
+                using var thumbBrush = new SolidBrush(thumbColor);
+                g.FillPath(thumbBrush, thumbPath);
+            }
+            else
+            {
+                _thumbRect = Rectangle.Empty;
+            }
+        }
+    }
+
+    private sealed class MessageCard : Panel
+    {
+        public MessageCard()
+        {
+            SetStyle(ControlStyles.OptimizedDoubleBuffer | ControlStyles.AllPaintingInWmPaint | ControlStyles.ResizeRedraw, true);
+            BackColor = UITheme.White;
+        }
+
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            base.OnPaint(e);
+            DrawFlatCard(e.Graphics, new Rectangle(0, 0, Width, Height), 12, UITheme.White, UITheme.Neutral200, DeviceDpi / 96f);
+        }
+    }
+
+    private sealed class SkeletonCard : Control
+    {
+        public SkeletonCard()
+        {
+            SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true);
+            BackColor = UITheme.Neutral50;
+            TabStop = false;
+        }
+
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            if (Width <= 2 || Height <= 2) return;
+            e.Graphics.Clear(UITheme.Neutral50);
+            DrawFlatCard(e.Graphics, new Rectangle(0, 0, Width, Height), 12, UITheme.Neutral100, UITheme.Neutral100, DeviceDpi / 96f);
         }
     }
 }

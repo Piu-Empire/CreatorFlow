@@ -1286,6 +1286,7 @@ public partial class BoardForm : Form, IMessageFilter
         CloseCalendar();
         var dashboard = new DashboardControl { Dock = DockStyle.Fill };
         dashboard.CardProvider = () => HasProjectContext ? _allCards : null;
+        dashboard.ContentSelected += (_, card) => OpenContentFromDashboard(card);
         if (_projects is not null && _boardBackend is null)
             dashboard.UnavailableReason = "Tổng quan chưa có nguồn Content từ server cho Project này.";
         _dashboard = dashboard;
@@ -1306,6 +1307,19 @@ public partial class BoardForm : Form, IMessageFilter
         else
         {
             dashboard.RefreshData();
+        }
+    }
+
+    private void OpenContentFromDashboard(ContentBoardCard card)
+    {
+        CloseDashboard();
+        _pnlBoardArea.Visible = true;
+        _sidebarControl.SetActiveMenu("Board");
+        _topHeaderControl.SetAuthenticatedPage("Production Board");
+
+        if (FindCardControl(card.ContentId) is { } cardCtrl)
+        {
+            OnCardClicked(cardCtrl, card);
         }
     }
 
