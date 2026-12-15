@@ -24,7 +24,106 @@ public sealed partial class ContentReferencesControl : UserControl
     public ContentReferencesControl()
     {
         InitializeComponent(); // dựng control: xem ContentReferencesControl.Designer.cs (kéo thả được)
+        ApplyMonochromeStyle();
         WireEvents();
+    }
+
+    private void ApplyMonochromeStyle()
+    {
+        BackColor = UITheme.White;
+        Padding = new Padding(28, 20, 28, 20);
+
+        _lblTitle.Text = "LIÊN KẾT THAM KHẢO";
+        _lblTitle.Font = UITheme.FontAuthLabel;
+        _lblTitle.ForeColor = UITheme.AuthTextSecondary;
+
+        _txtName.Font = UITheme.FontAuthBody;
+        _txtName.ForeColor = UITheme.AuthTextPrimary;
+        _txtName.BackColor = UITheme.White;
+        _txtName.BorderStyle = BorderStyle.None;
+
+        _txtUrl.Font = UITheme.FontAuthBody;
+        _txtUrl.ForeColor = UITheme.AuthTextPrimary;
+        _txtUrl.BackColor = UITheme.White;
+        _txtUrl.BorderStyle = BorderStyle.None;
+
+        var nameHost = WrapRoundedInput(_txtName);
+        var urlHost = WrapRoundedInput(_txtUrl);
+        _editor.Controls.Remove(_txtName);
+        _editor.Controls.Remove(_txtUrl);
+        _editor.Controls.Add(nameHost, 0, 0);
+        _editor.Controls.Add(urlHost, 0, 1);
+        _editor.RowStyles[0] = new RowStyle(SizeType.Absolute, 48F);
+        _editor.RowStyles[1] = new RowStyle(SizeType.Absolute, 48F);
+        _editor.RowStyles[2] = new RowStyle(SizeType.Absolute, 48F);
+        _root.RowStyles[1] = new RowStyle(SizeType.Absolute, 152F);
+
+        _lblStatus.Font = UITheme.FontAuthError;
+        _lblStatus.ForeColor = UITheme.AuthTextSecondary;
+
+        _references.Font = UITheme.FontAuthBody;
+        _references.ForeColor = UITheme.AuthTextPrimary;
+        _references.BackColor = UITheme.White;
+        _references.BorderStyle = BorderStyle.None;
+        _references.GridLines = false;
+
+        var listCard = new RoundedPanel
+        {
+            Dock = DockStyle.Fill,
+            Radius = 10,
+            FillColor = UITheme.White,
+            BorderColor = UITheme.Neutral200,
+            Padding = new Padding(6),
+        };
+        _listHost.Controls.Remove(_references);
+        listCard.Controls.Add(_references);
+        _listHost.Controls.Add(listCard);
+        listCard.BringToFront();
+
+        _btnAdd.Font = UITheme.FontAuthBodySemibold;
+        _btnAdd.Style = RoundButtonStyle.Primary;
+        _btnAdd.Size = new Size(156, 38);
+
+        _btnOpen.Font = UITheme.FontAuthBodySemibold;
+        _btnOpen.Style = RoundButtonStyle.Secondary;
+        _btnOpen.Size = new Size(116, 38);
+        _btnOpen.Margin = new Padding(0, 0, 8, 0);
+
+        _btnDelete.Font = UITheme.FontAuthBodySemibold;
+        _btnDelete.Style = RoundButtonStyle.Secondary;
+        _btnDelete.Size = new Size(148, 38);
+        _btnDelete.Margin = new Padding(0);
+
+        _actions.Height = 50;
+        _actions.Padding = new Padding(0, 8, 0, 0);
+    }
+
+    private static RoundedPanel WrapRoundedInput(TextBox input)
+    {
+        var box = new RoundedPanel
+        {
+            Dock = DockStyle.Fill,
+            Radius = 8,
+            FillColor = UITheme.White,
+            BorderColor = UITheme.Neutral300,
+            Margin = new Padding(0, 0, 0, 8),
+        };
+        input.Dock = DockStyle.None;
+        box.Controls.Add(input);
+        void LayoutInput()
+        {
+            int padX = 12;
+            int h = input.PreferredHeight;
+            input.SetBounds(padX, Math.Max(4, (box.ClientSize.Height - h) / 2), Math.Max(40, box.ClientSize.Width - padX * 2), h);
+        }
+        box.Resize += (_, _) => LayoutInput();
+        box.Click += (_, _) => { if (input.Enabled) input.Focus(); };
+        input.Enter += (_, _) => { box.BorderColor = UITheme.Neutral900; box.BorderWidth = 1.5f; box.Invalidate(); };
+        input.Leave += (_, _) => { box.BorderColor = UITheme.Neutral300; box.BorderWidth = 1f; box.Invalidate(); };
+        box.MouseEnter += (_, _) => { if (!input.Focused) { box.BorderColor = UITheme.Neutral400; box.Invalidate(); } };
+        box.MouseLeave += (_, _) => { if (!input.Focused) { box.BorderColor = UITheme.Neutral300; box.Invalidate(); } };
+        LayoutInput();
+        return box;
     }
 
     /// <summary>Các sự kiện dùng lambda — đặt ngoài InitializeComponent vì Designer không đọc được lambda.</summary>

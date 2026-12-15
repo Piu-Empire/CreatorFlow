@@ -260,10 +260,19 @@ public partial class BoardForm : Form, IMessageFilter
     }
 
     // ==========================================================
-    // Dựng cột Kanban (số lượng cột phụ thuộc PipelineStages nên dựng bằng code)
+    // Dựng cột Kanban (dùng native AutoScroll của _flowColumns để kéo mượt 60fps bằng Win32 ScrollWindowEx)
     // ==========================================================
+    private int _boardColStep = 336;
+    private Panel? _boardEndSpacer;
+
     private void BuildColumns()
     {
+        _pnlBoardArea.Padding = Padding.Empty;
+        _flowColumns.AutoScroll = true;
+        _flowColumns.BackColor = UITheme.Neutral50;
+        _flowColumns.WrapContents = false;
+        typeof(Control).GetProperty("DoubleBuffered", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)?.SetValue(_flowColumns, true);
+
         _flowColumns.SuspendLayout();
         foreach (var status in PipelineStages)
         {
@@ -272,26 +281,90 @@ public partial class BoardForm : Form, IMessageFilter
             _columns[status] = col;
             _flowColumns.Controls.Add(col);
         }
+        // Spacer cuối cùng để FlowLayoutPanel luôn tính đủ chiều rộng cột cuối + lề phải 32px khi AutoScroll
+        _boardEndSpacer = new Panel
+        {
+            Width = 32,
+            Height = 1,
+            BackColor = UITheme.Neutral50,
+            Margin = Padding.Empty,
+            TabStop = false,
+        };
+        _flowColumns.Controls.Add(_boardEndSpacer);
         _flowColumns.ResumeLayout(true);
 
-        // ClientSizeChanged (không phải SizeChanged) vì thanh cuộn ngang xuất hiện làm giảm ClientSize.Height
         _flowColumns.ClientSizeChanged += (_, _) => AdjustColumnHeights();
         AdjustColumnHeights();
     }
 
-    /// <summary>Cột có thẻ: cao hết vùng board. Cột rỗng: thấp gọn như mẫu.</summary>
+    /// <summary>
+    /// Tính số cột vừa khít theo công thức:
+    /// n = max(1, floor((W - 64 + 16) / (320 + 16)))
+    /// colW = clamp((W - 64 - 16 * (n - 1)) / n, 280, 380)
+    /// Chiều cao các cột bằng nhau, dùng native AutoScroll để cuộn ngang mượt hoàn toàn.
+    /// </summary>
     private void AdjustColumnHeights()
     {
-        int avail = _flowColumns.ClientSize.Height - _flowColumns.Padding.Vertical - 1;
-        if (avail <= 0) return;
+        int w = _flowColumns.ClientSize.Width;
+        int h = _flowColumns.ClientSize.Height;
+        if (w <= 2 || h <= 2) return;
+
+        float scale = DeviceDpi / 96f;
+        int S(int px) => (int)Math.Round(px * scale);
+
+        int margin = S(32);
+        int gap = S(16);
+        int minColW = S(280);
+        int baseColW = S(320);
+        int maxColW = S(380);
+
+        int n = Math.Max(1, (int)Math.Floor((w - 2 * margin + gap) / (double)(baseColW + gap)));
+        int colW = Math.Clamp((w - 2 * margin - gap * (n - 1)) / n, minColW, maxColW);
+        int colH = Math.Max(S(200), h - S(16));
+        _boardColStep = colW + gap;
+
+        int count = PipelineStages.Length;
+        int totalColsW = count * colW + Math.Max(0, count - 1) * gap;
+        int leftPad = totalColsW <= w - 2 * margin ? (w - totalColsW) / 2 : margin;
 
         _flowColumns.SuspendLayout();
-        foreach (var col in _columns.Values)
+        _flowColumns.Padding = new Padding(leftPad, 0, 0, S(12));
+        int idx = 0;
+        foreach (var status in PipelineStages)
         {
-            int h = col.IsEmpty ? Math.Min(KanbanColumnControl.EmptyColumnHeight, avail) : avail;
-            if (col.Height != h) col.Height = h;
+            if (_columns.TryGetValue(status, out var col))
+            {
+                bool isLast = idx == count - 1;
+                col.Margin = new Padding(0, 0, isLast ? 0 : gap, 0);
+                bool sizeChanged = col.Width != colW || col.Height != colH;
+                if (sizeChanged)
+                {
+                    col.Size = new Size(colW, colH);
+                    col.LayoutCards();
+                }
+                idx++;
+            }
         }
+        if (_boardEndSpacer is not null)
+        {
+            _boardEndSpacer.Width = margin;
+        }
+        _flowColumns.AutoScrollMinSize = new Size(leftPad + totalColsW + margin, 0);
         _flowColumns.ResumeLayout(true);
+    }
+
+    private void SnapBoardHorizontalScroll(int direction)
+    {
+        int currentX = -_flowColumns.AutoScrollPosition.X;
+        int maxX = Math.Max(0, _flowColumns.DisplayRectangle.Width - _flowColumns.ClientSize.Width);
+        if (maxX <= 0 || _boardColStep <= 0) return;
+
+        int currentStep = (int)Math.Round(currentX / (double)_boardColStep);
+        int nextX = Math.Clamp((currentStep + direction) * _boardColStep, 0, maxX);
+        if (nextX == currentX && direction > 0 && currentX < maxX) nextX = maxX;
+        if (nextX == currentX && direction < 0 && currentX > 0) nextX = 0;
+
+        _flowColumns.AutoScrollPosition = new Point(nextX, -_flowColumns.AutoScrollPosition.Y);
     }
 
     // ==========================================================
@@ -434,6 +507,71 @@ public partial class BoardForm : Form, IMessageFilter
             SelectCard(cardCtrl);
     }
 
+    private Form? _detailWindow;
+
+    private void EnsureDetailWindow(ContentBoardCard card)
+    {
+        if (_detailWindow is null || _detailWindow.IsDisposed)
+        {
+            float scale = DeviceDpi / 96f;
+            Rectangle workArea = Screen.FromControl(this).WorkingArea;
+            int dlgW = Math.Min(workArea.Width - 24, (int)Math.Round(640 * scale));
+            int dlgH = Math.Min(workArea.Height - 24, (int)Math.Round(776 * scale));
+
+            var dlg = new Form
+            {
+                Text = $"CreatorFlow — Chi tiết nội dung ({card.Code})",
+                FormBorderStyle = FormBorderStyle.FixedDialog,
+                MinimizeBox = false,
+                MaximizeBox = false,
+                ShowIcon = false,
+                ShowInTaskbar = false,
+                BackColor = UITheme.White,
+                ClientSize = new Size(dlgW, Math.Max((int)Math.Round(560 * scale), dlgH)),
+                StartPosition = FormStartPosition.Manual,
+            };
+
+            // Căn chính giữa cửa sổ cha / màn hình làm việc (Show modeless không tự áp dụng CenterParent)
+            Rectangle anchor = WindowState == FormWindowState.Minimized ? workArea : Bounds;
+            int posX = anchor.Left + (anchor.Width - dlg.Width) / 2;
+            int posY = anchor.Top + (anchor.Height - dlg.Height) / 2;
+            posX = Math.Clamp(posX, workArea.Left + 8, Math.Max(workArea.Left + 8, workArea.Right - dlg.Width - 8));
+            posY = Math.Clamp(posY, workArea.Top + 8, Math.Max(workArea.Top + 8, workArea.Bottom - dlg.Height - 8));
+            dlg.Location = new Point(posX, posY);
+
+            dlg.FormClosing += (_, e) =>
+            {
+                if (_detailWindow is null) return;
+                if (!_contentDetailPanel.Clear())
+                {
+                    e.Cancel = true;
+                    return;
+                }
+                _detailWindow = null;
+                dlg.Controls.Remove(_contentDetailPanel);
+                _pnlDrawerHost.Controls.Add(_contentDetailPanel);
+                _contentDetailPanel.Dock = DockStyle.Fill;
+                _pnlDrawerHost.Visible = false;
+                if (_selectedCardControl != null && !_selectedCardControl.IsDisposed)
+                    _selectedCardControl.IsSelected = false;
+                _selectedCardControl = null;
+                _selectedContentId = null;
+                _calendar?.RefreshData();
+            };
+
+            _pnlDrawerHost.Controls.Remove(_contentDetailPanel);
+            _contentDetailPanel.Dock = DockStyle.Fill;
+            dlg.Controls.Add(_contentDetailPanel);
+            _detailWindow = dlg;
+            dlg.Show(this);
+        }
+        else
+        {
+            _detailWindow.Text = $"CreatorFlow — Chi tiết nội dung ({card.Code})";
+            _detailWindow.BringToFront();
+        }
+    }
+
     private void SelectCard(KanbanCardControl cardCtrl)
     {
         if (!HasProjectContext || (_projects is not null && _detailBackend is null)) return;
@@ -450,12 +588,19 @@ public partial class BoardForm : Form, IMessageFilter
         _selectedCardControl.IsSelected = true;
         _selectedContentId = cardCtrl.Card.ContentId;
 
-        _pnlDrawerHost.Visible = true;
+        _pnlDrawerHost.Visible = false;
+        EnsureDetailWindow(cardCtrl.Card);
         _contentDetailPanel.LoadContent(cardCtrl.Card);
     }
 
     private void CloseDrawer()
     {
+        if (_detailWindow is not null && !_detailWindow.IsDisposed)
+        {
+            _detailWindow.Close();
+            return;
+        }
+
         if (!_contentDetailPanel.Clear()) return; // Người dùng chọn giữ lại thay đổi chưa lưu → không đóng.
 
         if (_selectedCardControl != null && !_selectedCardControl.IsDisposed)
@@ -482,7 +627,23 @@ public partial class BoardForm : Form, IMessageFilter
     private void OnMoveNextRequested(object? sender, ContentBoardCard card)
     {
         // Hoãn sang vòng lặp message kế tiếp: ReloadBoard sẽ dispose chính thẻ vừa bấm.
-        BeginInvoke(new Action(() => TryMoveNext(card)));
+        BeginInvoke(new Action(() =>
+        {
+            if (card.Status != ContentStatus.Review && card.Status < ContentStatus.Published)
+            {
+                string fromStage = UITheme.GetStageDisplayName(card.Status);
+                string toStage = UITheme.GetStageDisplayName(card.Status + 1);
+                DialogResult confirm = MessageBox.Show(
+                    this,
+                    $"Bạn có chắc muốn chuyển \"{card.Code} — {card.Title}\" từ \"{fromStage}\" sang \"{toStage}\"?",
+                    "CreatorFlow — Xác nhận chuyển giai đoạn",
+                    MessageBoxButtons.OKCancel,
+                    MessageBoxIcon.Question,
+                    MessageBoxDefaultButton.Button2);
+                if (confirm != DialogResult.OK) return;
+            }
+            TryMoveNext(card);
+        }));
     }
 
     private void OnMovePrevRequested(object? sender, ContentBoardCard card)
@@ -785,7 +946,7 @@ public partial class BoardForm : Form, IMessageFilter
         _pnlDrawerHost.Visible = false;
         if (_pnlBoardArea.Controls["serverProjectState"] is Label serverState)
             serverState.Visible = false;
-        _topHeaderControl.SetAuthenticatedPage("Board");
+        _topHeaderControl.SetAuthenticatedPage(TopHeaderControl.BoardPageTitle);
         _sidebarControl.SetActiveMenu("Board");
         ReloadBoard();
     }
@@ -842,7 +1003,7 @@ public partial class BoardForm : Form, IMessageFilter
         _pnlDrawerHost.Visible = false;
         if (_pnlBoardArea.Controls["serverProjectState"] is Label serverState)
             serverState.Visible = false;
-        _topHeaderControl.SetAuthenticatedPage("Board");
+        _topHeaderControl.SetAuthenticatedPage(TopHeaderControl.BoardPageTitle);
         _sidebarControl.SetActiveMenu("Board");
         ReloadBoard();
     }
@@ -1071,7 +1232,7 @@ public partial class BoardForm : Form, IMessageFilter
         _pnlMain.Controls.Remove(profile);
         profile.Dispose();
         _pnlBoardArea.Visible = true;
-        _topHeaderControl.SetAuthenticatedPage("Board");
+        _topHeaderControl.SetAuthenticatedPage(TopHeaderControl.BoardPageTitle);
         UpdateProjectContext();
     }
 
@@ -1106,7 +1267,7 @@ public partial class BoardForm : Form, IMessageFilter
         admin.Dispose();
         _sidebarControl.SetActiveMenu("Board");
         _pnlBoardArea.Visible = true;
-        _topHeaderControl.SetAuthenticatedPage("Board");
+        _topHeaderControl.SetAuthenticatedPage(TopHeaderControl.BoardPageTitle);
         UpdateProjectContext();
     }
 
@@ -1141,7 +1302,7 @@ public partial class BoardForm : Form, IMessageFilter
         reports.Dispose();
         _sidebarControl.SetActiveMenu("Board");
         _pnlBoardArea.Visible = true;
-        _topHeaderControl.SetAuthenticatedPage("Board");
+        _topHeaderControl.SetAuthenticatedPage(TopHeaderControl.BoardPageTitle);
         UpdateProjectContext();
     }
 
@@ -1176,7 +1337,7 @@ public partial class BoardForm : Form, IMessageFilter
         plans.Dispose();
         _sidebarControl.SetActiveMenu("Board");
         _pnlBoardArea.Visible = true;
-        _topHeaderControl.SetAuthenticatedPage("Board");
+        _topHeaderControl.SetAuthenticatedPage(TopHeaderControl.BoardPageTitle);
         UpdateProjectContext();
     }
 
@@ -1211,7 +1372,7 @@ public partial class BoardForm : Form, IMessageFilter
         statistics.Dispose();
         _sidebarControl.SetActiveMenu("Board");
         _pnlBoardArea.Visible = true;
-        _topHeaderControl.SetAuthenticatedPage("Board");
+        _topHeaderControl.SetAuthenticatedPage(TopHeaderControl.BoardPageTitle);
         UpdateProjectContext();
     }
 
@@ -1250,7 +1411,7 @@ public partial class BoardForm : Form, IMessageFilter
         calendar.Dispose();
         _sidebarControl.SetActiveMenu("Board");
         _pnlBoardArea.Visible = true;
-        _topHeaderControl.SetAuthenticatedPage("Board");
+        _topHeaderControl.SetAuthenticatedPage(TopHeaderControl.BoardPageTitle);
         UpdateProjectContext();
     }
 
@@ -1315,7 +1476,7 @@ public partial class BoardForm : Form, IMessageFilter
         CloseDashboard();
         _pnlBoardArea.Visible = true;
         _sidebarControl.SetActiveMenu("Board");
-        _topHeaderControl.SetAuthenticatedPage("Production Board");
+        _topHeaderControl.SetAuthenticatedPage(TopHeaderControl.BoardPageTitle);
 
         if (FindCardControl(card.ContentId) is { } cardCtrl)
         {
@@ -1332,7 +1493,7 @@ public partial class BoardForm : Form, IMessageFilter
         dashboard.Dispose();
         _sidebarControl.SetActiveMenu("Board");
         _pnlBoardArea.Visible = true;
-        _topHeaderControl.SetAuthenticatedPage("Board");
+        _topHeaderControl.SetAuthenticatedPage(TopHeaderControl.BoardPageTitle);
         UpdateProjectContext();
     }
 
@@ -1396,17 +1557,18 @@ public partial class BoardForm : Form, IMessageFilter
 
             if (p is FlowLayoutPanel flow && flow.Parent is KanbanColumnControl)
             {
-                if (!shift && flow.VerticalScroll.Visible)
+                if (!shift)
                 {
-                    ScrollBy(flow, horizontal: false, delta);
-                    return true;
+                    if (flow.VerticalScroll.Visible)
+                        ScrollBy(flow, horizontal: false, delta);
+                    return true; // Luôn giữ con lăn thường trong cột (kể cả khi chạm đầu/cuối), không làm bảng trượt ngang
                 }
-                continue; // Không cần cuộn dọc → thử cuộn ngang board
+                continue; // Giữ Shift → cuộn ngang board theo bước 1 cột
             }
 
             if (ReferenceEquals(p, _flowColumns))
             {
-                ScrollBy(_flowColumns, horizontal: true, delta);
+                SnapBoardHorizontalScroll(delta < 0 ? 1 : -1);
                 return true;
             }
         }

@@ -58,7 +58,7 @@ public partial class BoardForm
         page.Dispose();
         _pnlProjectPageHost.Visible = false;
         _pnlBoardArea.Visible = true;
-        _topHeaderControl.SetAuthenticatedPage("Board");
+        _topHeaderControl.SetAuthenticatedPage(TopHeaderControl.BoardPageTitle);
     }
     private void ShowProjectPage(Control page, string title)
     {
@@ -388,7 +388,7 @@ public partial class BoardForm
                 ? "Đang tải Board…"
                 : "Board chưa kết nối nguồn nội dung cho Project này. Bạn vẫn có thể mở My Tasks và Lời mời.")
             : "Chưa chọn Project. Hãy tạo hoặc chọn Project để bắt đầu.";
-        _topHeaderControl.SetAuthenticatedPage("Board");
+        _topHeaderControl.SetAuthenticatedPage(TopHeaderControl.BoardPageTitle);
         if (current && _boardBackend is not null) _ = LoadServerBoardAsync();
     }
 

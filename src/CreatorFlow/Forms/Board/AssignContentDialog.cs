@@ -1,4 +1,5 @@
-﻿using CreatorFlow.Models;
+﻿using CreatorFlow.Controls;
+using CreatorFlow.Models;
 using CreatorFlow.Models.Enums;
 using CreatorFlow.Services;
 using CreatorFlow.Services.Exceptions;
@@ -67,6 +68,37 @@ public partial class AssignContentDialog : Form
 
         AcceptButton = btnSubmit;
         CancelButton = btnCancel;
+        ApplyMonochromeEditorialStyle();
+    }
+
+    private void ApplyMonochromeEditorialStyle()
+    {
+        DoubleBuffered = true;
+        Text = "CreatorFlow — Giao việc cho Creator";
+        BackColor = UITheme.White;
+        StartPosition = FormStartPosition.CenterParent;
+
+        lblHeader.Font = UITheme.FontAuthTitle;
+        lblHeader.ForeColor = UITheme.AuthTextPrimary;
+        lblSub.Font = UITheme.FontAuthBody;
+        lblSub.ForeColor = UITheme.AuthTextSecondary;
+        lblCreator.Font = UITheme.FontAuthLabel;
+        lblCreator.ForeColor = UITheme.Neutral600;
+        lblCreatorNote.Font = UITheme.FontAuthError;
+        lblCreatorNote.ForeColor = UITheme.AuthTextSecondary;
+        _lblError.Font = UITheme.FontAuthError;
+        _lblError.ForeColor = UITheme.Danger;
+
+        pnlCreators.BackColor = UITheme.Neutral50;
+        pnlCreators.BorderStyle = BorderStyle.FixedSingle;
+
+        // Nút Hủy là Secondary (trắng, viền #D4D4D4), chỉ 1 nút đen duy nhất (btnSubmit)
+        btnCancel.Style = RoundButtonStyle.Secondary;
+        btnCancel.Font = UITheme.FontAuthBodySemibold;
+        btnCancel.Height = 40;
+        btnSubmit.Style = RoundButtonStyle.Primary;
+        btnSubmit.Font = UITheme.FontAuthBodySemibold;
+        btnSubmit.Height = 40;
     }
 
     private CreatorRow BuildRow(ProjectMemberInfo member, MyTaskItem? existing, DateTime? contentDeadline, int y)

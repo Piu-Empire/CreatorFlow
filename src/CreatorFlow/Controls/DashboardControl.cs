@@ -14,16 +14,16 @@ namespace CreatorFlow.Controls;
 /// </summary>
 public sealed class DashboardControl : UserControl
 {
-    // 7 sắc xám–đen đều nhau từ Idea (#BFBFBF) đến Published (#000000)
+    // 7 giai đoạn dùng chung tên & thang xám–đen duy nhất từ UITheme (khớp 100% với Board)
     private static readonly (ContentStatus Status, string Label, Color Shade)[] StageDefs =
     {
-        (ContentStatus.Idea,       "Idea",       ColorTranslator.FromHtml("#BFBFBF")),
-        (ContentStatus.Script,     "Script",     ColorTranslator.FromHtml("#A6A6A6")),
-        (ContentStatus.Production, "Production", ColorTranslator.FromHtml("#8C8C8C")),
-        (ContentStatus.Editing,    "Editing",    ColorTranslator.FromHtml("#737373")),
-        (ContentStatus.Review,     "Review",     ColorTranslator.FromHtml("#525252")),
-        (ContentStatus.Ready,      "Ready",      ColorTranslator.FromHtml("#262626")),
-        (ContentStatus.Published,  "Published",  ColorTranslator.FromHtml("#000000")),
+        (ContentStatus.Idea,       UITheme.GetStageDisplayName(ContentStatus.Idea),       UITheme.GetStageMonochromeShade(ContentStatus.Idea)),
+        (ContentStatus.Script,     UITheme.GetStageDisplayName(ContentStatus.Script),     UITheme.GetStageMonochromeShade(ContentStatus.Script)),
+        (ContentStatus.Production, UITheme.GetStageDisplayName(ContentStatus.Production), UITheme.GetStageMonochromeShade(ContentStatus.Production)),
+        (ContentStatus.Editing,    UITheme.GetStageDisplayName(ContentStatus.Editing),    UITheme.GetStageMonochromeShade(ContentStatus.Editing)),
+        (ContentStatus.Review,     UITheme.GetStageDisplayName(ContentStatus.Review),     UITheme.GetStageMonochromeShade(ContentStatus.Review)),
+        (ContentStatus.Ready,      UITheme.GetStageDisplayName(ContentStatus.Ready),      UITheme.GetStageMonochromeShade(ContentStatus.Ready)),
+        (ContentStatus.Published,  UITheme.GetStageDisplayName(ContentStatus.Published),  UITheme.GetStageMonochromeShade(ContentStatus.Published)),
     };
 
     internal sealed record StageSlice(ContentStatus Status, string Label, Color Shade, int Count, int Percent);
@@ -105,7 +105,7 @@ public sealed class DashboardControl : UserControl
         _headerPanel = new DoubleBufferedPanel { BackColor = UITheme.Neutral50 };
         _titleLabel = new Label
         {
-            Text = "Tổng quan Project",
+            Text = "Tổng quan",
             Font = UITheme.FontAuthTitle,
             ForeColor = UITheme.AuthTextPrimary,
             AutoSize = true,
@@ -115,7 +115,7 @@ public sealed class DashboardControl : UserControl
         };
         _subtitleLabel = new Label
         {
-            Text = "Số liệu content của Project đang mở theo từng giai đoạn.",
+            Text = "Số liệu nội dung của dự án đang mở theo từng giai đoạn.",
             Font = UITheme.FontAuthBody,
             ForeColor = UITheme.AuthTextSecondary,
             AutoSize = true,
@@ -128,13 +128,13 @@ public sealed class DashboardControl : UserControl
         _headerPanel.Controls.Add(_subtitleLabel);
         _headerPanel.Controls.Add(_completionPill);
 
-        // Tầng 2: 6 thẻ KPI đơn sắc (icon chip nền #F5F5F5, icon #171717, không hover)
-        _total = new StatCard("Total", "Tất cả content của Project", false, UIIcons.List, _toolTip);
-        _inProgress = new StatCard("In Progress", "Đang sản xuất & chỉnh sửa", false, UIIcons.Chart, _toolTip);
-        _waitingReview = new StatCard("Waiting Review", "Đang chờ kiểm duyệt", false, UIIcons.ReviewQueue, _toolTip);
-        _ready = new StatCard("Ready", "Sẵn sàng xuất bản", false, UIIcons.CheckCircle, _toolTip);
-        _published = new StatCard("Published", "Đã xuất bản", false, UIIcons.Upload, _toolTip);
-        _overdue = new StatCard("Overdue", "Quá hạn, chưa đăng", true, UIIcons.Warning, _toolTip);
+        // Tầng 2: 6 thẻ KPI đơn sắc (icon chip nền #F5F5F5, icon #171717, không hover, nhãn 100% tiếng Việt)
+        _total = new StatCard("Tổng số", "Tất cả nội dung của dự án", false, UIIcons.List, _toolTip);
+        _inProgress = new StatCard("Đang thực hiện", "Đang sản xuất & chỉnh sửa", false, UIIcons.Chart, _toolTip);
+        _waitingReview = new StatCard("Chờ duyệt", "Đang chờ kiểm duyệt", false, UIIcons.ReviewQueue, _toolTip);
+        _ready = new StatCard("Sẵn sàng", "Sẵn sàng xuất bản", false, UIIcons.CheckCircle, _toolTip);
+        _published = new StatCard("Đã xuất bản", "Đã xuất bản lên nền tảng", false, UIIcons.Upload, _toolTip);
+        _overdue = new StatCard("Quá hạn", "Quá hạn, chưa đăng", true, UIIcons.Warning, _toolTip);
         _allKpis = [_total, _inProgress, _waitingReview, _ready, _published, _overdue];
 
         // Tầng 3: 2 khối đối xứng
@@ -914,6 +914,10 @@ public sealed class DashboardControl : UserControl
         private Rectangle _viewportRect;
         private int _maxScroll;
         private int _hoveredRowIndex = -1;
+        private float[] _rowHoverProgress = Array.Empty<float>();
+        private float[] _rowHoverStart = Array.Empty<float>();
+        private long _rowAnimStartMs;
+        private System.Windows.Forms.Timer? _rowHoverTimer;
         private int _rowH;
         private int _rowGap;
         private int _rowW;
@@ -931,6 +935,9 @@ public sealed class DashboardControl : UserControl
         {
             _totalCount = totalCount;
             _rows = rows;
+            _rowHoverProgress = new float[rows.Length];
+            _rowHoverStart = new float[rows.Length];
+            _hoveredRowIndex = -1;
             _ = hiddenCount;
             _scrollOffset = Math.Clamp(_scrollOffset, 0, Math.Max(0, _maxScroll));
             AccessibleDescription = totalCount == 0
@@ -954,7 +961,7 @@ public sealed class DashboardControl : UserControl
             {
                 _hoveredRowIndex = -1;
                 Cursor = Cursors.Default;
-                Invalidate();
+                StartRowHoverAnimation();
             }
             else if (!_isDraggingThumb && _maxScroll > 0)
             {
@@ -1037,8 +1044,56 @@ public sealed class DashboardControl : UserControl
             {
                 _hoveredRowIndex = hit;
                 Cursor = hit >= 0 ? Cursors.Hand : Cursors.Default;
-                Invalidate();
+                StartRowHoverAnimation();
             }
+        }
+
+        private void StartRowHoverAnimation()
+        {
+            if (_rowHoverProgress.Length != _rows.Length)
+            {
+                _rowHoverProgress = new float[_rows.Length];
+                _rowHoverStart = new float[_rows.Length];
+            }
+
+            if (!SystemInformation.UIEffectsEnabled)
+            {
+                _rowHoverTimer?.Stop();
+                for (int i = 0; i < _rowHoverProgress.Length; i++)
+                    _rowHoverProgress[i] = i == _hoveredRowIndex ? 1f : 0f;
+                Invalidate();
+                return;
+            }
+
+            Array.Copy(_rowHoverProgress, _rowHoverStart, _rowHoverProgress.Length);
+            _rowAnimStartMs = Environment.TickCount64;
+            if (_rowHoverTimer is null)
+            {
+                _rowHoverTimer = new System.Windows.Forms.Timer { Interval = 15 };
+                _rowHoverTimer.Tick += (_, _) =>
+                {
+                    double t = Math.Clamp((Environment.TickCount64 - _rowAnimStartMs) / 120.0, 0.0, 1.0);
+                    float ease = (float)(1.0 - Math.Pow(1.0 - t, 3.0));
+                    for (int i = 0; i < _rowHoverProgress.Length; i++)
+                    {
+                        float target = i == _hoveredRowIndex ? 1f : 0f;
+                        _rowHoverProgress[i] = _rowHoverStart[i] + (target - _rowHoverStart[i]) * ease;
+                    }
+                    Invalidate();
+                    if (t >= 1.0) _rowHoverTimer.Stop();
+                };
+            }
+            _rowHoverTimer.Start();
+        }
+
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing)
+            {
+                _rowHoverTimer?.Stop();
+                _rowHoverTimer?.Dispose();
+            }
+            base.Dispose(disposing);
         }
 
         protected override void OnMouseUp(MouseEventArgs e)
@@ -1130,7 +1185,11 @@ public sealed class DashboardControl : UserControl
                 if (rowY + rowH >= _viewportRect.Top && rowY <= _viewportRect.Bottom)
                 {
                     var rowRect = new Rectangle(pad, rowY, rowW, rowH);
-                    Color rowBorder = i == _hoveredRowIndex ? UITheme.Neutral900 : UITheme.Neutral200;
+                    float hp = i < _rowHoverProgress.Length ? Math.Clamp(_rowHoverProgress[i], 0f, 1f) : (i == _hoveredRowIndex ? 1f : 0f);
+                    Color rowBorder = Color.FromArgb(
+                        (int)Math.Round(UITheme.Neutral200.R + (UITheme.Neutral900.R - UITheme.Neutral200.R) * hp),
+                        (int)Math.Round(UITheme.Neutral200.G + (UITheme.Neutral900.G - UITheme.Neutral200.G) * hp),
+                        (int)Math.Round(UITheme.Neutral200.B + (UITheme.Neutral900.B - UITheme.Neutral200.B) * hp));
                     DrawFlatCard(g, rowRect, 8, UITheme.White, rowBorder, scale);
 
                     int rxPad = S(12);
@@ -1221,7 +1280,7 @@ public sealed class DashboardControl : UserControl
         {
             if (Width <= 2 || Height <= 2) return;
             e.Graphics.Clear(UITheme.Neutral50);
-            DrawFlatCard(e.Graphics, new Rectangle(0, 0, Width, Height), 12, UITheme.Neutral100, UITheme.Neutral100, DeviceDpi / 96f);
+            DrawFlatCard(e.Graphics, new Rectangle(0, 0, Width, Height), 12, UITheme.SkeletonFill, UITheme.SkeletonFill, DeviceDpi / 96f);
         }
     }
 }

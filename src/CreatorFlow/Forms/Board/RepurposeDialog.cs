@@ -93,15 +93,18 @@ public sealed class RepurposeDialog : Form
 
     private void BuildLayout(bool scriptLoadFailed)
     {
-        Text = "Tái sử dụng nội dung bằng AI";
+        Text = "CreatorFlow — Tái sử dụng nội dung bằng AI";
         StartPosition = FormStartPosition.CenterParent;
         FormBorderStyle = FormBorderStyle.FixedDialog;
+        ShowIcon = false;
         MaximizeBox = false;
         MinimizeBox = false;
+        DoubleBuffered = true;
         ShowInTaskbar = false;
         BackColor = UITheme.White;
-        Font = UITheme.FontBody;
-        ClientSize = new Size(1000, 980);
+        Font = UITheme.FontAuthBody;
+        int maxH = (Screen.PrimaryScreen?.WorkingArea.Height ?? 900) - 48;
+        ClientSize = new Size(760, Math.Min(820, Math.Max(640, maxH)));
 
         var root = new TableLayoutPanel
         {
@@ -113,7 +116,7 @@ public sealed class RepurposeDialog : Form
             Padding = Padding.Empty,
         };
         root.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
-        root.RowStyles.Add(new RowStyle(SizeType.Absolute, 64));
+        root.RowStyles.Add(new RowStyle(SizeType.Absolute, 68));
 
         var body = new Panel
         {
@@ -122,13 +125,27 @@ public sealed class RepurposeDialog : Form
             BackColor = UITheme.White,
         };
         var contentWidth = ClientSize.Width - ContentInset * 2;
-        int y = 16;
+        int y = 20;
+
+        int titleH = TextRenderer.MeasureText("Tái sử dụng nội dung", UITheme.FontAuthTitle).Height + 2;
+        var titleLabel = new Label
+        {
+            Text = "Tái sử dụng nội dung",
+            Font = UITheme.FontAuthTitle,
+            ForeColor = UITheme.AuthTextPrimary,
+            AutoSize = false,
+            TextAlign = ContentAlignment.MiddleLeft,
+            Location = new Point(ContentInset, y),
+            Size = new Size(contentWidth, titleH),
+        };
+        body.Controls.Add(titleLabel);
+        y += titleH + 2;
 
         var sourceLabel = new Label
         {
             Text = $"{_source.Code}  ·  {_source.Title}",
-            Font = UITheme.FontBody,
-            ForeColor = UITheme.Neutral600,
+            Font = UITheme.FontAuthBody,
+            ForeColor = UITheme.AuthTextSecondary,
             AutoEllipsis = true,
             TextAlign = ContentAlignment.MiddleLeft,
             Location = new Point(ContentInset + 2, y),
@@ -142,7 +159,7 @@ public sealed class RepurposeDialog : Form
         body.Controls.Add(platformLabel);
         y += platformLabel.Height + 6;
 
-        int platformRows = Math.Max(1, (int)Math.Ceiling(_platforms.Count / 4d));
+        int platformRows = 1;
         var platformPanel = BuildPlatformChoices(contentWidth, platformRows);
         platformPanel.Location = new Point(ContentInset, y);
         body.Controls.Add(platformPanel);
@@ -156,33 +173,30 @@ public sealed class RepurposeDialog : Form
         var instructionPanel = BuildInstructionPanel(contentWidth);
         instructionPanel.Location = new Point(ContentInset, y);
         body.Controls.Add(instructionPanel);
-        y += instructionPanel.Height + 6;
+        y += instructionPanel.Height + 10;
 
-        var instructionChips = BuildInstructionChips(contentWidth);
-        instructionChips.Location = new Point(ContentInset + 2, y);
-        body.Controls.Add(instructionChips);
-        y += instructionChips.Height + 8;
-
-        var generateRow = new FlowLayoutPanel
+        // Đặt 3 chip gợi ý bên trái và nút "+ Tạo đề xuất" bên phải trên CÙNG 1 HÀNG
+        var actionBar = new Panel
         {
             Location = new Point(ContentInset, y),
-            Size = new Size(contentWidth, 44),
-            FlowDirection = FlowDirection.RightToLeft,
-            WrapContents = false,
+            Size = new Size(contentWidth, 40),
             BackColor = UITheme.White,
-            Padding = Padding.Empty,
-            Margin = Padding.Empty,
         };
+        var instructionChips = BuildInstructionChips(Math.Max(280, contentWidth - 190));
+        instructionChips.Location = new Point(0, 5);
+        actionBar.Controls.Add(instructionChips);
+
         _btnGenerate.Text = "Tạo đề xuất";
         _btnGenerate.Style = RoundButtonStyle.Primary;
+        _btnGenerate.Font = UITheme.FontAuthBodySemibold;
         _btnGenerate.ShowPlusIcon = true;
         _btnGenerate.AutoSize = false;
-        _btnGenerate.Size = new Size(190, 44);
-        _btnGenerate.Margin = Padding.Empty;
+        _btnGenerate.Size = new Size(176, 40);
+        _btnGenerate.Location = new Point(contentWidth - 176, 0);
         _btnGenerate.Click += async (_, _) => await GenerateAsync();
-        generateRow.Controls.Add(_btnGenerate);
-        body.Controls.Add(generateRow);
-        y += generateRow.Height + 10;
+        actionBar.Controls.Add(_btnGenerate);
+        body.Controls.Add(actionBar);
+        y += actionBar.Height + 8;
 
         _lblStatus.Location = new Point(ContentInset + 2, y);
         _lblStatus.Size = new Size(contentWidth - 4, 22);
@@ -207,7 +221,10 @@ public sealed class RepurposeDialog : Form
         var previewCard = BuildPreviewCard(contentWidth);
         previewCard.Location = new Point(ContentInset, y);
         body.Controls.Add(previewCard);
-        y += previewCard.Height + 6;
+        y += previewCard.Height + 12;
+
+        // Tự co vừa khít toàn bộ form trên màn hình, không cần thanh cuộn dọc
+        ClientSize = new Size(760, Math.Min(y + 68, maxH));
 
         root.Controls.Add(body, 0, 0);
         root.Controls.Add(BuildFooter(), 0, 1);
@@ -220,10 +237,9 @@ public sealed class RepurposeDialog : Form
 
     private Control BuildPlatformChoices(int width, int rows)
     {
-        int height = rows * 44 + Math.Max(0, rows - 1) * PlatformGap;
         var flow = new FlowLayoutPanel
         {
-            Size = new Size(width, Math.Max(44, height)),
+            Size = new Size(width, 38),
             FlowDirection = FlowDirection.LeftToRight,
             WrapContents = true,
             AutoScroll = false,
@@ -237,31 +253,28 @@ public sealed class RepurposeDialog : Form
             flow.Controls.Add(new Label
             {
                 Text = "Không có platform nào đang được bật trong Project.",
-                ForeColor = UITheme.Neutral600,
-                Font = UITheme.FontLabel,
+                ForeColor = UITheme.AuthTextSecondary,
+                Font = UITheme.FontAuthError,
                 TextAlign = ContentAlignment.MiddleLeft,
-                Size = new Size(width, 36),
+                Size = new Size(width, 34),
             });
             return flow;
         }
 
-        const int columns = 4;
-        int tileWidth = (width - PlatformGap * (columns - 1)) / columns;
         for (int index = 0; index < _platforms.Count; index++)
         {
             string platform = _platforms[index];
-            int column = index % columns;
-            int row = index / columns;
             bool isSourcePlatform = _source.Platforms.Contains(platform, StringComparer.OrdinalIgnoreCase);
+            string caption = isSourcePlatform ? $"{platform} (Nguồn)" : platform;
+            int pillW = Math.Max(84, TextRenderer.MeasureText(caption, UITheme.FontAuthBody).Width + 28);
             var tile = new ProjectActionButton
             {
-                Text = $"{PlatformGlyph(platform)}  {platform}{(isSourcePlatform ? " · Nguồn" : string.Empty)}",
-                Style = isSourcePlatform ? RoundButtonStyle.Secondary : RoundButtonStyle.Ghost,
+                Text = caption,
+                Style = RoundButtonStyle.Secondary,
+                Font = UITheme.FontAuthBody,
                 AutoSize = false,
-                Size = new Size(tileWidth, 44),
-                Margin = new Padding(0, 0,
-                    column == columns - 1 ? 0 : PlatformGap,
-                    row == rows - 1 ? 0 : PlatformGap),
+                Size = new Size(pillW, 34),
+                Margin = new Padding(0, 0, 8, 4),
                 Enabled = !isSourcePlatform,
                 Tag = platform,
             };
@@ -290,8 +303,8 @@ public sealed class RepurposeDialog : Form
         {
             Size = new Size(width, 64),
             BackColor = UITheme.White,
-            BorderColor = UITheme.Neutral400,
-            CornerRadius = 10,
+            BorderColor = UITheme.Neutral300,
+            CornerRadius = 8,
         };
 
         _txtInstruction.Multiline = true;
@@ -330,10 +343,11 @@ public sealed class RepurposeDialog : Form
         var chip = new ProjectActionButton
         {
             Text = caption,
-            Style = RoundButtonStyle.Primary,
+            Style = RoundButtonStyle.Secondary,
+            Font = UITheme.FontAuthLabel,
             AutoSize = false,
             Size = new Size(caption == "Kèm CTA" ? 96 : 84, 30),
-            Margin = new Padding(0, 0, 6, 0),
+            Margin = new Padding(0, 0, 8, 0),
         };
         chip.Click += (_, _) => AppendInstruction(instruction);
         _instructionChips.Add(chip);
@@ -343,8 +357,8 @@ public sealed class RepurposeDialog : Form
     private static Label SectionLabel(string text) => new()
     {
         Text = text,
-        Font = UITheme.FontLabelBold,
-        ForeColor = UITheme.Neutral600,
+        Font = UITheme.FontAuthLabel,
+        ForeColor = UITheme.AuthTextSecondary,
         AutoSize = false,
         TextAlign = ContentAlignment.MiddleLeft,
         Size = new Size(200, 18),
@@ -390,35 +404,35 @@ public sealed class RepurposeDialog : Form
     {
         var card = new BorderPanel
         {
-            Size = new Size(width, 536),
+            Size = new Size(width, 412),
             BackColor = UITheme.Neutral50,
-            BorderColor = UITheme.Neutral400,
+            BorderColor = UITheme.Neutral200,
             CornerRadius = 12,
         };
 
         var header = new Label
         {
             Text = "Kết quả AI",
-            Font = UITheme.FontBodyBold,
-            ForeColor = UITheme.Ink,
-            Location = new Point(16, 12),
+            Font = UITheme.FontAuthBodySemibold,
+            ForeColor = UITheme.AuthTextPrimary,
+            Location = new Point(16, 14),
             Size = new Size(width - 170, 22),
             TextAlign = ContentAlignment.MiddleLeft,
         };
         card.Controls.Add(header);
 
         _lblPreviewState.Text = "●  Chưa có đề xuất";
-        _lblPreviewState.Font = UITheme.FontMicro;
-        _lblPreviewState.ForeColor = UITheme.Neutral600;
+        _lblPreviewState.Font = UITheme.FontAuthError;
+        _lblPreviewState.ForeColor = UITheme.AuthTextSecondary;
         _lblPreviewState.TextAlign = ContentAlignment.MiddleRight;
-        _lblPreviewState.Location = new Point(width - 150, 12);
+        _lblPreviewState.Location = new Point(width - 150, 14);
         _lblPreviewState.Size = new Size(132, 22);
         card.Controls.Add(_lblPreviewState);
 
         int fieldWidth = width - 32;
-        AddPreviewField(card, "Tiêu đề", _txtTitle, 42, 42, fieldWidth, singleLine: true);
-        AddPreviewField(card, "Nội dung & Hashtag", _txtDescription, 126, 84, fieldWidth, singleLine: false);
-        AddPreviewField(card, "Kịch bản", _txtScript, 248, 220, fieldWidth, singleLine: false);
+        AddPreviewField(card, "Tiêu đề", _txtTitle, 42, 40, fieldWidth, singleLine: true);
+        AddPreviewField(card, "Nội dung && Hashtag", _txtDescription, 118, 66, fieldWidth, singleLine: false);
+        AddPreviewField(card, "Kịch bản", _txtScript, 220, 152, fieldWidth, singleLine: false);
         return card;
     }
 

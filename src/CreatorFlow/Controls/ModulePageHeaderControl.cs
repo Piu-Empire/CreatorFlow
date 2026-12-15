@@ -4,21 +4,17 @@ using CreatorFlow.Theme;
 namespace CreatorFlow.Controls;
 
 /// <summary>
-/// Đầu trang "Production Board":
-/// Hàng 1: Tiêu đề + pill theo Sprint hiện tại | ô Search | bộ lọc nền tảng | "All Sprints" | + Add Ticket
-/// Hàng 2: Mô tả trang.
+/// Đầu trang "Production Board" theo phong cách Monochrome Editorial:
+/// - Lề trái = phải = trên = 32px, cách vùng cột bên dưới 24px.
+/// - Hàng 1: Tiêu đề "Production Board" + pill Sprint | nút phụ "Add Ticket" sát mép phải.
+/// - Mô tả cách tiêu đề 8px.
+/// - Hàng 2 (Toolbar, cao 40px): bộ lọc nền tảng (trái) | Search (280px) + All Sprints (160px) (phải).
+///   Khi chiều rộng &lt; 900px: bộ lọc xuống hàng riêng, Search + Sprint chia 50/50 full-width.
 /// </summary>
 public class ModulePageHeaderControl : UserControl
 {
-    public const string AllSprintsFilter = "All Sprints";
-
-    private const int RightPad = 32;
-    private const int ControlH = 38;
-    private const int Gap = 12;
-    private const int SprintW = 132;
-    private const int MinSearchW = 100;
-    private const int DescY = ControlH + 8;   // hàng 2: mô tả trang
-    private const int DescH = 22;
+    public const string AllSprintsFilter = "Tất cả Sprint";
+    private const string PageSubtitle = "Theo dõi tiến độ sản xuất nội dung trực quan từ ý tưởng đến khi xuất bản.";
 
     private readonly TextBox _txtSearch;
     private readonly SegmentedControl _segmentedFilter;
@@ -28,8 +24,18 @@ public class ModulePageHeaderControl : UserControl
 
     private Rectangle _searchRect;
     private Rectangle _sprintRect;
-    private bool _sprintVisible = true;      // ẩn khi header quá hẹp (vd. drawer chi tiết đang mở)
-    private bool _segOnSecondRow;            // bộ lọc nền tảng xuống hàng 2 khi hàng 1 không đủ chỗ
+    private bool _searchHovered;
+    private bool _searchFocused;
+    private bool _sprintHovered;
+    private bool _sprintVisible = true;
+    private Color _searchBorderColor = UITheme.Neutral300;
+    private Color _searchStartColor = UITheme.Neutral300;
+    private Color _searchTargetColor = UITheme.Neutral300;
+    private Color _sprintBorderColor = UITheme.Neutral300;
+    private Color _sprintStartColor = UITheme.Neutral300;
+    private Color _sprintTargetColor = UITheme.Neutral300;
+    private long _borderAnimStartMs;
+    private System.Windows.Forms.Timer? _borderTimer;
 
     public event EventHandler? CreateContentClicked;
     public event EventHandler<string>? SearchTextChanged;
@@ -52,40 +58,55 @@ public class ModulePageHeaderControl : UserControl
     public ModulePageHeaderControl()
     {
         SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true);
+        DoubleBuffered = true;
         BackColor = UITheme.Neutral50;
         Dock = DockStyle.Top;
-        Height = 88;
+        Height = 168;
 
         _txtSearch = new TextBox
         {
-            PlaceholderText = "Search board...",
-            Font = UITheme.FontBody,
+            PlaceholderText = "Tìm trên bảng...",
+            Font = UITheme.FontAuthBody,
             BorderStyle = BorderStyle.None,
             BackColor = UITheme.White,
-            ForeColor = UITheme.Ink,
+            ForeColor = UITheme.AuthTextPrimary,
+            AccessibleName = "Tìm trên bảng",
         };
         _txtSearch.TextChanged += (_, _) => SearchTextChanged?.Invoke(this, _txtSearch.Text);
+        _txtSearch.GotFocus += (_, _) => { _searchFocused = true; StartBorderAnimation(); };
+        _txtSearch.LostFocus += (_, _) => { _searchFocused = false; StartBorderAnimation(); };
 
-        _segmentedFilter = new SegmentedControl { Height = 34 };
+        _segmentedFilter = new SegmentedControl
+        {
+            Height = 40,
+            AccessibleName = "Platform filter",
+        };
         _segmentedFilter.SelectedIndexChanged += (_, _) => PlatformFilterChanged?.Invoke(this, _segmentedFilter.SelectedValue);
 
         _mnuSprintFilter = new ContextMenuStrip
         {
+            Renderer = new ContentDetailPanel.MonochromeMenuRenderer(),
             ShowImageMargin = false,
-            ShowCheckMargin = true,
-            Font = UITheme.FontBody,
+            ShowCheckMargin = false,
+            Font = UITheme.FontAuthBody,
+            BackColor = UITheme.White,
+            Padding = new Padding(0, 2, 0, 2),
         };
         AddSprintFilterOption(AllSprintsFilter);
         foreach (string sprint in CreatorFlow.Contracts.ContentDetail.SprintCatalog.Available)
             AddSprintFilterOption(sprint);
 
+        // Giữ instance _btnAddTicket để tương thích API nhưng ẩn đi vì TopHeader đã có CTA chính duy nhất "+ Tạo nội dung"
         _btnAddTicket = new ProjectActionButton
         {
-            Text = "Add Ticket",
-            Style = RoundButtonStyle.Primary,
+            Text = TopHeaderControl.NewContentCtaText,
+            Style = RoundButtonStyle.Secondary,
             ShowPlusIcon = true,
-            Width = 130,
-            Height = ControlH,
+            Width = 126,
+            Height = 40,
+            Font = UITheme.FontAuthBodySemibold,
+            AccessibleName = TopHeaderControl.NewContentCtaText,
+            Visible = false,
         };
         _btnAddTicket.Click += (_, _) => CreateContentClicked?.Invoke(this, EventArgs.Empty);
 
@@ -94,75 +115,82 @@ public class ModulePageHeaderControl : UserControl
         LayoutControls();
     }
 
-    private int TitleBlockWidth
-    {
-        get
-        {
-            int titleW = TextRenderer.MeasureText("Production Board", UITheme.FontPageTitle, new Size(int.MaxValue, 40), TextFormatFlags.NoPadding).Width;
-            return titleW + 12 + 132;
-        }
-    }
+    private float ScaleFactor => DeviceDpi / 96f;
+    private int S(int px) => (int)Math.Round(px * ScaleFactor);
 
     private void LayoutControls()
     {
-        if (Width <= 0) return;
+        if (Width <= 2) return;
 
-        int y = 0;
-        int right = Width - RightPad;
+        int pad = S(32);
+        int topPad = S(20);
+        int toolbarH = S(40);
+        int gap = S(12);
+        int contentW = Math.Max(S(260), Width - pad * 2);
 
-        _btnAddTicket.Location = new Point(right - _btnAddTicket.Width, y);
-        right -= _btnAddTicket.Width + Gap;
+        // Hàng 1: Tiêu đề "Bảng sản xuất" (khớp 100% Sidebar & Breadcrumb TopHeader)
+        int titleH = TextRenderer.MeasureText(TopHeaderControl.BoardPageTitle, UITheme.FontAuthTitle, new Size(int.MaxValue, 0), TextFormatFlags.SingleLine | TextFormatFlags.NoPadding).Height;
+        int row1H = titleH;
+        int row1Y = topPad;
 
-        int segW = _segmentedFilter.Width;
-        int segY1 = y + (ControlH - _segmentedFilter.Height) / 2;
-        int leftLimit = TitleBlockWidth + 24;
-        int space = right - leftLimit;   // chỗ trống ở hàng 1, giữa tiêu đề và nút Add Ticket
+        _btnAddTicket.Height = toolbarH;
+        _btnAddTicket.Width = S(136);
+        _btnAddTicket.Location = new Point(pad + contentW - _btnAddTicket.Width, row1Y);
 
-        _sprintVisible = false;
-        _segOnSecondRow = false;
-        _searchRect = Rectangle.Empty;
-        _txtSearch.Visible = false;
+        // Mô tả: 8px dưới tiêu đề
+        int descY = row1Y + row1H + S(8);
+        int descH = TextRenderer.MeasureText(
+            PageSubtitle,
+            UITheme.FontAuthBody,
+            new Size(contentW, 0),
+            TextFormatFlags.SingleLine | TextFormatFlags.NoPadding).Height;
 
-        // Thứ tự ưu tiên khi hẹp: Add Ticket > bộ lọc nền tảng > All Sprints > Search
-        if (space >= segW + Gap + SprintW)
+        // Hàng 2 (Toolbar): 24px dưới mô tả
+        int toolbarY = descY + descH + S(24);
+        int logicalW = (int)Math.Round(Width / ScaleFactor);
+
+        _segmentedFilter.Height = toolbarH;
+        _sprintVisible = true;
+        _txtSearch.Visible = true;
+
+        int searchW = S(280);
+        int sprintW = S(160);
+        int rightGroupW = searchW + gap + sprintW;
+        bool narrow = logicalW < 900 || (contentW < _segmentedFilter.Width + gap + rightGroupW);
+
+        int bottomY;
+        if (!narrow)
         {
-            _sprintVisible = true;
-            _sprintRect = new Rectangle(right - SprintW, y, SprintW, ControlH);
-            right -= SprintW + Gap;
-            space -= SprintW + Gap;
+            _segmentedFilter.Location = new Point(pad, toolbarY);
 
-            _segmentedFilter.Location = new Point(right - segW, segY1);
-            right -= segW + Gap;
-            space -= segW + Gap;
-        }
-        else if (space >= segW)
-        {
-            _segmentedFilter.Location = new Point(right - segW, segY1);
-            right -= segW + Gap;
-            space -= segW + Gap;
+            int sprintX = pad + contentW - sprintW;
+            int searchX = sprintX - gap - searchW;
+            _searchRect = new Rectangle(searchX, toolbarY, searchW, toolbarH);
+            _sprintRect = new Rectangle(sprintX, toolbarY, sprintW, toolbarH);
+            bottomY = toolbarY + toolbarH;
         }
         else
         {
-            // Hàng 1 không đủ chỗ cho bộ lọc: đưa xuống hàng 2 (canh phải, cùng hàng với mô tả)
-            _segOnSecondRow = true;
-            _segmentedFilter.Location = new Point(Width - RightPad - segW, DescY + (DescH - _segmentedFilter.Height) / 2);
+            _segmentedFilter.Location = new Point(pad, toolbarY);
 
-            if (space >= SprintW)
-            {
-                _sprintVisible = true;
-                _sprintRect = new Rectangle(right - SprintW, y, SprintW, ControlH);
-                right -= SprintW + Gap;
-                space -= SprintW + Gap;
-            }
+            int row3Y = toolbarY + toolbarH + gap;
+            int halfW = Math.Max(S(110), (contentW - gap) / 2);
+            int rightW = Math.Max(S(110), contentW - halfW - gap);
+            _searchRect = new Rectangle(pad, row3Y, halfW, toolbarH);
+            _sprintRect = new Rectangle(pad + halfW + gap, row3Y, rightW, toolbarH);
+            bottomY = row3Y + toolbarH;
         }
 
-        int searchW = Math.Min(220, space);
-        if (searchW >= MinSearchW)
+        int txtPadLeft = S(36);
+        int txtPadRight = S(12);
+        _txtSearch.Width = Math.Max(S(40), _searchRect.Width - txtPadLeft - txtPadRight);
+        _txtSearch.Location = new Point(_searchRect.X + txtPadLeft, _searchRect.Y + (toolbarH - _txtSearch.Height) / 2);
+
+        // Cách vùng cột Kanban bên dưới đúng 24px
+        int desiredH = bottomY + S(24);
+        if (Height != desiredH)
         {
-            _txtSearch.Visible = true;
-            _searchRect = new Rectangle(right - searchW, y, searchW, ControlH);
-            _txtSearch.Width = searchW - 44;
-            _txtSearch.Location = new Point(_searchRect.X + 36, _searchRect.Y + (ControlH - _txtSearch.Height) / 2);
+            Height = desiredH;
         }
         Invalidate();
     }
@@ -197,70 +225,188 @@ public class ModulePageHeaderControl : UserControl
     protected override void OnMouseDown(MouseEventArgs e)
     {
         base.OnMouseDown(e);
-        if (e.Button == MouseButtons.Left && _sprintVisible && _sprintRect.Contains(e.Location))
-            _mnuSprintFilter.Show(this, new Point(_sprintRect.Left, _sprintRect.Bottom));
+        if (e.Button != MouseButtons.Left) return;
+
+        if (_sprintVisible && _sprintRect.Contains(e.Location))
+        {
+            int itemW = Math.Max(S(120), _sprintRect.Width - 2);
+            int itemH = S(30);
+            foreach (ToolStripItem item in _mnuSprintFilter.Items)
+            {
+                item.AutoSize = false;
+                item.Size = new Size(itemW, itemH);
+            }
+            _mnuSprintFilter.MinimumSize = new Size(_sprintRect.Width, 0);
+            _mnuSprintFilter.Show(this, new Point(_sprintRect.Left, _sprintRect.Bottom + 4));
+            return;
+        }
+
+        if (_searchRect.Contains(e.Location))
+        {
+            _txtSearch.Focus();
+        }
     }
 
     protected override void OnMouseMove(MouseEventArgs e)
     {
         base.OnMouseMove(e);
-        Cursor = _sprintVisible && _sprintRect.Contains(e.Location) ? Cursors.Hand : Cursors.Default;
+        bool sprintH = _sprintVisible && _sprintRect.Contains(e.Location);
+        bool searchH = _searchRect.Contains(e.Location);
+
+        if (sprintH != _sprintHovered || searchH != _searchHovered)
+        {
+            _sprintHovered = sprintH;
+            _searchHovered = searchH;
+            Cursor = sprintH ? Cursors.Hand : (searchH ? Cursors.IBeam : Cursors.Default);
+            StartBorderAnimation();
+        }
+    }
+
+    protected override void OnMouseLeave(EventArgs e)
+    {
+        base.OnMouseLeave(e);
+        if (_sprintHovered || _searchHovered)
+        {
+            _sprintHovered = false;
+            _searchHovered = false;
+            Cursor = Cursors.Default;
+            StartBorderAnimation();
+        }
+    }
+
+    private static Color LerpColor(Color a, Color b, double t) => Color.FromArgb(
+        (int)Math.Round(a.A + (b.A - a.A) * t),
+        (int)Math.Round(a.R + (b.R - a.R) * t),
+        (int)Math.Round(a.G + (b.G - a.G) * t),
+        (int)Math.Round(a.B + (b.B - a.B) * t));
+
+    private void StartBorderAnimation()
+    {
+        Color desiredSearch = _searchFocused ? UITheme.Neutral900 : (_searchHovered ? UITheme.Neutral400 : UITheme.Neutral300);
+        Color desiredSprint = _sprintHovered ? UITheme.Neutral400 : UITheme.Neutral300;
+
+        if (!SystemInformation.UIEffectsEnabled)
+        {
+            _borderTimer?.Stop();
+            _searchBorderColor = desiredSearch;
+            _sprintBorderColor = desiredSprint;
+            Invalidate();
+            return;
+        }
+
+        _searchStartColor = _searchBorderColor;
+        _searchTargetColor = desiredSearch;
+        _sprintStartColor = _sprintBorderColor;
+        _sprintTargetColor = desiredSprint;
+        _borderAnimStartMs = Environment.TickCount64;
+
+        if (_borderTimer is null)
+        {
+            _borderTimer = new System.Windows.Forms.Timer { Interval = 15 };
+            _borderTimer.Tick += (_, _) =>
+            {
+                double t = Math.Clamp((Environment.TickCount64 - _borderAnimStartMs) / 120.0, 0.0, 1.0);
+                double ease = 1.0 - Math.Pow(1.0 - t, 3.0);
+                _searchBorderColor = LerpColor(_searchStartColor, _searchTargetColor, ease);
+                _sprintBorderColor = LerpColor(_sprintStartColor, _sprintTargetColor, ease);
+                Invalidate();
+                if (t >= 1.0) _borderTimer.Stop();
+            };
+        }
+        _borderTimer.Start();
+    }
+
+    protected override void Dispose(bool disposing)
+    {
+        if (disposing)
+        {
+            _borderTimer?.Stop();
+            _borderTimer?.Dispose();
+        }
+        base.Dispose(disposing);
     }
 
     protected override void OnPaint(PaintEventArgs e)
     {
         base.OnPaint(e);
+        if (Width <= 2 || Height <= 2) return;
+
         var g = e.Graphics;
         g.SmoothingMode = SmoothingMode.AntiAlias;
+        g.PixelOffsetMode = PixelOffsetMode.HighQuality;
         g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.ClearTypeGridFit;
         g.Clear(BackColor);
 
-        // Tiêu đề
-        var titleSize = TextRenderer.MeasureText(g, "Production Board", UITheme.FontPageTitle, new Size(int.MaxValue, 40), TextFormatFlags.NoPadding);
-        TextRenderer.DrawText(g, "Production Board", UITheme.FontPageTitle, new Rectangle(0, 0, titleSize.Width + 4, ControlH), UITheme.Ink,
-            TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
+        int pad = S(32);
+        int topPad = S(20);
+        int toolbarH = S(40);
+        int contentW = Math.Max(S(260), Width - pad * 2);
 
-        // Pill cho Sprint mặc định hiện tại
-        var pill = new Rectangle(titleSize.Width + 14, (ControlH - 26) / 2 + 2, 132, 26);
-        using (var pillBrush = new SolidBrush(UITheme.Neutral200))
-        using (var pillPath = UITheme.CreateRoundedRectanglePath(pill, 13))
-            g.FillPath(pillBrush, pillPath);
-        TextRenderer.DrawText(g, $"{CreatorFlow.Contracts.ContentDetail.SprintCatalog.DefaultSprint} Pipeline", UITheme.FontLabelBold, pill, UITheme.Neutral700,
-            TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
+        // 1. Tiêu đề "Bảng sản xuất" (đồng bộ 100% với Sidebar, Breadcrumb và trang Tổng quan)
+        Size titleSize = TextRenderer.MeasureText(g, TopHeaderControl.BoardPageTitle, UITheme.FontAuthTitle, Size.Empty, TextFormatFlags.SingleLine | TextFormatFlags.NoPadding | TextFormatFlags.NoPrefix);
+        int row1H = titleSize.Height;
+        int row1Y = topPad;
 
-        // Mô tả
-        int descW = _segOnSecondRow ? _segmentedFilter.Left - 16 : Width - RightPad;
-        TextRenderer.DrawText(g, "Real-time content lifecycle tracker from raw hook to final scheduled release.",
-            UITheme.FontBody, new Rectangle(0, DescY, Math.Max(100, descW), DescH), UITheme.Neutral600,
-            TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding | TextFormatFlags.EndEllipsis);
+        TextRenderer.DrawText(
+            g,
+            TopHeaderControl.BoardPageTitle,
+            UITheme.FontAuthTitle,
+            new Rectangle(pad - S(3), row1Y, titleSize.Width + S(6), titleSize.Height),
+            UITheme.AuthTextPrimary,
+            TextFormatFlags.Left | TextFormatFlags.Top | TextFormatFlags.SingleLine | TextFormatFlags.NoPadding | TextFormatFlags.NoPrefix);
 
-        // Ô Search (nền trắng, viền xám, icon kính lúp)
+        // 2. Mô tả (8px dưới tiêu đề)
+        int descY = row1Y + row1H + S(8);
+        int descH = TextRenderer.MeasureText(
+            g,
+            PageSubtitle,
+            UITheme.FontAuthBody,
+            new Size(contentW, 0),
+            TextFormatFlags.SingleLine | TextFormatFlags.NoPadding | TextFormatFlags.NoPrefix).Height;
+        TextRenderer.DrawText(
+            g,
+            PageSubtitle,
+            UITheme.FontAuthBody,
+            new Rectangle(pad, descY, contentW, descH),
+            UITheme.AuthTextSecondary,
+            TextFormatFlags.Left | TextFormatFlags.Top | TextFormatFlags.SingleLine | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPadding | TextFormatFlags.NoPrefix);
+
+        // 4. Ô Search (40px, bo 8px, viền 1px #D4D4D4 → hover #A3A3A3 → focus 1.5px #171717 chuyển mượt 120ms)
         if (!_searchRect.IsEmpty)
         {
+            float searchBorderW = _searchFocused ? 1.5f : 1f;
+            var r = new Rectangle(_searchRect.X, _searchRect.Y, _searchRect.Width - 1, _searchRect.Height - 1);
             using (var fill = new SolidBrush(UITheme.White))
-            using (var pen = new Pen(UITheme.Neutral200, 1f))
-            using (var path = UITheme.CreateRoundedRectanglePath(new Rectangle(_searchRect.X, _searchRect.Y, _searchRect.Width - 1, _searchRect.Height - 1), 8))
+            using (var pen = new Pen(_searchBorderColor, searchBorderW))
+            using (var path = UITheme.CreateRoundedRectanglePath(r, S(8)))
             {
                 g.FillPath(fill, path);
                 g.DrawPath(pen, path);
             }
-            UIIcons.Search(g, new Rectangle(_searchRect.X + 12, _searchRect.Y + (ControlH - 18) / 2, 18, 18), UITheme.Neutral400);
+            int iconSz = S(16);
+            UIIcons.Search(g, new Rectangle(_searchRect.X + S(12), _searchRect.Y + (_searchRect.Height - iconSz) / 2, iconSz, iconSz), UITheme.AuthTextSecondary);
         }
 
-        // Sprint filter dropdown
-        if (_sprintVisible)
+        // 5. Dropdown Tất cả Sprint (40px, bo 8px, viền 1px #D4D4D4 → hover #A3A3A3 chuyển mượt 120ms)
+        if (_sprintVisible && !_sprintRect.IsEmpty)
         {
+            var r = new Rectangle(_sprintRect.X, _sprintRect.Y, _sprintRect.Width - 1, _sprintRect.Height - 1);
             using (var fill = new SolidBrush(UITheme.White))
-            using (var pen = new Pen(UITheme.Neutral200, 1f))
-            using (var path = UITheme.CreateRoundedRectanglePath(new Rectangle(_sprintRect.X, _sprintRect.Y, _sprintRect.Width - 1, _sprintRect.Height - 1), 8))
+            using (var pen = new Pen(_sprintBorderColor, 1f))
+            using (var path = UITheme.CreateRoundedRectanglePath(r, S(8)))
             {
                 g.FillPath(fill, path);
                 g.DrawPath(pen, path);
             }
-            TextRenderer.DrawText(g, _selectedSprint, UITheme.FontBody,
-                new Rectangle(_sprintRect.X + 14, _sprintRect.Y, _sprintRect.Width - 44, _sprintRect.Height), UITheme.Neutral800,
-                TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
-            UIIcons.Chevron(g, new Rectangle(_sprintRect.Right - 30, _sprintRect.Y + 7, 24, 24), ChevronDir.Down, UITheme.Neutral800, 1.8f);
+            TextRenderer.DrawText(
+                g,
+                _selectedSprint,
+                UITheme.FontAuthBody,
+                new Rectangle(_sprintRect.X + S(12), _sprintRect.Y, _sprintRect.Width - S(36), _sprintRect.Height),
+                UITheme.AuthTextPrimary,
+                TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPadding | TextFormatFlags.NoPrefix);
+            int chevSz = S(18);
+            UIIcons.Chevron(g, new Rectangle(_sprintRect.Right - S(10) - chevSz, _sprintRect.Y + (_sprintRect.Height - chevSz) / 2, chevSz, chevSz), ChevronDir.Down, UITheme.AuthTextSecondary, 1.6f);
         }
     }
 }

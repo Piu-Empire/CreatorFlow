@@ -14,6 +14,8 @@ public class TopHeaderControl : UserControl, IMessageFilter
     private string _accountName = string.Empty;
     private Image? _accountAvatar;
     private bool _accountHovered;
+    private bool _accountMouseDown;
+    private bool _accountKeyboardFocused;
     public event EventHandler? ProfileRequested;
     private const int WmLeftButtonDown = 0x0201;
     private const int WmRightButtonDown = 0x0204;
@@ -30,6 +32,9 @@ public class TopHeaderControl : UserControl, IMessageFilter
     private bool _globalSearchOutsideClickFilterAdded;
     private string _globalSearchQuery = string.Empty;
 
+    public const string BoardPageTitle = "Bảng sản xuất";
+    public const string NewContentCtaText = "Tạo nội dung";
+
     private string _statsText = "";
     private Rectangle _newContentRect;
     private bool _newContentHover;
@@ -37,7 +42,7 @@ public class TopHeaderControl : UserControl, IMessageFilter
     private bool _bellHover;
     private int _unreadNotificationCount;
     private bool _notificationsEnabled = true;
-    private string _authenticatedPage = "Board";
+    private string _authenticatedPage = BoardPageTitle;
     private string _projectName = "Chưa chọn dự án";
     private bool _projectActionsEnabled;
 
@@ -86,7 +91,21 @@ public class TopHeaderControl : UserControl, IMessageFilter
 
     public void SetAuthenticatedPage(string page)
     {
-        _authenticatedPage = page;
+        // Chuẩn hóa mọi đường vào trang Board về cùng 1 tên duy nhất "Bảng sản xuất"
+        _authenticatedPage = page switch
+        {
+            "Board" or "Production Board" => BoardPageTitle,
+            "Summary" or "Tổng quan Project" => "Tổng quan",
+            "Kho Content" => "Kho nội dung",
+            "Backlog" => "Ngân hàng ý tưởng",
+            "Calendar" or "Lịch Content" => "Lịch xuất bản",
+            "Reports" => "Báo cáo",
+            "My Tasks" => "Việc của tôi",
+            "Review Queue" => "Hàng đợi duyệt",
+            "AI Assistant" => "Trợ lý AI",
+            "Project Settings" => "Cài đặt dự án",
+            _ => page
+        };
         LayoutGlobalSearchBox();
         Invalidate();
     }
@@ -137,13 +156,21 @@ public class TopHeaderControl : UserControl, IMessageFilter
             Bounds = new Rectangle(Math.Max(0, Width - PadX - 40), 14, 40, 40),
             Anchor = AnchorStyles.Top | AnchorStyles.Right, FlatStyle = FlatStyle.Flat,
             BackColor = UITheme.White, UseVisualStyleBackColor = false, Cursor = Cursors.Hand,
-            Visible = false, TabIndex = 0, AccessibleRole = AccessibleRole.PushButton };
+            Visible = false, TabIndex = 2, AccessibleRole = AccessibleRole.PushButton };
         _accountButton.FlatAppearance.BorderSize = 0;
         _accountButton.Paint += PaintAccount;
+        _accountButton.MouseDown += (_, _) => _accountMouseDown = true;
+        _accountButton.MouseUp += (_, _) => _accountMouseDown = false;
         _accountButton.MouseEnter += (_, _) => { _accountHovered = true; _accountButton.Invalidate(); };
-        _accountButton.MouseLeave += (_, _) => { _accountHovered = false; _accountButton.Invalidate(); };
-        _accountButton.GotFocus += (_, _) => _accountButton.Invalidate();
-        _accountButton.LostFocus += (_, _) => _accountButton.Invalidate();
+        _accountButton.MouseLeave += (_, _) => { _accountHovered = false; _accountMouseDown = false; _accountButton.Invalidate(); };
+        _accountButton.GotFocus += (_, _) =>
+        {
+            // Chỉ hiện vòng focus khi điều hướng thật bằng phím Tab (ShowFocusCues bật và không phải do bấm chuột/khởi tạo form)
+            _accountKeyboardFocused = !_accountMouseDown && MouseButtons == MouseButtons.None && (ModifierKeys & Keys.Alt) == 0 && IsKeyLockedOrTabPressed() && ShowFocusCues;
+            _accountMouseDown = false;
+            _accountButton.Invalidate();
+        };
+        _accountButton.LostFocus += (_, _) => { _accountKeyboardFocused = false; _accountButton.Invalidate(); };
         _accountButton.Click += (_, _) => ProfileRequested?.Invoke(this, EventArgs.Empty);
         Controls.Add(_accountButton);
         LayoutToolbar();
@@ -232,10 +259,23 @@ public class TopHeaderControl : UserControl, IMessageFilter
         }
         using var border = new Pen(UITheme.Neutral200);
         g.DrawEllipse(border, bounds);
-        if (_accountButton.Focused)
-            ControlPaint.DrawFocusRectangle(g, Rectangle.Inflate(_accountButton.ClientRectangle,
-                -LogicalToDeviceUnits(1), -LogicalToDeviceUnits(1)), UITheme.Black, UITheme.White);
+        if (_accountButton.Focused && _accountKeyboardFocused && ShowFocusCues)
+        {
+            var focusRing = Rectangle.Inflate(bounds, LogicalToDeviceUnits(2), LogicalToDeviceUnits(2));
+            using var focusPen = new Pen(UITheme.Neutral900, 2f);
+            g.DrawEllipse(focusPen, focusRing);
+        }
     }
+
+    [System.Runtime.InteropServices.DllImport("user32.dll")]
+    private static extern short GetAsyncKeyState(int vKey);
+
+    private static bool IsKeyLockedOrTabPressed() =>
+        (GetAsyncKeyState((int)Keys.Tab) & 0x8000) != 0 ||
+        (GetAsyncKeyState((int)Keys.Left) & 0x8000) != 0 ||
+        (GetAsyncKeyState((int)Keys.Right) & 0x8000) != 0 ||
+        (GetAsyncKeyState((int)Keys.Up) & 0x8000) != 0 ||
+        (GetAsyncKeyState((int)Keys.Down) & 0x8000) != 0;
 
     private void GlobalSearchBox_TextChanged(object? sender, EventArgs e)
     {
@@ -623,8 +663,8 @@ public class TopHeaderControl : UserControl, IMessageFilter
     public void UpdateStats(int totalCards, int overdueCount)
     {
         _statsText = overdueCount > 0
-            ? $"{totalCards} items · {overdueCount} overdue"
-            : $"{totalCards} items in production";
+            ? $"{totalCards} nội dung · {overdueCount} quá hạn"
+            : $"{totalCards} nội dung đang sản xuất";
         Invalidate();
     }
 
@@ -694,18 +734,18 @@ public class TopHeaderControl : UserControl, IMessageFilter
             }
         }
         right -= 26 + 20;
-        // Nút + New Content
+        // Nút + Tạo nội dung (CTA chính duy nhất toàn cục)
         const int btnW = 156, btnH = 42;
         _newContentRect = new Rectangle(right - btnW, cy - btnH / 2, btnW, btnH);
         using (var btnBrush = new SolidBrush(!_projectActionsEnabled ? UITheme.Neutral200 :
             _newContentHover ? UITheme.Neutral800 : UITheme.Black))
         using (var btnPath = UITheme.CreateRoundedRectanglePath(_newContentRect, 8))
             g.FillPath(btnBrush, btnPath);
-        int tW = TextRenderer.MeasureText(g, "New Content", UITheme.FontBodyBold, new Size(int.MaxValue, 20), TextFormatFlags.NoPadding).Width;
+        int tW = TextRenderer.MeasureText(g, NewContentCtaText, UITheme.FontBodyBold, new Size(int.MaxValue, 20), TextFormatFlags.NoPadding).Width;
         int contentX = _newContentRect.X + (btnW - (18 + 10 + tW)) / 2;
         Color actionColor = _projectActionsEnabled ? UITheme.White : UITheme.Neutral600;
         UIIcons.Plus(g, new Rectangle(contentX, cy - 9, 18, 18), actionColor, 2f);
-        TextRenderer.DrawText(g, "New Content", UITheme.FontBodyBold, new Rectangle(contentX + 28, _newContentRect.Y, tW + 6, btnH), actionColor,
+        TextRenderer.DrawText(g, NewContentCtaText, UITheme.FontBodyBold, new Rectangle(contentX + 28, _newContentRect.Y, tW + 6, btnH), actionColor,
             tf | TextFormatFlags.SingleLine);
         right = _newContentRect.X - 24;
 
