@@ -251,6 +251,51 @@ public static class UIIcons
         g.DrawPath(pen, path);
     }
 
+    /// <summary>Folder: thư mục lưu trữ cho mục Kho nội dung.</summary>
+    public static void Folder(Graphics g, Rectangle r, Color c)
+    {
+        g.SmoothingMode = SmoothingMode.AntiAlias;
+        using var pen = NewPen(c, 1.8f);
+        var b = Inset(r, 2);
+        using var path = new GraphicsPath();
+        path.AddLines(new[]
+        {
+            Pt(b, 0.06f, 0.22f), Pt(b, 0.40f, 0.22f), Pt(b, 0.50f, 0.34f),
+            Pt(b, 0.94f, 0.34f), Pt(b, 0.94f, 0.86f), Pt(b, 0.06f, 0.86f),
+        });
+        path.CloseFigure();
+        g.DrawPath(pen, path);
+    }
+
+    /// <summary>Lightbulb: bóng đèn ý tưởng cho mục Ngân hàng ý tưởng.</summary>
+    public static void Lightbulb(Graphics g, Rectangle r, Color c)
+    {
+        g.SmoothingMode = SmoothingMode.AntiAlias;
+        using var pen = NewPen(c, 1.8f);
+        var b = Inset(r, 2);
+        float bulbW = b.Width * 0.62f;
+        float bulbX = b.X + (b.Width - bulbW) / 2f;
+        g.DrawArc(pen, bulbX, b.Y + b.Height * 0.06f, bulbW, bulbW, 135, 270);
+        g.DrawLine(pen, Pt(b, 0.34f, 0.62f), Pt(b, 0.38f, 0.78f));
+        g.DrawLine(pen, Pt(b, 0.66f, 0.62f), Pt(b, 0.62f, 0.78f));
+        g.DrawLine(pen, Pt(b, 0.38f, 0.78f), Pt(b, 0.62f, 0.78f));
+        g.DrawLine(pen, Pt(b, 0.40f, 0.92f), Pt(b, 0.60f, 0.92f));
+    }
+
+    /// <summary>Workspace: biểu tượng không gian dự án cho nút chuyển Project.</summary>
+    public static void Workspace(Graphics g, Rectangle r, Color c)
+    {
+        g.SmoothingMode = SmoothingMode.AntiAlias;
+        using var pen = NewPen(c, 1.8f);
+        var b = Inset(r, 2);
+        g.DrawPolygon(pen, new[]
+        {
+            Pt(b, 0.50f, 0.08f), Pt(b, 0.92f, 0.30f), Pt(b, 0.50f, 0.52f), Pt(b, 0.08f, 0.30f)
+        });
+        g.DrawLines(pen, new[] { Pt(b, 0.08f, 0.56f), Pt(b, 0.50f, 0.78f), Pt(b, 0.92f, 0.56f) });
+        g.DrawLines(pen, new[] { Pt(b, 0.08f, 0.74f), Pt(b, 0.50f, 0.96f), Pt(b, 0.92f, 0.74f) });
+    }
+
     /// <summary>Upload: mũi tên hướng lên trên đường nền (xuất bản nội dung).</summary>
     public static void Upload(Graphics g, Rectangle r, Color c)
     {

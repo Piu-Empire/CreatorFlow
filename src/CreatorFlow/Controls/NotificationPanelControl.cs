@@ -22,30 +22,43 @@ public partial class NotificationPanelControl : UserControl
 
     public NotificationPanelControl()
     {
-        SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer, true);
-        Size = new Size(360, 420);
+        SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true);
+        DoubleBuffered = true;
+        Size = new Size(376, 420);
         BackColor = UITheme.White;
-        Padding = new Padding(0);
+        Padding = new Padding(2, 6, 2, 6);
 
         _titleLabel = new Label
         {
             Text = "Notifications",
-            Font = UITheme.FontBodyBold,
-            ForeColor = UITheme.Ink,
+            Font = UITheme.FontAuthBodySemibold,
+            ForeColor = UITheme.AuthTextPrimary,
             AutoSize = true,
             Dock = DockStyle.Top,
-            Padding = new Padding(16, 12, 16, 4),
+            Padding = new Padding(16, 14, 16, 4),
+        };
+        _titleLabel.Paint += (_, e) =>
+        {
+            e.Graphics.Clear(UITheme.White);
+            TextRenderer.DrawText(
+                e.Graphics,
+                "Thông báo",
+                _titleLabel.Font,
+                new Rectangle(16, 10, Math.Max(40, _titleLabel.Width - 32), Math.Max(18, _titleLabel.Height - 10)),
+                UITheme.AuthTextPrimary,
+                TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding | TextFormatFlags.NoPrefix);
         };
 
         _markAllLink = new LinkLabel
         {
-            Text = "Mark all as read",
-            Font = UITheme.FontLabel,
-            LinkColor = UITheme.Neutral600,
-            ActiveLinkColor = UITheme.Ink,
+            Text = "Đánh dấu tất cả đã đọc",
+            Font = UITheme.FontAuthError,
+            LinkColor = UITheme.AuthTextSecondary,
+            ActiveLinkColor = UITheme.AuthTextPrimary,
+            LinkBehavior = LinkBehavior.HoverUnderline,
             AutoSize = true,
             Dock = DockStyle.Top,
-            Padding = new Padding(16, 0, 16, 8),
+            Padding = new Padding(16, 0, 16, 10),
         };
         _markAllLink.LinkClicked += (_, _) => MarkAllRequested?.Invoke(this, EventArgs.Empty);
 
@@ -67,12 +80,25 @@ public partial class NotificationPanelControl : UserControl
         _emptyLabel = new Label
         {
             Text = "No notifications.",
-            Font = UITheme.FontBody,
-            ForeColor = UITheme.Neutral600,
+            Font = UITheme.FontAuthBody,
+            ForeColor = UITheme.AuthTextSecondary,
             AutoSize = false,
             Dock = DockStyle.Fill,
+            Padding = new Padding(20),
             TextAlign = ContentAlignment.MiddleCenter,
             Visible = false,
+        };
+        _emptyLabel.Paint += (_, e) =>
+        {
+            e.Graphics.Clear(UITheme.White);
+            string display = _emptyLabel.Text == "No notifications." ? "Chưa có thông báo nào." : _emptyLabel.Text;
+            TextRenderer.DrawText(
+                e.Graphics,
+                display,
+                _emptyLabel.Font,
+                new Rectangle(20, 0, Math.Max(40, _emptyLabel.Width - 40), _emptyLabel.Height),
+                UITheme.AuthTextSecondary,
+                TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.WordBreak | TextFormatFlags.NoPrefix);
         };
 
         Controls.Add(_emptyLabel);
@@ -80,11 +106,23 @@ public partial class NotificationPanelControl : UserControl
         Controls.Add(_markAllLink);
         Controls.Add(_titleLabel);
 
-        // Click outside handled by BoardForm; clicking the panel itself should not close.
+        // Bo góc 12px + viền #D4D4D4 sắc nét đồng bộ Monochrome Editorial
+        void UpdateRoundedRegion()
+        {
+            if (Width <= 2 || Height <= 2) return;
+            using var clipPath = UITheme.CreateRoundedRectanglePath(new Rectangle(0, 0, Width, Height), 12);
+            Region?.Dispose();
+            Region = new Region(clipPath);
+        }
+        Resize += (_, _) => UpdateRoundedRegion();
+        UpdateRoundedRegion();
+
         Paint += (_, e) =>
         {
-            using var pen = new Pen(UITheme.Neutral200, 1f);
-            e.Graphics.DrawRectangle(pen, 0, 0, Width - 1, Height - 1);
+            e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
+            using var path = UITheme.CreateRoundedRectanglePath(new Rectangle(1, 1, Width - 3, Height - 3), 11);
+            using var pen = new Pen(UITheme.Neutral300, 1.4f);
+            e.Graphics.DrawPath(pen, path);
         };
     }
 

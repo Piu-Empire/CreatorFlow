@@ -72,7 +72,7 @@ public class TopHeaderControl : UserControl, IMessageFilter
         _globalSearchEnabled = enabled;
         _globalSearchBox.Enabled = enabled;
         _globalSearchBox.PlaceholderText = enabled
-            ? "Tìm Project, Content, ý tưởng, công việc"
+            ? "Tìm dự án, nội dung, ý tưởng, công việc..."
             : "Tìm kiếm toàn cục cần đăng nhập";
         if (!enabled) CloseGlobalSearchPopup();
         LayoutGlobalSearchBox();
@@ -144,7 +144,14 @@ public class TopHeaderControl : UserControl, IMessageFilter
         _globalSearchBox.ImeCompositionEnded += (_, _) => GlobalSearchBox_TextChanged(_globalSearchBox, EventArgs.Empty);
         _globalSearchBox.GotFocus += (_, _) =>
         {
+            _globalSearchBox.BackColor = UITheme.White;
+            Invalidate();
             if (_globalSearchBox.Text.Trim().Length >= 2) _globalSearchTimer.Start();
+        };
+        _globalSearchBox.LostFocus += (_, _) =>
+        {
+            _globalSearchBox.BackColor = UITheme.Neutral50;
+            Invalidate();
         };
         _globalSearchTimer.Tick += (_, _) =>
         {
@@ -585,8 +592,9 @@ public class TopHeaderControl : UserControl, IMessageFilter
         if (!visible) CloseGlobalSearchPopup();
         if (visible)
         {
-            var bounds = new Rectangle(_globalSearchRect.X + 40, _globalSearchRect.Y + 9,
-                Math.Max(0, _globalSearchRect.Width - 52), 22);
+            int txtH = _globalSearchBox.PreferredHeight;
+            var bounds = new Rectangle(_globalSearchRect.X + 40, _globalSearchRect.Y + (_globalSearchRect.Height - txtH) / 2,
+                Math.Max(0, _globalSearchRect.Width - 52), txtH);
             if (_globalSearchBox.Bounds != bounds) _globalSearchBox.Bounds = bounds;
             PositionGlobalSearchPopup();
         }
@@ -595,17 +603,15 @@ public class TopHeaderControl : UserControl, IMessageFilter
     private Rectangle CalculateGlobalSearchRectangle()
     {
         int right = ToolbarRightEdge;
-        right -= 26 + 20;
-        const int btnW = 156;
+        right -= 36 + 16;
+        const int btnW = 152;
         int newContentX = right - btnW;
         right = newContentX - 24;
         int x = PadX;
         string[] crumbs = { "CreatorFlow", _projectName, _authenticatedPage };
-        using var bodyFont = new Font("Segoe UI", 10F);
-        using var bodyBold = new Font("Segoe UI", 10F, FontStyle.Bold);
         for (int i = 0; i < crumbs.Length; i++)
         {
-            Font font = i == crumbs.Length - 1 ? bodyBold : bodyFont;
+            Font font = i == crumbs.Length - 1 ? UITheme.FontAuthBodySemibold : UITheme.FontAuthBody;
             int availableWidth = Math.Max(0, right - x - (crumbs.Length - i - 1) * 28);
             int measured = TextRenderer.MeasureText(crumbs[i], font, new Size(int.MaxValue, 24),
                 TextFormatFlags.NoPadding | TextFormatFlags.NoPrefix).Width;
@@ -613,9 +619,15 @@ public class TopHeaderControl : UserControl, IMessageFilter
             if (i < crumbs.Length - 1) x += 20 + 8;
         }
 
-        int searchX = x + 56;
-        int searchWidth = Math.Min(400, right - searchX);
-        return searchWidth >= 200 ? new Rectangle(searchX, Height / 2 - 20, searchWidth, 40) : Rectangle.Empty;
+        // Căn giữa cân đối ô Tìm kiếm trong khoảng trống giữa Breadcrumb (trái) và cụm nút hành động (phải)
+        int minLeft = x + 28;
+        int maxRight = right;
+        int availW = maxRight - minLeft;
+        if (availW < 200) return Rectangle.Empty;
+        int searchWidth = Math.Min(420, availW);
+        int idealCenterX = (Width - searchWidth) / 2;
+        int searchX = Math.Clamp(idealCenterX, minLeft, maxRight - searchWidth);
+        return new Rectangle(searchX, (Height - 40) / 2, searchWidth, 40);
     }
 
     protected override void Dispose(bool disposing)
@@ -715,14 +727,21 @@ public class TopHeaderControl : UserControl, IMessageFilter
         using var bodyBold = new Font("Segoe UI", 10F, FontStyle.Bold);
         const TextFormatFlags tf = TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding | TextFormatFlags.NoPrefix;
 
-        // Avatar ở mép phải; chuông và New Content nằm bên trái avatar.
+        // Avatar ở mép phải; chuông (36×36 có nền hover) và nút + Tạo nội dung (40px) nằm đều bên trái avatar.
         int right = ToolbarRightEdge;
-        _bellRect = new Rectangle(right - 26, cy - 13, 26, 26);
-        UIIcons.Bell(g, _bellRect, _notificationsEnabled ? UITheme.Neutral600 : UITheme.Neutral400, 1.8f);
+        _bellRect = new Rectangle(right - 36, cy - 18, 36, 36);
+        if (_bellHover && _notificationsEnabled)
+        {
+            using var bellBg = new SolidBrush(UITheme.Neutral100);
+            using var bellPath = UITheme.CreateRoundedRectanglePath(_bellRect, 8);
+            g.FillPath(bellBg, bellPath);
+        }
+        var bellIconRect = new Rectangle(_bellRect.X + 7, _bellRect.Y + 7, 22, 22);
+        UIIcons.Bell(g, bellIconRect, _notificationsEnabled ? (_bellHover ? UITheme.Black : UITheme.Neutral600) : UITheme.Neutral400, 1.8f);
         if (_unreadNotificationCount > 0)
         {
             int badgeD = 12;
-            var badgeRect = new Rectangle(_bellRect.Right - badgeD + 2, _bellRect.Top - 2, badgeD, badgeD);
+            var badgeRect = new Rectangle(bellIconRect.Right - badgeD + 3, bellIconRect.Top - 2, badgeD, badgeD);
             using (var badgeBrush = new SolidBrush(UITheme.Danger))
                 g.FillEllipse(badgeBrush, badgeRect);
             string txt = _unreadNotificationCount > 9 ? "9+" : _unreadNotificationCount.ToString();
@@ -733,19 +752,19 @@ public class TopHeaderControl : UserControl, IMessageFilter
                 g.DrawString(txt, badgeFont, badgeTextBrush, badgeRect, sf);
             }
         }
-        right -= 26 + 20;
-        // Nút + Tạo nội dung (CTA chính duy nhất toàn cục)
-        const int btnW = 156, btnH = 42;
+        right -= 36 + 16;
+        // Nút + Tạo nội dung (CTA chính duy nhất toàn cục, cao 40px đồng bộ với Search & Avatar)
+        const int btnW = 152, btnH = 40;
         _newContentRect = new Rectangle(right - btnW, cy - btnH / 2, btnW, btnH);
         using (var btnBrush = new SolidBrush(!_projectActionsEnabled ? UITheme.Neutral200 :
             _newContentHover ? UITheme.Neutral800 : UITheme.Black))
         using (var btnPath = UITheme.CreateRoundedRectanglePath(_newContentRect, 8))
             g.FillPath(btnBrush, btnPath);
-        int tW = TextRenderer.MeasureText(g, NewContentCtaText, UITheme.FontBodyBold, new Size(int.MaxValue, 20), TextFormatFlags.NoPadding).Width;
-        int contentX = _newContentRect.X + (btnW - (18 + 10 + tW)) / 2;
+        int tW = TextRenderer.MeasureText(g, NewContentCtaText, UITheme.FontAuthBodySemibold, new Size(int.MaxValue, 20), TextFormatFlags.NoPadding).Width;
+        int contentX = _newContentRect.X + (btnW - (16 + 8 + tW)) / 2;
         Color actionColor = _projectActionsEnabled ? UITheme.White : UITheme.Neutral600;
-        UIIcons.Plus(g, new Rectangle(contentX, cy - 9, 18, 18), actionColor, 2f);
-        TextRenderer.DrawText(g, NewContentCtaText, UITheme.FontBodyBold, new Rectangle(contentX + 28, _newContentRect.Y, tW + 6, btnH), actionColor,
+        UIIcons.Plus(g, new Rectangle(contentX, cy - 8, 16, 16), actionColor, 2f);
+        TextRenderer.DrawText(g, NewContentCtaText, UITheme.FontAuthBodySemibold, new Rectangle(contentX + 24, _newContentRect.Y, tW + 6, btnH), actionColor,
             tf | TextFormatFlags.SingleLine);
         right = _newContentRect.X - 24;
 
@@ -755,10 +774,10 @@ public class TopHeaderControl : UserControl, IMessageFilter
         for (int i = 0; i < crumbs.Length; i++)
         {
             bool last = i == crumbs.Length - 1;
-            var font = last ? bodyBold : bodyFont;
+            var font = last ? UITheme.FontAuthBodySemibold : UITheme.FontAuthBody;
             int availableWidth = Math.Max(0, right - x - (crumbs.Length - i - 1) * 28);
             int w = Math.Min(availableWidth, TextRenderer.MeasureText(g, crumbs[i], font, new Size(int.MaxValue, 24), TextFormatFlags.NoPadding).Width);
-            TextRenderer.DrawText(g, crumbs[i], font, new Rectangle(x, cy - 12, w, 24), last ? UITheme.Ink : UITheme.Neutral600,
+            TextRenderer.DrawText(g, crumbs[i], font, new Rectangle(x, cy - 12, w, 24), last ? UITheme.AuthTextPrimary : UITheme.AuthTextSecondary,
                 tf | TextFormatFlags.EndEllipsis | TextFormatFlags.SingleLine);
             x += w + 8;
             if (!last)
@@ -769,18 +788,19 @@ public class TopHeaderControl : UserControl, IMessageFilter
             }
         }
 
-        // Ô tìm kiếm toàn cục dùng TextBox thật; phần nền và icon vẫn theo visual header.
+        // Ô tìm kiếm toàn cục: nền #FAFAFA nghỉ / #FFFFFF khi focus, viền #E5E5E5 → 1.5px #171717 khi focus
         if (!_globalSearchRect.IsEmpty)
         {
             var sr = _globalSearchRect;
-            using (var sBrush = new SolidBrush(UITheme.Neutral50))
-            using (var sPen = new Pen(UITheme.Neutral200, 1f))
+            bool focused = _globalSearchBox.Focused;
+            using (var sBrush = new SolidBrush(focused ? UITheme.White : UITheme.Neutral50))
+            using (var sPen = new Pen(focused ? UITheme.Neutral900 : UITheme.Neutral200, focused ? 1.5f : 1f))
             using (var sPath = UITheme.CreateRoundedRectanglePath(new Rectangle(sr.X, sr.Y, sr.Width - 1, sr.Height - 1), 8))
             {
                 g.FillPath(sBrush, sPath);
                 g.DrawPath(sPen, sPath);
             }
-            UIIcons.Search(g, new Rectangle(sr.X + 12, sr.Y + 11, 18, 18), UITheme.Neutral400);
+            UIIcons.Search(g, new Rectangle(sr.X + 12, sr.Y + 11, 18, 18), focused ? UITheme.Neutral900 : UITheme.Neutral400);
         }
     }
 }
