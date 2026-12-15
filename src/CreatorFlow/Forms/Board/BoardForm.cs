@@ -1113,15 +1113,19 @@ public partial class BoardForm : Form, IMessageFilter
     {
         if (_notificationBackend is null)
         {
-            _toast.ShowToast(this, "Notifications need a CreatorFlow API connection.");
+            _toast.ShowToast(this, "Thông báo cần kết nối CreatorFlow API.");
+            return;
+        }
+        // Nếu popup Chuông đang mở sẵn thì bấm lần 2 chỉ đóng lại gọn gàng, không gọi lại toast
+        if (_notificationPanel is { Visible: true } && _notificationPanel.Parent == this)
+        {
+            _notificationPanel.Visible = false;
             return;
         }
         try
         {
             var result = _notificationBackend.GetNotifications(unreadOnly: false);
             _topHeaderControl.SetUnreadNotificationCount(result.UnreadCount);
-            if (!result.SchemaReady)
-                _toast.ShowToast(this, result.SchemaMessage ?? "Notifications require database migration 09_notifications.sql.");
 
             _notificationPanel ??= new NotificationPanelControl();
             _notificationPanel.SetItems(result.Items, result.SchemaReady, result.SchemaMessage);
@@ -1132,22 +1136,21 @@ public partial class BoardForm : Form, IMessageFilter
 
             // Neo panel dưới icon Bell.
             Point bellScreen = _topHeaderControl.PointToScreen(_topHeaderControl.BellBounds.Location);
-            Point panelLocation = PointToClient(new Point(bellScreen.X - 40, bellScreen.Y + _topHeaderControl.BellBounds.Height + 4));
+            Point panelLocation = PointToClient(new Point(bellScreen.X - 40, bellScreen.Y + _topHeaderControl.BellBounds.Height + 6));
             if (panelLocation.X + _notificationPanel.Width > ClientSize.Width)
-                panelLocation.X = ClientSize.Width - _notificationPanel.Width - 8;
+                panelLocation.X = ClientSize.Width - _notificationPanel.Width - 16;
             if (panelLocation.X < 8) panelLocation.X = 8;
             _notificationPanel.Location = panelLocation;
 
-            if (!_notificationPanel.Visible || _notificationPanel.Parent != this)
-            {
-                if (_notificationPanel.Parent != this) Controls.Add(_notificationPanel);
-                _notificationPanel.BringToFront();
-                _notificationPanel.Visible = true;
-            }
-            else
-            {
-                _notificationPanel.Visible = false;
-            }
+            if (_notificationPanel.Parent != this) Controls.Add(_notificationPanel);
+            _notificationPanel.BringToFront();
+            _notificationPanel.Visible = true;
+
+            // Hiện Toast SAU khi mở panel (và luôn BringToFront) để Toast luôn nổi ở phía trước góc trên bên phải
+            if (!result.SchemaReady)
+                _toast.ShowToast(this, result.SchemaMessage ?? "Thông báo cần chạy migration 09_notifications.sql.");
+            else if (_toast.Visible)
+                _toast.BringToFront();
         }
         catch (Exception ex)
         {
