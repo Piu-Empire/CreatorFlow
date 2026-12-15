@@ -22,18 +22,18 @@ public class ScriptEditorControl : UserControl
     private readonly TextBox _txtScript;
     private readonly Label _lblNotice;
     private readonly Label _lblStats;
-    private readonly RoundedButton _btnSave;
-    private readonly RoundedButton _btnAi;
+    private readonly ProjectActionButton _btnSave;
+    private readonly ProjectActionButton _btnAi;
 
     // SCRUM-58: vùng trợ lý AI (xem trước + chèn/thay thế). Gán trong BuildAiPanel() nên không readonly.
     private Panel _pnlAi = null!;
     private ComboBox _cboAiType = null!;
     private TextBox _txtAiInstruction = null!;
-    private RoundedButton _btnAiGenerate = null!;
+    private ProjectActionButton _btnAiGenerate = null!;
     private Label _lblAiStatus = null!;
     private TextBox _txtAiPreview = null!;
-    private RoundedButton _btnAiAppend = null!;
-    private RoundedButton _btnAiReplace = null!;
+    private ProjectActionButton _btnAiAppend = null!;
+    private ProjectActionButton _btnAiReplace = null!;
 
     private ScriptService? _service;
     private IContentDetailBackend? _backend; // chế độ API: mở/lưu script qua CreatorFlow.Api
@@ -54,15 +54,17 @@ public class ScriptEditorControl : UserControl
 
     public ScriptEditorControl()
     {
-        BackColor = UITheme.Neutral50;
+        BackColor = UITheme.White;
 
         _txtScript = new TextBox
         {
             Dock = DockStyle.Fill,
             Multiline = true,
             ScrollBars = ScrollBars.Vertical,
-            Font = new Font("Segoe UI", 10.5F),
-            BorderStyle = BorderStyle.FixedSingle,
+            Font = UITheme.FontAuthBody,
+            ForeColor = UITheme.AuthTextPrimary,
+            BackColor = UITheme.White,
+            BorderStyle = BorderStyle.None,
             AcceptsReturn = true,
             WordWrap = true,
             // TextBox mặc định chỉ nhận 32.767 ký tự và sẽ cắt âm thầm khi dán script dài.
@@ -72,6 +74,17 @@ public class ScriptEditorControl : UserControl
             PlaceholderText = "Kịch bản: [Hook 0-3s] ... [Body] ... [Call To Action] ...",
             ReadOnly = true,
         };
+        var scriptCard = new RoundedPanel
+        {
+            Dock = DockStyle.Fill,
+            Radius = 10,
+            FillColor = UITheme.White,
+            BorderColor = UITheme.Neutral300,
+            Padding = new Padding(12, 10, 12, 10),
+        };
+        scriptCard.Controls.Add(_txtScript);
+        _txtScript.Enter += (_, _) => { scriptCard.BorderColor = UITheme.Neutral900; scriptCard.BorderWidth = 1.5f; scriptCard.Invalidate(); };
+        _txtScript.Leave += (_, _) => { scriptCard.BorderColor = UITheme.Neutral300; scriptCard.BorderWidth = 1f; scriptCard.Invalidate(); };
         _txtScript.TextChanged += (_, _) => OnScriptTextChanged();
         _txtScript.KeyDown += (_, e) =>
         {
@@ -88,9 +101,9 @@ public class ScriptEditorControl : UserControl
             Height = 30,
             Padding = new Padding(10, 0, 10, 0),
             TextAlign = ContentAlignment.MiddleLeft,
-            Font = UITheme.FontBody,
+            Font = UITheme.FontAuthError,
             BackColor = UITheme.Neutral100,
-            ForeColor = UITheme.Neutral700,
+            ForeColor = UITheme.AuthTextSecondary,
             Visible = false,
         };
 
@@ -98,26 +111,28 @@ public class ScriptEditorControl : UserControl
         {
             Dock = DockStyle.Fill,
             TextAlign = ContentAlignment.MiddleLeft,
-            Font = UITheme.FontBody,
-            ForeColor = UITheme.Neutral600,
+            Font = UITheme.FontAuthError,
+            ForeColor = UITheme.AuthTextSecondary,
         };
 
-        _btnAi = new RoundedButton
+        _btnAi = new ProjectActionButton
         {
             Text = "Trợ lý AI",
             Style = RoundButtonStyle.Secondary,
-            Size = new Size(120, 36),
-            Margin = new Padding(8, 6, 0, 6),
+            Font = UITheme.FontAuthBodySemibold,
+            Size = new Size(124, 38),
+            Margin = new Padding(8, 0, 0, 0),
             Enabled = false,
         };
         _btnAi.Click += (_, _) => ToggleAiPanel();
 
-        _btnSave = new RoundedButton
+        _btnSave = new ProjectActionButton
         {
             Text = "Lưu kịch bản",
             Style = RoundButtonStyle.Primary,
-            Size = new Size(130, 36),
-            Margin = new Padding(8, 6, 0, 6),
+            Font = UITheme.FontAuthBodySemibold,
+            Size = new Size(134, 38),
+            Margin = new Padding(8, 0, 0, 0),
             Enabled = false,
             Visible = false,
         };
@@ -129,19 +144,20 @@ public class ScriptEditorControl : UserControl
             AutoSize = true,
             FlowDirection = FlowDirection.LeftToRight,
             WrapContents = false,
-            BackColor = UITheme.Neutral50,
+            BackColor = UITheme.White,
+            Padding = new Padding(0, 8, 0, 8),
         };
         buttons.Controls.Add(_btnAi);
         buttons.Controls.Add(_btnSave);
 
-        var bottomBar = new Panel { Dock = DockStyle.Bottom, Height = 48, BackColor = UITheme.Neutral50 };
+        var bottomBar = new Panel { Dock = DockStyle.Bottom, Height = 56, BackColor = UITheme.White };
         bottomBar.Controls.Add(_lblStats);
         bottomBar.Controls.Add(buttons);
 
         BuildAiPanel();
 
         // Control Fill thêm đầu tiên để các thanh dock Top/Bottom được chia chỗ trước.
-        Controls.Add(_txtScript);
+        Controls.Add(scriptCard);
         Controls.Add(_lblNotice);
         Controls.Add(_pnlAi);
         Controls.Add(bottomBar);
@@ -181,32 +197,35 @@ public class ScriptEditorControl : UserControl
             Padding = new Padding(8, 0, 0, 0),
         };
 
-        _btnAiAppend = new RoundedButton
+        _btnAiAppend = new ProjectActionButton
         {
             Text = "Chèn vào cuối",
             Style = RoundButtonStyle.Secondary,
+            Font = UITheme.FontAuthBodySemibold,
             Size = new Size(160, 34),
             Margin = new Padding(0, 0, 0, 8),
             Enabled = false,
         };
         _btnAiAppend.Click += (_, _) => ApplyAiText(replace: false);
 
-        _btnAiReplace = new RoundedButton
+        _btnAiReplace = new ProjectActionButton
         {
             Text = "Thay thế toàn bộ",
             Style = RoundButtonStyle.Secondary,
+            Font = UITheme.FontAuthBodySemibold,
             Size = new Size(160, 34),
             Margin = new Padding(0, 0, 0, 8),
             Enabled = false,
         };
         _btnAiReplace.Click += (_, _) => ApplyAiText(replace: true);
 
-        var btnClose = new RoundedButton
+        var btnClose = new ProjectActionButton
         {
             Text = "Đóng",
-            Style = RoundButtonStyle.Ghost,
+            Style = RoundButtonStyle.Secondary,
+            Font = UITheme.FontAuthBodySemibold,
             Size = new Size(160, 34),
-            Margin = new Padding(0, 0, 0, 8),
+            Margin = new Padding(0, 0, 0, 0),
         };
         btnClose.Click += (_, _) => _pnlAi.Visible = false;
 
@@ -220,61 +239,87 @@ public class ScriptEditorControl : UserControl
             Height = 26,
             Padding = new Padding(2, 0, 0, 0),
             TextAlign = ContentAlignment.MiddleLeft,
-            Font = UITheme.FontBody,
-            ForeColor = UITheme.Neutral600,
+            Font = UITheme.FontAuthError,
+            ForeColor = UITheme.AuthTextSecondary,
             BackColor = UITheme.Neutral100,
         };
 
-        var aiHeader = new FlowLayoutPanel
+        // Dùng TableLayoutPanel để ô nhập AI tự co giãn theo chiều rộng, không bao giờ cắt nút "Gợi ý"
+        var aiHeader = new TableLayoutPanel
         {
             Dock = DockStyle.Top,
-            Height = 46,
-            FlowDirection = FlowDirection.LeftToRight,
-            WrapContents = false,
+            Height = 44,
+            ColumnCount = 4,
+            RowCount = 1,
             BackColor = UITheme.Neutral100,
-            Padding = new Padding(0, 4, 0, 0),
+            Padding = new Padding(0, 4, 0, 4),
+            Margin = Padding.Empty,
         };
+        aiHeader.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+        aiHeader.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 146F));
+        aiHeader.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+        aiHeader.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 92F));
+        aiHeader.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
 
         var lblType = new Label
         {
             Text = "Tạo:",
             AutoSize = true,
-            Font = UITheme.FontBody,
-            ForeColor = UITheme.Neutral700,
-            Margin = new Padding(0, 9, 6, 0),
+            Font = UITheme.FontAuthLabel,
+            ForeColor = UITheme.Neutral600,
+            Anchor = AnchorStyles.Left,
+            Margin = new Padding(0, 0, 8, 0),
         };
 
         _cboAiType = new ComboBox
         {
-            Width = 150,
+            Dock = DockStyle.Fill,
             DropDownStyle = ComboBoxStyle.DropDownList,
-            Font = UITheme.FontBody,
-            Margin = new Padding(0, 6, 12, 0),
+            FlatStyle = FlatStyle.Flat,
+            Font = UITheme.FontAuthBody,
+            BackColor = UITheme.White,
+            ForeColor = UITheme.AuthTextPrimary,
+            DrawMode = DrawMode.OwnerDrawFixed,
+            ItemHeight = 26,
+            Margin = new Padding(0, 4, 10, 0),
+        };
+        _cboAiType.DrawItem += (_, e) =>
+        {
+            if (e.Index < 0) return;
+            bool isSelected = (e.State & DrawItemState.Selected) == DrawItemState.Selected;
+            bool isComboEdit = (e.State & DrawItemState.ComboBoxEdit) == DrawItemState.ComboBoxEdit;
+            Color bg = (!isComboEdit && isSelected) ? UITheme.Neutral100 : UITheme.White;
+            using (var br = new SolidBrush(bg)) e.Graphics.FillRectangle(br, e.Bounds);
+            string text = _cboAiType.GetItemText(_cboAiType.Items[e.Index]) ?? string.Empty;
+            var textRect = new Rectangle(e.Bounds.X + (isComboEdit ? 4 : 10), e.Bounds.Y, Math.Max(0, e.Bounds.Width - 14), e.Bounds.Height);
+            TextRenderer.DrawText(e.Graphics, text, UITheme.FontAuthBody, textRect, UITheme.AuthTextPrimary,
+                TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
         };
         _cboAiType.Items.AddRange(["Dàn ý (Outline)", "Kịch bản (Script)"]);
         _cboAiType.SelectedIndex = 0;
 
         _txtAiInstruction = new TextBox
         {
-            Width = 320,
-            Font = UITheme.FontBody,
+            Dock = DockStyle.Fill,
+            Font = UITheme.FontAuthBody,
             PlaceholderText = "Yêu cầu thêm cho AI (tùy chọn)…",
-            Margin = new Padding(0, 6, 12, 0),
+            Margin = new Padding(0, 4, 10, 0),
         };
 
-        _btnAiGenerate = new RoundedButton
+        _btnAiGenerate = new ProjectActionButton
         {
             Text = "Gợi ý",
             Style = RoundButtonStyle.Primary,
-            Size = new Size(96, 34),
-            Margin = new Padding(0, 4, 0, 0),
+            Font = UITheme.FontAuthBodySemibold,
+            Dock = DockStyle.Fill,
+            Margin = new Padding(0, 1, 0, 1),
         };
         _btnAiGenerate.Click += async (_, _) => await GenerateAiAsync();
 
-        aiHeader.Controls.Add(lblType);
-        aiHeader.Controls.Add(_cboAiType);
-        aiHeader.Controls.Add(_txtAiInstruction);
-        aiHeader.Controls.Add(_btnAiGenerate);
+        aiHeader.Controls.Add(lblType, 0, 0);
+        aiHeader.Controls.Add(_cboAiType, 1, 0);
+        aiHeader.Controls.Add(_txtAiInstruction, 2, 0);
+        aiHeader.Controls.Add(_btnAiGenerate, 3, 0);
 
         // Thứ tự add quyết định thứ tự dock (add sau dock trước): header trên, status dưới, actions phải, preview phần còn lại.
         _pnlAi.Controls.Add(_txtAiPreview);

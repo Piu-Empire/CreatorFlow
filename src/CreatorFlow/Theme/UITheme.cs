@@ -29,8 +29,9 @@ public static class UITheme
     public static readonly Color Neutral50 = ColorTranslator.FromHtml("#FAFAFA"); // Nền content area, dòng chẵn
     public static readonly Color White = ColorTranslator.FromHtml("#FFFFFF");
 
-    // Production Board (theo mẫu AI Studio)
-    public static readonly Color ColumnBody = ColorTranslator.FromHtml("#F4F5F7");   // Nền thân cột Kanban
+    // Production Board (đồng bộ thang xám đơn sắc Monochrome Editorial, bỏ sắc xanh lạnh #F4F5F7)
+    public static readonly Color ColumnBody = ColorTranslator.FromHtml("#F5F5F5");   // Nền thân cột Kanban (khớp Neutral100)
+    public static readonly Color SkeletonFill = ColorTranslator.FromHtml("#EAEAEA"); // Khối skeleton tải dữ liệu dùng chung cho Summary & Board
     public static readonly Color SidebarItemActive = ColorTranslator.FromHtml("#262626");
     public static readonly Color SidebarItemHover = ColorTranslator.FromHtml("#171717");
     public static readonly Color SidebarBadge = ColorTranslator.FromHtml("#262626");
@@ -136,27 +137,40 @@ public static class UITheme
         _ => StageIdea,
     };
 
+    /// <summary>Thang 7 sắc xám–đen chuẩn Monochrome Editorial dùng chung cho Summary và Board.</summary>
+    public static Color GetStageMonochromeShade(ContentStatus status) => status switch
+    {
+        ContentStatus.Idea => ColorTranslator.FromHtml("#BFBFBF"),
+        ContentStatus.Script => ColorTranslator.FromHtml("#A6A6A6"),
+        ContentStatus.Production => ColorTranslator.FromHtml("#8C8C8C"),
+        ContentStatus.Editing => ColorTranslator.FromHtml("#737373"),
+        ContentStatus.Review => ColorTranslator.FromHtml("#525252"),
+        ContentStatus.Ready => ColorTranslator.FromHtml("#262626"),
+        ContentStatus.Published => ColorTranslator.FromHtml("#000000"),
+        _ => ColorTranslator.FromHtml("#BFBFBF"),
+    };
+
     public static string GetStageDisplayName(ContentStatus status) => status switch
     {
-        ContentStatus.Idea => "Ideas & Discovery",
-        ContentStatus.Script => "Scripting & Outline",
-        ContentStatus.Production => "Filming / Studio",
-        ContentStatus.Editing => "Post-Production",
-        ContentStatus.Review => "Review & QA",
-        ContentStatus.Ready => "Ready",
-        ContentStatus.Published => "Scheduled & Live",
+        ContentStatus.Idea => "Ý tưởng",
+        ContentStatus.Script => "Kịch bản",
+        ContentStatus.Production => "Sản xuất",
+        ContentStatus.Editing => "Hậu kỳ",
+        ContentStatus.Review => "Kiểm duyệt",
+        ContentStatus.Ready => "Sẵn sàng",
+        ContentStatus.Published => "Đã xuất bản",
         _ => status.ToString(),
     };
 
     public static string GetStageSubtitle(ContentStatus status) => status switch
     {
-        ContentStatus.Idea => "Concept refinement",
-        ContentStatus.Script => "Hook & beats",
-        ContentStatus.Production => "A-roll & B-roll capture",
-        ContentStatus.Editing => "Rough cut & color/audio",
-        ContentStatus.Review => "Producer sign-off",
-        ContentStatus.Ready => "Queued for publish",
-        ContentStatus.Published => "Delivered to platform",
+        ContentStatus.Idea => "Khám phá & phác thảo chủ đề",
+        ContentStatus.Script => "Dàn ý, mở đầu & lời thoại",
+        ContentStatus.Production => "Quay dựng & ghi hình",
+        ContentStatus.Editing => "Cắt dựng, màu sắc & âm thanh",
+        ContentStatus.Review => "Rà soát & phê duyệt chất lượng",
+        ContentStatus.Ready => "Chờ lịch đăng chính thức",
+        ContentStatus.Published => "Đã phát hành lên nền tảng",
         _ => ""
     };
 

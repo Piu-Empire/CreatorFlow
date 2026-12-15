@@ -20,7 +20,9 @@ namespace CreatorFlow.Controls;
 /// </summary>
 public partial class ContentDetailPanel : UserControl
 {
-    private const int PadX = 24;
+    private const int PadX = 28;
+    private float ScaleFactor => DeviceDpi / 96f;
+    private int S(int px) => (int)Math.Round(px * ScaleFactor);
 
     private WorkflowService? _workflowService;
     private IActivityRepository? _activityRepo;
@@ -97,29 +99,176 @@ public partial class ContentDetailPanel : UserControl
     private void SetupRuntime()
     {
         SetStyle(ControlStyles.OptimizedDoubleBuffer | ControlStyles.AllPaintingInWmPaint, true);
+        DoubleBuffered = true;
+        BackColor = UITheme.White;
         _pnlEmptyState.BringToFront();   // Empty state phủ lên trên khi chưa chọn thẻ
 
         _metaCaptions = new[] { _lblMeta0, _lblMeta1, _lblMeta2, _lblMeta3, _lblMeta4, _lblMeta5, _lblMeta6, _lblMeta7 };
         _metaBoxes = new[] { _cellMeta0, _cellMeta1, _cellMeta2, _cellMeta3, _cellMeta4, _cellMeta5, _cellMeta6, _cellMeta7 };
 
-        // Thứ tự + khoảng cách các dòng của tab Overview (LayoutOverview xếp theo danh sách này)
+        // Đồng bộ Monochrome Editorial y hệt CreateContentDialog (chỉ đổi UI, giữ nguyên logic & tên control)
+        if (_layoutRoot.RowStyles.Count >= 4)
+        {
+            _layoutRoot.RowStyles[0] = new RowStyle(SizeType.Absolute, S(76));
+            _layoutRoot.RowStyles[1] = new RowStyle(SizeType.Absolute, S(38));
+            _layoutRoot.RowStyles[3] = new RowStyle(SizeType.Absolute, S(64));
+        }
+
+        _lblSecTitle.Text = "Tiêu đề nội dung *";
+        _lblSecHook.Text = "Ý tưởng mở đầu";
+        _lblSecLead.Text = "Người phụ trách";
+        _lblSecWorkflow.Text = "Thao tác quy trình";
+        _lblMeta0.Text = "Giai đoạn";
+        _lblMeta1.Text = "Nền tảng";
+        _lblMeta2.Text = "Mức độ ưu tiên";
+        _lblMeta3.Text = "Sprint";
+        _lblMeta4.Text = "Hạn hoàn thành";
+        _lblMeta5.Text = "Thời lượng dự kiến";
+        _lblMeta6.Text = "Loại nội dung";
+        _lblMeta7.Text = "Ngày dự kiến đăng";
+        _btnDone.Text = "Đóng";
+
+        foreach (Label sec in new[] { _lblSecTitle, _lblSecHook, _lblSecLead, _lblSecWorkflow })
+        {
+            sec.Font = UITheme.FontAuthLabel;
+            sec.ForeColor = UITheme.Neutral600;
+            sec.BackColor = UITheme.White;
+            sec.UseMnemonic = false;
+        }
+        foreach (Label cap in _metaCaptions)
+        {
+            cap.Font = UITheme.FontAuthLabel;
+            cap.ForeColor = UITheme.Neutral600;
+            cap.BackColor = UITheme.White;
+            cap.UseMnemonic = false;
+        }
+
+        _lblSourceContent.Font = UITheme.FontAuthError;
+        _lblSourceContent.ForeColor = UITheme.AuthTextSecondary;
+
+        // 1. Production Title (1 dòng cao 40px, căn giữa dọc, không đè viền bo 8px)
+        _padTitle.Dock = DockStyle.None;
+        _padTitle.Padding = Padding.Empty;
+        _padTitle.BackColor = UITheme.White;
+        _txtTitleVal.Dock = DockStyle.None;
+        _txtTitleVal.Multiline = false;
+        _txtTitleVal.Font = UITheme.FontAuthBody;
+        _txtTitleVal.ForeColor = UITheme.AuthTextPrimary;
+        _txtTitleVal.BackColor = UITheme.White;
+        _txtTitleVal.PlaceholderText = "Nhập tiêu đề nội dung...";
+        WireAnimatedFieldBox(_boxTitle, _txtTitleVal, S(38), UITheme.White);
+
+        // 2. Concept Hook (nhiều dòng cao 62px gọn đẹp, không đè viền bo 8px)
+        _padHook.Dock = DockStyle.None;
+        _padHook.Padding = Padding.Empty;
+        _padHook.BackColor = UITheme.White;
+        _txtHookVal.Dock = DockStyle.Fill;
+        _txtHookVal.Multiline = true;
+        _txtHookVal.ScrollBars = ScrollBars.Vertical;
+        _txtHookVal.Font = UITheme.FontAuthBody;
+        _txtHookVal.ForeColor = UITheme.AuthTextPrimary;
+        _txtHookVal.BackColor = UITheme.White;
+        _txtHookVal.PlaceholderText = "Mô tả ngắn / ý tưởng mở đầu...";
+        WireAnimatedFieldBox(_boxHook, _txtHookVal, S(62), UITheme.White);
+
+        // 3. Lưới 8 ô Metadata phẳng trên nền trắng (y hệt CreateContentDialog, bỏ khung xám to bọc ngoài)
+        _boxMeta.Radius = 0;
+        _boxMeta.FillColor = UITheme.White;
+        _boxMeta.BorderColor = UITheme.White;
+        _boxMeta.BackColor = UITheme.White;
+
+        // Meta 0: Pipeline Stage (chỉ đọc)
+        _cellMeta0.Radius = S(8);
+        _cellMeta0.FillColor = UITheme.Neutral100;
+        _cellMeta0.BorderColor = UITheme.Neutral200;
+        _lblStageVal.Dock = DockStyle.None;
+        _lblStageVal.Padding = Padding.Empty;
+        _lblStageVal.Font = UITheme.FontAuthBody;
+        _lblStageVal.ForeColor = UITheme.Neutral600;
+        _lblStageVal.BackColor = UITheme.Neutral100;
+
+        // Meta 1: Platform (nút mở menu + chevron GDI+)
+        _cellMeta1.ShowChevron = true;
+        _cellMeta1.Cursor = Cursors.Hand;
+        _padPlatforms.Dock = DockStyle.None;
+        _padPlatforms.Padding = Padding.Empty;
+        _btnPlatforms.Font = UITheme.FontAuthBody;
+        _btnPlatforms.ForeColor = UITheme.AuthTextPrimary;
+        _btnPlatforms.FlatAppearance.MouseOverBackColor = UITheme.White;
+        _btnPlatforms.FlatAppearance.MouseDownBackColor = UITheme.White;
+        _btnPlatforms.Cursor = Cursors.Hand;
+        WireAnimatedFieldBox(_cellMeta1, _btnPlatforms, S(40), UITheme.White);
+        _cellMeta1.Click += (_, _) => _mnuPlatforms.Show(_cellMeta1, new Point(0, _cellMeta1.Height + 2));
+
+        // Meta 2, 3, 6: ComboBox (giấu nút vuông xám gốc của WinForms, vẽ chevron GDI+ y hệt CreateContentDialog)
+        PrepareComboCell(_cellMeta2, _padPriority, _cboPriorityEdit);
+        PrepareComboCell(_cellMeta3, _padSprint, _cboSprintEdit);
+        PrepareComboCell(_cellMeta6, _padType, _cboTypeEdit);
+
+        // Meta 4, 7: DateTimePicker
+        PrepareDateCell(_cellMeta4, _padTargetWeek, _dtpTargetWeek);
+        PrepareDateCell(_cellMeta7, _padPublish, _dtpPlannedPublish);
+
+        // Meta 5: Estimated Duration
+        _padDuration.Dock = DockStyle.None;
+        _padDuration.Padding = Padding.Empty;
+        _txtDurationEdit.Dock = DockStyle.None;
+        _txtDurationEdit.Font = UITheme.FontAuthBody;
+        _txtDurationEdit.ForeColor = UITheme.AuthTextPrimary;
+        _txtDurationEdit.BackColor = UITheme.White;
+        WireAnimatedFieldBox(_cellMeta5, _txtDurationEdit, S(40), UITheme.White);
+
+        // 4. Director & Creator Lead
+        _boxLead.Radius = S(8);
+        _boxLead.FillColor = UITheme.Neutral50;
+        _boxLead.BorderColor = UITheme.Neutral200;
+        _boxLead.Height = S(52);
+
+        // 5. Đồng bộ lề 28px cho các tab còn lại & Footer
+        int pad = S(PadX);
+        _pnlTabScript.Padding = new Padding(pad, S(20), pad, S(20));
+        _pnlTabChecklist.Padding = new Padding(pad, S(20), pad, S(20));
+        _pnlTabChecklist.BackColor = UITheme.White;
+        _chkChecklist.BorderStyle = BorderStyle.None;
+        _chkChecklist.Font = UITheme.FontAuthBody;
+        _chkChecklist.BackColor = UITheme.White;
+        _chkChecklist.ForeColor = UITheme.AuthTextPrimary;
+        _pnlTabActivity.Padding = new Padding(pad, S(20), pad, S(20));
+        _pnlTabMetrics.Padding = new Padding(pad, S(20), pad, S(20));
+
+        _btnSave.Style = RoundButtonStyle.Primary;
+        _btnSave.Font = UITheme.FontAuthBodySemibold;
+        _btnSave.Size = new Size(S(136), S(40));
+        _btnDone.Style = RoundButtonStyle.Secondary;
+        _btnDone.Font = UITheme.FontAuthBodySemibold;
+        _btnDone.Size = new Size(S(126), S(40));
+        _lblFooterCode.Font = UITheme.FontAuthLabel;
+        _lblFooterCode.ForeColor = UITheme.AuthTextSecondary;
+        _lblSaveHint.Font = UITheme.FontAuthError;
+        _lblSaveHint.ForeColor = UITheme.Danger;
+
+        // Thứ tự + khoảng cách các dòng của tab Overview (gọn để hiện trọn 100% toàn form không cần cuộn dọc trên màn hình laptop)
         _overviewRows.Clear();
-        AddOverviewRow(_lblSecTitle, 6);
-        AddOverviewRow(_boxTitle, 20);
+        AddOverviewRow(_lblSecTitle, S(4));
+        AddOverviewRow(_boxTitle, S(10));
         _overviewHost.Controls.Add(_lblSourceContent);
         AddOverviewRow(_lblSourceContent, 0);
-        AddOverviewRow(_lblSecHook, 6);
-        AddOverviewRow(_boxHook, 20);
-        AddOverviewRow(_boxMeta, 20);
-        AddOverviewRow(_lblSecLead, 6);
-        AddOverviewRow(_boxLead, 20);
-        AddOverviewRow(_lblSecWorkflow, 6);
+        AddOverviewRow(_lblSecHook, S(4));
+        AddOverviewRow(_boxHook, S(10));
+        AddOverviewRow(_boxMeta, S(10));
+        AddOverviewRow(_lblSecLead, S(4));
+        AddOverviewRow(_boxLead, S(10));
+        AddOverviewRow(_lblSecWorkflow, S(4));
         AddOverviewRow(_flowActions, 0);
 
         // Dữ liệu cho các ComboBox
         _cboPriorityEdit.Items.AddRange(new object[] { Priority.High, Priority.Medium, Priority.Low });
         _cboSprintEdit.Items.AddRange(ContentService.AvailableSprints);
         _cboTypeEdit.Items.AddRange(ContentService.AvailableContentTypes);
+        ApplyMonochromeComboBox(_cboPriorityEdit);
+        ApplyMonochromeComboBox(_cboSprintEdit);
+        ApplyMonochromeComboBox(_cboTypeEdit);
+        ApplyMonochromeComboBox(_cboAssigneeEdit);
         _chkChecklist.SetItemChecked(0, true);
         _chkChecklist.SetItemChecked(1, true);
         UpdatePlatformButtonText();
@@ -145,11 +294,28 @@ public partial class ContentDetailPanel : UserControl
         _txtTitleVal.TextChanged += (_, _) => MarkDirty();
         _txtHookVal.TextChanged += (_, _) => MarkDirty();
 
+        _mnuPlatforms.Renderer = new MonochromeMenuRenderer();
+        _mnuPlatforms.Font = UITheme.FontAuthBody;
+        _mnuPlatforms.BackColor = UITheme.White;
+        _mnuPlatforms.ShowImageMargin = false;
+        _mnuPlatforms.ShowCheckMargin = false;
+        _mnuPlatforms.Padding = new Padding(0, 2, 0, 2);
         _mnuPlatforms.Closing += (_, e) =>
         {
             if (e.CloseReason == ToolStripDropDownCloseReason.ItemClicked) e.Cancel = true;
         };
-        _btnPlatforms.Click += (_, _) => _mnuPlatforms.Show(_btnPlatforms, new Point(0, _btnPlatforms.Height));
+        _btnPlatforms.Click += (_, _) =>
+        {
+            int itemW = Math.Max(S(120), _cellMeta1.Width - 2);
+            int itemH = S(30);
+            foreach (ToolStripItem item in _mnuPlatforms.Items)
+            {
+                item.AutoSize = false;
+                item.Size = new Size(itemW, itemH);
+            }
+            _mnuPlatforms.MinimumSize = new Size(_cellMeta1.Width, 0);
+            _mnuPlatforms.Show(_cellMeta1, new Point(0, _cellMeta1.Height + 2));
+        };
 
         _cboPriorityEdit.SelectedIndexChanged += (_, _) => MarkDirty();
         _cboSprintEdit.SelectedIndexChanged += (_, _) => OnSprintSelectionChanged();
@@ -177,10 +343,43 @@ public partial class ContentDetailPanel : UserControl
         _chkChecklist.ItemCheck += (_, _) => BeginInvoke(new Action(() => _pnlTabBar.Invalidate()));
     }
 
+    private void ApplyMonochromeComboBox(ComboBox cbo)
+    {
+        cbo.DrawMode = DrawMode.OwnerDrawFixed;
+        cbo.ItemHeight = S(26);
+        cbo.DrawItem += (_, e) =>
+        {
+            if (e.Index < 0) return;
+            bool isSelected = (e.State & DrawItemState.Selected) == DrawItemState.Selected;
+            bool isComboEdit = (e.State & DrawItemState.ComboBoxEdit) == DrawItemState.ComboBoxEdit;
+            Color bg = (!isComboEdit && isSelected) ? UITheme.Neutral100 : UITheme.White;
+            using (var br = new SolidBrush(bg)) e.Graphics.FillRectangle(br, e.Bounds);
+
+            object? rawItem = cbo.Items[e.Index];
+            string text = rawItem switch
+            {
+                Priority.High => "Cao",
+                Priority.Medium => "Vừa",
+                Priority.Low => "Thấp",
+                _ => cbo.GetItemText(rawItem) ?? string.Empty
+            };
+            int padX = isComboEdit ? 2 : S(10);
+            var textRect = new Rectangle(e.Bounds.X + padX, e.Bounds.Y, Math.Max(0, e.Bounds.Width - padX - S(6)), e.Bounds.Height);
+            TextRenderer.DrawText(e.Graphics, text, UITheme.FontAuthBody, textRect,
+                cbo.Enabled ? UITheme.AuthTextPrimary : UITheme.AuthTextSecondary,
+                TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
+        };
+    }
+
     private void RepositionFooterButtons()
     {
-        _btnDone.Location = new Point(_pnlFooter.Width - PadX - _btnDone.Width, 18);
-        _btnSave.Location = new Point(_btnDone.Left - 12 - _btnSave.Width, 18);
+        int pad = S(PadX);
+        int btnY = Math.Max(4, (_pnlFooter.Height - _btnDone.Height) / 2);
+        _btnDone.Location = new Point(_pnlFooter.Width - pad - _btnDone.Width, btnY);
+        _btnSave.Location = new Point(_btnDone.Left - S(12) - _btnSave.Width, btnY);
+        _lblFooterCode.SetBounds(pad, 2, S(86), Math.Max(16, _pnlFooter.Height - 2));
+        _lblSaveHint.SetBounds(pad + S(92), 2, Math.Max(S(80), _btnSave.Left - pad - S(100)), Math.Max(16, _pnlFooter.Height - 2));
+        _pnlFooter.Invalidate();
     }
 
     // ---------- Helpers dựng Overview ----------
@@ -235,10 +434,12 @@ public partial class ContentDetailPanel : UserControl
     private void MarkDirty()
     {
         if (_isLoading || _current == null) return;
+        bool wasDirty = _isDirty;
         _isDirty = true;
         _btnSave.Enabled = true;
         _lblSaveHint.Text = "Có thay đổi chưa lưu";
         _lblSaveHint.ForeColor = UITheme.Danger;
+        if (!wasDirty) RebuildActionButtons();
     }
 
     private void UpdateSaveButtonForPendingReferences()
@@ -248,6 +449,7 @@ public partial class ContentDetailPanel : UserControl
         _btnSave.Enabled = hasPendingChanges;
         _lblSaveHint.Text = hasPendingChanges ? "Có thay đổi chưa lưu" : string.Empty;
         _lblSaveHint.ForeColor = hasPendingChanges ? UITheme.Danger : UITheme.Neutral600;
+        RebuildActionButtons();
     }
 
     private void OnSprintSelectionChanged()
@@ -272,22 +474,14 @@ public partial class ContentDetailPanel : UserControl
 
     private void LayoutOverview()
     {
-        // Trong Visual Studio Designer, panel có thể KHÔNG BAO GIỜ đạt đủ rộng (240px) ở một số bước
-        // dựng layout thiết kế. Nếu vẫn tự gọi lại BeginInvoke như lúc chạy thật, nó lặp vô hạn và
-        // treo cả Designer. LicenseManager.UsageMode phát hiện đúng "đang ở chế độ thiết kế" ngay cả
-        // với control con (khác với thuộc tính DesignMode, vốn chỉ đúng cho control gốc đang được thiết kế).
         bool isDesignTime = System.ComponentModel.LicenseManager.UsageMode == System.ComponentModel.LicenseUsageMode.Designtime;
 
-        int w = _pnlTabOverview.ClientSize.Width - PadX * 2;
-        if (w < 240)
+        int padX = S(PadX);
+        int rawPanelW = _pnlTabOverview.Width;
+        if (rawPanelW - padX * 2 < 240)
         {
             if (!isDesignTime && IsHandleCreated && _layoutRetryCount < MaxLayoutRetries)
             {
-                // Lần đầu drawer hiện ra, _pnlTabOverview có thể chưa được Dock/layout xong nên ClientSize
-                // vẫn còn 0. Nếu return luôn ở đây mà không thử lại, mọi control trong _overviewHost sẽ
-                // đứng yên ở vị trí mặc định (0,0) và chồng lên nhau. Xếp lịch chạy lại ở vòng lặp thông
-                // điệp kế tiếp, khi WinForms đã tính xong layout thật. Giới hạn số lần thử để không bao
-                // giờ lặp vô hạn kể cả khi có tình huống khác khiến panel mãi không đủ rộng.
                 _layoutRetryCount++;
                 BeginInvoke(new Action(LayoutOverview));
             }
@@ -295,45 +489,107 @@ public partial class ContentDetailPanel : UserControl
         }
         _layoutRetryCount = 0;
 
-        int y = 20;
+        int MeasureTotalHeight(int contentWidth)
+        {
+            bool single = contentWidth < S(420);
+            int cellHeight = S(38);
+            int step = S(18) + S(4) + cellHeight + S(10);
+            int rows = single ? _metaBoxes.Length : (_metaBoxes.Length + 1) / 2;
+            int metaH = rows * step - S(10) + S(2);
+
+            int curY = S(12);
+            bool hasSource = _currentDetail?.SourceContentId is not null;
+            foreach (var (ctl, gap) in _overviewRows)
+            {
+                int h = ReferenceEquals(ctl, _boxMeta) ? metaH : ctl.Height;
+                int effectiveGap = gap;
+                if (ReferenceEquals(ctl, _boxTitle) && hasSource) effectiveGap = S(4);
+                if (ReferenceEquals(ctl, _lblSourceContent))
+                {
+                    h = hasSource ? S(18) : 0;
+                    effectiveGap = hasSource ? S(8) : 0;
+                }
+                if (ReferenceEquals(ctl, _flowActions))
+                    h = Math.Max(S(38), _flowActions.GetPreferredSize(new Size(contentWidth, 0)).Height);
+                curY += h + effectiveGap;
+            }
+            return curY + S(12);
+        }
+
+        // Tính trước xem có cần thanh cuộn dọc không để trừ đúng VerticalScrollBarWidth → tuyệt đối KHÔNG sinh thanh cuộn ngang
+        int tentativeW = rawPanelW - padX * 2;
+        int tentativeH = MeasureTotalHeight(tentativeW);
+        bool needsVScroll = _pnlTabOverview.Height > 0 && tentativeH > _pnlTabOverview.Height;
+        int hostW = Math.Max(280, rawPanelW - (needsVScroll ? SystemInformation.VerticalScrollBarWidth : 0));
+        int w = hostW - padX * 2;
+
+        bool singleCol = w < S(420);
+        int colGap = S(16);
+        int colW = singleCol ? w : (w - colGap) / 2;
+        int cellH = S(38);
+        int rowStep = S(18) + S(4) + cellH + S(10);
+        int rowsCount = singleCol ? _metaBoxes.Length : (_metaBoxes.Length + 1) / 2;
+        int desiredMetaH = rowsCount * rowStep - S(10) + S(2);
+        _boxMeta.Height = desiredMetaH;
+
+        int y = S(12);
         bool hasSourceContent = _currentDetail?.SourceContentId is not null;
         foreach (var (ctl, gap) in _overviewRows)
         {
             int h = ctl.Height;
             int effectiveGap = gap;
             if (ReferenceEquals(ctl, _boxTitle) && hasSourceContent)
-                effectiveGap = 8;
+                effectiveGap = S(4);
             if (ReferenceEquals(ctl, _lblSourceContent))
             {
-                h = hasSourceContent ? 20 : 0;
-                effectiveGap = hasSourceContent ? 12 : 0;
+                h = hasSourceContent ? S(18) : 0;
+                effectiveGap = hasSourceContent ? S(8) : 0;
                 ctl.Visible = hasSourceContent;
             }
             if (ReferenceEquals(ctl, _flowActions))
-                h = Math.Max(44, _flowActions.GetPreferredSize(new Size(w, 0)).Height);
-            ctl.SetBounds(PadX, y, w, h);
+                h = Math.Max(S(38), _flowActions.GetPreferredSize(new Size(w, 0)).Height);
+            ctl.SetBounds(padX, y, w, h);
             y += h + effectiveGap;
         }
-        y += 24;
+        y += S(12);
 
-        _overviewHost.SetBounds(0, 0, _pnlTabOverview.ClientSize.Width, y);
-        _pnlTabOverview.AutoScrollMinSize = new Size(0, y);
+        // Căn các ô bên trong _boxTitle & _boxHook để không bao giờ đè lên viền bo góc 8px
+        int titleTh = _txtTitleVal.PreferredHeight;
+        _padTitle.SetBounds(S(12), (_boxTitle.Height - titleTh) / 2, Math.Max(40, w - S(24)), titleTh);
+        _txtTitleVal.SetBounds(0, 0, _padTitle.Width, titleTh);
+        _padHook.SetBounds(S(12), S(6), Math.Max(40, w - S(24)), Math.Max(20, _boxHook.Height - S(12)));
 
-        // Lưới 2 cột trong khung meta
-        int inner = w - 40;
-        int colW = (inner - 16) / 2;
+        // Xếp 8 ô Metadata phẳng full-width (0..w), căn thẳng tắp với Production Title & Concept Hook
         for (int i = 0; i < _metaBoxes.Length; i++)
         {
-            int x = 20 + (i % 2) * (colW + 16);
-            int cy = 18 + (i / 2) * 78;
-            _metaCaptions[i].SetBounds(x, cy, colW, 18);
-            _metaBoxes[i].SetBounds(x, cy + 22, colW, 44);
+            int col = singleCol ? 0 : (i % 2);
+            int row = singleCol ? i : (i / 2);
+            int x = col * (colW + colGap);
+            int cy = row * rowStep;
+            _metaCaptions[i].SetBounds(x, cy, colW, S(18));
+            _metaBoxes[i].SetBounds(x, cy + S(22), colW, cellH);
         }
 
-        PositionAssigneeCombo();
+        // Căn ruột của từng ô Metadata để giấu viền/mũi tên xám WinForms và không đè viền bo 8px
+        _lblStageVal.SetBounds(S(12), S(4), Math.Max(40, colW - S(24)), cellH - S(8));
+        _padPlatforms.SetBounds(S(8), S(4), Math.Max(40, colW - S(34)), cellH - S(8));
+        LayoutComboInCell(_padPriority, _cboPriorityEdit, colW, cellH);
+        LayoutComboInCell(_padSprint, _cboSprintEdit, colW, cellH);
+        LayoutComboInCell(_padType, _cboTypeEdit, colW, cellH);
+        LayoutDateInCell(_padTargetWeek, _dtpTargetWeek, colW, cellH);
+        LayoutDateInCell(_padPublish, _dtpPlannedPublish, colW, cellH);
 
-        // Ép vẽ lại toàn bộ (đệ quy xuống control con) để tránh hình ảnh cũ của lần xếp trước còn sót lại
-        // đè lên vị trí mới — hay gặp khi nhiều control bị SetBounds dời đi trong cùng một lượt layout.
+        int durTh = _txtDurationEdit.PreferredHeight;
+        _padDuration.SetBounds(S(12), (cellH - durTh) / 2, Math.Max(40, colW - S(24)), durTh);
+        _txtDurationEdit.SetBounds(0, 0, _padDuration.Width, durTh);
+
+        _pnlTabOverview.HorizontalScroll.Maximum = 0;
+        _pnlTabOverview.HorizontalScroll.Enabled = false;
+        _pnlTabOverview.HorizontalScroll.Visible = false;
+        _overviewHost.SetBounds(0, 0, hostW, Math.Max(_pnlTabOverview.Height, y));
+        _pnlTabOverview.AutoScrollMinSize = new Size(0, needsVScroll ? y : 0);
+
+        PositionAssigneeCombo();
         _overviewHost.Invalidate(true);
     }
 
@@ -343,26 +599,37 @@ public partial class ContentDetailPanel : UserControl
         g.SmoothingMode = SmoothingMode.AntiAlias;
         g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.ClearTypeGridFit;
 
-        string name = string.IsNullOrWhiteSpace(_leadName) ? "Chưa giao" : _leadName;
+        string name = string.IsNullOrWhiteSpace(_leadName) ? "Chưa giao người phụ trách" : _leadName;
         string initials = "--";
         if (!string.IsNullOrWhiteSpace(_leadName))
         {
             var parts = _leadName.Split(' ', StringSplitOptions.RemoveEmptyEntries);
-            initials = parts.Length >= 2 ? $"{parts[0][0]}{parts[^1][0]}" : (parts[0].Length >= 2 ? parts[0].Substring(0, 2) : parts[0]);
+            initials = parts.Length >= 2 ? $"{parts[0][0]}{parts[^1][0]}".ToUpperInvariant() : (parts[0].Length >= 2 ? parts[0].Substring(0, 2).ToUpperInvariant() : parts[0].ToUpperInvariant());
         }
 
-        UITheme.DrawAvatar(g, initials, new Rectangle(18, (_boxLead.Height - 44) / 2, 44, 44), UITheme.Neutral800, UITheme.White, UITheme.FontLabelBold);
-        const TextFormatFlags tf = TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding | TextFormatFlags.SingleLine | TextFormatFlags.EndEllipsis;
-        int textW = Math.Max(40, _boxLead.Width - 74 - 18);
-        TextRenderer.DrawText(g, name, UITheme.FontBodyBold, new Rectangle(74, 16, textW, 22), UITheme.Ink, tf);
-        TextRenderer.DrawText(g, _leadCaption, UITheme.FontLabel, new Rectangle(74, 38, textW, 20), UITheme.Neutral600, tf);
+        int avSize = S(28);
+        int avX = S(14);
+        int avY = (_boxLead.Height - avSize) / 2;
+        using (var avBrush = new SolidBrush(UITheme.Neutral900))
+            g.FillEllipse(avBrush, avX, avY, avSize, avSize);
+        TextRenderer.DrawText(g, initials, UITheme.FontAuthLabel, new Rectangle(avX, avY, avSize, avSize), UITheme.White,
+            TextFormatFlags.SingleLine | TextFormatFlags.NoPadding | TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix);
+
+        const TextFormatFlags tf = TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding | TextFormatFlags.SingleLine | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix;
+        int textX = avX + avSize + S(12);
+        int textW = Math.Max(40, _boxLead.Width - textX - S(14));
+        int nameH = S(20);
+        int capH = S(16);
+        int blockTop = (_boxLead.Height - (nameH + S(2) + capH)) / 2;
+        TextRenderer.DrawText(g, name, UITheme.FontAuthBodySemibold, new Rectangle(textX, blockTop, textW, nameH), UITheme.AuthTextPrimary, tf);
+        TextRenderer.DrawText(g, _leadCaption, UITheme.FontAuthError, new Rectangle(textX, blockTop + nameH + S(2), textW, capH), UITheme.AuthTextSecondary, tf);
     }
 
     private string[] GetTabLabels()
     {
         int total = _chkChecklist?.Items.Count ?? 0;
         int done = _chkChecklist?.CheckedItems.Count ?? 0;
-        return new[] { "Overview", "Script", $"Checklist ({done}/{total})", "Activity", "References", "Metrics" };
+        return new[] { "Tổng quan", "Kịch bản", $"Kiểm tra ({done}/{total})", "Hoạt động", "Tham khảo", "Số liệu" };
     }
 
     // ---------- API công khai ----------
@@ -439,7 +706,7 @@ public partial class ContentDetailPanel : UserControl
     private void UpdatePlatformButtonText()
     {
         var names = SelectedPlatformNames();
-        _btnPlatforms.Text = (names.Count == 0 ? "Chọn nền tảng" : string.Join(" • ", names)) + "  ▾";
+        _btnPlatforms.Text = names.Count == 0 ? "Chọn nền tảng" : string.Join(", ", names);
     }
 
     public void LoadContent(ContentBoardCard card)
@@ -673,7 +940,8 @@ public partial class ContentDetailPanel : UserControl
             _isDirty = false;
             _btnSave.Enabled = false;
             _lblSaveHint.Text = "Đã lưu";
-            _lblSaveHint.ForeColor = UITheme.Success;
+            _lblSaveHint.ForeColor = UITheme.Neutral600;
+            RebuildActionButtons();
             ContentChanged?.Invoke(this, EventArgs.Empty);
         }
         catch (ContentValidationException ex)
@@ -792,35 +1060,44 @@ public partial class ContentDetailPanel : UserControl
         public Label LblUpdated = null!;
     }
 
-    /// <summary>Mỗi platform một hàng: tên + trạng thái, 4 ô số (trống = giữ nguyên), nút Lưu riêng, nhãn cập nhật lần cuối.</summary>
+    /// <summary>Mỗi platform một thẻ Monochrome Editorial: tên + trạng thái ở trên, 4 ô số bo 8px, nút Lưu + trạng thái ở dưới.</summary>
     private Panel MakeMetricRow(ContentMetric metric)
     {
         var state = new MetricRowState { Metric = metric };
-        var row = new Panel { Dock = DockStyle.Top, Height = 172, BackColor = UITheme.White, Padding = new Padding(0, 10, 0, 10) };
+        var outer = new Panel { Dock = DockStyle.Top, Height = S(188), BackColor = UITheme.White, Padding = new Padding(0, 0, 0, S(12)) };
+        var card = new RoundedPanel
+        {
+            Dock = DockStyle.Fill,
+            Radius = S(12),
+            FillColor = UITheme.Neutral50,
+            BorderColor = UITheme.Neutral200,
+            Padding = new Padding(S(16), S(14), S(16), S(14)),
+        };
 
         var header = new Label
         {
             Text = $"{metric.PlatformName} · {metric.PublicationStatus}",
-            Font = UITheme.FontLabelBold,
-            ForeColor = UITheme.Neutral600,
+            Font = UITheme.FontAuthBodySemibold,
+            ForeColor = UITheme.AuthTextPrimary,
+            BackColor = UITheme.Neutral50,
             AutoSize = false,
-            Height = 22,
+            Height = S(24),
             Dock = DockStyle.Top,
             UseMnemonic = false,
         };
-        row.Controls.Add(header);
 
         var grid = new TableLayoutPanel
         {
             Dock = DockStyle.Top,
-            Height = 62,
+            Height = S(72),
             ColumnCount = 4,
             RowCount = 2,
-            BackColor = UITheme.White,
+            BackColor = UITheme.Neutral50,
+            Padding = new Padding(0, S(6), 0, S(6)),
         };
         for (int i = 0; i < 4; i++) grid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 25F));
-        grid.RowStyles.Add(new RowStyle(SizeType.Absolute, 20F));
-        grid.RowStyles.Add(new RowStyle(SizeType.Absolute, 34F));
+        grid.RowStyles.Add(new RowStyle(SizeType.Absolute, S(20)));
+        grid.RowStyles.Add(new RowStyle(SizeType.Absolute, S(38)));
         string[] names = { "Views", "Likes", "Comments", "Shares" };
         TextBox[] boxes = new TextBox[4];
         for (int i = 0; i < 4; i++)
@@ -828,47 +1105,116 @@ public partial class ContentDetailPanel : UserControl
             grid.Controls.Add(new Label
             {
                 Text = names[i],
-                Font = UITheme.FontLabel,
+                Font = UITheme.FontAuthLabel,
                 ForeColor = UITheme.Neutral600,
+                BackColor = UITheme.Neutral50,
                 Dock = DockStyle.Fill,
                 TextAlign = ContentAlignment.BottomLeft,
                 UseMnemonic = false,
             }, i, 0);
-            boxes[i] = new TextBox { Font = new Font("Segoe UI", 10F), Dock = DockStyle.Fill, Margin = new Padding(0, 0, 12, 0) };
-            grid.Controls.Add(boxes[i], i, 1);
+
+            var fieldWrap = new RoundedPanel
+            {
+                Dock = DockStyle.Fill,
+                Radius = S(8),
+                FillColor = UITheme.White,
+                BorderColor = UITheme.Neutral300,
+                Margin = new Padding(0, S(2), i < 3 ? S(10) : 0, 0),
+                Padding = new Padding(S(10), S(7), S(10), S(5)),
+            };
+            boxes[i] = new TextBox
+            {
+                Font = UITheme.FontAuthBody,
+                BorderStyle = BorderStyle.None,
+                BackColor = UITheme.White,
+                ForeColor = UITheme.AuthTextPrimary,
+                Dock = DockStyle.Fill,
+            };
+            fieldWrap.Controls.Add(boxes[i]);
+            grid.Controls.Add(fieldWrap, i, 1);
         }
         state.TxtViews = boxes[0];
         state.TxtLikes = boxes[1];
         state.TxtComments = boxes[2];
         state.TxtShares = boxes[3];
-        row.Controls.Add(grid);
 
-        var bottom = new Panel { Dock = DockStyle.Top, Height = 44, BackColor = UITheme.White };
+        var bottom = new Panel { Dock = DockStyle.Top, Height = S(44), BackColor = UITheme.Neutral50, Padding = new Padding(0, S(6), 0, 0) };
         var btnSave = new ProjectActionButton
         {
             Text = "Lưu",
             Style = RoundButtonStyle.Primary,
-            Size = new Size(110, 36),
-            Location = new Point(0, 4),
+            Font = UITheme.FontAuthBodySemibold,
+            Size = new Size(S(96), S(36)),
+            Location = new Point(0, S(4)),
             Enabled = metric.CanRecord && _metricBackend != null,
         };
         btnSave.Click += (_, _) => OnMetricSave(state);
         bottom.Controls.Add(btnSave);
         state.LblUpdated = new Label
         {
-            Font = UITheme.FontLabel,
-            ForeColor = UITheme.Neutral400,
+            Font = UITheme.FontAuthError,
+            ForeColor = UITheme.AuthTextSecondary,
+            BackColor = UITheme.Neutral50,
             AutoSize = false,
-            Location = new Point(122, 4),
-            Size = new Size(600, 36),
+            Location = new Point(S(108), S(4)),
+            Size = new Size(S(380), S(36)),
             TextAlign = ContentAlignment.MiddleLeft,
             UseMnemonic = false,
         };
-        RefreshMetricLabel(state);
         bottom.Controls.Add(state.LblUpdated);
-        row.Controls.Add(bottom);
-        // Dock=Top xếp theo reverse z-order: control thêm trước nằm trên (header → grid → bottom).
-        return row;
+
+        // WinForms Dock=Top xếp ngược Z-order: Add bottom trước, rồi grid, rồi header → hiển thị đúng thứ tự Header → Grid → Bottom
+        card.Controls.Add(bottom);
+        card.Controls.Add(grid);
+        card.Controls.Add(header);
+        outer.Controls.Add(card);
+        RefreshMetricLabel(state);
+        return outer;
+    }
+
+    internal sealed class MonochromeMenuRenderer : ToolStripProfessionalRenderer
+    {
+        public MonochromeMenuRenderer() : base(new MonochromeColorTable()) { }
+
+        protected override void OnRenderMenuItemBackground(ToolStripItemRenderEventArgs e)
+        {
+            bool isChecked = e.Item is ToolStripMenuItem mi && mi.Checked;
+            if (e.Item.Selected || isChecked)
+            {
+                int w = Math.Max(e.Item.Width, (e.ToolStrip?.ClientSize.Width ?? e.Item.Width) - 2);
+                using var brush = new SolidBrush(UITheme.Neutral100);
+                e.Graphics.FillRectangle(brush, new Rectangle(0, 0, w, e.Item.Height));
+            }
+        }
+
+        protected override void OnRenderItemText(ToolStripItemTextRenderEventArgs e)
+        {
+            e.TextColor = UITheme.AuthTextPrimary;
+            e.TextFont = UITheme.FontAuthBody;
+            base.OnRenderItemText(e);
+        }
+
+        protected override void OnRenderItemCheck(ToolStripItemImageRenderEventArgs e)
+        {
+            e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
+            var r = e.ImageRectangle;
+            using var pen = new Pen(UITheme.Black, 1.8f) { StartCap = LineCap.Round, EndCap = LineCap.Round };
+            e.Graphics.DrawLines(pen, new[]
+            {
+                new Point(r.Left + 3, r.Top + r.Height / 2),
+                new Point(r.Left + r.Width / 2 - 1, r.Bottom - 4),
+                new Point(r.Right - 3, r.Top + 4),
+            });
+        }
+
+        private sealed class MonochromeColorTable : ProfessionalColorTable
+        {
+            public override Color ToolStripDropDownBackground => UITheme.White;
+            public override Color MenuBorder => UITheme.Neutral200;
+            public override Color ImageMarginGradientBegin => UITheme.White;
+            public override Color ImageMarginGradientMiddle => UITheme.White;
+            public override Color ImageMarginGradientEnd => UITheme.White;
+        }
     }
 
     private static void RefreshMetricLabel(MetricRowState state)
@@ -922,22 +1268,25 @@ public partial class ContentDetailPanel : UserControl
         var canReview = role == ProjectRole.Owner || role == ProjectRole.Manager;
 
         if (_detailBackend is not null && _repurposeAi is not null && _current.Status != ContentStatus.Archived)
-            AddActionButton("Tái sử dụng (AI)", RoundButtonStyle.Primary, OnRepurposeClicked);
+            AddActionButton("Tái sử dụng (AI)", RoundButtonStyle.Secondary, OnRepurposeClicked);
 
         if (TaskRules.CanAssign(role) && _current.Status is not (ContentStatus.Published or ContentStatus.Archived))
-            AddActionButton("Giao việc cho Creator", RoundButtonStyle.Primary, OnAssignClicked);
+            AddActionButton("Giao việc cho Creator", RoundButtonStyle.Secondary, OnAssignClicked);
+
+        // Quy tắc tối đa 1 nút đen: khi có thay đổi chưa lưu, nút "Lưu thay đổi" là nút đen duy nhất
+        RoundButtonStyle primaryWorkflowStyle = _isDirty ? RoundButtonStyle.Secondary : RoundButtonStyle.Primary;
 
         switch (_current.Status)
         {
             case ContentStatus.Editing:
-                AddActionButton("Submit Review (Gửi kiểm duyệt)", RoundButtonStyle.Primary, OnSubmitReviewClicked);
+                AddActionButton("Gửi kiểm duyệt", primaryWorkflowStyle, OnSubmitReviewClicked);
                 break;
 
             case ContentStatus.Review:
                 if (canReview)
                 {
                     // Một nút duy nhất: quyết định Duyệt/Từ chối nằm trong dialog kiểm duyệt.
-                    AddActionButton("Kiểm duyệt nội dung", RoundButtonStyle.Primary, OnReviewDecisionClicked);
+                    AddActionButton("Kiểm duyệt nội dung", primaryWorkflowStyle, OnReviewDecisionClicked);
                 }
                 else
                 {
@@ -950,10 +1299,121 @@ public partial class ContentDetailPanel : UserControl
                 if (next.HasValue)
                 {
                     string targetName = UITheme.GetStageDisplayName(next.Value);
-                    AddActionButton($"Chuyển sang {targetName} →", RoundButtonStyle.Primary, OnMoveNextClicked);
+                    AddActionButton($"Chuyển sang {targetName} →", primaryWorkflowStyle, OnMoveNextClicked);
                 }
                 break;
         }
+    }
+
+    private void PrepareComboCell(RoundedPanel cell, Panel clipHost, ComboBox cb)
+    {
+        cell.ShowChevron = true;
+        cell.Cursor = Cursors.Hand;
+        clipHost.Dock = DockStyle.None;
+        clipHost.Padding = Padding.Empty;
+        clipHost.BackColor = UITheme.White;
+        cb.Dock = DockStyle.None;
+        cb.FlatStyle = FlatStyle.Flat;
+        cb.Font = UITheme.FontAuthBody;
+        cb.BackColor = UITheme.White;
+        cb.ForeColor = UITheme.AuthTextPrimary;
+        WireAnimatedFieldBox(cell, cb, S(40), UITheme.White);
+        cell.Click += (_, _) => { cb.Focus(); cb.DroppedDown = true; };
+    }
+
+    private void LayoutComboInCell(Panel clipHost, ComboBox cb, int colW, int cellH)
+    {
+        int cbH = cb.PreferredHeight;
+        clipHost.SetBounds(S(10), (cellH - cbH) / 2, Math.Max(40, colW - S(36)), cbH);
+        cb.SetBounds(-2, -1, clipHost.Width + S(24), cbH + 2);
+    }
+
+    private void PrepareDateCell(RoundedPanel cell, Panel padHost, DateTimePicker dtp)
+    {
+        padHost.Dock = DockStyle.None;
+        padHost.Padding = Padding.Empty;
+        padHost.BackColor = UITheme.White;
+        dtp.Dock = DockStyle.None;
+        dtp.Font = UITheme.FontAuthBody;
+        WireAnimatedFieldBox(cell, dtp, S(40), UITheme.White);
+    }
+
+    private void LayoutDateInCell(Panel padHost, DateTimePicker dtp, int colW, int cellH)
+    {
+        int dh = dtp.PreferredHeight;
+        padHost.SetBounds(S(10), (cellH - dh) / 2, Math.Max(60, colW - S(20)), dh);
+        dtp.SetBounds(0, 0, padHost.Width, dh);
+    }
+
+    private void WireAnimatedFieldBox(RoundedPanel box, Control input, int height, Color fill)
+    {
+        box.Radius = S(8);
+        box.Height = height;
+        box.FillColor = fill;
+        box.BorderColor = UITheme.Neutral300;
+        box.BorderWidth = 1f;
+
+        bool focused = false;
+        bool hovered = false;
+        Color startColor = UITheme.Neutral300;
+        Color targetColor = UITheme.Neutral300;
+        long animStartMs = 0;
+        System.Windows.Forms.Timer? animTimer = null;
+
+        void AnimateTo(Color target, float borderWidth)
+        {
+            box.BorderWidth = borderWidth;
+            if (!SystemInformation.UIEffectsEnabled)
+            {
+                animTimer?.Stop();
+                box.BorderColor = target;
+                return;
+            }
+            startColor = box.BorderColor;
+            targetColor = target;
+            animStartMs = Environment.TickCount64;
+            if (animTimer is null)
+            {
+                animTimer = new System.Windows.Forms.Timer { Interval = 15 };
+                animTimer.Tick += (_, _) =>
+                {
+                    if (box.IsDisposed) { animTimer.Stop(); animTimer.Dispose(); return; }
+                    double t = Math.Clamp((Environment.TickCount64 - animStartMs) / 120.0, 0.0, 1.0);
+                    double ease = 1.0 - Math.Pow(1.0 - t, 3.0);
+                    box.BorderColor = Color.FromArgb(
+                        (int)Math.Round(startColor.A + (targetColor.A - startColor.A) * ease),
+                        (int)Math.Round(startColor.R + (targetColor.R - startColor.R) * ease),
+                        (int)Math.Round(startColor.G + (targetColor.G - startColor.G) * ease),
+                        (int)Math.Round(startColor.B + (targetColor.B - startColor.B) * ease));
+                    if (t >= 1.0) animTimer.Stop();
+                };
+                box.Disposed += (_, _) => { animTimer.Stop(); animTimer.Dispose(); };
+            }
+            animTimer.Start();
+        }
+
+        void UpdateVisual()
+        {
+            if (!input.Enabled)
+            {
+                box.FillColor = UITheme.Neutral100;
+                AnimateTo(UITheme.Neutral200, 1f);
+                return;
+            }
+            box.FillColor = fill;
+            if (focused) AnimateTo(UITheme.Neutral900, 1.5f);
+            else if (hovered) AnimateTo(UITheme.Neutral400, 1f);
+            else AnimateTo(UITheme.Neutral300, 1f);
+        }
+
+        box.Click += (_, _) => { if (input.Enabled) input.Focus(); };
+        box.MouseEnter += (_, _) => { hovered = true; UpdateVisual(); };
+        box.MouseLeave += (_, _) => { hovered = false; UpdateVisual(); };
+        input.MouseEnter += (_, _) => { hovered = true; UpdateVisual(); };
+        input.MouseLeave += (_, _) => { hovered = false; UpdateVisual(); };
+        input.GotFocus += (_, _) => { focused = true; UpdateVisual(); };
+        input.LostFocus += (_, _) => { focused = false; UpdateVisual(); };
+        input.EnabledChanged += (_, _) => UpdateVisual();
     }
 
     private void AddActionButton(string text, RoundButtonStyle style, EventHandler onClick)
@@ -962,8 +1422,9 @@ public partial class ContentDetailPanel : UserControl
         {
             Text = text,
             Style = style,
+            Font = UITheme.FontAuthBodySemibold,
             AutoSize = true,
-            Height = 36,
+            Height = 40,
             Margin = new Padding(0, 0, 8, 8),
         };
         button.Click += onClick;
@@ -1102,6 +1563,16 @@ public partial class ContentDetailPanel : UserControl
         var next = ContentWorkflowPolicy.GetNextSimpleStatus(_current.Status);
         if (!next.HasValue) return;
 
+        string targetName = UITheme.GetStageDisplayName(next.Value);
+        DialogResult confirm = MessageBox.Show(
+            this,
+            $"Bạn có chắc chắn muốn chuyển \"{_current.Title}\" ({_current.Code}) sang giai đoạn \"{targetName}\" không?",
+            "Xác nhận chuyển trạng thái",
+            MessageBoxButtons.OKCancel,
+            MessageBoxIcon.Question,
+            MessageBoxDefaultButton.Button2);
+        if (confirm != DialogResult.OK) return;
+
         var contentId = _current.ContentId;
         RunWorkflowAction(() =>
         {
@@ -1113,6 +1584,16 @@ public partial class ContentDetailPanel : UserControl
     private void OnSubmitReviewClicked(object? sender, EventArgs e)
     {
         if (_current == null) return;
+
+        DialogResult confirm = MessageBox.Show(
+            this,
+            $"Bạn có chắc chắn muốn gửi \"{_current.Title}\" ({_current.Code}) sang kiểm duyệt (Review) không?",
+            "Xác nhận gửi kiểm duyệt",
+            MessageBoxButtons.OKCancel,
+            MessageBoxIcon.Question,
+            MessageBoxDefaultButton.Button2);
+        if (confirm != DialogResult.OK) return;
+
         var contentId = _current.ContentId;
         RunWorkflowAction(() =>
         {
@@ -1178,123 +1659,112 @@ public partial class ContentDetailPanel : UserControl
     }
 }
 
-// ---------- Header vẽ tay: [Mã] [Nền tảng] [Sprint] ........ [X] ----------
+// ---------- Header Monochrome Editorial đồng bộ 100% với CreateContentDialog ----------
 public sealed class ContentDetailHeaderPanel : Panel
 {
-    private const int PadX = 24;
+    private const int PadX = 28;
     private string _code = "";
     private IReadOnlyList<string> _platforms = Array.Empty<string>();
     private string _sprint = "";
-    private bool _closeHover;
-    private Rectangle _closeRect;
 
     public event EventHandler? CloseClicked;
 
     public ContentDetailHeaderPanel()
     {
         SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true);
+        DoubleBuffered = true;
         BackColor = UITheme.White;
     }
 
+    private float ScaleFactor => DeviceDpi / 96f;
+    private int S(int px) => (int)Math.Round(px * ScaleFactor);
+
     public void SetData(string code, IReadOnlyList<string> platforms, string sprint)
     {
-        _code = code; _platforms = platforms; _sprint = sprint;
+        _code = code;
+        _platforms = platforms;
+        _sprint = sprint;
         Invalidate();
     }
 
-    protected override void OnMouseMove(MouseEventArgs e)
-    {
-        base.OnMouseMove(e);
-        bool h = _closeRect.Contains(e.Location);
-        if (h != _closeHover) { _closeHover = h; Cursor = h ? Cursors.Hand : Cursors.Default; Invalidate(); }
-    }
-
-    protected override void OnMouseLeave(EventArgs e)
-    {
-        base.OnMouseLeave(e);
-        if (_closeHover) { _closeHover = false; Cursor = Cursors.Default; Invalidate(); }
-    }
-
-    protected override void OnMouseClick(MouseEventArgs e)
-    {
-        base.OnMouseClick(e);
-        if (_closeRect.Contains(e.Location)) CloseClicked?.Invoke(this, EventArgs.Empty);
-    }
+    internal void RaiseClose() => CloseClicked?.Invoke(this, EventArgs.Empty);
 
     protected override void OnPaint(PaintEventArgs e)
     {
+        if (Width <= 2 || Height <= 2) return;
+
         var g = e.Graphics;
         g.SmoothingMode = SmoothingMode.AntiAlias;
         g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.ClearTypeGridFit;
         g.Clear(UITheme.White);
 
-        int cy = Height / 2;
-        int x = PadX;
+        int padX = S(PadX);
+        int topY = S(14);
 
-        // Chip mã
-        var codeSize = TextRenderer.MeasureText(g, _code, UITheme.FontMonoLarge, new Size(int.MaxValue, 30), TextFormatFlags.NoPadding);
-        var codeRect = new Rectangle(x, cy - 16, codeSize.Width + 24, 32);
-        using (var b = new SolidBrush(UITheme.Neutral200))
-        using (var p = UITheme.CreateRoundedRectanglePath(codeRect, 6))
-            g.FillPath(b, p);
-        TextRenderer.DrawText(g, _code, UITheme.FontMonoLarge, codeRect, UITheme.Ink,
-            TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
-        x = codeRect.Right + 10;
+        // 1. Tiêu đề "Chi tiết nội dung" (24pt Semibold #0A0A0A — đồng bộ 100% CreateContentDialog)
+        Size titleSz = TextRenderer.MeasureText(g, "Chi tiết nội dung", UITheme.FontAuthTitle, Size.Empty, TextFormatFlags.SingleLine | TextFormatFlags.NoPadding | TextFormatFlags.NoPrefix);
+        TextRenderer.DrawText(
+            g,
+            "Chi tiết nội dung",
+            UITheme.FontAuthTitle,
+            new Rectangle(padX - S(2), topY, titleSz.Width + S(6), titleSz.Height),
+            UITheme.AuthTextPrimary,
+            TextFormatFlags.Left | TextFormatFlags.Top | TextFormatFlags.SingleLine | TextFormatFlags.NoPadding | TextFormatFlags.NoPrefix);
 
-        // Pill nền tảng đầu tiên + "+N" nếu Content có nhiều nền tảng (danh sách đầy đủ nằm ở ô Platform)
+        // 2. Các chip đơn sắc bên phải (Mã · Nền tảng · Sprint — nền #F5F5F5, chữ #525252, bo 6px, KHÔNG có nút X thừa hay màu xanh tím)
+        var chips = new List<string>();
+        if (!string.IsNullOrWhiteSpace(_code)) chips.Add(_code);
         if (_platforms.Count > 0)
         {
-            int pw = UIIcons.MeasurePlatformPill(g, _platforms[0], 34);
-            var pr = new Rectangle(x, cy - 17, pw, 34);
-            UIIcons.DrawPlatformPill(g, _platforms[0], pr);
-            x = pr.Right + 10;
-
-            if (_platforms.Count > 1)
-            {
-                string more = $"+{_platforms.Count - 1}";
-                var moreSize = TextRenderer.MeasureText(g, more, UITheme.FontBodyBold, new Size(int.MaxValue, 30), TextFormatFlags.NoPadding);
-                TextRenderer.DrawText(g, more, UITheme.FontBodyBold, new Rectangle(x, cy - 15, moreSize.Width, 30), UITheme.Neutral600,
-                    TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
-                x += moreSize.Width + 10;
-            }
+            string plat = _platforms.Count > 1 ? $"{_platforms[0]} +{_platforms.Count - 1}" : _platforms[0];
+            chips.Add(plat);
         }
+        if (!string.IsNullOrWhiteSpace(_sprint)) chips.Add(_sprint);
 
-        // Chip sprint
-        var sprintSize = TextRenderer.MeasureText(g, _sprint, UITheme.FontBodyBold, new Size(int.MaxValue, 30), TextFormatFlags.NoPadding);
-        var sr = new Rectangle(x, cy - 15, sprintSize.Width + 24, 30);
-        using (var b = new SolidBrush(UITheme.White))
-        using (var pen = new Pen(UITheme.Neutral200, 1f))
-        using (var p = UITheme.CreateRoundedRectanglePath(new Rectangle(sr.X, sr.Y, sr.Width - 1, sr.Height - 1), 6))
+        int rightX = Width - padX;
+        int chipH = S(24);
+        int chipY = topY + (titleSz.Height - chipH) / 2;
+        for (int i = chips.Count - 1; i >= 0; i--)
         {
-            g.FillPath(b, p);
-            g.DrawPath(pen, p);
-        }
-        TextRenderer.DrawText(g, _sprint, UITheme.FontBodyBold, sr, UITheme.Ink,
-            TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
+            string text = chips[i];
+            Size cSz = TextRenderer.MeasureText(g, text, UITheme.FontAuthLabel, Size.Empty, TextFormatFlags.SingleLine | TextFormatFlags.NoPadding | TextFormatFlags.NoPrefix);
+            int cW = cSz.Width + S(16);
+            if (rightX - cW < padX + titleSz.Width + S(16)) break;
 
-        // Nút đóng
-        _closeRect = new Rectangle(Width - PadX - 32, cy - 16, 32, 32);
-        if (_closeHover)
-        {
-            using var hb = new SolidBrush(UITheme.Neutral100);
-            using var hp = UITheme.CreateRoundedRectanglePath(_closeRect, 8);
-            g.FillPath(hb, hp);
+            var r = new Rectangle(rightX - cW, chipY, cW, chipH);
+            using var path = UITheme.CreateRoundedRectanglePath(r, S(6));
+            using var brush = new SolidBrush(UITheme.Neutral100);
+            g.FillPath(brush, path);
+            TextRenderer.DrawText(
+                g,
+                text,
+                UITheme.FontAuthLabel,
+                r,
+                UITheme.Neutral600,
+                TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.NoPadding | TextFormatFlags.NoPrefix);
+            rightX -= cW + S(8);
         }
-        UIIcons.Close(g, _closeRect, UITheme.Neutral600, 2f);
 
-        using (var borderPen = new Pen(UITheme.Neutral200, 1f))
-            g.DrawLine(borderPen, 0, Height - 1, Width, Height - 1);
+        // 3. Mô tả phụ (10pt #737373, cách tiêu đề 4px — y hệt CreateContentDialog)
+        int subY = topY + titleSz.Height + S(2);
+        TextRenderer.DrawText(
+            g,
+            "Xem, chỉnh sửa thông tin và cập nhật tiến độ sản xuất.",
+            UITheme.FontAuthBody,
+            new Rectangle(padX, subY, Math.Max(S(120), Width - padX * 2), S(22)),
+            UITheme.AuthTextSecondary,
+            TextFormatFlags.Left | TextFormatFlags.Top | TextFormatFlags.SingleLine | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPadding | TextFormatFlags.NoPrefix);
     }
 }
 
-// ---------- Tab bar: căn trái, độ rộng theo chữ, gạch chân đen dưới tab đang chọn ----------
+// ---------- Tab bar Monochrome Editorial: căn trái 28px, gạch chân đen 2px ----------
 public sealed class ContentDetailTabBar : Panel
 {
-    private const int PadX = 24;
-    private const int Gap = 28;
+    private const int PadX = 28;
+    private const int Gap = 24;
     private static readonly string[] DefaultLabels = { "Overview", "Script", "Checklist", "Activity", "References", "Metrics" };
+    private int _hoverTab = -1;
 
-    // Gán lúc chạy (SetupRuntime) — không lưu vào Designer.
     [System.ComponentModel.Browsable(false), System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)]
     public Func<string[]>? LabelsProvider { get; set; }
 
@@ -1306,48 +1776,93 @@ public sealed class ContentDetailTabBar : Panel
     public ContentDetailTabBar()
     {
         SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true);
+        DoubleBuffered = true;
         BackColor = UITheme.White;
         Cursor = Cursors.Hand;
     }
+
+    private float ScaleFactor => DeviceDpi / 96f;
+    private int S(int px) => (int)Math.Round(px * ScaleFactor);
 
     private string[] Labels => LabelsProvider?.Invoke() ?? DefaultLabels;
     private int SelectedTab => SelectedTabProvider?.Invoke() ?? 0;
 
     private List<Rectangle> GetRects(Graphics g, string[] labels)
     {
-        var list = new List<Rectangle>();
-        int x = PadX;
+        var list = new List<Rectangle>(labels.Length);
+        int x = S(PadX);
+        int gap = S(Gap);
         for (int i = 0; i < labels.Length; i++)
         {
-            var font = i == SelectedTab ? UITheme.FontBodyBold : UITheme.FontBody;
-            int w = TextRenderer.MeasureText(g, labels[i], font, new Size(int.MaxValue, 24), TextFormatFlags.NoPadding).Width;
+            var font = i == SelectedTab ? UITheme.FontAuthBodySemibold : UITheme.FontAuthBody;
+            int w = TextRenderer.MeasureText(g, labels[i], font, new Size(int.MaxValue, S(24)), TextFormatFlags.SingleLine | TextFormatFlags.NoPadding | TextFormatFlags.NoPrefix).Width;
             list.Add(new Rectangle(x, 0, w, Height));
-            x += w + Gap;
+            x += w + gap;
         }
         return list;
+    }
+
+    protected override void OnMouseMove(MouseEventArgs e)
+    {
+        base.OnMouseMove(e);
+        using var g = CreateGraphics();
+        var rects = GetRects(g, Labels);
+        int hitIdx = -1;
+        int halfGap = S(Gap) / 2;
+        for (int i = 0; i < rects.Count; i++)
+        {
+            if (Rectangle.Inflate(rects[i], halfGap, 0).Contains(e.Location))
+            {
+                hitIdx = i;
+                break;
+            }
+        }
+        if (hitIdx != _hoverTab)
+        {
+            _hoverTab = hitIdx;
+            Cursor = hitIdx >= 0 ? Cursors.Hand : Cursors.Default;
+            Invalidate();
+        }
+    }
+
+    protected override void OnMouseLeave(EventArgs e)
+    {
+        base.OnMouseLeave(e);
+        if (_hoverTab != -1)
+        {
+            _hoverTab = -1;
+            Invalidate();
+        }
     }
 
     protected override void OnMouseDown(MouseEventArgs e)
     {
         base.OnMouseDown(e);
+        if (e.Button != MouseButtons.Left) return;
         using var g = CreateGraphics();
         var rects = GetRects(g, Labels);
+        int halfGap = S(Gap) / 2;
         for (int i = 0; i < rects.Count; i++)
         {
-            var hit = Rectangle.Inflate(rects[i], Gap / 2, 0);
-            if (hit.Contains(e.Location)) { TabSelected?.Invoke(i); return; }
+            if (Rectangle.Inflate(rects[i], halfGap, 0).Contains(e.Location))
+            {
+                TabSelected?.Invoke(i);
+                return;
+            }
         }
     }
 
     protected override void OnPaint(PaintEventArgs e)
     {
+        if (Width <= 2 || Height <= 2) return;
+
         var g = e.Graphics;
         g.SmoothingMode = SmoothingMode.AntiAlias;
         g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.ClearTypeGridFit;
         g.Clear(UITheme.White);
 
         using (var borderPen = new Pen(UITheme.Neutral200, 1f))
-            g.DrawLine(borderPen, 0, Height - 1, Width, Height - 1);
+            g.DrawLine(borderPen, S(PadX), Height - 1, Math.Max(S(PadX), Width - S(PadX)), Height - 1);
 
         var labels = Labels;
         var rects = GetRects(g, labels);
@@ -1356,13 +1871,21 @@ public sealed class ContentDetailTabBar : Panel
         for (int i = 0; i < labels.Length; i++)
         {
             bool active = i == selected;
-            TextRenderer.DrawText(g, labels[i], active ? UITheme.FontBodyBold : UITheme.FontBody,
-                rects[i], active ? UITheme.Black : UITheme.Neutral600,
-                TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding | TextFormatFlags.SingleLine);
+            Color fg = active
+                ? UITheme.AuthTextPrimary
+                : (i == _hoverTab ? UITheme.AuthTextPrimary : UITheme.AuthTextSecondary);
+
+            TextRenderer.DrawText(
+                g,
+                labels[i],
+                active ? UITheme.FontAuthBodySemibold : UITheme.FontAuthBody,
+                rects[i],
+                fg,
+                TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding | TextFormatFlags.SingleLine | TextFormatFlags.NoPrefix);
 
             if (active)
             {
-                using var pen = new Pen(UITheme.Black, 2.5f);
+                using var pen = new Pen(UITheme.Black, 2f);
                 g.DrawLine(pen, rects[i].Left, Height - 2, rects[i].Right, Height - 2);
             }
         }

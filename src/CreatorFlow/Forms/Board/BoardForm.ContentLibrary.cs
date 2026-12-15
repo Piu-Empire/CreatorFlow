@@ -169,7 +169,7 @@ public partial class BoardForm
         _flowColumns.Visible = true;
         _pnlDrawerHost.Visible = false;
         if (_pnlBoardArea.Controls["serverProjectState"] is Label serverState) serverState.Visible = false;
-        _topHeaderControl.SetAuthenticatedPage("Board");
+        _topHeaderControl.SetAuthenticatedPage(TopHeaderControl.BoardPageTitle);
         _sidebarControl.SetActiveMenu("Board");
 
         if (_projects is not null)

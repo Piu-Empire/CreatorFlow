@@ -44,7 +44,7 @@ public class SegmentedControl : Control
     public SegmentedControl()
     {
         SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer, true);
-        Font = UITheme.FontBody;
+        Font = UITheme.FontAuthBody;
         Height = 36;
         Cursor = Cursors.Hand;
         _items.AddRange(new[] { "All", "YouTube", "TikTok", "Instagram", "Facebook" });
@@ -59,8 +59,10 @@ public class SegmentedControl : Control
         return w - Gap;
     }
 
+    private static string DisplayText(string text) => text == "All" ? "Tất cả" : text;
+
     private int CellWidth(string text) =>
-        TextRenderer.MeasureText(text, Font, new Size(int.MaxValue, 24), TextFormatFlags.NoPadding).Width + CellPadX * 2;
+        TextRenderer.MeasureText(DisplayText(text), Font, new Size(int.MaxValue, 24), TextFormatFlags.NoPadding).Width + CellPadX * 2;
 
     private List<Rectangle> GetCellRects()
     {
@@ -135,7 +137,7 @@ public class SegmentedControl : Control
             }
 
             Color textColor = isSel ? UITheme.White : (isHov ? UITheme.Neutral900 : UITheme.Neutral700);
-            TextRenderer.DrawText(g, _items[i], Font, r, textColor,
+            TextRenderer.DrawText(g, DisplayText(_items[i]), Font, r, textColor,
                 TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding | TextFormatFlags.SingleLine);
         }
     }

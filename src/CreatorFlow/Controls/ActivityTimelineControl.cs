@@ -1,5 +1,6 @@
 ﻿using CreatorFlow.Contracts.ContentDetail;
 using CreatorFlow.Models;
+using CreatorFlow.Theme;
 
 namespace CreatorFlow.Controls;
 
@@ -13,6 +14,31 @@ public partial class ActivityTimelineControl : UserControl
     public ActivityTimelineControl()
     {
         InitializeComponent();
+        ApplyMonochromeStyle();
+    }
+
+    private void ApplyMonochromeStyle()
+    {
+        BackColor = UITheme.White;
+        Controls.Remove(listViewActivity);
+
+        listViewActivity.BorderStyle = BorderStyle.None;
+        listViewActivity.GridLines = false;
+        listViewActivity.Font = UITheme.FontAuthBody;
+        listViewActivity.ForeColor = UITheme.AuthTextPrimary;
+        listViewActivity.BackColor = UITheme.White;
+        listViewActivity.Dock = DockStyle.Fill;
+
+        var frame = new RoundedPanel
+        {
+            Dock = DockStyle.Fill,
+            Radius = 10,
+            FillColor = UITheme.White,
+            BorderColor = UITheme.Neutral200,
+            Padding = new Padding(8, 6, 8, 6),
+        };
+        frame.Controls.Add(listViewActivity);
+        Controls.Add(frame);
     }
 
     /// <summary>Nạp danh sách sự kiện theo thứ tự tăng dần.</summary>

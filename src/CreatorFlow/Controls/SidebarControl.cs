@@ -56,7 +56,8 @@ public class SidebarControl : UserControl
 
     private sealed class NavItem
     {
-        public string Title = "";
+        public string Title = "";           // Khóa điều hướng nội bộ (giữ nguyên cho SetActiveMenu & test)
+        public string Label = "";           // Nhãn tiếng Việt hiển thị trên giao diện
         public NavIcon Icon;
         public int Y;                       // Toạ độ Y (từ trên, hoặc khoảng cách từ đáy nếu AnchorBottom)
         public bool AnchorBottom;
@@ -64,7 +65,7 @@ public class SidebarControl : UserControl
         public bool IsActive;
         public bool IsHovered;
         public Action? Action;
-        public Func<int>? Badge;            // null: không badge; >0: số; <0: nhãn NEW
+        public Func<int>? Badge;            // null: không badge; >0: số; <0: nhãn MỚI
     }
 
     private readonly List<NavItem> _items = new();
@@ -125,30 +126,31 @@ public class SidebarControl : UserControl
         _groups.Clear();
 
         int y = 172;
-        _groups.Add(("PROJECT", y)); y += 26;
-        _items.Add(new NavItem { Title = "Summary", Icon = NavIcon.Summary, Y = y, AlwaysEnabled = true, Action = () => SummaryRequested?.Invoke(this, EventArgs.Empty) }); y += ItemStep;
-        _items.Add(new NavItem { Title = "Board", Icon = NavIcon.Board, Y = y, IsActive = true, AlwaysEnabled = true, Action = () => BoardRequested?.Invoke(this, EventArgs.Empty) }); y += ItemStep;
-        _items.Add(new NavItem { Title = "Kho Content", Icon = NavIcon.Library, Y = y, Action = () => ContentLibraryRequested?.Invoke(this, EventArgs.Empty) }); y += ItemStep;
-        _items.Add(new NavItem { Title = "Backlog", Icon = NavIcon.List, Y = y, Badge = () => BacklogCount, Action = () => IdeaBankRequested?.Invoke(this, EventArgs.Empty) }); y += ItemStep;
-        _items.Add(new NavItem { Title = "Calendar", Icon = NavIcon.Calendar, Y = y, AlwaysEnabled = true, Action = () => CalendarRequested?.Invoke(this, EventArgs.Empty) }); y += ItemStep;
-        _items.Add(new NavItem { Title = "Reports", Icon = NavIcon.Chart, Y = y, Action = () => ReportsRequested?.Invoke(this, EventArgs.Empty) }); y += ItemStep;
+        _groups.Add(("DỰ ÁN", y)); y += 26;
+        _items.Add(new NavItem { Title = "Summary", Label = "Tổng quan", Icon = NavIcon.Summary, Y = y, AlwaysEnabled = true, Action = () => SummaryRequested?.Invoke(this, EventArgs.Empty) }); y += ItemStep;
+        _items.Add(new NavItem { Title = "Board", Label = "Bảng sản xuất", Icon = NavIcon.Board, Y = y, IsActive = true, AlwaysEnabled = true, Action = () => BoardRequested?.Invoke(this, EventArgs.Empty) }); y += ItemStep;
+        _items.Add(new NavItem { Title = "Kho Content", Label = "Kho nội dung", Icon = NavIcon.Library, Y = y, Action = () => ContentLibraryRequested?.Invoke(this, EventArgs.Empty) }); y += ItemStep;
+        _items.Add(new NavItem { Title = "Backlog", Label = "Ngân hàng ý tưởng", Icon = NavIcon.List, Y = y, Badge = () => BacklogCount, Action = () => IdeaBankRequested?.Invoke(this, EventArgs.Empty) }); y += ItemStep;
+        _items.Add(new NavItem { Title = "Calendar", Label = "Lịch xuất bản", Icon = NavIcon.Calendar, Y = y, AlwaysEnabled = true, Action = () => CalendarRequested?.Invoke(this, EventArgs.Empty) }); y += ItemStep;
+        _items.Add(new NavItem { Title = "Reports", Label = "Báo cáo", Icon = NavIcon.Chart, Y = y, Action = () => ReportsRequested?.Invoke(this, EventArgs.Empty) }); y += ItemStep;
 
         y += 10;
-        _groups.Add(("WORK", y)); y += 26;
-        _items.Add(new NavItem { Title = "My Tasks", Icon = NavIcon.Check, Y = y, Badge = () => MyWorkCount, Action = () => MyTasksRequested?.Invoke(this, EventArgs.Empty) }); y += ItemStep;
-        _items.Add(new NavItem { Title = "Review Queue", Icon = NavIcon.Review, Y = y, Badge = () => ReviewQueueCount, Action = () => ReviewQueueRequested?.Invoke(this, EventArgs.Empty) }); y += ItemStep;
+        _groups.Add(("CÔNG VIỆC", y)); y += 26;
+        _items.Add(new NavItem { Title = "My Tasks", Label = "Việc của tôi", Icon = NavIcon.Check, Y = y, Badge = () => MyWorkCount, Action = () => MyTasksRequested?.Invoke(this, EventArgs.Empty) }); y += ItemStep;
+        _items.Add(new NavItem { Title = "Review Queue", Label = "Hàng đợi duyệt", Icon = NavIcon.Review, Y = y, Badge = () => ReviewQueueCount, Action = () => ReviewQueueRequested?.Invoke(this, EventArgs.Empty) }); y += ItemStep;
 
         y += 10;
-        _groups.Add(("AI", y)); y += 26;
-        _items.Add(new NavItem { Title = "AI Assistant", Icon = NavIcon.Sparkle, Y = y, AlwaysEnabled = true, Action = () => AiAssistantRequested?.Invoke(this, EventArgs.Empty) });
+        _groups.Add(("TRỢ LÝ AI", y)); y += 26;
+        _items.Add(new NavItem { Title = "AI Assistant", Label = "Trợ lý AI", Icon = NavIcon.Sparkle, Y = y, AlwaysEnabled = true, Action = () => AiAssistantRequested?.Invoke(this, EventArgs.Empty) });
 
         if (_isSystemAdmin)
         {
             y += ItemStep + 10;
-            _groups.Add(("ADMIN", y)); y += 26;
+            _groups.Add(("QUẢN TRỊ", y)); y += 26;
             _items.Add(new NavItem
             {
                 Title = "Quản trị người dùng",
+                Label = "Quản trị người dùng",
                 Icon = NavIcon.Shield,
                 Y = y,
                 AlwaysEnabled = true,
@@ -157,6 +159,7 @@ public class SidebarControl : UserControl
             _items.Add(new NavItem
             {
                 Title = "Báo cáo vi phạm",
+                Label = "Báo cáo vi phạm",
                 Icon = NavIcon.Flag,
                 Y = y,
                 AlwaysEnabled = true,
@@ -165,6 +168,7 @@ public class SidebarControl : UserControl
             _items.Add(new NavItem
             {
                 Title = "Gói dịch vụ",
+                Label = "Gói dịch vụ",
                 Icon = NavIcon.Gear,
                 Y = y,
                 AlwaysEnabled = true,
@@ -173,6 +177,7 @@ public class SidebarControl : UserControl
             _items.Add(new NavItem
             {
                 Title = "Thống kê hệ thống",
+                Label = "Thống kê hệ thống",
                 Icon = NavIcon.Chart,
                 Y = y,
                 AlwaysEnabled = true,
@@ -181,7 +186,7 @@ public class SidebarControl : UserControl
         }
 
         // Neo đáy: Project Settings nằm phía trên dòng trạng thái.
-        _items.Add(new NavItem { Title = "Project Settings", Icon = NavIcon.Gear, Y = 100, AnchorBottom = true, Action = () => ProjectSettingsRequested?.Invoke(this, EventArgs.Empty) });
+        _items.Add(new NavItem { Title = "Project Settings", Label = "Cài đặt dự án", Icon = NavIcon.Gear, Y = 100, AnchorBottom = true, Action = () => ProjectSettingsRequested?.Invoke(this, EventArgs.Empty) });
     }
 
     private Rectangle GetItemRect(NavItem item)
@@ -282,7 +287,8 @@ public class SidebarControl : UserControl
             DrawNavIcon(g, item.Icon, iconRect, fg);
 
             var font = item.IsActive ? UITheme.FontBodyBold : UITheme.FontNav;
-            TextRenderer.DrawText(g, item.Title, font, new Rectangle(rect.X + 48, rect.Y, rect.Width - 100, rect.Height), fg, tf);
+            string displayLabel = string.IsNullOrEmpty(item.Label) ? item.Title : item.Label;
+            TextRenderer.DrawText(g, displayLabel, font, new Rectangle(rect.X + 48, rect.Y, rect.Width - 100, rect.Height), fg, tf);
 
             int badge = ProjectActionsEnabled ? item.Badge?.Invoke() ?? 0 : 0;
             if (badge > 0)
@@ -302,7 +308,7 @@ public class SidebarControl : UserControl
                 using var bb = new SolidBrush(UITheme.Neutral200);
                 using var bp = UITheme.CreateRoundedRectanglePath(br, 7);
                 g.FillPath(bb, bp);
-                TextRenderer.DrawText(g, "NEW", UITheme.FontMicro, br, UITheme.Black,
+                TextRenderer.DrawText(g, "MỚI", UITheme.FontMicro, br, UITheme.Black,
                     TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
             }
         }
@@ -311,7 +317,7 @@ public class SidebarControl : UserControl
         int statusY = Height - 44;
         using (var dotBrush = new SolidBrush(UITheme.Success))
             g.FillEllipse(dotBrush, 24, statusY + 18, 9, 9);
-        TextRenderer.DrawText(g, "Operational", UITheme.FontLabelBold, new Rectangle(42, statusY + 12, 120, 22), UITheme.SidebarText, tf);
+        TextRenderer.DrawText(g, "Đang hoạt động", UITheme.FontLabelBold, new Rectangle(42, statusY + 12, 136, 22), UITheme.SidebarText, tf);
         TextRenderer.DrawText(g, "v2.4.0", UITheme.FontLabel, new Rectangle(Width - 20 - 60, statusY + 12, 60, 22), UITheme.SidebarTextFaint,
             TextFormatFlags.Right | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
     }

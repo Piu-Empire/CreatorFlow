@@ -22,27 +22,28 @@ public sealed class AuthBrandingPanel : Panel
 
     private sealed record StageContent(string Name, Color Dot, (string Title, string Sub)[] Items);
 
+    // Đồng bộ tên tiếng Việt & thang chấm đơn sắc (trắng–xám tương phản trên nền tối #0D0D10) với Summary & Board
     private static readonly StageContent[] Stages =
     {
-        new("Script", UITheme.StageScript, new[]
+        new("Kịch bản", ColorTranslator.FromHtml("#737373"), new[]
         {
             ("Ngân hàng ý tưởng tập trung", "Lưu trữ, phân loại và chuyển đổi ý tưởng thành kịch bản nhanh chóng."),
-            ("Trợ lý AI gợi ý kịch bản", "Xây dựng dàn ý, hook mở đầu và tối ưu nội dung ngay trong trình soạn thảo."),
+            ("Trợ lý AI gợi ý kịch bản", "Xây dựng dàn ý, mở đầu thu hút và tối ưu nội dung ngay trong trình soạn thảo."),
             ("Liên kết nguồn & tài liệu", "Gắn tài liệu tham khảo và tái sử dụng nội dung gốc minh bạch.")
         }),
-        new("Production", UITheme.StageProduction, new[]
+        new("Sản xuất", ColorTranslator.FromHtml("#A3A3A3"), new[]
         {
             ("Quy trình sản xuất trực quan", "Ý tưởng, kịch bản, sản xuất và xuất bản trên một bảng."),
             ("Phân công & lịch sản xuất", "Giao việc rõ ràng cho từng thành viên và theo dõi hạn chót sát sao."),
             ("Phối hợp đa nền tảng", "Chuẩn bị nội dung đồng bộ cho YouTube, TikTok, Facebook và Instagram.")
         }),
-        new("Editing", UITheme.StageEditing, new[]
+        new("Hậu kỳ", ColorTranslator.FromHtml("#D4D4D4"), new[]
         {
             ("Quản lý bản dựng & hậu kỳ", "Theo dõi tiến độ cắt dựng, chỉnh màu và hoàn thiện từng phiên bản."),
             ("Ghi chú chỉnh sửa chi tiết", "Lưu lại mọi yêu cầu sửa đổi rõ ràng, không thất lạc phản hồi."),
             ("Tái sử dụng nội dung thông minh", "Tạo clip ngắn phái sinh từ nội dung nguồn mà không thay đổi bản gốc.")
         }),
-        new("Review", UITheme.StageReview, new[]
+        new("Kiểm duyệt", ColorTranslator.FromHtml("#FFFFFF"), new[]
         {
             ("Kiểm duyệt & phân quyền rõ ràng", "Phản hồi trực tiếp, theo dõi phiên bản và lịch sử minh bạch."),
             ("Vòng lặp phản hồi chuẩn xác", "Từ chối kèm góp ý bắt buộc và gửi duyệt lại không ghi đè lịch sử cũ."),

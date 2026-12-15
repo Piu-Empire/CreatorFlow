@@ -1,13 +1,15 @@
-using CreatorFlow.Models.Enums;
 using System.Drawing.Drawing2D;
-using CreatorFlow.Models;
+using System.Drawing.Text;
+using CreatorFlow.Models.Enums;
 using CreatorFlow.Theme;
 
 namespace CreatorFlow.Controls;
 
 /// <summary>
-/// Một cột Kanban dạng "thẻ bo góc": header trắng (tên giai đoạn + số lượng + mô tả + nút +),
-/// thân xám nhạt chứa danh sách thẻ cuộn dọc. Cột rỗng hiện "No items in this stage".
+/// Một cột Kanban theo phong cách Monochrome Editorial:
+/// - Header trắng 68px (chấm 7 sắc xám–đen khớp Summary + tên giai đoạn + badge số lượng + mô tả + nút + 28×28).
+/// - Thân #F5F5F5 chứa danh sách thẻ cuộn dọc (khóa cuộn ngang, con lăn chuột không lan ra bảng ngang).
+/// - Hỗ trợ trạng thái rỗng và trạng thái đang tải (3 thẻ skeleton #F5F5F5 bo 12px).
 /// </summary>
 public class KanbanColumnControl : UserControl
 {
@@ -16,12 +18,13 @@ public class KanbanColumnControl : UserControl
     private const int Radius = 12;
     private const int EmptyBodyH = 96;
 
-    /// <summary>Chiều cao gọn của cột khi chưa có thẻ nào (giống mẫu: cột rỗng thấp hơn cột có thẻ).</summary>
+    /// <summary>Chiều cao gọn của cột khi chưa có thẻ nào.</summary>
     public const int EmptyColumnHeight = HeaderH + EmptyBodyH + 12;
 
     private readonly ContentStatus _status;
-    private readonly FlowLayoutPanel _cardsFlow;
+    private readonly VerticalOnlyFlowPanel _cardsFlow;
     private int _cardCount;
+    private bool _isLoading;
     private Rectangle _addButtonRect;
     private bool _addButtonHover;
 
@@ -30,6 +33,19 @@ public class KanbanColumnControl : UserControl
     public ContentStatus Status => _status;
     public FlowLayoutPanel CardsFlow => _cardsFlow;
 
+    [System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)]
+    public bool IsLoading
+    {
+        get => _isLoading;
+        set
+        {
+            if (_isLoading == value) return;
+            _isLoading = value;
+            _cardsFlow.Visible = !_isLoading && _cardCount > 0;
+            Invalidate();
+        }
+    }
+
     /// <summary>Bấm nút "+" ở header cột. Không phát sinh nếu giai đoạn không cho tạo trực tiếp (VD Review).</summary>
     public event EventHandler<ContentStatus>? AddCardRequested;
 
@@ -37,12 +53,12 @@ public class KanbanColumnControl : UserControl
     {
         _status = status;
         SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true);
+        DoubleBuffered = true;
         Width = ColumnWidth;
         BackColor = UITheme.Neutral50;
-        // Chừa 1px viền, HeaderH cho header vẽ tay, 12px đáy để không đè lên góc bo
-        Padding = new Padding(1, HeaderH, 1, 12);
+        Padding = new Padding(1, S(HeaderH), 1, S(12));
 
-        _cardsFlow = new FlowLayoutPanel
+        _cardsFlow = new VerticalOnlyFlowPanel
         {
             Dock = DockStyle.Fill,
             FlowDirection = FlowDirection.TopDown,
@@ -54,16 +70,35 @@ public class KanbanColumnControl : UserControl
         _cardsFlow.SizeChanged += (_, _) => LayoutCards();
         Controls.Add(_cardsFlow);
 
-        _addButtonRect = new Rectangle(Width - 16 - 24, 18, 24, 24);
+        UpdateAddButtonRect();
     }
+
+    private float ScaleFactor => DeviceDpi / 96f;
+    private int S(int px) => (int)Math.Round(px * ScaleFactor);
 
     /// <summary>Cột Review không cho tạo trực tiếp — phải đi qua Submit for Review từ Editing.</summary>
     private bool CanAddDirectly => SourceAvailable && _status != ContentStatus.Review;
 
+    private void UpdateAddButtonRect()
+    {
+        int btnSize = S(28);
+        _addButtonRect = new Rectangle(Width - S(16) - btnSize, S(16), btnSize, btnSize);
+    }
+
     protected override void OnResize(EventArgs e)
     {
         base.OnResize(e);
-        _addButtonRect = new Rectangle(Width - 16 - 24, 18, 24, 24);
+        int headerH = S(HeaderH);
+        if (Padding.Top != headerH) Padding = new Padding(1, headerH, 1, S(12));
+        UpdateAddButtonRect();
+    }
+
+    protected override void OnDpiChangedAfterParent(EventArgs e)
+    {
+        base.OnDpiChangedAfterParent(e);
+        Padding = new Padding(1, S(HeaderH), 1, S(12));
+        UpdateAddButtonRect();
+        Invalidate();
     }
 
     protected override void OnMouseMove(MouseEventArgs e)
@@ -81,13 +116,18 @@ public class KanbanColumnControl : UserControl
     protected override void OnMouseLeave(EventArgs e)
     {
         base.OnMouseLeave(e);
-        if (_addButtonHover) { _addButtonHover = false; Cursor = Cursors.Default; Invalidate(); }
+        if (_addButtonHover)
+        {
+            _addButtonHover = false;
+            Cursor = Cursors.Default;
+            Invalidate();
+        }
     }
 
     protected override void OnMouseClick(MouseEventArgs e)
     {
         base.OnMouseClick(e);
-        if (CanAddDirectly && _addButtonRect.Contains(e.Location))
+        if (e.Button == MouseButtons.Left && CanAddDirectly && _addButtonRect.Contains(e.Location))
             AddCardRequested?.Invoke(this, _status);
     }
 
@@ -96,7 +136,7 @@ public class KanbanColumnControl : UserControl
     public void SetCardCount(int count)
     {
         _cardCount = count;
-        _cardsFlow.Visible = count > 0;   // cột rỗng: để phần thân do OnPaint vẽ chữ "No items..."
+        _cardsFlow.Visible = !_isLoading && count > 0;
         Invalidate();
     }
 
@@ -111,77 +151,159 @@ public class KanbanColumnControl : UserControl
     /// <summary>Thẻ luôn rộng bằng vùng nội dung của cột (tự trừ thanh cuộn khi có).</summary>
     public void LayoutCards()
     {
+        _cardsFlow.HorizontalScroll.Maximum = 0;
+        _cardsFlow.HorizontalScroll.Enabled = false;
+        _cardsFlow.HorizontalScroll.Visible = false;
+
         int w = _cardsFlow.ClientSize.Width - _cardsFlow.Padding.Horizontal;
         if (w <= 0) return;
         foreach (Control c in _cardsFlow.Controls)
+        {
             if (c.Width != w) c.Width = w;
+        }
     }
+
+    private static Color GetStageShade(ContentStatus status) => UITheme.GetStageMonochromeShade(status);
 
     protected override void OnPaint(PaintEventArgs e)
     {
+        if (Width <= 2 || Height <= 2) return;
+
         var g = e.Graphics;
         g.SmoothingMode = SmoothingMode.AntiAlias;
-        g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.ClearTypeGridFit;
+        g.TextRenderingHint = TextRenderingHint.ClearTypeGridFit;
         g.Clear(UITheme.Neutral50);
 
+        int r = S(Radius);
         var bounds = new Rectangle(0, 0, Width - 1, Height - 1);
-        using var outline = UITheme.CreateRoundedRectanglePath(bounds, Radius);
+        using var outline = UITheme.CreateRoundedRectanglePath(bounds, r);
 
-        // Thân cột
+        // Thân cột (#F5F5F5)
         using (var bodyBrush = new SolidBrush(UITheme.ColumnBody))
             g.FillPath(bodyBrush, outline);
 
-        // Header trắng (cắt theo góc bo phía trên)
+        // Header trắng (scale theo DPI để mô tả không bao giờ tràn qua đường kẻ dưới)
+        int headerH = S(HeaderH);
         var state = g.Save();
         g.SetClip(outline);
         using (var headBrush = new SolidBrush(UITheme.White))
-            g.FillRectangle(headBrush, 0, 0, Width, HeaderH);
+            g.FillRectangle(headBrush, 0, 0, Width, headerH);
         g.Restore(state);
 
         using (var divPen = new Pen(UITheme.Neutral200, 1f))
-            g.DrawLine(divPen, 1, HeaderH - 1, Width - 2, HeaderH - 1);
+            g.DrawLine(divPen, 1, headerH - 1, Width - 2, headerH - 1);
         using (var borderPen = new Pen(UITheme.Neutral200, 1f))
             g.DrawPath(borderPen, outline);
 
-        const TextFormatFlags flags = TextFormatFlags.NoPadding | TextFormatFlags.NoPrefix | TextFormatFlags.EndEllipsis;
+        const TextFormatFlags flags = TextFormatFlags.SingleLine | TextFormatFlags.NoPadding | TextFormatFlags.NoPrefix | TextFormatFlags.EndEllipsis;
+        int padX = S(16);
 
-        // Tên giai đoạn + badge số lượng
+        // Chấm tròn 8px mang sắc xám–đen của giai đoạn (khớp 100% với Summary)
+        int dotSize = S(8);
+        int titleY = S(14);
+        int titleH = S(22);
+        using (var dotBrush = new SolidBrush(GetStageShade(_status)))
+            g.FillEllipse(dotBrush, padX, titleY + (titleH - dotSize) / 2, dotSize, dotSize);
+
+        // Tên giai đoạn (10pt Semibold #0A0A0A) + badge số lượng
+        int titleX = padX + dotSize + S(8);
         string title = UITheme.GetStageDisplayName(_status);
-        var titleFont = UITheme.FontBodyBold;
-        var titleSize = TextRenderer.MeasureText(g, title, titleFont, new Size(int.MaxValue, 24), TextFormatFlags.NoPadding | TextFormatFlags.NoPrefix);
-        TextRenderer.DrawText(g, title, titleFont, new Rectangle(16, 16, Width - 80, 22), UITheme.Ink,
+        Size titleSize = TextRenderer.MeasureText(g, title, UITheme.FontAuthBodySemibold, Size.Empty, TextFormatFlags.SingleLine | TextFormatFlags.NoPadding | TextFormatFlags.NoPrefix);
+        int maxTitleW = Math.Max(S(40), _addButtonRect.Left - titleX - S(40));
+        int drawTitleW = Math.Min(titleSize.Width + S(2), maxTitleW);
+        TextRenderer.DrawText(g, title, UITheme.FontAuthBodySemibold, new Rectangle(titleX, titleY, drawTitleW, titleH), UITheme.AuthTextPrimary,
             TextFormatFlags.Left | TextFormatFlags.VerticalCenter | flags);
 
         string countStr = SourceAvailable ? _cardCount.ToString() : "—";
-        var countSize = TextRenderer.MeasureText(g, countStr, UITheme.FontMicro, new Size(int.MaxValue, 20), TextFormatFlags.NoPadding);
-        var countRect = new Rectangle(16 + titleSize.Width + 8, 18, Math.Max(22, countSize.Width + 12), 18);
+        Size countSize = TextRenderer.MeasureText(g, countStr, UITheme.FontAuthLabel, Size.Empty, TextFormatFlags.SingleLine | TextFormatFlags.NoPadding | TextFormatFlags.NoPrefix);
+        int countH = S(20);
+        var countRect = new Rectangle(titleX + drawTitleW + S(8), titleY + (titleH - countH) / 2, Math.Max(S(22), countSize.Width + S(12)), countH);
         using (var countBrush = new SolidBrush(UITheme.Neutral100))
-        using (var countPath = UITheme.CreateRoundedRectanglePath(countRect, 6))
+        using (var countPath = UITheme.CreateRoundedRectanglePath(countRect, S(6)))
             g.FillPath(countBrush, countPath);
-        TextRenderer.DrawText(g, countStr, UITheme.FontMicro, countRect, UITheme.Neutral600,
+        TextRenderer.DrawText(g, countStr, UITheme.FontAuthLabel, countRect, UITheme.Neutral600,
             TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | flags);
 
-        // Mô tả giai đoạn
-        TextRenderer.DrawText(g, UITheme.GetStageSubtitle(_status), UITheme.FontLabel,
-            new Rectangle(16, 40, Width - 64, 18), UITheme.Neutral600,
+        // Mô tả giai đoạn (9pt #737373)
+        int subW = Math.Max(S(60), _addButtonRect.Left - padX - S(8));
+        TextRenderer.DrawText(g, UITheme.GetStageSubtitle(_status), UITheme.FontAuthError,
+            new Rectangle(padX, S(40), subW, S(18)), UITheme.AuthTextSecondary,
             TextFormatFlags.Left | TextFormatFlags.VerticalCenter | flags);
 
-        // Nút + (tô nền khi hover, mờ đi nếu giai đoạn không cho tạo trực tiếp)
-        if (_addButtonHover)
+        // Nút + (28×28, bo 6px, tự ẩn khi !CanAddDirectly như cột Review)
+        if (CanAddDirectly)
         {
-            using var hb = new SolidBrush(UITheme.Neutral100);
-            using var hp = UITheme.CreateRoundedRectanglePath(_addButtonRect, 6);
-            g.FillPath(hb, hp);
+            if (_addButtonHover)
+            {
+                using var hb = new SolidBrush(UITheme.Neutral100);
+                using var hp = UITheme.CreateRoundedRectanglePath(_addButtonRect, S(6));
+                using var hpen = new Pen(UITheme.Neutral900, 1f);
+                g.FillPath(hb, hp);
+                g.DrawPath(hpen, hp);
+            }
+            int plusInset = S(6);
+            var plusRect = new Rectangle(_addButtonRect.X + plusInset, _addButtonRect.Y + plusInset, Math.Max(8, _addButtonRect.Width - plusInset * 2), Math.Max(8, _addButtonRect.Height - plusInset * 2));
+            UIIcons.Plus(g, plusRect, _addButtonHover ? UITheme.Black : UITheme.Neutral600, 1.8f);
         }
-        UIIcons.Plus(g, _addButtonRect, CanAddDirectly ? UITheme.Neutral400 : UITheme.Neutral200, 2f);
 
-        // Trạng thái rỗng
+        // Trạng thái đang tải: 3 khối skeleton đơn sắc đồng bộ 100% với trang Tổng quan (Summary)
+        if (_isLoading)
+        {
+            int skPad = S(12);
+            int skW = Math.Max(S(80), Width - skPad * 2 - 2);
+            int skH = S(96);
+            int skY = headerH + skPad;
+            for (int i = 0; i < 3; i++)
+            {
+                if (skY + skH > Height - skPad) break;
+                var skRect = new Rectangle(skPad + 1, skY, skW, skH);
+                using var skPath = UITheme.CreateRoundedRectanglePath(skRect, S(12));
+                using var skBrush = new SolidBrush(UITheme.SkeletonFill);
+                g.FillPath(skBrush, skPath);
+                skY += skH + skPad;
+            }
+            return;
+        }
+
+        // Trạng thái rỗng: căn giữa dọc + ngang, 9pt #737373, giữ nguyên chữ hiện có
         if (_cardCount == 0)
         {
-            using var italic = new Font("Segoe UI", 9.5F, FontStyle.Italic);
-            TextRenderer.DrawText(g, SourceAvailable ? "No items in this stage" : "Chưa kết nối nguồn dữ liệu", italic,
-                new Rectangle(1, HeaderH, Width - 2, EmptyBodyH), UITheme.Neutral400,
-                TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | flags);
+            var bodyRect = new Rectangle(1, headerH, Width - 2, Math.Max(S(EmptyBodyH), Height - headerH - S(12)));
+            TextRenderer.DrawText(
+                g,
+                SourceAvailable ? "Chưa có nội dung ở giai đoạn này" : "Chưa kết nối nguồn dữ liệu",
+                UITheme.FontAuthError,
+                bodyRect,
+                UITheme.AuthTextSecondary,
+                TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.WordBreak | TextFormatFlags.NoPadding | TextFormatFlags.NoPrefix);
+        }
+    }
+
+    /// <summary>
+    /// FlowLayoutPanel chỉ cuộn dọc: con lăn chuột thường luôn bị giữ lại trong cột
+    /// (kể cả khi đã chạm đầu/cuối) để không làm bảng trượt ngang ngoài ý muốn.
+    /// </summary>
+    private sealed class VerticalOnlyFlowPanel : FlowLayoutPanel
+    {
+        public VerticalOnlyFlowPanel()
+        {
+            SetStyle(ControlStyles.OptimizedDoubleBuffer | ControlStyles.AllPaintingInWmPaint | ControlStyles.ResizeRedraw, true);
+            DoubleBuffered = true;
+        }
+
+        protected override void OnMouseWheel(MouseEventArgs e)
+        {
+            if ((ModifierKeys & Keys.Shift) == Keys.Shift)
+            {
+                base.OnMouseWheel(e);
+                return;
+            }
+
+            base.OnMouseWheel(e);
+            if (e is HandledMouseEventArgs handled)
+            {
+                handled.Handled = true;
+            }
         }
     }
 }
