@@ -185,10 +185,11 @@ public partial class BoardForm : Form, IMessageFilter
         }
 
         _pnlDrawerHost.Paint += PnlDrawerHost_Paint;
+        InitializeDrawerAnimation();
         BuildColumns();
 
         _contentDetailPanel.Initialize(_workflowService, _activityRepository, _memberRepository, _contentService, scriptService, metrics, loadLocalPlatforms: projects is null, detailBackend: detailBackend, assignmentBackend: assignmentBackend, repurposeAi: _repurposeAi);
-        _contentDetailPanel.ContentChanged += (_, _) => { if (_projects is not null) _reopenContentId = _selectedContentId; ReloadBoard(); _toast.ShowToast(this, "Cap nhat thanh cong!"); };
+        _contentDetailPanel.ContentChanged += (_, _) => OnContentDetailChanged();
         _contentDetailPanel.ContentRepurposed += OnContentRepurposed;
         _contentDetailPanel.CloseRequested += (_, _) => CloseDrawer();
 
@@ -250,6 +251,9 @@ public partial class BoardForm : Form, IMessageFilter
 
     protected override void OnFormClosed(FormClosedEventArgs e)
     {
+        _drawerAnimationTimer?.Stop();
+        _drawerAnimationTimer?.Dispose();
+        _drawerAnimationTimer = null;
         _authLifetime.Cancel();
         _globalSearchRequest?.Cancel();
         _globalSearchRequest?.Dispose();
@@ -399,7 +403,7 @@ public partial class BoardForm : Form, IMessageFilter
             _sidebarControl.BacklogCount = _sidebarControl.MyWorkCount = _sidebarControl.ReviewQueueCount = 0;
             _modulePageHeader.Visible = false;
             _flowColumns.Visible = false;
-            _pnlDrawerHost.Visible = false;
+            HideDetailDrawerImmediately();
             if (_pnlBoardArea.Controls["noProjectContext"] is null)
                 _pnlBoardArea.Controls.Add(new Label
                 {
@@ -507,71 +511,6 @@ public partial class BoardForm : Form, IMessageFilter
             SelectCard(cardCtrl);
     }
 
-    private Form? _detailWindow;
-
-    private void EnsureDetailWindow(ContentBoardCard card)
-    {
-        if (_detailWindow is null || _detailWindow.IsDisposed)
-        {
-            float scale = DeviceDpi / 96f;
-            Rectangle workArea = Screen.FromControl(this).WorkingArea;
-            int dlgW = Math.Min(workArea.Width - 24, (int)Math.Round(640 * scale));
-            int dlgH = Math.Min(workArea.Height - 24, (int)Math.Round(776 * scale));
-
-            var dlg = new Form
-            {
-                Text = $"CreatorFlow — Chi tiết nội dung ({card.Code})",
-                FormBorderStyle = FormBorderStyle.FixedDialog,
-                MinimizeBox = false,
-                MaximizeBox = false,
-                ShowIcon = false,
-                ShowInTaskbar = false,
-                BackColor = UITheme.White,
-                ClientSize = new Size(dlgW, Math.Max((int)Math.Round(560 * scale), dlgH)),
-                StartPosition = FormStartPosition.Manual,
-            };
-
-            // Căn chính giữa cửa sổ cha / màn hình làm việc (Show modeless không tự áp dụng CenterParent)
-            Rectangle anchor = WindowState == FormWindowState.Minimized ? workArea : Bounds;
-            int posX = anchor.Left + (anchor.Width - dlg.Width) / 2;
-            int posY = anchor.Top + (anchor.Height - dlg.Height) / 2;
-            posX = Math.Clamp(posX, workArea.Left + 8, Math.Max(workArea.Left + 8, workArea.Right - dlg.Width - 8));
-            posY = Math.Clamp(posY, workArea.Top + 8, Math.Max(workArea.Top + 8, workArea.Bottom - dlg.Height - 8));
-            dlg.Location = new Point(posX, posY);
-
-            dlg.FormClosing += (_, e) =>
-            {
-                if (_detailWindow is null) return;
-                if (!_contentDetailPanel.Clear())
-                {
-                    e.Cancel = true;
-                    return;
-                }
-                _detailWindow = null;
-                dlg.Controls.Remove(_contentDetailPanel);
-                _pnlDrawerHost.Controls.Add(_contentDetailPanel);
-                _contentDetailPanel.Dock = DockStyle.Fill;
-                _pnlDrawerHost.Visible = false;
-                if (_selectedCardControl != null && !_selectedCardControl.IsDisposed)
-                    _selectedCardControl.IsSelected = false;
-                _selectedCardControl = null;
-                _selectedContentId = null;
-                _calendar?.RefreshData();
-            };
-
-            _pnlDrawerHost.Controls.Remove(_contentDetailPanel);
-            _contentDetailPanel.Dock = DockStyle.Fill;
-            dlg.Controls.Add(_contentDetailPanel);
-            _detailWindow = dlg;
-            dlg.Show(this);
-        }
-        else
-        {
-            _detailWindow.Text = $"CreatorFlow — Chi tiết nội dung ({card.Code})";
-            _detailWindow.BringToFront();
-        }
-    }
-
     private void SelectCard(KanbanCardControl cardCtrl)
     {
         if (!HasProjectContext || (_projects is not null && _detailBackend is null)) return;
@@ -588,28 +527,29 @@ public partial class BoardForm : Form, IMessageFilter
         _selectedCardControl.IsSelected = true;
         _selectedContentId = cardCtrl.Card.ContentId;
 
-        _pnlDrawerHost.Visible = false;
-        EnsureDetailWindow(cardCtrl.Card);
-        _contentDetailPanel.LoadContent(cardCtrl.Card);
+        var card = cardCtrl.Card;
+        if (!_pnlDrawerHost.Visible) _contentDetailPanel.ShowLoadingState();
+        ShowDetailDrawer(() => _contentDetailPanel.LoadContent(card));
     }
 
     private void CloseDrawer()
     {
-        if (_detailWindow is not null && !_detailWindow.IsDisposed)
-        {
-            _detailWindow.Close();
-            return;
-        }
-
-        if (!_contentDetailPanel.Clear()) return; // Người dùng chọn giữ lại thay đổi chưa lưu → không đóng.
+        if (!_contentDetailPanel.ConfirmDiscardChanges()) return;
 
         if (_selectedCardControl != null && !_selectedCardControl.IsDisposed)
             _selectedCardControl.IsSelected = false;
 
         _selectedCardControl = null;
         _selectedContentId = null;
-        _pnlDrawerHost.Visible = false;
         _calendar?.RefreshData(); // Vẽ lại chip (deadline có thể vừa đổi trong Drawer).
+
+        if (!_pnlDrawerHost.Visible)
+        {
+            _contentDetailPanel.ClearAfterConfirmedClose();
+            return;
+        }
+
+        HideDetailDrawer(() => _contentDetailPanel.ClearAfterConfirmedClose());
     }
 
     private KanbanCardControl? FindCardControl(long contentId)
@@ -943,7 +883,7 @@ public partial class BoardForm : Form, IMessageFilter
         _pnlBoardArea.Visible = true;
         _modulePageHeader.Visible = true;
         _flowColumns.Visible = true;
-        _pnlDrawerHost.Visible = false;
+        HideDetailDrawerImmediately();
         if (_pnlBoardArea.Controls["serverProjectState"] is Label serverState)
             serverState.Visible = false;
         _topHeaderControl.SetAuthenticatedPage(TopHeaderControl.BoardPageTitle);
@@ -1000,7 +940,7 @@ public partial class BoardForm : Form, IMessageFilter
         _pnlBoardArea.Visible = true;
         _modulePageHeader.Visible = true;
         _flowColumns.Visible = true;
-        _pnlDrawerHost.Visible = false;
+        HideDetailDrawerImmediately();
         if (_pnlBoardArea.Controls["serverProjectState"] is Label serverState)
             serverState.Visible = false;
         _topHeaderControl.SetAuthenticatedPage(TopHeaderControl.BoardPageTitle);
@@ -1087,8 +1027,8 @@ public partial class BoardForm : Form, IMessageFilter
         if (_selectedCardControl != null) _selectedCardControl.IsSelected = true;
         _selectedContentId = contentId;
 
-        _pnlDrawerHost.Visible = true;
-        _contentDetailPanel.LoadContent(card);
+        if (!_pnlDrawerHost.Visible) _contentDetailPanel.ShowLoadingState();
+        ShowDetailDrawer(() => _contentDetailPanel.LoadContent(card));
     }
 
     private void OpenReviewQueue()
@@ -1219,7 +1159,7 @@ public partial class BoardForm : Form, IMessageFilter
         };
         profile.PasswordChanged += (_, _) => _auth.Logout();
         profile.LogoutRequested += (_, _) => _auth.Logout();
-        _pnlDrawerHost.Visible = false;
+        HideDetailDrawerImmediately();
         _pnlBoardArea.Visible = false;
         _pnlMain.Controls.Add(profile);
         profile.BringToFront();
@@ -1252,7 +1192,7 @@ public partial class BoardForm : Form, IMessageFilter
         CloseDashboard();
         var admin = new AdminUserManagementControl(_auth, _toast) { Dock = DockStyle.Fill };
         _admin = admin;
-        _pnlDrawerHost.Visible = false;
+        HideDetailDrawerImmediately();
         _pnlBoardArea.Visible = false;
         _pnlMain.Controls.Add(admin);
         admin.BringToFront();
@@ -1287,7 +1227,7 @@ public partial class BoardForm : Form, IMessageFilter
         CloseDashboard();
         var reports = new AdminReportsControl(_auth, _toast) { Dock = DockStyle.Fill };
         _reports = reports;
-        _pnlDrawerHost.Visible = false;
+        HideDetailDrawerImmediately();
         _pnlBoardArea.Visible = false;
         _pnlMain.Controls.Add(reports);
         reports.BringToFront();
@@ -1322,7 +1262,7 @@ public partial class BoardForm : Form, IMessageFilter
         CloseDashboard();
         var plans = new AdminPlansControl(_auth, _toast) { Dock = DockStyle.Fill };
         _adminPlans = plans;
-        _pnlDrawerHost.Visible = false;
+        HideDetailDrawerImmediately();
         _pnlBoardArea.Visible = false;
         _pnlMain.Controls.Add(plans);
         plans.BringToFront();
@@ -1357,7 +1297,7 @@ public partial class BoardForm : Form, IMessageFilter
         CloseDashboard();
         var statistics = new AdminStatisticsControl(_auth) { Dock = DockStyle.Fill };
         _adminStatistics = statistics;
-        _pnlDrawerHost.Visible = false;
+        HideDetailDrawerImmediately();
         _pnlBoardArea.Visible = false;
         _pnlMain.Controls.Add(statistics);
         statistics.BringToFront();
@@ -1395,7 +1335,7 @@ public partial class BoardForm : Form, IMessageFilter
         if (_projects is not null && _boardBackend is null) calendar.UnavailableReason = "Lịch chưa có nguồn Content từ server cho Project này.";
         calendar.ContentOpened += OpenContentById;
         _calendar = calendar;
-        _pnlDrawerHost.Visible = false;
+        HideDetailDrawerImmediately();
         _pnlBoardArea.Visible = false;
         _pnlMain.Controls.Add(calendar);
         calendar.BringToFront();
@@ -1454,7 +1394,7 @@ public partial class BoardForm : Form, IMessageFilter
         if (_projects is not null && _boardBackend is null)
             dashboard.UnavailableReason = "Tổng quan chưa có nguồn Content từ server cho Project này.";
         _dashboard = dashboard;
-        _pnlDrawerHost.Visible = false;
+        HideDetailDrawerImmediately();
         _pnlBoardArea.Visible = false;
         _pnlMain.Controls.Add(dashboard);
         dashboard.BringToFront();

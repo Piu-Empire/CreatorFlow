@@ -84,7 +84,7 @@ public partial class BoardForm
 
             _projectPage = page;
             _pnlBoardArea.Visible = false;
-            _pnlDrawerHost.Visible = false;
+            HideDetailDrawerImmediately();
             _pnlProjectPageHost.Controls.Add(page);
             _pnlProjectPageHost.Visible = true;
             page.BringToFront();
@@ -250,7 +250,7 @@ public partial class BoardForm
         _allCards.Clear(); _selectedContentId = null; _selectedCardControl = null;
         _modulePageHeader.ResetFilters();
         _sidebarControl.BacklogCount = _sidebarControl.MyWorkCount = _sidebarControl.ReviewQueueCount = 0;
-        _contentDetailPanel.ResetProject(); _pnlDrawerHost.Visible = false;
+        _contentDetailPanel.ResetProject(); HideDetailDrawerImmediately();
         CloseCalendar();
         foreach (var column in _columns.Values) column.ClearCards();
     }
@@ -338,10 +338,12 @@ public partial class BoardForm
     }
     private void RenderServerWorkspace()
     {
+        // Khi nội dung vừa lưu/đổi trạng thái, giữ drawer mở cho tới khi Board tải xong rồi nạp lại tại chỗ (không nháy đóng/mở).
+        bool keepDrawerForReload = _reopenContentId.HasValue && _pnlDrawerHost.Visible;
         _allCards.Clear(); _selectedContentId = null; _selectedCardControl = null;
         _sidebarControl.BacklogCount = _sidebarControl.MyWorkCount = _sidebarControl.ReviewQueueCount = 0;
         _topHeaderControl.ClearStats();
-        _pnlDrawerHost.Visible = false;
+        if (!keepDrawerForReload) HideDetailDrawerImmediately();
         bool current = _projects?.Context.Current is not null;
         _modulePageHeader.Visible = current; _flowColumns.Visible = current;
         // Tạo Content gọi các endpoint riêng với Board, nên Board tải lỗi không nên khóa Add Ticket.

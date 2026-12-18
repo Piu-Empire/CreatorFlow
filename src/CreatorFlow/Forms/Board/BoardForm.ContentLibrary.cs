@@ -156,36 +156,39 @@ public partial class BoardForm
         }
         if (_contentDetailPanel.HasUnsavedChanges && !_contentDetailPanel.Clear()) return;
 
-        CloseProjectPage();
-        CloseProfile();
-        CloseAdmin();
-        CloseReports();
-        CloseAdminPlans();
-        CloseAdminStatistics();
-        CloseCalendar();
-        CloseDashboard();
-        _pnlBoardArea.Visible = true;
-        _modulePageHeader.Visible = true;
-        _flowColumns.Visible = true;
-        _pnlDrawerHost.Visible = false;
-        if (_pnlBoardArea.Controls["serverProjectState"] is Label serverState) serverState.Visible = false;
-        _topHeaderControl.SetAuthenticatedPage(TopHeaderControl.BoardPageTitle);
-        _sidebarControl.SetActiveMenu("Board");
+        // Mở từ Kho nội dung: giữ nguyên trang và mở drawer ngay bên phải, không chuyển về Bảng sản xuất.
+        if (_projectPage is not ContentLibraryControl)
+        {
+            CloseProjectPage();
+            CloseProfile();
+            CloseAdmin();
+            CloseReports();
+            CloseAdminPlans();
+            CloseAdminStatistics();
+            CloseCalendar();
+            CloseDashboard();
+            _pnlBoardArea.Visible = true;
+            _modulePageHeader.Visible = true;
+            _flowColumns.Visible = true;
+            if (_pnlBoardArea.Controls["serverProjectState"] is Label serverState) serverState.Visible = false;
+            _topHeaderControl.SetAuthenticatedPage(TopHeaderControl.BoardPageTitle);
+            _sidebarControl.SetActiveMenu("Board");
 
-        if (_projects is not null)
-        {
-            foreach (KanbanColumnControl column in _columns.Values) column.SourceAvailable = true;
-            _modulePageHeader.SetContentCreationEnabled(CanCreateContentViaApi);
-            ApplyFilters(); // Archived Content stays out of Kanban columns but remains openable from the library.
-        }
-        else
-        {
-            ReloadBoard();
-            card = _allCards.FirstOrDefault(item => item.ContentId == contentId);
-            if (card is null)
+            if (_projects is not null)
             {
-                _toast.ShowToast(this, "Không tìm thấy Content trong Project hiện tại.");
-                return;
+                foreach (KanbanColumnControl column in _columns.Values) column.SourceAvailable = true;
+                _modulePageHeader.SetContentCreationEnabled(CanCreateContentViaApi);
+                ApplyFilters(); // Archived Content stays out of Kanban columns but remains openable from the library.
+            }
+            else
+            {
+                ReloadBoard();
+                card = _allCards.FirstOrDefault(item => item.ContentId == contentId);
+                if (card is null)
+                {
+                    _toast.ShowToast(this, "Không tìm thấy Content trong Project hiện tại.");
+                    return;
+                }
             }
         }
 
@@ -194,7 +197,71 @@ public partial class BoardForm
         _selectedCardControl = FindCardControl(contentId);
         if (_selectedCardControl is not null) _selectedCardControl.IsSelected = true;
         _selectedContentId = contentId;
-        _pnlDrawerHost.Visible = true;
-        _contentDetailPanel.LoadContent(card);
+        if (!_pnlDrawerHost.Visible) _contentDetailPanel.ShowLoadingState();
+        ShowDetailDrawer(() => _contentDetailPanel.LoadContent(card));
+    }
+
+    private void OnContentDetailChanged()
+    {
+        if (_projectPage is ContentLibraryControl libraryPage)
+        {
+            _ = RefreshContentLibraryAfterChangeAsync(libraryPage);
+        }
+        else
+        {
+            if (_projects is not null) _reopenContentId = _selectedContentId;
+            ReloadBoard();
+        }
+        _toast.ShowToast(this, "Cap nhat thanh cong!");
+    }
+
+    private async Task RefreshContentLibraryAfterChangeAsync(ContentLibraryControl page)
+    {
+        if (IsDisposed || page.IsDisposed) return;
+        if (_projects is null)
+        {
+            try
+            {
+                _allCards = _boardRepository.GetBoardCards(CurrentSession.CurrentProjectId);
+            }
+            catch (Exception error) when (error is InvalidOperationException or ArgumentException)
+            {
+                if (!IsDisposed) _toast.ShowToast(this, "Không làm mới được Kho nội dung: " + error.Message);
+                return;
+            }
+            if (!IsDisposed && ReferenceEquals(_projectPage, page)) ApplyContentLibraryRefresh(page);
+            return;
+        }
+        if (_boardBackend is null) return;
+
+        long projectId = CurrentSession.CurrentProjectId;
+        long generation = _projects.Context.Generation;
+        long? authGeneration = _auth?.Session.Generation;
+        try
+        {
+            List<ContentBoardCard> cards = await _boardBackend.GetProjectContentsAsync(projectId, _authLifetime.Token);
+            if (IsDisposed || page.IsDisposed || !ReferenceEquals(_projectPage, page) ||
+                _projects.Context.Generation != generation || _auth?.Session.Generation != authGeneration ||
+                CurrentSession.CurrentProjectId != projectId) return;
+            _allCards = cards;
+            ApplyContentLibraryRefresh(page);
+        }
+        catch (OperationCanceledException) when (_authLifetime.IsCancellationRequested || IsDisposed) { }
+        catch (Exception error) when (error is ContentValidationException or UnauthorizedWorkflowActionException or
+                                       InvalidOperationException or ApiException or ApiBusinessException)
+        {
+            if (!IsDisposed) _toast.ShowToast(this, "Không làm mới được Kho nội dung: " + error.Message);
+        }
+    }
+
+    private void ApplyContentLibraryRefresh(ContentLibraryControl page)
+    {
+        page.SetContentsPreservingFilters(_allCards);
+        _selectedCardControl = null;
+        if (_selectedContentId is long contentId && !_contentDetailPanel.HasUnsavedChanges)
+        {
+            ContentBoardCard? card = _allCards.FirstOrDefault(item => item.ContentId == contentId);
+            if (card is not null) _contentDetailPanel.LoadContent(card);
+        }
     }
 }
