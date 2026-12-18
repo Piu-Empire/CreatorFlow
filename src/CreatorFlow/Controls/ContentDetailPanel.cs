@@ -164,7 +164,7 @@ public partial class ContentDetailPanel : UserControl
         _padHook.BackColor = UITheme.White;
         _txtHookVal.Dock = DockStyle.Fill;
         _txtHookVal.Multiline = true;
-        _txtHookVal.ScrollBars = ScrollBars.Vertical;
+        _txtHookVal.ScrollBars = ScrollBars.None;
         _txtHookVal.Font = UITheme.FontAuthBody;
         _txtHookVal.ForeColor = UITheme.AuthTextPrimary;
         _txtHookVal.BackColor = UITheme.White;
@@ -337,6 +337,12 @@ public partial class ContentDetailPanel : UserControl
             MarkDirty();
         };
 
+        // Tab Tổng quan luôn co giãn vừa khung nhìn, tuyệt đối không dùng thanh cuộn.
+        _pnlTabOverview.AutoScroll = false;
+        _pnlTabOverview.HorizontalScroll.Enabled = false;
+        _pnlTabOverview.HorizontalScroll.Visible = false;
+        _pnlTabOverview.VerticalScroll.Enabled = false;
+        _pnlTabOverview.VerticalScroll.Visible = false;
         _pnlTabOverview.Resize += (_, _) => LayoutOverview();
         _scriptEditor.ScriptSaved += (_, text) => _persistedScript = text;
         // ItemCheck xảy ra TRƯỚC khi trạng thái đổi → cập nhật nhãn tab sau đó
@@ -477,8 +483,9 @@ public partial class ContentDetailPanel : UserControl
         bool isDesignTime = System.ComponentModel.LicenseManager.UsageMode == System.ComponentModel.LicenseUsageMode.Designtime;
 
         int padX = S(PadX);
-        int rawPanelW = _pnlTabOverview.Width;
-        if (rawPanelW - padX * 2 < 240)
+        int rawPanelW = _pnlTabOverview.ClientSize.Width;
+        int rawPanelH = _pnlTabOverview.ClientSize.Height;
+        if (rawPanelW - padX * 2 < S(240) || rawPanelH <= 0)
         {
             if (!isDesignTime && IsHandleCreated && _layoutRetryCount < MaxLayoutRetries)
             {
@@ -489,106 +496,111 @@ public partial class ContentDetailPanel : UserControl
         }
         _layoutRetryCount = 0;
 
-        int MeasureTotalHeight(int contentWidth)
-        {
-            bool single = contentWidth < S(420);
-            int cellHeight = S(38);
-            int step = S(18) + S(4) + cellHeight + S(10);
-            int rows = single ? _metaBoxes.Length : (_metaBoxes.Length + 1) / 2;
-            int metaH = rows * step - S(10) + S(2);
-
-            int curY = S(12);
-            bool hasSource = _currentDetail?.SourceContentId is not null;
-            foreach (var (ctl, gap) in _overviewRows)
-            {
-                int h = ReferenceEquals(ctl, _boxMeta) ? metaH : ctl.Height;
-                int effectiveGap = gap;
-                if (ReferenceEquals(ctl, _boxTitle) && hasSource) effectiveGap = S(4);
-                if (ReferenceEquals(ctl, _lblSourceContent))
-                {
-                    h = hasSource ? S(18) : 0;
-                    effectiveGap = hasSource ? S(8) : 0;
-                }
-                if (ReferenceEquals(ctl, _flowActions))
-                    h = Math.Max(S(38), _flowActions.GetPreferredSize(new Size(contentWidth, 0)).Height);
-                curY += h + effectiveGap;
-            }
-            return curY + S(12);
-        }
-
-        // Tính trước xem có cần thanh cuộn dọc không để trừ đúng VerticalScrollBarWidth → tuyệt đối KHÔNG sinh thanh cuộn ngang
-        int tentativeW = rawPanelW - padX * 2;
-        int tentativeH = MeasureTotalHeight(tentativeW);
-        bool needsVScroll = _pnlTabOverview.Height > 0 && tentativeH > _pnlTabOverview.Height;
-        int hostW = Math.Max(280, rawPanelW - (needsVScroll ? SystemInformation.VerticalScrollBarWidth : 0));
-        int w = hostW - padX * 2;
-
+        bool hasSource = _currentDetail?.SourceContentId is not null;
+        int w = rawPanelW - padX * 2;
         bool singleCol = w < S(420);
         int colGap = S(16);
         int colW = singleCol ? w : (w - colGap) / 2;
-        int cellH = S(38);
-        int rowStep = S(18) + S(4) + cellH + S(10);
-        int rowsCount = singleCol ? _metaBoxes.Length : (_metaBoxes.Length + 1) / 2;
-        int desiredMetaH = rowsCount * rowStep - S(10) + S(2);
-        _boxMeta.Height = desiredMetaH;
+        int metaRows = singleCol ? _metaBoxes.Length : (_metaBoxes.Length + 1) / 2;
 
-        int y = S(12);
-        bool hasSourceContent = _currentDetail?.SourceContentId is not null;
-        foreach (var (ctl, gap) in _overviewRows)
+        int actionPreferred = Math.Max(S(32), _flowActions.GetPreferredSize(new Size(w, 0)).Height);
+
+        // Bộ kích thước thoáng (t = 1) và gọn (t = 0); nội suy theo chiều cao thực tế để luôn hiện trọn form.
+        int Measure(
+            int padTop, int padBottom, int labelH, int gapLabel, int gapGroup,
+            int titleH, int hookH, int capH, int capGap, int rowGap, int cellH, int leadH, int sourceH)
         {
-            int h = ctl.Height;
-            int effectiveGap = gap;
-            if (ReferenceEquals(ctl, _boxTitle) && hasSourceContent)
-                effectiveGap = S(4);
-            if (ReferenceEquals(ctl, _lblSourceContent))
+            int metaH = S(4) + metaRows * (capH + capGap + cellH) + (metaRows - 1) * rowGap;
+            int total = padTop + padBottom;
+            foreach (var (ctl, _) in _overviewRows)
             {
-                h = hasSourceContent ? S(18) : 0;
-                effectiveGap = hasSourceContent ? S(8) : 0;
-                ctl.Visible = hasSourceContent;
+                int h;
+                int gap;
+                if (ReferenceEquals(ctl, _boxMeta)) { h = metaH; gap = gapGroup; }
+                else if (ReferenceEquals(ctl, _boxTitle)) { h = titleH; gap = hasSource ? gapLabel : gapGroup; }
+                else if (ReferenceEquals(ctl, _lblSourceContent)) { h = hasSource ? sourceH : 0; gap = hasSource ? gapGroup : 0; }
+                else if (ReferenceEquals(ctl, _boxHook)) { h = hookH; gap = gapGroup; }
+                else if (ReferenceEquals(ctl, _boxLead)) { h = leadH; gap = gapGroup; }
+                else if (ReferenceEquals(ctl, _flowActions)) { h = actionPreferred; gap = 0; }
+                else { h = labelH; gap = gapLabel; }
+                total += h + gap;
             }
-            if (ReferenceEquals(ctl, _flowActions))
-                h = Math.Max(S(38), _flowActions.GetPreferredSize(new Size(w, 0)).Height);
-            ctl.SetBounds(padX, y, w, h);
-            y += h + effectiveGap;
+            return total;
         }
-        y += S(12);
+
+        int comfortableH = Measure(S(12), S(12), S(18), S(4), S(10), S(38), S(62), S(18), S(4), S(10), S(38), S(52), S(18));
+        int compactH = Measure(S(6), S(6), S(15), S(2), S(5), S(32), S(44), S(14), S(2), S(6), S(30), S(42), S(15));
+        double t = comfortableH <= compactH
+            ? 1d
+            : Math.Clamp((rawPanelH - compactH) / (double)(comfortableH - compactH), 0d, 1d);
+
+        int Lerp(int compact, int comfortable) => (int)Math.Round(compact + (comfortable - compact) * t);
+        int padTop = Lerp(S(6), S(12));
+        int labelH = Lerp(S(15), S(18));
+        int gapLabel = Lerp(S(2), S(4));
+        int gapGroup = Lerp(S(5), S(10));
+        int titleH = Lerp(S(32), S(38));
+        int hookH = Lerp(S(44), S(62));
+        int capH = Lerp(S(14), S(18));
+        int capGap = Lerp(S(2), S(4));
+        int rowGap = Lerp(S(6), S(10));
+        int cellH = Lerp(S(30), S(38));
+        int leadH = Lerp(S(42), S(52));
+        int sourceH = Lerp(S(15), S(18));
+        int metaPadY = S(2);
+        int metaH = metaPadY * 2 + metaRows * (capH + capGap + cellH) + (metaRows - 1) * rowGap;
+
+        int y = padTop;
+        foreach (var (ctl, _) in _overviewRows)
+        {
+            int h;
+            int gap;
+            if (ReferenceEquals(ctl, _boxMeta)) { h = metaH; gap = gapGroup; }
+            else if (ReferenceEquals(ctl, _boxTitle)) { h = titleH; gap = hasSource ? gapLabel : gapGroup; }
+            else if (ReferenceEquals(ctl, _lblSourceContent)) { h = hasSource ? sourceH : 0; gap = hasSource ? gapGroup : 0; ctl.Visible = hasSource; }
+            else if (ReferenceEquals(ctl, _boxHook)) { h = hookH; gap = gapGroup; }
+            else if (ReferenceEquals(ctl, _boxLead)) { h = leadH; gap = gapGroup; }
+            else if (ReferenceEquals(ctl, _flowActions)) { h = actionPreferred; gap = 0; }
+            else { h = labelH; gap = gapLabel; }
+            ctl.SetBounds(padX, y, w, h);
+            y += h + gap;
+        }
+        int contentBottom = y + Lerp(S(6), S(12));
 
         // Căn các ô bên trong _boxTitle & _boxHook để không bao giờ đè lên viền bo góc 8px
-        int titleTh = _txtTitleVal.PreferredHeight;
-        _padTitle.SetBounds(S(12), (_boxTitle.Height - titleTh) / 2, Math.Max(40, w - S(24)), titleTh);
+        int titleTh = Math.Min(_txtTitleVal.PreferredHeight, Math.Max(S(18), titleH - S(8)));
+        _padTitle.SetBounds(S(12), Math.Max(0, (titleH - titleTh) / 2), Math.Max(40, w - S(24)), titleTh);
         _txtTitleVal.SetBounds(0, 0, _padTitle.Width, titleTh);
-        _padHook.SetBounds(S(12), S(6), Math.Max(40, w - S(24)), Math.Max(20, _boxHook.Height - S(12)));
+        _padHook.SetBounds(S(12), S(5), Math.Max(40, w - S(24)), Math.Max(18, hookH - S(10)));
 
         // Xếp 8 ô Metadata phẳng full-width (0..w), căn thẳng tắp với Production Title & Concept Hook
+        _boxMeta.Height = metaH;
+        int metaY = metaPadY;
         for (int i = 0; i < _metaBoxes.Length; i++)
         {
             int col = singleCol ? 0 : (i % 2);
             int row = singleCol ? i : (i / 2);
             int x = col * (colW + colGap);
-            int cy = row * rowStep;
-            _metaCaptions[i].SetBounds(x, cy, colW, S(18));
-            _metaBoxes[i].SetBounds(x, cy + S(22), colW, cellH);
+            int cy = metaY + row * (capH + capGap + cellH + rowGap);
+            _metaCaptions[i].SetBounds(x, cy, colW, capH);
+            _metaBoxes[i].SetBounds(x, cy + capH + capGap, colW, cellH);
         }
 
         // Căn ruột của từng ô Metadata để giấu viền/mũi tên xám WinForms và không đè viền bo 8px
-        _lblStageVal.SetBounds(S(12), S(4), Math.Max(40, colW - S(24)), cellH - S(8));
-        _padPlatforms.SetBounds(S(8), S(4), Math.Max(40, colW - S(34)), cellH - S(8));
+        int innerH = Math.Max(S(18), cellH - S(8));
+        _lblStageVal.SetBounds(S(12), S(4), Math.Max(40, colW - S(24)), innerH);
+        _padPlatforms.SetBounds(S(8), S(4), Math.Max(40, colW - S(34)), innerH);
         LayoutComboInCell(_padPriority, _cboPriorityEdit, colW, cellH);
         LayoutComboInCell(_padSprint, _cboSprintEdit, colW, cellH);
         LayoutComboInCell(_padType, _cboTypeEdit, colW, cellH);
         LayoutDateInCell(_padTargetWeek, _dtpTargetWeek, colW, cellH);
         LayoutDateInCell(_padPublish, _dtpPlannedPublish, colW, cellH);
 
-        int durTh = _txtDurationEdit.PreferredHeight;
-        _padDuration.SetBounds(S(12), (cellH - durTh) / 2, Math.Max(40, colW - S(24)), durTh);
+        int durTh = Math.Min(_txtDurationEdit.PreferredHeight, Math.Max(S(18), cellH - S(6)));
+        _padDuration.SetBounds(S(12), Math.Max(0, (cellH - durTh) / 2), Math.Max(40, colW - S(24)), durTh);
         _txtDurationEdit.SetBounds(0, 0, _padDuration.Width, durTh);
 
-        _pnlTabOverview.HorizontalScroll.Maximum = 0;
-        _pnlTabOverview.HorizontalScroll.Enabled = false;
-        _pnlTabOverview.HorizontalScroll.Visible = false;
-        _overviewHost.SetBounds(0, 0, hostW, Math.Max(_pnlTabOverview.Height, y));
-        _pnlTabOverview.AutoScrollMinSize = new Size(0, needsVScroll ? y : 0);
-
+        _overviewHost.SetBounds(0, 0, rawPanelW, Math.Max(rawPanelH, contentBottom));
         PositionAssigneeCombo();
         _overviewHost.Invalidate(true);
     }
@@ -788,7 +800,6 @@ public partial class ContentDetailPanel : UserControl
 
         RebuildActionButtons();
         LayoutOverview();
-        _pnlTabOverview.AutoScrollPosition = new Point(0, 0);
         RefreshActivity();
         if (_selectedTabIndex == 5) LoadMetricsIfNeeded();
         _pnlTabBar.Invalidate();
@@ -845,23 +856,46 @@ public partial class ContentDetailPanel : UserControl
         _dtpPlannedPublish.Checked = plannedPublishAt.HasValue;
     }
 
-    /// <summary>Trả về false (và không xoá gì) nếu người dùng chọn giữ lại thay đổi chưa lưu.</summary>
-    public bool Clear()
+    /// <summary>Hiển thị trạng thái chờ ngắn để animation mở drawer không bị chặn bởi lúc nạp dữ liệu chi tiết.</summary>
+    public void ShowLoadingState()
     {
-        if (HasUnsavedChanges && _current != null)
-        {
-            var result = MessageBox.Show(this,
-                "Bạn có thay đổi chưa lưu. Đóng và bỏ qua thay đổi?",
-                "Có thay đổi chưa lưu", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
-            if (result == DialogResult.No) return false;
-        }
+        _current = null;
+        _currentDetail = null;
+        UpdateSourceContentLabel();
+        _isDirty = false;
+        _detailLoaded = false;
+        _scriptEditor.Reset();
+        _lblEmpty.Text = "Đang tải chi tiết nội dung...";
+        ShowEmptyState();
+    }
 
+    /// <summary>Hỏi xác nhận nếu có thay đổi chưa lưu. Trả về false khi người dùng chọn giữ lại.</summary>
+    public bool ConfirmDiscardChanges()
+    {
+        if (!HasUnsavedChanges || _current == null) return true;
+
+        var result = MessageBox.Show(this,
+            "Bạn có thay đổi chưa lưu. Đóng và bỏ qua thay đổi?",
+            "Có thay đổi chưa lưu", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+        return result == DialogResult.Yes;
+    }
+
+    /// <summary>Xoá trạng thái chi tiết sau khi đã xác nhận (dùng sau khi drawer đóng xong).</summary>
+    public void ClearAfterConfirmedClose()
+    {
         _current = null;
         _currentDetail = null;
         UpdateSourceContentLabel();
         _isDirty = false;
         _scriptEditor.Reset();
         ShowEmptyState();
+    }
+
+    /// <summary>Trả về false (và không xoá gì) nếu người dùng chọn giữ lại thay đổi chưa lưu.</summary>
+    public bool Clear()
+    {
+        if (!ConfirmDiscardChanges()) return false;
+        ClearAfterConfirmedClose();
         return true;
     }
 
@@ -987,6 +1021,7 @@ public partial class ContentDetailPanel : UserControl
         _pnlTabReferences.Visible = (tabIndex == 4);
         _pnlTabMetrics.Visible = (tabIndex == 5);
         _pnlTabBar.Invalidate();
+        if (tabIndex == 0) LayoutOverview();
         if (tabIndex == 5) LoadMetricsIfNeeded();
     }
 

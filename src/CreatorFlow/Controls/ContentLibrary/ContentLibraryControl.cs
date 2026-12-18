@@ -45,6 +45,15 @@ public sealed partial class ContentLibraryControl : UserControl
         Margin = Padding.Empty,
         Cursor = Cursors.Hand,
     };
+    private readonly Button clearFilters = new SecondaryActionButton
+    {
+        Name = "clearFilters",
+        Text = "Xóa lọc",
+        AccessibleName = "Xóa tất cả bộ lọc và tìm kiếm",
+        ButtonFont = UITheme.FontAuthBodySemibold,
+        Margin = Padding.Empty,
+        Cursor = Cursors.Hand,
+    };
 
     private readonly System.Windows.Forms.Timer queryDebounceTimer;
     private readonly ToolTip filterToolTip;
@@ -150,6 +159,7 @@ public sealed partial class ContentLibraryControl : UserControl
             sortDirection.Text = sortDirection.Text.StartsWith("Tăng", StringComparison.Ordinal) ? "Giảm dần ↓" : "Tăng dần ↑";
             Filter_Changed(this, EventArgs.Empty);
         };
+        clearFilters.Click += (_, _) => ClearFilters();
 
         layoutReady = true;
         frame.SizeChanged += (_, _) => PerformResponsiveLayout();
@@ -288,12 +298,14 @@ public sealed partial class ContentLibraryControl : UserControl
         PrepareComboSurface(sortSurface, sortClipHost, sortFilter, "Sắp xếp theo trường", IsComboFiltering);
 
         sortDirection.Dock = DockStyle.None;
+        clearFilters.Dock = DockStyle.None;
 
         Control[] orderedToolbarControls =
         [
             searchSurface,
             sortSurface,
             sortDirection,
+            clearFilters,
             statusSurface,
             platformSurface,
             creatorSurface,
@@ -520,29 +532,7 @@ public sealed partial class ContentLibraryControl : UserControl
         surface.Radius = 8;
         surface.ShowChevron = true;
         surface.Cursor = Cursors.Hand;
-        surface.Controls.Clear();
-
-        clipHost.Controls.Clear();
-        combo.Dock = DockStyle.None;
-        combo.FlatStyle = FlatStyle.Flat;
-        combo.DropDownStyle = ComboBoxStyle.DropDownList;
-        combo.DrawMode = DrawMode.OwnerDrawFixed;
-        combo.IntegralHeight = false;
-        combo.ItemHeight = 30;
-        combo.BackColor = UITheme.White;
-        combo.Cursor = Cursors.Hand;
-
-        clipHost.Controls.Add(combo);
-        surface.Controls.Add(clipHost);
-
-        void ToggleDropDown(object? s, EventArgs e)
-        {
-            if (!combo.Enabled) return;
-            combo.Focus();
-            combo.DroppedDown = !combo.DroppedDown;
-        }
-        surface.Click += ToggleDropDown;
-        clipHost.Click += ToggleDropDown;
+        surface.AttachSprintStyleCombo(clipHost, combo);
 
         WireFilterSurface(surface, combo, () => isActive(combo));
     }
@@ -557,12 +547,13 @@ public sealed partial class ContentLibraryControl : UserControl
         bool focused = false;
         bool hovered = false;
         Color targetBorder = UITheme.Neutral300;
+        bool isTextBox = input is TextBox;
 
         Color ResolveBorderColor()
         {
             if (!input.Enabled) return UITheme.Neutral200;
-            if (focused) return UITheme.Neutral900;
-            if (isActiveFilter()) return UITheme.Neutral900;
+            if (isTextBox && focused) return UITheme.Neutral900;
+            if (!isTextBox && focused && ShowFocusCues) return UITheme.Neutral900;
             if (hovered) return UITheme.Neutral400;
             return UITheme.Neutral300;
         }
@@ -570,7 +561,8 @@ public sealed partial class ContentLibraryControl : UserControl
         void UpdateVisual(bool animate)
         {
             surface.FillColor = input.Enabled ? UITheme.White : UITheme.Neutral100;
-            surface.BorderWidth = focused && input.Enabled ? 1.5f : 1f;
+            bool strongFocusBorder = input.Enabled && ((isTextBox && focused) || (!isTextBox && focused && ShowFocusCues));
+            surface.BorderWidth = strongFocusBorder ? 1.5f : 1f;
             Color next = ResolveBorderColor();
             if (!animate || !surface.IsHandleCreated)
             {
@@ -589,12 +581,9 @@ public sealed partial class ContentLibraryControl : UserControl
 
             if (input is ComboBox cb)
             {
-                bool active = isActiveFilter();
-                Font desiredFont = active ? UITheme.FontAuthBodySemibold : UITheme.FontAuthBody;
-                Color desiredFore = active ? UITheme.AuthTextPrimary : UITheme.AuthTextSecondary;
-                if (!ReferenceEquals(cb.Font, desiredFont)) cb.Font = desiredFont;
-                if (cb.ForeColor != desiredFore) cb.ForeColor = desiredFore;
-                cb.Invalidate();
+                if (!ReferenceEquals(cb.Font, UITheme.FontAuthBody)) cb.Font = UITheme.FontAuthBody;
+                if (cb.ForeColor != UITheme.AuthTextPrimary) cb.ForeColor = UITheme.AuthTextPrimary;
+                surface.Invalidate();
             }
             else if (surface is DateFilterSurfacePanel dateSurface)
             {
@@ -614,7 +603,7 @@ public sealed partial class ContentLibraryControl : UserControl
             }
         }
 
-        if (surface is not DateFilterSurfacePanel)
+        if (isTextBox)
             surface.Click += (_, _) => { if (input.Enabled && input.CanFocus) input.Focus(); };
 
         surface.MouseEnter += (_, _) => { if (!hovered) { hovered = true; UpdateVisual(animate: true); } };
@@ -670,6 +659,23 @@ public sealed partial class ContentLibraryControl : UserControl
         SetDateTooltip(deadlineFromSurface, deadlineFromFilter, "Deadline từ ngày");
         SetDateTooltip(deadlineToSurface, deadlineToFilter, "Deadline đến ngày");
         filterToolTip.SetToolTip(sortDirection, $"{sortDirection.AccessibleName}: {sortDirection.Text}");
+        filterToolTip.SetToolTip(clearFilters, "Xóa tất cả bộ lọc và từ khóa tìm kiếm");
+    }
+
+    private void ClearFilters()
+    {
+        updatingFilters = true;
+        try
+        {
+            if (search.Text.Length > 0) search.Text = string.Empty;
+            SetSelectedIndexZero(statusFilter, platformFilter, creatorFilter, priorityFilter, deadlineModeFilter, tagFilter);
+            deadlineFromFilter.Checked = false;
+            deadlineToFilter.Checked = false;
+        }
+        finally { updatingFilters = false; }
+        deadlineFromSurface.Invalidate();
+        deadlineToSurface.Invalidate();
+        Filter_Changed(clearFilters, EventArgs.Empty);
     }
 
     private void SetControlTooltip(Control surface, Control inner, string text)
@@ -1006,7 +1012,10 @@ public sealed partial class ContentLibraryControl : UserControl
         int y = 0;
         if (stackRow1)
         {
-            LayoutSearchBox(0, y, contentW, boxH);
+            int clearW = S(104);
+            int searchW = Math.Max(S(140), contentW - gap - clearW);
+            LayoutSearchBox(0, y, searchW, boxH);
+            clearFilters.SetBounds(contentW - clearW, y, clearW, boxH);
             y += boxH + gap;
 
             int halfW1 = (contentW - gap) / 2;
@@ -1017,22 +1026,24 @@ public sealed partial class ContentLibraryControl : UserControl
         }
         else
         {
+            int clearW = S(104);
             int sortBtnW = S(132);
             int sortComboW = S(210);
             int minSearchW = S(320);
-            int searchW = contentW - gap - sortComboW - gap - sortBtnW;
+            int searchW = contentW - sortComboW - sortBtnW - clearW - gap * 3;
             if (searchW < minSearchW)
             {
                 int deficit = minSearchW - searchW;
                 int shrinkCombo = Math.Min(deficit, Math.Max(0, sortComboW - S(160)));
                 sortComboW -= shrinkCombo;
-                searchW = Math.Max(S(220), contentW - gap - sortComboW - gap - sortBtnW);
+                searchW = Math.Max(S(220), contentW - sortComboW - sortBtnW - clearW - gap * 3);
             }
 
             LayoutSearchBox(0, y, searchW, boxH);
             int sortX = searchW + gap;
             LayoutComboBoxSurface(sortSurface, sortClipHost, sortFilter, sortX, y, sortComboW, boxH);
-            sortDirection.SetBounds(sortX + sortComboW + gap, y, contentW - (sortX + sortComboW + gap), boxH);
+            sortDirection.SetBounds(sortX + sortComboW + gap, y, sortBtnW, boxH);
+            clearFilters.SetBounds(contentW - clearW, y, clearW, boxH);
             y += boxH + gap;
         }
 
@@ -1105,16 +1116,9 @@ public sealed partial class ContentLibraryControl : UserControl
     {
         surface.Radius = S(8);
         surface.SetBounds(x, y, width, height);
-
-        int padLeft = S(14);
-        int chevronReserve = S(30);
-        int cbH = combo.PreferredHeight;
-        int clipW = Math.Max(S(28), width - padLeft - chevronReserve);
-        clipHost.SetBounds(padLeft, Math.Max(2, (height - cbH) / 2), clipW, cbH);
-
-        int nativeArrowCover = SystemInformation.VerticalScrollBarWidth + S(10);
-        combo.SetBounds(-2, -2, clipW + nativeArrowCover, cbH + 4);
-        UpdateComboDropDownWidth(combo, width);
+        clipHost.SetBounds(-2000, -2000, 1, 1);
+        combo.SetBounds(0, 0, 1, 1);
+        surface.Invalidate();
     }
 
     private void UpdateComboDropDownWidth(ComboBox combo, int surfaceWidth)
@@ -1258,13 +1262,12 @@ public sealed partial class ContentLibraryControl : UserControl
         string text = filter.Items[e.Index]?.ToString() ?? string.Empty;
         bool activeFilter = IsComboFiltering(filter);
 
-        Font font;
+        Font font = UITheme.FontAuthBody;
         Color textColor;
         Rectangle textRect;
         if (isEditBox)
         {
-            font = activeFilter ? UITheme.FontAuthBodySemibold : UITheme.FontAuthBody;
-            textColor = activeFilter ? UITheme.AuthTextPrimary : UITheme.AuthTextSecondary;
+            textColor = UITheme.AuthTextPrimary;
             int visibleRight = filter.Parent is Panel clip
                 ? Math.Max(4, clip.Width - filter.Left)
                 : e.Bounds.Right;
@@ -1273,8 +1276,6 @@ public sealed partial class ContentLibraryControl : UserControl
         }
         else
         {
-            bool isCurrentItem = e.Index == filter.SelectedIndex;
-            font = isCurrentItem ? UITheme.FontAuthBodySemibold : UITheme.FontAuthBody;
             textColor = UITheme.AuthTextPrimary;
             textRect = new Rectangle(e.Bounds.X + S(12), e.Bounds.Y, Math.Max(4, e.Bounds.Width - S(24)), e.Bounds.Height);
         }
@@ -1375,6 +1376,85 @@ public sealed partial class ContentLibraryControl : UserControl
         serverFilteredContents = null;
         PopulateFilterOptions();
         RenderRows();
+    }
+
+    /// <summary>Làm mới dữ liệu Kho nội dung sau khi lưu/chuyển trạng thái mà vẫn giữ nguyên bộ lọc và sắp xếp người dùng đang chọn.</summary>
+    public void SetContentsPreservingFilters(IEnumerable<ContentBoardCard> cards)
+    {
+        ArgumentNullException.ThrowIfNull(cards);
+        string? status = (statusFilter.SelectedItem as TextFilterOption)?.Value;
+        string? platform = (platformFilter.SelectedItem as TextFilterOption)?.Value;
+        long? creatorId = (creatorFilter.SelectedItem as CreatorFilterOption)?.UserId;
+        string? priority = (priorityFilter.SelectedItem as TextFilterOption)?.Value;
+        bool? hasDeadline = (deadlineModeFilter.SelectedItem as DeadlineFilterOption)?.Value;
+        string? tag = (tagFilter.SelectedItem as TextFilterOption)?.Value;
+        string? sort = (sortFilter.SelectedItem as TextFilterOption)?.Value;
+
+        SetContents(cards);
+
+        updatingFilters = true;
+        try
+        {
+            SelectTextOption(statusFilter, status);
+            SelectTextOption(platformFilter, platform);
+            SelectCreatorOption(creatorFilter, creatorId);
+            SelectTextOption(priorityFilter, priority);
+            SelectDeadlineOption(deadlineModeFilter, hasDeadline);
+            SelectTextOption(tagFilter, tag);
+            SelectTextOption(sortFilter, sort);
+        }
+        finally { updatingFilters = false; }
+
+        RefreshFilterVisualsAndTooltips();
+        RenderRows();
+    }
+
+    private static void SelectTextOption(ComboBox combo, string? value)
+    {
+        if (value is not null)
+        {
+            for (int i = 0; i < combo.Items.Count; i++)
+            {
+                if (combo.Items[i] is TextFilterOption option && string.Equals(option.Value, value, StringComparison.Ordinal))
+                {
+                    combo.SelectedIndex = i;
+                    return;
+                }
+            }
+        }
+        if (combo.Items.Count > 0) combo.SelectedIndex = 0;
+    }
+
+    private static void SelectCreatorOption(ComboBox combo, long? userId)
+    {
+        if (userId is not null)
+        {
+            for (int i = 0; i < combo.Items.Count; i++)
+            {
+                if (combo.Items[i] is CreatorFilterOption option && option.UserId == userId)
+                {
+                    combo.SelectedIndex = i;
+                    return;
+                }
+            }
+        }
+        if (combo.Items.Count > 0) combo.SelectedIndex = 0;
+    }
+
+    private static void SelectDeadlineOption(ComboBox combo, bool? value)
+    {
+        if (value is not null)
+        {
+            for (int i = 0; i < combo.Items.Count; i++)
+            {
+                if (combo.Items[i] is DeadlineFilterOption option && option.Value == value)
+                {
+                    combo.SelectedIndex = i;
+                    return;
+                }
+            }
+        }
+        if (combo.Items.Count > 0) combo.SelectedIndex = 0;
     }
 
     /// <summary>Updates the server-filtered rows and keeps options from the full Project response.</summary>
@@ -2280,7 +2360,7 @@ internal sealed class DateFilterSurfacePanel : RoundedSurfacePanel
         var textRect = new Rectangle(textLeft, 0, Math.Max(S(20), Width - textLeft - chevronReserve), Height);
 
         string dateText = picker.Value.ToString("dd/MM/yyyy");
-        Font font = active ? UITheme.FontAuthBodySemibold : UITheme.FontAuthBody;
+        Font font = UITheme.FontAuthBody;
         Color fg = active ? UITheme.AuthTextPrimary : UITheme.AuthTextSecondary;
 
         TextRenderer.DrawText(
@@ -2704,6 +2784,10 @@ internal sealed class ThinHorizontalScrollBarControl : Control
 
 internal class RoundedSurfacePanel : RoundedPanel
 {
+    private ComboBox? attachedCombo;
+    private ContextMenuStrip? sprintStyleMenu;
+    private long menuClosedTick;
+
     [System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)]
     public bool DrawFrame { get; set; } = true;
 
@@ -2715,6 +2799,113 @@ internal class RoundedSurfacePanel : RoundedPanel
         Radius = 8;
         BorderColor = UITheme.Neutral300;
         FillColor = UITheme.White;
+    }
+
+    internal void AttachSprintStyleCombo(Panel clipHost, ComboBox combo)
+    {
+        attachedCombo = combo;
+        ShowChevron = true;
+        Cursor = Cursors.Hand;
+        Controls.Clear();
+
+        clipHost.Controls.Clear();
+        combo.Dock = DockStyle.None;
+        combo.DropDownStyle = ComboBoxStyle.DropDownList;
+        combo.Font = UITheme.FontAuthBody;
+        combo.ForeColor = UITheme.AuthTextPrimary;
+        combo.BackColor = UITheme.White;
+        clipHost.SetBounds(-2000, -2000, 1, 1);
+        combo.SetBounds(0, 0, 1, 1);
+        clipHost.Controls.Add(combo);
+        Controls.Add(clipHost);
+
+        sprintStyleMenu?.Dispose();
+        sprintStyleMenu = new ContextMenuStrip
+        {
+            Renderer = new ContentDetailPanel.MonochromeMenuRenderer(),
+            ShowImageMargin = false,
+            ShowCheckMargin = false,
+            Font = UITheme.FontAuthBody,
+            BackColor = UITheme.White,
+            Padding = new Padding(0, 2, 0, 2),
+        };
+        sprintStyleMenu.Closed += (_, _) => menuClosedTick = Environment.TickCount64;
+
+        combo.SelectedIndexChanged += (_, _) => Invalidate();
+        combo.EnabledChanged += (_, _) =>
+        {
+            Cursor = combo.Enabled ? Cursors.Hand : Cursors.Default;
+            Invalidate();
+        };
+        combo.KeyDown += (_, e) =>
+        {
+            if (e.KeyCode is Keys.F4 or Keys.Space or Keys.Enter || (e.Alt && e.KeyCode == Keys.Down))
+            {
+                e.Handled = true;
+                e.SuppressKeyPress = true;
+                OpenSprintStyleMenu();
+            }
+        };
+    }
+
+    private void OpenSprintStyleMenu()
+    {
+        if (attachedCombo is not { Enabled: true } combo || combo.Items.Count == 0 || sprintStyleMenu is null) return;
+
+        float scale = DeviceDpi / 96f;
+        int S(int px) => (int)Math.Round(px * scale);
+
+        int maxW = Width;
+        for (int i = 0; i < combo.Items.Count; i++)
+        {
+            string text = combo.Items[i]?.ToString() ?? string.Empty;
+            if (text.Length == 0) continue;
+            int w = TextRenderer.MeasureText(
+                text,
+                UITheme.FontAuthBody,
+                Size.Empty,
+                TextFormatFlags.SingleLine | TextFormatFlags.NoPadding | TextFormatFlags.NoPrefix).Width + S(28);
+            if (w > maxW) maxW = w;
+        }
+
+        int itemW = Math.Max(S(110), maxW - 2);
+        int itemH = S(30);
+
+        sprintStyleMenu.SuspendLayout();
+        sprintStyleMenu.Items.Clear();
+        for (int i = 0; i < combo.Items.Count; i++)
+        {
+            int capturedIndex = i;
+            string itemText = combo.Items[i]?.ToString() ?? string.Empty;
+            var menuItem = new ToolStripMenuItem(itemText)
+            {
+                Checked = i == combo.SelectedIndex,
+                AutoSize = false,
+                Size = new Size(itemW, itemH),
+                Font = UITheme.FontAuthBody,
+                ForeColor = UITheme.AuthTextPrimary,
+            };
+            menuItem.Click += (_, _) =>
+            {
+                if (combo.SelectedIndex != capturedIndex)
+                    combo.SelectedIndex = capturedIndex;
+                Invalidate();
+            };
+            sprintStyleMenu.Items.Add(menuItem);
+        }
+        sprintStyleMenu.MinimumSize = new Size(maxW, 0);
+        sprintStyleMenu.ResumeLayout(true);
+        sprintStyleMenu.Show(this, new Point(0, Height + 4));
+    }
+
+    protected override void OnMouseDown(MouseEventArgs e)
+    {
+        base.OnMouseDown(e);
+        if (e.Button != MouseButtons.Left || attachedCombo is not { Enabled: true } combo) return;
+
+        if (combo.CanFocus) combo.Focus();
+        if (Environment.TickCount64 - menuClosedTick < 180) return;
+        OpenSprintStyleMenu();
     }
 
     protected override void OnResize(EventArgs eventargs)
@@ -2737,6 +2928,32 @@ internal class RoundedSurfacePanel : RoundedPanel
             return;
         }
         base.OnPaint(e);
+
+        if (attachedCombo is ComboBox combo)
+        {
+            e.Graphics.TextRenderingHint = TextRenderingHint.ClearTypeGridFit;
+            float scale = DeviceDpi / 96f;
+            int padL = (int)Math.Round(12 * scale);
+            int padR = (int)Math.Round(36 * scale);
+            string display = combo.SelectedItem?.ToString() ?? string.Empty;
+            TextRenderer.DrawText(
+                e.Graphics,
+                display,
+                UITheme.FontAuthBody,
+                new Rectangle(padL, 0, Math.Max(4, Width - padR), Height),
+                combo.Enabled ? UITheme.AuthTextPrimary : UITheme.Neutral400,
+                TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPadding | TextFormatFlags.NoPrefix);
+        }
+    }
+
+    protected override void Dispose(bool disposing)
+    {
+        if (disposing)
+        {
+            sprintStyleMenu?.Dispose();
+            sprintStyleMenu = null;
+        }
+        base.Dispose(disposing);
     }
 }
 

@@ -464,7 +464,7 @@ partial class ContentDetailPanel
         this._overviewHost.Controls.Add(this._flowActions);
 
         this._pnlTabOverview.Dock = DockStyle.Fill;
-        this._pnlTabOverview.AutoScroll = true;
+        this._pnlTabOverview.AutoScroll = false;
         this._pnlTabOverview.BackColor = UITheme.White;
         this._pnlTabOverview.Controls.Add(this._overviewHost);
 
