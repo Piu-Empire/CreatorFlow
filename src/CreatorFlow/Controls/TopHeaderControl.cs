@@ -260,8 +260,10 @@ public class TopHeaderControl : UserControl, IMessageFilter
             var state = g.Save();
             using var circle = new GraphicsPath();
             circle.AddEllipse(bounds);
-            g.SetClip(circle);
-            g.DrawImage(_accountAvatar, bounds);
+            g.SetClip(circle, CombineMode.Intersect);
+            g.InterpolationMode = InterpolationMode.HighQualityBicubic;
+            g.PixelOffsetMode = PixelOffsetMode.HighQuality;
+            g.DrawImage(_accountAvatar, bounds, new Rectangle(0, 0, _accountAvatar.Width, _accountAvatar.Height), GraphicsUnit.Pixel);
             g.Restore(state);
         }
         using var border = new Pen(UITheme.Neutral200);
