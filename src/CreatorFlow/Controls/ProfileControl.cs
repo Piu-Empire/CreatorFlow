@@ -30,7 +30,7 @@ public partial class ProfileControl : UserControl
     public async Task LoadProfileAsync()
     {
         SetBusy(true);
-        messageLabel.Text = "Đang tải hồ sơ…";
+        SetMessage("Đang tải hồ sơ…");
         try
         {
             UserOperationResult result = await _authService.GetCurrentProfileAsync(_lifetime.Token);
@@ -39,9 +39,9 @@ public partial class ProfileControl : UserControl
             {
                 _loaded = profile;
                 RenderProfile();
-                messageLabel.Text = string.Empty;
+                SetMessage(string.Empty);
             }
-            else messageLabel.Text = result.ErrorMessage;
+            else SetMessage(result.ErrorMessage, error: true);
         }
         catch (OperationCanceledException) when (_lifetime.IsCancellationRequested) { }
         finally { if (!IsDisposed) SetBusy(false); }
@@ -69,7 +69,6 @@ public partial class ProfileControl : UserControl
         _avatarRequest?.Cancel();
         var request = CancellationTokenSource.CreateLinkedTokenSource(_lifetime.Token);
         _avatarRequest = request;
-        avatarPicture.Visible = false;
         Image? previous = avatarPicture.Image;
         avatarPicture.Image = null;
         previous?.Dispose();
@@ -88,7 +87,6 @@ public partial class ProfileControl : UserControl
                 return;
             }
             avatarPicture.Image = image;
-            avatarPicture.Visible = image is not null;
         }
         catch (OperationCanceledException) when (request.IsCancellationRequested) { }
         finally
@@ -115,7 +113,7 @@ public partial class ProfileControl : UserControl
             byte[] input = buffer[..total];
             AvatarPreviewResult result = await _authService.PreviewAvatarAsync(input, _lifetime.Token);
             if (IsDisposed || _lifetime.IsCancellationRequested) return;
-            if (result.Avatar is not { } avatar) { messageLabel.Text = result.ErrorMessage; return; }
+            if (result.Avatar is not { } avatar) { SetMessage(result.ErrorMessage, error: true); return; }
             _pendingAvatar = avatar.ImageData;
             _avatarRequest?.Cancel();
             _avatarChange = CreatorFlow.Models.AvatarChange.Upload;
@@ -125,12 +123,11 @@ public partial class ProfileControl : UserControl
             Image? previous = avatarPicture.Image;
             avatarPicture.Image = new Bitmap(decoded);
             previous?.Dispose();
-            avatarPicture.Visible = true;
-            messageLabel.Text = "Ảnh đang xem trước. Bấm Lưu thay đổi để lưu.";
+            SetMessage("Ảnh đang xem trước. Bấm Lưu thay đổi để lưu.");
         }
         catch (OperationCanceledException) when (_lifetime.IsCancellationRequested) { }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or ArgumentException)
-        { if (!IsDisposed) messageLabel.Text = "Không thể đọc ảnh đã chọn."; }
+        { if (!IsDisposed) SetMessage("Không thể đọc ảnh đã chọn.", error: true); }
         finally { if (!IsDisposed) SetBusy(false); }
     }
 
@@ -144,8 +141,7 @@ public partial class ProfileControl : UserControl
         Image? previous = avatarPicture.Image;
         avatarPicture.Image = null;
         previous?.Dispose();
-        avatarPicture.Visible = false;
-        messageLabel.Text = "Bấm Lưu thay đổi để xóa ảnh đại diện.";
+        SetMessage("Bấm Lưu thay đổi để xóa ảnh đại diện.");
     }
 
     private async void SaveButton_Click(object? sender, EventArgs e)
@@ -153,7 +149,7 @@ public partial class ProfileControl : UserControl
         if (_busy || _loaded is null) return;
         SetBusy(true);
         ClearFieldErrors();
-        messageLabel.Text = "Đang lưu…";
+        SetMessage("Đang lưu…");
         try
         {
             UserOperationResult result = await _authService.SaveCurrentProfileAvatarAsync(nameTextBox.Text, avatarTextBox.Text, _avatarChange, _pendingAvatar, _lifetime.Token);
@@ -162,7 +158,7 @@ public partial class ProfileControl : UserControl
             {
                 _loaded = profile;
                 RenderProfile();
-                messageLabel.Text = "Đã lưu hồ sơ.";
+                SetMessage("Đã lưu hồ sơ.");
                 ProfileSaved?.Invoke(profile);
             }
             else ShowError(result);
@@ -176,7 +172,7 @@ public partial class ProfileControl : UserControl
         if (_busy || _loaded is null) return;
         SetBusy(true);
         ClearFieldErrors();
-        messageLabel.Text = "Đang đổi mật khẩu…";
+        SetMessage("Đang đổi mật khẩu…");
         try
         {
             UserOperationResult result = await _authService.ChangePasswordAsync(
@@ -190,16 +186,22 @@ public partial class ProfileControl : UserControl
         finally { if (!IsDisposed) SetBusy(false); }
     }
 
+    private void SetMessage(string? text, bool error = false)
+    {
+        messageLabel.IsError = error;
+        messageLabel.Text = text ?? string.Empty;
+    }
+
     private void ShowError(UserOperationResult result)
     {
-        messageLabel.Text = result.ErrorMessage;
-        if (result.ErrorField is { } key && fields.TryGetValue(key, out Panel? field))
-            UiTheme.SetFieldError(field, result.ErrorMessage);
+        SetMessage(result.ErrorMessage, error: true);
+        if (result.ErrorField is { } key && fields.TryGetValue(key, out ProfileFieldBox? field))
+            field.SetError(result.ErrorMessage);
     }
 
     private void ClearFieldErrors()
     {
-        foreach (Panel field in fields.Values) UiTheme.SetFieldError(field, null);
+        foreach (ProfileFieldBox field in fields.Values) field.SetError(null);
     }
 
     private void ClearPasswords()

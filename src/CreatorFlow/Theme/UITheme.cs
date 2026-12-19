@@ -257,6 +257,7 @@ public static class UITheme
         font ??= FontMicro;
 
         g.SmoothingMode = SmoothingMode.AntiAlias;
+        g.PixelOffsetMode = PixelOffsetMode.HighQuality;
 
         using var brush = new SolidBrush(bg.Value);
         g.FillEllipse(brush, rect);
@@ -269,8 +270,10 @@ public static class UITheme
         using var sf = new StringFormat
         {
             Alignment = StringAlignment.Center,
-            LineAlignment = StringAlignment.Center
+            LineAlignment = StringAlignment.Center,
+            FormatFlags = StringFormatFlags.NoWrap
         };
-        g.DrawString(initials.ToUpperInvariant(), font, textBrush, rect, sf);
+        var textRect = new RectangleF(rect.X, rect.Y - rect.Height * 0.02f, rect.Width, rect.Height);
+        g.DrawString(initials.ToUpperInvariant(), font, textBrush, textRect, sf);
     }
 }
