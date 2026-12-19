@@ -152,7 +152,7 @@ public sealed class ProjectShellTests
             var buttons = Descendants(switcher).OfType<Button>().ToArray();
             Assert.AreEqual(7, buttons.Length); StringAssert.Contains(buttons[0].Text, "Project 7"); StringAssert.Contains(buttons[1].Text, "Project 3");
             Assert.IsFalse(buttons.Any(button => button.Text.Contains("Archived")));
-            Assert.AreEqual("Thêm Project", buttons[5].Text); Assert.AreEqual("Quản lý Project", buttons[6].Text);
+            Assert.AreEqual("Thêm Project", buttons[5].Text); Assert.AreEqual("Quản lý dự án", buttons[6].Text);
             Assert.IsTrue(host.Height > 120, "Host must grow to fit all five Projects and both actions");
             Assert.IsTrue(buttons[6].Parent!.Top + buttons[6].Bottom <= switcher.ClientSize.Height - switcher.Padding.Bottom, "Management action must fit in the hosted viewport");
             long? selected = null; switcher.SelectRequested += id => selected = id; buttons[1].PerformClick(); Assert.AreEqual(3L, selected);

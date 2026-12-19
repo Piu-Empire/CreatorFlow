@@ -1,4 +1,4 @@
-using CreatorFlow.ApiClients;
+﻿using CreatorFlow.ApiClients;
 using CreatorFlow.Controls;
 using CreatorFlow.Contracts.Projects;
 using CreatorFlow.Forms.ProjectSettings;
@@ -173,7 +173,7 @@ public partial class BoardForm
             if (_projects.Context.Current?.ProjectId == target)
             { _recentProjects.Remove(target); _projects.Context.Clear(); }
         };
-        ShowProjectPage(settings, "Quản lý Project");
+        ShowProjectPage(settings, "Cài đặt dự án");
         await settings.LoadProjectAsync();
     }
 

@@ -1,4 +1,4 @@
-using CreatorFlow.ApiClients;
+﻿using CreatorFlow.ApiClients;
 using CreatorFlow.Contracts.Projects;
 using CreatorFlow.Helpers;
 using CreatorFlow.Services;
@@ -32,7 +32,7 @@ public sealed class ProjectSwitcherControl : UserControl
         viewport.Controls.Add(rows); Controls.Add(viewport); Controls.Add(actions);
         actions.Controls.Add(new Panel { Width = menuWidth - 16, Height = 1, BackColor = UITheme.Neutral200, Margin = new(4, 4, 4, 8) });
         AddAction("Thêm Project", true).Click += (_, _) => CreateRequested?.Invoke(this, EventArgs.Empty);
-        AddAction("Quản lý Project", false).Click += (_, _) => ManagementRequested?.Invoke(this, EventArgs.Empty);
+        AddAction("Quản lý dự án", false).Click += (_, _) => ManagementRequested?.Invoke(this, EventArgs.Empty);
     }
     public void ConstrainTo(Size available)
     {

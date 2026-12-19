@@ -1,5 +1,6 @@
 #nullable disable
 using CreatorFlow.Controls;
+using CreatorFlow.Controls.ContentLibrary;
 using CreatorFlow.Theme;
 
 namespace CreatorFlow.Forms.ProjectSettings;
@@ -12,234 +13,204 @@ partial class ProjectMembersDialog
 
     private void InitializeComponent()
     {
-        bodyLayout = new TableLayoutPanel();
         headingLabel = new Label();
         projectLabel = new Label();
+        headerDivider = new Panel();
         noticePanel = new Panel();
-        noticeContent = new TableLayoutPanel();
-        noticeIcon = new Label();
         noticeText = new Label();
+        listLabel = new Label();
         listHost = new Panel();
+        listViewport = new Panel();
         members = new TableLayoutPanel();
-        footerPanel = new Panel();
-        actionsPanel = new FlowLayoutPanel();
+        membersScrollBar = new ThinScrollBarControl();
+        message = new Label();
+        footerDivider = new Panel();
         reload = new ProjectActionButton();
         close = new ProjectActionButton();
-        message = new Label();
-        bodyLayout.SuspendLayout();
         noticePanel.SuspendLayout();
-        noticeContent.SuspendLayout();
         listHost.SuspendLayout();
-        footerPanel.SuspendLayout();
-        actionsPanel.SuspendLayout();
+        listViewport.SuspendLayout();
         SuspendLayout();
-        //
-        // bodyLayout
-        //
-        bodyLayout.BackColor = Color.White;
-        bodyLayout.ColumnCount = 1;
-        bodyLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
-        bodyLayout.Controls.Add(headingLabel, 0, 0);
-        bodyLayout.Controls.Add(projectLabel, 0, 1);
-        bodyLayout.Controls.Add(noticePanel, 0, 2);
-        bodyLayout.Controls.Add(listHost, 0, 3);
-        bodyLayout.Dock = DockStyle.Fill;
-        bodyLayout.Location = new Point(0, 0);
-        bodyLayout.Name = "bodyLayout";
-        bodyLayout.Padding = new Padding(36, 22, 36, 20);
-        bodyLayout.RowCount = 4;
-        bodyLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 36F));
-        bodyLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 42F));
-        bodyLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 82F));
-        bodyLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
-        bodyLayout.Size = new Size(860, 574);
-        bodyLayout.TabIndex = 0;
         //
         // headingLabel
         //
-        headingLabel.Dock = DockStyle.Fill;
-        headingLabel.Margin = new Padding(0);
+        headingLabel.AutoSize = true;
+        headingLabel.Location = new Point(26, 24);
         headingLabel.Name = "headingLabel";
         headingLabel.TabIndex = 0;
-        headingLabel.Text = "Thành viên";
-        headingLabel.TextAlign = ContentAlignment.MiddleLeft;
+        headingLabel.Text = "Thành viên Project";
         //
-        // projectLabel  (Text gán trong constructor theo projectName)
+        // projectLabel
         //
         projectLabel.AutoEllipsis = true;
-        projectLabel.Dock = DockStyle.Fill;
-        projectLabel.ForeColor = Color.FromArgb(71, 85, 105);
-        projectLabel.Margin = new Padding(0, 0, 0, 14);
+        projectLabel.Location = new Point(28, 76);
         projectLabel.Name = "projectLabel";
         projectLabel.TabIndex = 1;
-        projectLabel.TextAlign = ContentAlignment.TopLeft;
+        projectLabel.UseMnemonic = false;
+        //
+        // headerDivider
+        //
+        headerDivider.BackColor = UITheme.Neutral200;
+        headerDivider.Location = new Point(28, 108);
+        headerDivider.Name = "headerDivider";
+        headerDivider.Size = new Size(544, 1);
+        headerDivider.TabIndex = 2;
         //
         // noticePanel
         //
-        noticePanel.BackColor = Color.FromArgb(255, 251, 235);
-        noticePanel.Controls.Add(noticeContent);
-        noticePanel.Dock = DockStyle.Fill;
-        noticePanel.Margin = new Padding(0, 0, 0, 14);
+        noticePanel.BackColor = UITheme.White;
+        noticePanel.Controls.Add(noticeText);
+        noticePanel.Location = new Point(28, 125);
         noticePanel.Name = "noticePanel";
-        noticePanel.Padding = new Padding(18, 12, 18, 12);
-        noticePanel.TabIndex = 2;
-        noticePanel.SizeChanged += NoticePanel_SizeChanged;
+        noticePanel.Size = new Size(544, 44);
+        noticePanel.TabIndex = 3;
         noticePanel.Paint += NoticePanel_Paint;
-        //
-        // noticeContent
-        //
-        noticeContent.BackColor = Color.FromArgb(255, 251, 235);
-        noticeContent.ColumnCount = 2;
-        noticeContent.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 30F));
-        noticeContent.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
-        noticeContent.Controls.Add(noticeIcon, 0, 0);
-        noticeContent.Controls.Add(noticeText, 1, 0);
-        noticeContent.Dock = DockStyle.Fill;
-        noticeContent.Margin = new Padding(0);
-        noticeContent.Name = "noticeContent";
-        noticeContent.RowCount = 1;
-        noticeContent.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
-        noticeContent.TabIndex = 0;
-        //
-        // noticeIcon
-        //
-        noticeIcon.Dock = DockStyle.Fill;
-        noticeIcon.Font = new Font("Segoe UI", 14F, FontStyle.Bold);
-        noticeIcon.ForeColor = Color.FromArgb(217, 119, 6);
-        noticeIcon.Margin = new Padding(0);
-        noticeIcon.Name = "noticeIcon";
-        noticeIcon.TabIndex = 0;
-        noticeIcon.Text = "ⓘ";
-        noticeIcon.TextAlign = ContentAlignment.MiddleLeft;
         //
         // noticeText
         //
-        noticeText.Dock = DockStyle.Fill;
-        noticeText.ForeColor = Color.FromArgb(146, 64, 14);
-        noticeText.Margin = new Padding(0);
+        noticeText.BackColor = UITheme.Neutral50;
+        noticeText.Location = new Point(44, 1);
         noticeText.Name = "noticeText";
-        noticeText.TabIndex = 1;
+        noticeText.Size = new Size(486, 42);
+        noticeText.TabIndex = 0;
         noticeText.Text = "Chỉ Owner có thể đổi vai trò hoặc gỡ thành viên. Mỗi Project lưu vai trò riêng và phải luôn giữ ít nhất một Owner.";
         noticeText.TextAlign = ContentAlignment.MiddleLeft;
+        noticeText.UseMnemonic = false;
+        //
+        // listLabel
+        //
+        listLabel.AutoSize = true;
+        listLabel.Location = new Point(28, 185);
+        listLabel.Name = "listLabel";
+        listLabel.TabIndex = 4;
+        listLabel.Text = "Danh sách thành viên (0)";
+        listLabel.UseMnemonic = false;
         //
         // listHost
         //
-        listHost.AutoScroll = true;
-        listHost.BackColor = Color.White;
-        listHost.Controls.Add(members);
-        listHost.Dock = DockStyle.Fill;
-        listHost.Margin = new Padding(0);
+        listHost.BackColor = UITheme.White;
+        listHost.Controls.Add(listViewport);
+        listHost.Location = new Point(28, 211);
         listHost.Name = "listHost";
-        listHost.TabIndex = 3;
+        listHost.Size = new Size(544, 160);
+        listHost.TabIndex = 5;
+        listHost.Paint += ListHost_Paint;
         //
-        // members  (các dòng được thêm lúc chạy trong AddMember)
+        // listViewport
         //
-        members.AutoSize = true;
-        members.BackColor = Color.White;
+        listViewport.BackColor = UITheme.White;
+        listViewport.Controls.Add(members);
+        listViewport.Controls.Add(membersScrollBar);
+        listViewport.Location = new Point(1, 1);
+        listViewport.Name = "listViewport";
+        listViewport.Size = new Size(542, 158);
+        listViewport.TabIndex = 0;
+        //
+        // members
+        //
+        members.BackColor = UITheme.White;
         members.ColumnCount = 1;
         members.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
-        members.Dock = DockStyle.Top;
+        members.Location = new Point(0, 0);
         members.Margin = new Padding(0);
         members.Name = "members";
+        members.RowCount = 0;
+        members.Size = new Size(528, 1);
         members.TabIndex = 0;
         //
-        // footerPanel
+        // membersScrollBar
         //
-        footerPanel.BackColor = Color.FromArgb(248, 250, 252);
-        footerPanel.Controls.Add(message);
-        footerPanel.Controls.Add(actionsPanel);
-        footerPanel.Dock = DockStyle.Bottom;
-        footerPanel.Location = new Point(0, 574);
-        footerPanel.Name = "footerPanel";
-        footerPanel.Padding = new Padding(32, 12, 32, 12);
-        footerPanel.Size = new Size(860, 76);
-        footerPanel.TabIndex = 1;
-        footerPanel.Paint += FooterPanel_Paint;
+        membersScrollBar.BackColor = UITheme.White;
+        membersScrollBar.Location = new Point(529, 4);
+        membersScrollBar.Name = "membersScrollBar";
+        membersScrollBar.Size = new Size(12, 150);
+        membersScrollBar.TabIndex = 1;
+        membersScrollBar.TabStop = false;
         //
-        // actionsPanel
+        // message
         //
-        actionsPanel.AutoSize = true;
-        actionsPanel.BackColor = Color.FromArgb(248, 250, 252);
-        actionsPanel.Controls.Add(reload);
-        actionsPanel.Controls.Add(close);
-        actionsPanel.Dock = DockStyle.Right;
-        actionsPanel.Margin = new Padding(0);
-        actionsPanel.Name = "actionsPanel";
-        actionsPanel.TabIndex = 1;
-        actionsPanel.WrapContents = false;
+        message.AutoEllipsis = true;
+        message.Location = new Point(28, 385);
+        message.Name = "message";
+        message.Size = new Size(544, 18);
+        message.TabIndex = 6;
+        message.TextAlign = ContentAlignment.MiddleLeft;
+        message.UseMnemonic = false;
+        message.Visible = false;
+        //
+        // footerDivider
+        //
+        footerDivider.BackColor = UITheme.Neutral200;
+        footerDivider.Location = new Point(28, 415);
+        footerDivider.Name = "footerDivider";
+        footerDivider.Size = new Size(544, 1);
+        footerDivider.TabIndex = 7;
         //
         // reload
         //
         reload.AccessibleName = "Tải lại danh sách thành viên";
-        reload.Margin = new Padding(0, 0, 12, 0);
+        reload.Location = new Point(360, 432);
         reload.Name = "reload";
-        reload.Size = new Size(112, 40);
+        reload.Size = new Size(100, 40);
         reload.Style = RoundButtonStyle.Secondary;
-        reload.TabIndex = 0;
+        reload.TabIndex = 8;
         reload.Text = "Tải lại";
         //
         // close
         //
         close.DialogResult = DialogResult.Cancel;
-        close.Margin = new Padding(0);
+        close.Location = new Point(472, 432);
         close.Name = "close";
-        close.Size = new Size(96, 40);
+        close.Size = new Size(100, 40);
         close.Style = RoundButtonStyle.Primary;
-        close.TabIndex = 1;
+        close.TabIndex = 9;
         close.Text = "Đóng";
-        //
-        // message
-        //
-        message.AutoEllipsis = true;
-        message.AutoSize = false;
-        message.Dock = DockStyle.Fill;
-        message.Margin = new Padding(0);
-        message.Name = "message";
-        message.TabIndex = 0;
-        message.TextAlign = ContentAlignment.MiddleLeft;
-        message.Visible = false;
         //
         // ProjectMembersDialog
         //
-        AutoScaleMode = AutoScaleMode.Font;
+        AutoScaleMode = AutoScaleMode.None;
+        BackColor = UITheme.White;
         CancelButton = close;
-        ClientSize = new Size(860, 650);
-        Controls.Add(bodyLayout);
-        Controls.Add(footerPanel);
+        ClientSize = new Size(600, 500);
+        Controls.Add(headingLabel);
+        Controls.Add(projectLabel);
+        Controls.Add(headerDivider);
+        Controls.Add(noticePanel);
+        Controls.Add(listLabel);
+        Controls.Add(listHost);
+        Controls.Add(message);
+        Controls.Add(footerDivider);
+        Controls.Add(reload);
+        Controls.Add(close);
+        Font = UITheme.FontBody;
         FormBorderStyle = FormBorderStyle.FixedDialog;
-        KeyPreview = true;
         MaximizeBox = false;
         MinimizeBox = false;
-        MinimumSize = new Size(760, 560);
         Name = "ProjectMembersDialog";
         ShowInTaskbar = false;
         StartPosition = FormStartPosition.CenterParent;
-        Text = "Thành viên Project";
-        bodyLayout.ResumeLayout(false);
+        Text = "CreatorFlow - Thành viên Project";
         noticePanel.ResumeLayout(false);
-        noticeContent.ResumeLayout(false);
         listHost.ResumeLayout(false);
-        listHost.PerformLayout();
-        footerPanel.ResumeLayout(false);
-        footerPanel.PerformLayout();
-        actionsPanel.ResumeLayout(false);
+        listViewport.ResumeLayout(false);
         ResumeLayout(false);
+        PerformLayout();
     }
 
     #endregion
 
-    private TableLayoutPanel bodyLayout;
     private Label headingLabel;
     private Label projectLabel;
+    private Panel headerDivider;
     private Panel noticePanel;
-    private TableLayoutPanel noticeContent;
-    private Label noticeIcon;
     private Label noticeText;
+    private Label listLabel;
     private Panel listHost;
+    private Panel listViewport;
     private TableLayoutPanel members;
-    private Panel footerPanel;
-    private FlowLayoutPanel actionsPanel;
+    private ThinScrollBarControl membersScrollBar;
+    private Label message;
+    private Panel footerDivider;
     private ProjectActionButton reload;
     private ProjectActionButton close;
-    private Label message;
 }
