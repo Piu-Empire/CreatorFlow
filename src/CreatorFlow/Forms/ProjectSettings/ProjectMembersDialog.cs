@@ -3,6 +3,8 @@ using System.Net;
 using CreatorFlow.ApiClients;
 using CreatorFlow.Contracts.Projects;
 using CreatorFlow.Controls;
+using CreatorFlow.Controls.ContentLibrary;
+using CreatorFlow.Helpers;
 using CreatorFlow.Models.Enums;
 using CreatorFlow.Services;
 using CreatorFlow.Theme;
@@ -12,15 +14,6 @@ namespace CreatorFlow.Forms.ProjectSettings;
 /// <summary>Owner view for the active members of one Project and their project-scoped roles.</summary>
 public sealed partial class ProjectMembersDialog : Form
 {
-    private static readonly Color[] AvatarColors =
-    [
-        Color.FromArgb(99, 102, 241),
-        Color.FromArgb(16, 185, 129),
-        Color.FromArgb(14, 165, 233),
-        Color.FromArgb(245, 158, 11),
-        Color.FromArgb(236, 72, 153),
-    ];
-
     private readonly ProjectApiFacade projects;
     private readonly long projectId;
     private readonly CancellationTokenSource lifetime = new();
@@ -28,6 +21,7 @@ public sealed partial class ProjectMembersDialog : Form
     private int ownerCount;
     private int sequence;
     private bool released;
+    private int membersScrollOffset;
 
     public ProjectMembersDialog(ProjectApiFacade projects, long projectId, string projectName)
     {
@@ -36,23 +30,148 @@ public sealed partial class ProjectMembersDialog : Form
         InitializeComponent();
         Font = UITheme.FontBody;
         BackColor = UITheme.White;
+
+        string displayName = string.IsNullOrWhiteSpace(projectName) ? $"#{projectId}" : projectName;
+        projectLabel.Text = $"Quản lý vai trò thành viên trong Project {displayName}.";
+
+        membersScrollBar.ScrollRequested += ScrollMembers;
+        WireMemberScroll(listHost);
+        ApplyMonochromeEditorialLayout();
         AccessibleName = Text;
-        bodyLayout.BackColor = UITheme.White;
-        listHost.BackColor = members.BackColor = UITheme.White;
-        headingLabel.Font = UITheme.FontPageTitle;
-        headingLabel.ForeColor = UITheme.Ink;
-        projectLabel.Text = string.IsNullOrWhiteSpace(projectName) ? $"Project #{projectId}" : projectName;
-        projectLabel.Font = UITheme.FontBodyBold;
-        noticeText.Font = UITheme.FontBody;
-        message.ForeColor = UITheme.Neutral600;
-        reload.Style = RoundButtonStyle.Secondary;
-        close.Style = RoundButtonStyle.Primary;
 
         reload.Click += async (_, _) => await LoadMembersAsync();
         close.Click += (_, _) => Close();
         Shown += async (_, _) => await LoadMembersAsync();
         FormClosed += (_, _) => lifetime.Cancel();
     }
+
+    private float ScaleFactor => DeviceDpi / 96f;
+    private int S(int px) => (int)Math.Round(px * ScaleFactor);
+
+    // ------------------------------------------------------------------ bố cục Monochrome Editorial
+
+    private void ApplyMonochromeEditorialLayout()
+    {
+        if (IsDisposed) return;
+        SuspendLayout();
+        DoubleBuffered = true;
+        Text = "CreatorFlow - Thành viên Project";
+        BackColor = UITheme.White;
+        StartPosition = FormStartPosition.CenterParent;
+        FormBorderStyle = FormBorderStyle.FixedDialog;
+        MaximizeBox = false;
+        MinimizeBox = false;
+        ShowInTaskbar = false;
+
+        int padX = S(28);
+        int padTop = S(24);
+        int innerW = S(544);
+        int rowGap = S(16);
+        int rowH = S(80);
+
+        // 1. Header: tiêu đề + dòng phụ + đường kẻ phân tách
+        headingLabel.Font = UITheme.FontAuthTitle;
+        headingLabel.ForeColor = UITheme.AuthTextPrimary;
+        headingLabel.AutoSize = true;
+        headingLabel.UseMnemonic = false;
+        headingLabel.Text = "Thành viên Project";
+        headingLabel.Location = new Point(padX - S(2), padTop);
+        Size hdrSz = TextRenderer.MeasureText(headingLabel.Text, headingLabel.Font, Size.Empty,
+            TextFormatFlags.SingleLine | TextFormatFlags.NoPadding);
+
+        projectLabel.Font = UITheme.FontAuthBody;
+        projectLabel.ForeColor = UITheme.AuthTextSecondary;
+        projectLabel.UseMnemonic = false;
+        projectLabel.AutoSize = false;
+        projectLabel.AutoEllipsis = true;
+        int subH = TextRenderer.MeasureText("Ag", UITheme.FontAuthBody, Size.Empty,
+            TextFormatFlags.SingleLine | TextFormatFlags.NoPadding).Height;
+        projectLabel.SetBounds(padX, padTop + hdrSz.Height + S(4), innerW, subH);
+
+        int y = projectLabel.Bottom + S(16);
+        headerDivider.BackColor = UITheme.Neutral200;
+        headerDivider.SetBounds(padX, y, innerW, 1);
+        y += 1 + S(16);
+
+        // 2. Ghi chú quyền Owner: khung trung tính, icon shield vector
+        int noticeH = S(44);
+        noticePanel.BackColor = UITheme.White;
+        noticePanel.SetBounds(padX, y, innerW, noticeH);
+        SetRoundedRegion(noticePanel, S(8));
+        noticeText.BackColor = UITheme.Neutral50;
+        noticeText.Font = UITheme.FontAuthError;
+        noticeText.ForeColor = UITheme.Neutral600;
+        noticeText.TextAlign = ContentAlignment.MiddleLeft;
+        noticeText.UseMnemonic = false;
+        noticeText.SetBounds(S(44), 1, innerW - S(44) - S(15), noticeH - 2);
+        y += noticeH + rowGap;
+
+        // 3. Nhãn nhóm + danh sách thành viên
+        listLabel.Font = UITheme.FontAuthLabel;
+        listLabel.ForeColor = UITheme.Neutral600;
+        listLabel.AutoSize = true;
+        listLabel.UseMnemonic = false;
+        listLabel.Text = $"Danh sách thành viên ({members.RowCount})";
+        int labelH = TextRenderer.MeasureText("Ag", UITheme.FontAuthLabel, Size.Empty,
+            TextFormatFlags.SingleLine | TextFormatFlags.NoPadding).Height;
+        listLabel.Location = new Point(padX, y);
+        y += labelH + S(8);
+
+        int rowCount = members.RowCount;
+        int visibleRows = Math.Clamp(rowCount, 2, 4);
+        int listH = visibleRows * rowH;
+        listHost.BackColor = UITheme.White;
+        listHost.SetBounds(padX, y, innerW, listH);
+        SetRoundedRegion(listHost, S(8));
+        listViewport.BackColor = UITheme.White;
+        listViewport.SetBounds(1, 1, innerW - 2, listH - 2);
+        SetRoundedRegion(listViewport, Math.Max(1, S(8) - 1));
+
+        int viewW = listViewport.Width;
+        int viewH = listViewport.Height;
+        int contentW = Math.Max(1, viewW - S(14));
+        int contentH = Math.Max(1, rowCount * rowH);
+        int maxScroll = Math.Max(0, contentH - viewH);
+        membersScrollOffset = Math.Clamp(membersScrollOffset, 0, maxScroll);
+        members.SetBounds(0, -membersScrollOffset, contentW, contentH);
+        membersScrollBar.SetBounds(viewW - S(13), S(4), S(12), Math.Max(0, viewH - S(8)));
+        membersScrollBar.UpdateMetrics(contentH, viewH, membersScrollOffset);
+        membersScrollBar.BringToFront();
+        y += listH + rowGap;
+
+        // 4. Vùng thông báo cố định + footer
+        message.Font = UITheme.FontAuthError;
+        message.ForeColor = UITheme.Neutral600;
+        message.UseMnemonic = false;
+        message.AutoEllipsis = true;
+        message.AutoSize = false;
+        message.TextAlign = ContentAlignment.MiddleLeft;
+        message.SetBounds(padX, y, innerW, S(18));
+        y += S(18) + S(12);
+
+        footerDivider.BackColor = UITheme.Neutral200;
+        footerDivider.SetBounds(padX, y, innerW, 1);
+        y += 1 + S(16);
+
+        int btnH = S(40);
+        int btnW = S(100);
+        reload.Style = RoundButtonStyle.Secondary;
+        reload.Font = UITheme.FontAuthBodySemibold;
+        reload.Size = new Size(btnW, btnH);
+        close.Style = RoundButtonStyle.Primary;
+        close.Font = UITheme.FontAuthBodySemibold;
+        close.Size = new Size(btnW, btnH);
+        close.Location = new Point(padX + innerW - close.Width, y);
+        reload.Location = new Point(close.Left - S(12) - reload.Width, y);
+        y += btnH + padTop;
+
+        ClientSize = new Size(padX * 2 + innerW, y);
+        ResumeLayout(true);
+        PerformLayout();
+        Invalidate(true);
+    }
+
+    // ------------------------------------------------------------------ tải danh sách
 
     private bool IsCurrent(int version, long generation) => !IsDisposed && !lifetime.IsCancellationRequested &&
         version == sequence && generation == projects.Context.Generation && projects.Context.Current?.ProjectId == projectId;
@@ -70,6 +189,7 @@ public sealed partial class ProjectMembersDialog : Form
             ownerCount = response.Members.Count(member => member.Role == "OWNER");
             ClearMembers();
             foreach (ProjectMemberResponse member in response.Members) AddMember(member);
+            ApplyMonochromeEditorialLayout();
             SetMessage(response.Members.Count == 0 ? "Project chưa có thành viên đang hoạt động." : null);
         }
         catch (OperationCanceledException) when (lifetime.IsCancellationRequested || IsDisposed) { }
@@ -81,6 +201,7 @@ public sealed partial class ProjectMembersDialog : Form
                     ? "Chỉ Owner có thể xem và quản lý thành viên của Project."
                     : error.Message, UITheme.Danger);
                 ClearMembers();
+                ApplyMonochromeEditorialLayout();
             }
         }
         catch (ApiException error)
@@ -96,13 +217,14 @@ public sealed partial class ProjectMembersDialog : Form
     private void AddMember(ProjectMemberResponse member)
     {
         bool lastOwner = member.Role == "OWNER" && ownerCount <= 1;
+        int rowH = S(80);
         var row = new Panel
         {
             Dock = DockStyle.Top,
-            Height = 80,
+            Height = rowH,
             BackColor = UITheme.White,
             Margin = Padding.Empty,
-            Padding = new Padding(0, 4, 0, 4),
+            Padding = Padding.Empty,
             AccessibleName = $"{member.DisplayName}, {member.Role}",
         };
         var layout = new TableLayoutPanel
@@ -111,95 +233,109 @@ public sealed partial class ProjectMembersDialog : Form
             ColumnCount = 5,
             RowCount = 1,
             BackColor = UITheme.White,
-            Padding = new Padding(8, 2, 8, 2),
+            Padding = new Padding(S(12), S(8), S(12), S(8)),
             Margin = Padding.Empty,
         };
-        layout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 58));
+        layout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, S(40)));
         layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
-        layout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 128));
-        layout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 108));
-        layout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 54));
+        layout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, S(112)));
+        layout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, S(102)));
+        layout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, S(48)));
+        layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
 
         var avatar = new Panel
         {
-            Width = 48,
-            Height = 48,
-            Location = new Point(3, 10),
-            Anchor = AnchorStyles.Left,
+            Size = new Size(S(40), S(40)),
+            Anchor = AnchorStyles.None,
             BackColor = UITheme.White,
-            Margin = new Padding(0, 0, 8, 0),
+            Margin = Padding.Empty,
             AccessibleName = $"Ảnh đại diện {member.DisplayName}",
         };
-        Color avatarColor = AvatarColors[(int)((member.UserId % AvatarColors.Length + AvatarColors.Length) % AvatarColors.Length)];
         string initials = GetInitials(member.DisplayName);
-        avatar.Paint += (_, e) => UITheme.DrawAvatar(e.Graphics, initials, new Rectangle(1, 1, 46, 46), avatarColor, UITheme.White, UITheme.FontBodyBold);
+        avatar.Paint += (_, e) =>
+        {
+            e.Graphics.Clear(UITheme.White);
+            UITheme.DrawAvatar(e.Graphics, initials, new Rectangle(0, 0, avatar.Width - 1, avatar.Height - 1),
+                UITheme.Black, UITheme.White, UITheme.FontAuthBodySemibold);
+        };
 
         var identity = new TableLayoutPanel
         {
             Dock = DockStyle.Fill,
             ColumnCount = 1,
-            RowCount = 2,
+            RowCount = 3,
             BackColor = UITheme.White,
-            Margin = new Padding(2, 0, 10, 0),
+            Margin = new Padding(S(12), 0, S(10), 0),
+            Padding = Padding.Empty,
         };
-        identity.RowStyles.Add(new RowStyle(SizeType.Percent, 50));
-        identity.RowStyles.Add(new RowStyle(SizeType.Percent, 50));
+        identity.RowStyles.Add(new RowStyle(SizeType.Absolute, S(24)));
+        identity.RowStyles.Add(new RowStyle(SizeType.Absolute, S(20)));
+        identity.RowStyles.Add(new RowStyle(SizeType.Absolute, S(20)));
         identity.Controls.Add(new Label
         {
             Text = member.DisplayName,
             Dock = DockStyle.Fill,
-            TextAlign = ContentAlignment.BottomLeft,
-            Font = UITheme.FontH3,
-            ForeColor = UITheme.Ink,
+            TextAlign = ContentAlignment.MiddleLeft,
+            Font = UITheme.FontAuthFeatureTitle,
+            ForeColor = UITheme.AuthTextPrimary,
             AutoEllipsis = true,
+            UseMnemonic = false,
             Margin = Padding.Empty,
         }, 0, 0);
         identity.Controls.Add(new Label
         {
-            Text = $"{member.Email}  ·  Tham gia {member.JoinedAt.ToLocalTime():dd/MM/yyyy}",
+            Text = member.Email,
             Dock = DockStyle.Fill,
-            TextAlign = ContentAlignment.TopLeft,
-            Font = UITheme.FontBody,
-            ForeColor = Color.FromArgb(100, 116, 139),
+            TextAlign = ContentAlignment.MiddleLeft,
+            Font = UITheme.FontAuthFeatureSub,
+            ForeColor = UITheme.AuthTextSecondary,
             AutoEllipsis = true,
+            UseMnemonic = false,
             Margin = Padding.Empty,
         }, 0, 1);
+        identity.Controls.Add(new Label
+        {
+            Text = $"Tham gia {member.JoinedAt.ToLocalTime():dd/MM/yyyy}",
+            Dock = DockStyle.Fill,
+            TextAlign = ContentAlignment.MiddleLeft,
+            Font = UITheme.FontAuthError,
+            ForeColor = UITheme.Neutral400,
+            AutoEllipsis = true,
+            UseMnemonic = false,
+            Margin = Padding.Empty,
+        }, 0, 2);
 
         var role = new ComboBox
         {
-            Dock = DockStyle.Top,
-            Height = 36,
             DropDownStyle = ComboBoxStyle.DropDownList,
-            FlatStyle = FlatStyle.Flat,
             IntegralHeight = false,
             MaxDropDownItems = 3,
-            Font = UITheme.FontBodyBold,
-            ForeColor = Color.FromArgb(51, 65, 85),
-            BackColor = UITheme.White,
-            Margin = new Padding(4, 0, 8, 0),
             AccessibleName = $"Vai trò của {member.DisplayName}",
         };
         role.Items.AddRange(["OWNER", "MANAGER", "CREATOR"]);
         role.SelectedItem = member.Role;
         role.Enabled = !lastOwner;
+        RoundedSurfacePanel roleSurface = WrapRoleCombo(role, S(106), S(40));
 
         var change = new ProjectActionButton
         {
             Text = "Đổi vai trò",
-            Dock = DockStyle.Top,
-            Height = 36,
+            Size = new Size(S(96), S(40)),
+            Anchor = AnchorStyles.None,
             Style = RoundButtonStyle.Primary,
-            Margin = new Padding(0, 0, 4, 0),
+            Font = UITheme.FontAuthBodySemibold,
+            Margin = Padding.Empty,
             AccessibleName = $"Đổi vai trò của {member.DisplayName}",
         };
         var remove = new ProjectActionButton
         {
             Text = "Gỡ",
-            Dock = DockStyle.Top,
-            Height = 36,
+            Size = new Size(S(48), S(40)),
+            Anchor = AnchorStyles.None,
             Style = RoundButtonStyle.DangerGhost,
+            Font = UITheme.FontAuthBodySemibold,
             Enabled = !lastOwner,
-            Margin = new Padding(4, 0, 0, 0),
+            Margin = Padding.Empty,
             AccessibleName = $"Gỡ {member.DisplayName} khỏi Project",
         };
 
@@ -209,24 +345,25 @@ public sealed partial class ProjectMembersDialog : Form
         remove.Click += async (_, _) => await RemoveMemberAsync(member);
         if (lastOwner)
         {
-            toolTip.SetToolTip(role, "Không thể đổi vai trò Owner cuối cùng.");
+            toolTip.SetToolTip(roleSurface, "Không thể đổi vai trò Owner cuối cùng.");
             toolTip.SetToolTip(remove, "Không thể gỡ Owner cuối cùng.");
         }
 
         layout.Controls.Add(avatar, 0, 0);
         layout.Controls.Add(identity, 1, 0);
-        layout.Controls.Add(VerticalCenter(role, 18, 8), 2, 0);
-        layout.Controls.Add(VerticalCenter(change, 18, 4), 3, 0);
-        layout.Controls.Add(VerticalCenter(remove, 18, 0), 4, 0);
+        layout.Controls.Add(roleSurface, 2, 0);
+        layout.Controls.Add(change, 3, 0);
+        layout.Controls.Add(remove, 4, 0);
         row.Controls.Add(layout);
         row.Paint += (_, e) =>
         {
             using var pen = new Pen(UITheme.Neutral100);
-            e.Graphics.DrawLine(pen, 0, row.Height - 1, row.Width, row.Height - 1);
+            e.Graphics.DrawLine(pen, S(12), row.Height - 1, row.Width - S(12), row.Height - 1);
         };
 
-        int rowIndex = members.RowCount++;
-        members.RowStyles.Add(new RowStyle(SizeType.Absolute, 80));
+        int rowIndex = members.RowCount;
+        members.RowStyles.Add(new RowStyle(SizeType.Absolute, rowH));
+        members.RowCount = rowIndex + 1;
         members.Controls.Add(row, 0, rowIndex);
     }
 
@@ -239,7 +376,170 @@ public sealed partial class ProjectMembersDialog : Form
         }
         members.RowStyles.Clear();
         members.RowCount = 0;
+        members.Height = 1;
+        membersScrollOffset = 0;
     }
+
+    // ------------------------------------------------------------------ cuộn danh sách riêng
+
+    private void WireMemberScroll(Control control)
+    {
+        control.MouseWheel += MembersMouseWheel;
+        control.MouseEnter += (_, _) => UpdateMembersScrollHover();
+        control.MouseMove += (_, _) => UpdateMembersScrollHover();
+        control.MouseLeave += (_, _) => UpdateMembersScrollHover();
+        control.Enter += (_, _) => EnsureMemberVisible(control);
+        control.ControlAdded += (_, e) => { if (e.Control is { } child) WireMemberScroll(child); };
+        foreach (Control child in control.Controls) WireMemberScroll(child);
+    }
+
+    private void MembersMouseWheel(object? sender, MouseEventArgs e)
+    {
+        if (IsDisposed || e.Delta == 0) return;
+        int lines = SystemInformation.MouseWheelScrollLines;
+        if (lines <= 0) lines = 3;
+        int step = Math.Max(S(48), S(18) * lines);
+        ScrollMembers(membersScrollOffset - (int)Math.Round(e.Delta / 120.0 * step));
+        UpdateMembersScrollHover();
+    }
+
+    private void UpdateMembersScrollHover()
+    {
+        if (IsDisposed || membersScrollBar is null || !listHost.IsHandleCreated) return;
+        bool inside = listHost.ClientRectangle.Contains(listHost.PointToClient(Cursor.Position));
+        membersScrollBar.SetHostHovered(inside);
+    }
+
+    private void ScrollMembers(int value)
+    {
+        if (IsDisposed || listViewport is null || members is null) return;
+        int viewH = listViewport.Height;
+        int contentH = Math.Max(1, members.RowCount * S(80));
+        int max = Math.Max(0, contentH - viewH);
+        int next = Math.Clamp(value, 0, max);
+        if (next != membersScrollOffset)
+        {
+            membersScrollOffset = next;
+            if (members.Top != -next) members.Top = -next;
+        }
+        membersScrollBar.UpdateMetrics(contentH, viewH, membersScrollOffset);
+    }
+
+    private void EnsureMemberVisible(Control control)
+    {
+        if (IsDisposed || listViewport.Height <= 0) return;
+        int y = 0;
+        Control? current = control;
+        // ComboBox nằm trong clipHost ẩn (-2000,-2000) của RoundedSurfacePanel; neo theo surface hiển thị.
+        if (current is ComboBox && current.Parent?.Parent is RoundedSurfacePanel surface)
+            current = surface;
+        while (current is not null && current != members)
+        {
+            y += current.Top;
+            current = current.Parent;
+        }
+        if (current != members) return;
+        int bottom = y + control.Height;
+        int pad = S(4);
+        if (y - membersScrollOffset < 0) ScrollMembers(y - pad);
+        else if (bottom - membersScrollOffset > listViewport.Height) ScrollMembers(bottom - listViewport.Height + pad);
+    }
+
+    private RoundedSurfacePanel WrapRoleCombo(ComboBox combo, int width, int height)
+    {
+        var clipHost = new Panel { BackColor = UITheme.White };
+        int tabIndex = combo.TabIndex;
+        combo.TabIndex = 0;
+
+        var surface = new RoundedSurfacePanel
+        {
+            Size = new Size(width, height),
+            TabIndex = tabIndex,
+            Anchor = AnchorStyles.None,
+            Margin = Padding.Empty,
+            Radius = S(8),
+        };
+        surface.AttachSprintStyleCombo(clipHost, combo);
+        surface.FillColor = UITheme.White;
+        surface.BackColor = UITheme.White;
+        surface.Radius = S(8);
+        surface.BorderColor = UITheme.Neutral300;
+        surface.BorderWidth = 1f;
+
+        bool focused = false;
+        bool hovered = false;
+        Color currentBorder = UITheme.Neutral300;
+        Color targetBorder = UITheme.Neutral300;
+
+        Color ResolveBorderColor()
+        {
+            if (!combo.Enabled) return UITheme.Neutral200;
+            if (focused && ShowFocusCues) return UITheme.Neutral900;
+            if (hovered) return UITheme.Neutral400;
+            return UITheme.Neutral300;
+        }
+
+        void UpdateVisual(bool animate)
+        {
+            Color fill = combo.Enabled ? UITheme.White : UITheme.Neutral100;
+            if (surface.FillColor != fill) surface.FillColor = fill;
+
+            Color next = ResolveBorderColor();
+            if (!animate || !surface.IsHandleCreated)
+            {
+                targetBorder = next;
+                currentBorder = next;
+                surface.BorderColor = next;
+                surface.BorderWidth = combo.Enabled && focused && ShowFocusCues ? 1.5f : 1f;
+                surface.Invalidate();
+                return;
+            }
+
+            surface.BorderWidth = combo.Enabled && focused && ShowFocusCues ? 1.5f : 1f;
+            if (next.ToArgb() != targetBorder.ToArgb())
+            {
+                targetBorder = next;
+                UiTheme.AnimateColor(surface, currentBorder, next, c =>
+                {
+                    currentBorder = c;
+                    surface.BorderColor = c;
+                }, 120);
+            }
+            else
+            {
+                surface.Invalidate();
+            }
+        }
+
+        void CheckHoverLeave()
+        {
+            if (surface.IsDisposed) return;
+            bool inside = surface.IsHandleCreated && surface.ClientRectangle.Contains(surface.PointToClient(Cursor.Position));
+            if (!inside && hovered)
+            {
+                hovered = false;
+                UpdateVisual(animate: true);
+            }
+        }
+
+        surface.MouseEnter += (_, _) => { if (!hovered) { hovered = true; UpdateVisual(animate: true); } };
+        surface.MouseLeave += (_, _) => CheckHoverLeave();
+        combo.MouseEnter += (_, _) => { if (!hovered) { hovered = true; UpdateVisual(animate: true); } };
+        combo.MouseLeave += (_, _) => CheckHoverLeave();
+        combo.GotFocus += (_, _) => { focused = true; UpdateVisual(animate: true); };
+        combo.LostFocus += (_, _) => { focused = false; UpdateVisual(animate: true); };
+        combo.EnabledChanged += (_, _) =>
+        {
+            surface.Cursor = combo.Enabled ? Cursors.Hand : Cursors.Default;
+            UpdateVisual(animate: false);
+        };
+
+        surface.Cursor = combo.Enabled ? Cursors.Hand : Cursors.Default;
+        UpdateVisual(animate: false);
+        return surface;
+    }
+
+    // ------------------------------------------------------------------ thay đổi vai trò / gỡ
 
     private async Task ChangeRoleAsync(ProjectMemberResponse member, string? role)
     {
@@ -327,22 +627,37 @@ public sealed partial class ProjectMembersDialog : Form
         message.ForeColor = color ?? UITheme.Neutral600;
     }
 
-    private void NoticePanel_SizeChanged(object? sender, EventArgs e) => SetRoundedRegion(noticePanel, 12);
-
     private void NoticePanel_Paint(object? sender, PaintEventArgs e)
     {
-        if (noticePanel.Width <= 1 || noticePanel.Height <= 1) return;
-        using var path = UITheme.CreateRoundedRectanglePath(
-            new Rectangle(0, 0, noticePanel.Width - 1, noticePanel.Height - 1), 12);
-        using var pen = new Pen(Color.FromArgb(253, 230, 138));
-        e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
-        e.Graphics.DrawPath(pen, path);
+        if (noticePanel.Width <= 2 || noticePanel.Height <= 2) return;
+        Graphics g = e.Graphics;
+        g.SmoothingMode = SmoothingMode.AntiAlias;
+        g.Clear(UITheme.White);
+
+        var rect = new Rectangle(0, 0, noticePanel.Width - 1, noticePanel.Height - 1);
+        using (var path = UITheme.CreateRoundedRectanglePath(rect, S(8)))
+        using (var fill = new SolidBrush(UITheme.Neutral50))
+        using (var pen = new Pen(UITheme.Neutral200, 1f))
+        {
+            g.FillPath(fill, path);
+            g.DrawPath(pen, path);
+        }
+
+        int iconSize = S(18);
+        UIIcons.Shield(g, new Rectangle(S(16), (noticePanel.Height - iconSize) / 2, iconSize, iconSize),
+            UITheme.Neutral700);
     }
 
-    private void FooterPanel_Paint(object? sender, PaintEventArgs e)
+    private void ListHost_Paint(object? sender, PaintEventArgs e)
     {
-        using var pen = new Pen(UITheme.Neutral100);
-        e.Graphics.DrawLine(pen, 0, 0, footerPanel.ClientSize.Width, 0);
+        if (listHost.Width <= 2 || listHost.Height <= 2) return;
+        Graphics g = e.Graphics;
+        g.SmoothingMode = SmoothingMode.AntiAlias;
+        g.Clear(UITheme.White);
+        using var path = UITheme.CreateRoundedRectanglePath(
+            new Rectangle(0, 0, listHost.Width - 1, listHost.Height - 1), S(8));
+        using var pen = new Pen(UITheme.Neutral200, 1f);
+        g.DrawPath(pen, path);
     }
 
     private static void SetRoundedRegion(Control control, int radius)
@@ -362,19 +677,6 @@ public sealed partial class ProjectMembersDialog : Form
         return parts[0][..Math.Min(2, parts[0].Length)].ToUpperInvariant();
     }
 
-    private static Panel VerticalCenter(Control control, int topPadding, int rightPadding)
-    {
-        var host = new Panel
-        {
-            Dock = DockStyle.Fill,
-            Padding = new Padding(0, topPadding, rightPadding, 0),
-            BackColor = UITheme.White,
-            Margin = Padding.Empty,
-        };
-        host.Controls.Add(control);
-        return host;
-    }
-
     protected override void Dispose(bool disposing)
     {
         if (disposing && !released)
@@ -386,5 +688,4 @@ public sealed partial class ProjectMembersDialog : Form
         }
         base.Dispose(disposing);
     }
-
 }
