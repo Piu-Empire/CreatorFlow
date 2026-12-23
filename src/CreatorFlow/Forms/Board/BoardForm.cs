@@ -381,7 +381,7 @@ public partial class BoardForm : Form, IMessageFilter
     private void UpdateProjectContext()
     {
         _topHeaderControl.SetProjectContext(HasProjectContext ? CurrentSession.CurrentProjectName : null,
-            HasProjectContext && _profile is null && (_projects is null || CanCreateContentViaApi));
+            HasProjectContext && (_projects is null || CanCreateContentViaApi));
         _sidebarControl.SetProjectName(HasProjectContext ? CurrentSession.CurrentProjectName : null);
         _sidebarControl.ProjectActionsEnabled = HasProjectContext;
         _sidebarControl.ReviewActionsEnabled = HasProjectContext &&
@@ -732,9 +732,9 @@ public partial class BoardForm : Form, IMessageFilter
     // ==========================================================
     private void OpenCreateContentDialog(ContentStatus initialStatus = ContentStatus.Idea)
     {
-        // New Content is available over Project Settings; its modal opens above the settings page.
-        // Other workspaces and Profile keep their existing navigation/unsaved-state behavior.
-        if (!HasProjectContext || _profile is not null || _admin is not null || _reports is not null || _adminPlans is not null || _adminStatistics is not null || _calendar is not null || _dashboard is not null) return;
+        // New Content is available over Profile; its modal opens above the profile page.
+        // Other workspaces keep their existing navigation/unsaved-state behavior.
+        if (!HasProjectContext || _admin is not null || _reports is not null || _adminPlans is not null || _adminStatistics is not null) return;
         bool viaApi = _projects is not null;
         if (viaApi && (_detailBackend is null || _assignmentBackend is null)) { ShowUnavailableModule("Tạo Content"); return; }
 
@@ -775,6 +775,10 @@ public partial class BoardForm : Form, IMessageFilter
             long newId = viaApi
                 ? _detailBackend!.Create(CurrentSession.CurrentProjectId, initialStatus, dlg.Draft)
                 : _contentService.Create(CurrentSession.CurrentProjectId, initialStatus, dlg.Draft, CurrentSession.CurrentUserId);
+            // Tạo từ Lịch/Tổng quan/Hồ sơ xong thì đóng trang hiện tại và về lại Board để thấy nội dung mới.
+            CloseCalendar();
+            CloseDashboard();
+            CloseProfile();
             ReloadBoard();
             _toast.ShowToast(this, $"Da tao noi dung CNT-{newId:000} thanh cong!");
         }
@@ -1349,7 +1353,7 @@ public partial class BoardForm : Form, IMessageFilter
         _pnlMain.Controls.Add(calendar);
         calendar.BringToFront();
         _sidebarControl.SetActiveMenu("Calendar");
-        _topHeaderControl.SetAuthenticatedPage("Lịch Content");
+        _topHeaderControl.SetAuthenticatedPage("Lịch xuất bản");
         calendar.RefreshData();
         if (_projects is not null && _boardBackend is not null) _ = LoadServerBoardAsync();
     }
@@ -1383,7 +1387,7 @@ public partial class BoardForm : Form, IMessageFilter
             _statisticsBackend, _performanceAi, _boardBackend,
             () => !IsDisposed && (_auth is null || _auth.Session.IsAuthenticated && _auth.Session.Generation == authGeneration) &&
                 (_projects is null || _projects.Context.Generation == projectGeneration)) { Dock = DockStyle.Fill };
-        ShowProjectPage(page, "Báo cáo Metrics");
+        ShowProjectPage(page, "Báo cáo");
         if (!IsDisposed) _sidebarControl.SetActiveMenu("Reports");
     }
 
