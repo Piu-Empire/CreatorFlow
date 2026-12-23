@@ -5,6 +5,7 @@ using CreatorFlow.Controls;
 using CreatorFlow.Controls.AiAssistant;
 using CreatorFlow.Controls.IdeaBank;
 using CreatorFlow.Controls.MyTasks;
+using CreatorFlow.Controls.ReviewQueue;
 using CreatorFlow.Forms.Invitations;
 using CreatorFlow.Forms.ProjectSettings;
 using CreatorFlow.Models;
@@ -1031,22 +1032,30 @@ public partial class BoardForm : Form, IMessageFilter
         ShowDetailDrawer(() => _contentDetailPanel.LoadContent(card));
     }
 
-    private void OpenReviewQueue()
+    private async void OpenReviewQueue()
     {
         if (!HasProjectContext || CurrentSession.CurrentUserRole is not (ProjectRole.Owner or ProjectRole.Manager)) return;
+        if (!CanLeaveProjectPage()) return;
+        if (_projects is not null && !await ValidateProjectAsync()) return;
+        if (!HasProjectContext || CurrentSession.CurrentUserRole is not (ProjectRole.Owner or ProjectRole.Manager)) return;
         if (_projects is not null && _reviewQueueBackend is null) { ShowUnavailableModule("Review Queue"); return; }
-        CloseProfile();
-        CloseAdmin();
-        CloseReports();
-        CloseAdminPlans();
-        CloseAdminStatistics();
-        CloseCalendar();
-        CloseDashboard();
-        using var queueForm = _reviewQueueBackend is not null
-            ? new Review.ReviewQueueForm(_reviewQueueBackend)
-            : new Review.ReviewQueueForm(_reviewQueueRepository, _workflowService);
-        ShowWithActiveMenu("Review Queue", () => queueForm.ShowDialog(this));
-        ReloadBoard();
+
+        long generation = _projects?.Context.Generation ?? 0;
+        long authGeneration = _auth?.Session.Generation ?? 0;
+        ReviewQueueControl page = _reviewQueueBackend is not null
+            ? new ReviewQueueControl(_reviewQueueBackend, () => !IsDisposed &&
+                (_auth is null || (_auth.Session.IsAuthenticated && authGeneration == _auth.Session.Generation)) &&
+                (_projects is null || generation == _projects.Context.Generation))
+            : new ReviewQueueControl(_reviewQueueRepository, _workflowService);
+        page.Dock = DockStyle.Fill;
+        page.PendingCountChanged += count =>
+        {
+            _sidebarControl.ReviewQueueCount = count;
+            _sidebarControl.Invalidate();
+        };
+
+        ShowProjectPage(page, "Review Queue");
+        _sidebarControl.SetActiveMenu("Review Queue");
     }
 
     private async Task OnBellClickedAsync()
