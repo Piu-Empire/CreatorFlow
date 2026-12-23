@@ -55,7 +55,7 @@ namespace CreatorFlow.Controls
             lblTitle = new Label
             {
                 Name = "lblTitle",
-                Text = "Lịch Content",
+                Text = "Lịch xuất bản",
                 AutoSize = false,
                 Font = UITheme.FontAuthTitle,
                 ForeColor = UITheme.AuthTextPrimary,
