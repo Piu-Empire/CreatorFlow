@@ -90,14 +90,14 @@ partial class ResetPasswordForm
         formTitle.Font = UITheme.FontAuthTitle;
         formTitle.ForeColor = UITheme.AuthTextPrimary;
         formTitle.Margin = new Padding(-3, 0, 0, 8);
-        formTitle.Text = "Đặt lại mật khẩu";
+        formTitle.Text = Ui.T("ResetPassword");
 
         formSubtitle.AutoSize = true;
         formSubtitle.Dock = DockStyle.Top;
         formSubtitle.Font = UITheme.FontAuthBody;
         formSubtitle.ForeColor = UITheme.AuthTextSecondary;
         formSubtitle.Margin = new Padding(0, 0, 0, 32);
-        formSubtitle.Text = "Nhập mã OTP và mật khẩu mới cho tài khoản";
+        formSubtitle.Text = Ui.T("EnterYourCodeAndNewPassword");
 
         messageLabel.AutoSize = true;
         messageLabel.Dock = DockStyle.Top;
@@ -109,7 +109,7 @@ partial class ResetPasswordForm
         emailTextBox.ReadOnly = true;
         emailTextBox.Enabled = false;
 
-        BuildField(codeField, codeCaption, "Mã xác nhận (OTP)", codeFieldBorder, codeTextBox, "000000", false, true, 1, codeError, 8);
+        BuildField(codeField, codeCaption, Ui.T("VerificationCodeOTP"), codeFieldBorder, codeTextBox, "000000", false, true, 1, codeError, 8);
         codeTextBox.MaxLength = 12;
 
         resendRow.AutoSize = true;
@@ -123,18 +123,18 @@ partial class ResetPasswordForm
         resendLink.Margin = Padding.Empty;
         resendLink.TabIndex = 2;
         resendLink.TabStop = true;
-        resendLink.Text = "Gửi lại mã";
+        resendLink.Text = Ui.T("ResendCode");
         resendRow.Controls.Add(resendLink);
 
-        BuildField(passwordField, passwordCaption, "Mật khẩu mới", passwordFieldBorder, passwordTextBox, "Ít nhất 8 ký tự", true, false, 3, passwordError, 20);
-        BuildField(confirmField, confirmCaption, "Xác nhận mật khẩu", confirmFieldBorder, confirmTextBox, "Nhập lại mật khẩu mới", true, false, 4, confirmError, 28);
+        BuildField(passwordField, passwordCaption, Ui.T("NewPassword"), passwordFieldBorder, passwordTextBox, Ui.T("AtLeast8Characters"), true, false, 3, passwordError, 20);
+        BuildField(confirmField, confirmCaption, Ui.T("ConfirmPassword"), confirmFieldBorder, confirmTextBox, Ui.T("RepeatNewPassword"), true, false, 4, confirmError, 28);
 
-        resetButton.AccessibleName = "Đặt lại mật khẩu";
+        resetButton.AccessibleName = Ui.T("ResetPassword");
         resetButton.Dock = DockStyle.Top;
         resetButton.Height = 44;
         resetButton.Margin = new Padding(0, 0, 0, 24);
         resetButton.TabIndex = 5;
-        resetButton.Text = "Đặt lại mật khẩu";
+        resetButton.Text = Ui.T("ResetPassword");
 
         footerRow.AutoSize = true;
         footerRow.AutoSizeMode = AutoSizeMode.GrowAndShrink;
@@ -144,7 +144,7 @@ partial class ResetPasswordForm
         backLink.AutoSize = true;
         backLink.TabIndex = 6;
         backLink.TabStop = true;
-        backLink.Text = "← Quay lại đăng nhập";
+        backLink.Text = Ui.T("BackToSignIn");
         footerRow.Controls.Add(backLink);
         footerRow.SizeChanged += (_, _) =>
         {
@@ -170,7 +170,7 @@ partial class ResetPasswordForm
         Font = UITheme.FontAuthBody;
         Name = "ResetPasswordForm";
         StartPosition = FormStartPosition.CenterScreen;
-        Text = "CreatorFlow — Đặt lại mật khẩu";
+        Text = Ui.T("CreatorFlowResetPassword");
 
         columns.ResumeLayout(false);
         formArea.ResumeLayout(false);

@@ -19,6 +19,7 @@ public sealed class AdminPlansControl : UserControl
     private readonly RoundedPanel _headerCard = new();
     private readonly RoundedPanel _searchBox = new();
     private readonly TextBox _txtSearch = new();
+    private static readonly string[] StatusCodes = ["ACTIVE", "EXPIRED", "CANCELLED"];
     private readonly SegmentedControl _segStatus = new();
     private readonly RoundedButton _btnRefresh = new();
     private readonly RoundedButton _btnCreatePlan = new();
@@ -72,31 +73,31 @@ public sealed class AdminPlansControl : UserControl
 
         var title = new Label
         {
-            Text = "Gói dịch vụ",
+            Text = Ui.T("Plans"),
             Font = UITheme.FontPageTitle,
             ForeColor = UITheme.Ink,
             AutoSize = true,
             Location = new Point(20, 12),
         };
         int titleWidth = TextRenderer.MeasureText(title.Text, title.Font).Width;
-        var badge = new BadgeLabel("System Admin", UITheme.Neutral800, UITheme.White)
+        var badge = new BadgeLabel(Ui.T("SystemAdmin"), UITheme.Neutral800, UITheme.White)
         {
             Location = new Point(20 + titleWidth + 12, 22),
         };
         var desc = new Label
         {
-            Text = "Quản lý gói dịch vụ của hệ thống và gán gói cho từng người dùng.",
+            Text = Ui.T("ManagePlansAndAssignThemToUsers"),
             Font = UITheme.FontBody,
             ForeColor = UITheme.Neutral600,
             AutoSize = true,
-            Location = new Point(20, 52),
+            Location = new Point(20, title.Bottom + 4),
         };
 
         _searchBox.FillColor = UITheme.White;
         _searchBox.BorderColor = UITheme.Neutral300;
         _searchBox.Radius = 8;
         _searchBox.Size = new Size(230, 36);
-        _txtSearch.PlaceholderText = "Tìm email người dùng...";
+        _txtSearch.PlaceholderText = Ui.T("SearchByEmail");
         _txtSearch.Font = UITheme.FontBody;
         _txtSearch.BorderStyle = BorderStyle.None;
         _txtSearch.BackColor = UITheme.White;
@@ -114,7 +115,8 @@ public sealed class AdminPlansControl : UserControl
         _searchBox.Controls.Add(_txtSearch);
 
         _segStatus.Items.Clear();
-        _segStatus.Items.AddRange(["Tất cả", "ACTIVE", "EXPIRED", "CANCELLED"]);
+        _segStatus.Items.Add(Ui.T("All"));
+        _segStatus.Items.AddRange(StatusCodes.Select(Ui.AdminStatus));
         _segStatus.Width = _segStatus.MeasureTotalWidth();
         _segStatus.SelectedIndexChanged += (_, _) =>
         {
@@ -122,28 +124,28 @@ public sealed class AdminPlansControl : UserControl
             _ = LoadSubscriptionsAsync();
         };
 
-        _btnRefresh.Text = "Làm mới";
+        _btnRefresh.Text = Ui.T("Refresh");
         _btnRefresh.Style = RoundButtonStyle.Secondary;
         _btnRefresh.Size = new Size(100, 36);
         _btnRefresh.Click += (_, _) => _ = LoadAsync();
 
-        _btnCreatePlan.Text = "Tạo gói";
+        _btnCreatePlan.Text = Ui.T("CreatePlan2");
         _btnCreatePlan.Style = RoundButtonStyle.Primary;
         _btnCreatePlan.Size = new Size(110, 36);
         _btnCreatePlan.Click += async (_, _) => await CreatePlanAsync();
 
-        _btnEditPlan.Text = "Sửa gói";
+        _btnEditPlan.Text = Ui.T("EditPlan2");
         _btnEditPlan.Style = RoundButtonStyle.Secondary;
         _btnEditPlan.Size = new Size(100, 36);
         _btnEditPlan.Enabled = false;
         _btnEditPlan.Click += async (_, _) => await EditPlanAsync();
 
-        _btnAssignPlan.Text = "Gán gói";
+        _btnAssignPlan.Text = Ui.T("AssignPlan2");
         _btnAssignPlan.Style = RoundButtonStyle.Primary;
         _btnAssignPlan.Size = new Size(100, 36);
         _btnAssignPlan.Click += async (_, _) => await AssignPlanAsync();
 
-        _btnChangeStatus.Text = "Đổi trạng thái";
+        _btnChangeStatus.Text = Ui.T("ChangeStatus");
         _btnChangeStatus.Style = RoundButtonStyle.Secondary;
         _btnChangeStatus.Size = new Size(140, 36);
         _btnChangeStatus.Enabled = false;
@@ -152,10 +154,10 @@ public sealed class AdminPlansControl : UserControl
         var toolbar = new FlowLayoutPanel
         {
             FlowDirection = FlowDirection.LeftToRight,
-            WrapContents = false,
+            WrapContents = true,
             AutoSize = true,
             AutoSizeMode = AutoSizeMode.GrowAndShrink,
-            Location = new Point(20, 84),
+            Location = new Point(20, desc.Bottom + 10),
             BackColor = UITheme.White,
         };
         _searchBox.Margin = new Padding(0, 0, 10, 0);
@@ -177,6 +179,7 @@ public sealed class AdminPlansControl : UserControl
         _headerCard.Controls.Add(badge);
         _headerCard.Controls.Add(desc);
         _headerCard.Controls.Add(toolbar);
+        AdminHeader.Arrange(_headerCard, title, desc, toolbar);
     }
 
     private void BuildPlansCard()
@@ -191,7 +194,7 @@ public sealed class AdminPlansControl : UserControl
 
         var title = new Label
         {
-            Text = "Danh sách gói",
+            Text = Ui.T("Plans2"),
             Font = UITheme.FontH3,
             ForeColor = UITheme.Ink,
             AutoSize = true,
@@ -201,13 +204,13 @@ public sealed class AdminPlansControl : UserControl
 
         foreach (var column in new[]
         {
-            new DataGridViewTextBoxColumn { Name = "Code", HeaderText = "MÃ GÓI", FillWeight = 14 },
-            new DataGridViewTextBoxColumn { Name = "Name", HeaderText = "TÊN GÓI", FillWeight = 24 },
-            new DataGridViewTextBoxColumn { Name = "Price", HeaderText = "GIÁ/THÁNG", FillWeight = 14 },
-            new DataGridViewTextBoxColumn { Name = "Projects", HeaderText = "PROJECT", FillWeight = 10 },
-            new DataGridViewTextBoxColumn { Name = "Members", HeaderText = "THÀNH VIÊN", FillWeight = 12 },
-            new DataGridViewTextBoxColumn { Name = "Ai", HeaderText = "LƯỢT AI", FillWeight = 10 },
-            new DataGridViewTextBoxColumn { Name = "State", HeaderText = "TRẠNG THÁI", FillWeight = 12 },
+            new DataGridViewTextBoxColumn { Name = "Code", HeaderText = Ui.T("PlanCodeHeading"), FillWeight = 14 },
+            new DataGridViewTextBoxColumn { Name = "Name", HeaderText = Ui.T("PlanNameHeading"), FillWeight = 24 },
+            new DataGridViewTextBoxColumn { Name = "Price", HeaderText = Ui.T("PRICEMONTH"), FillWeight = 14 },
+            new DataGridViewTextBoxColumn { Name = "Projects", HeaderText = Ui.T("Project").ToUpper(), FillWeight = 10 },
+            new DataGridViewTextBoxColumn { Name = "Members", HeaderText = Ui.T("MembersHeading"), FillWeight = 12 },
+            new DataGridViewTextBoxColumn { Name = "Ai", HeaderText = Ui.T("AIREQUESTS"), FillWeight = 10 },
+            new DataGridViewTextBoxColumn { Name = "State", HeaderText = Ui.T("StatusHeading"), FillWeight = 12 },
         })
         {
             column.SortMode = DataGridViewColumnSortMode.NotSortable;
@@ -217,7 +220,7 @@ public sealed class AdminPlansControl : UserControl
         _plansGrid.SelectionChanged += (_, _) =>
             _btnEditPlan.Enabled = !_busy && _plansGrid.CurrentRow is not null;
 
-        _plansEmpty.Text = "Chưa có gói dịch vụ nào. Bấm \"Tạo gói\" để thêm.";
+        _plansEmpty.Text = Ui.T("NoPlansPrompt");
         _plansEmpty.Font = UITheme.FontBody;
         _plansEmpty.ForeColor = UITheme.Neutral600;
         _plansEmpty.Dock = DockStyle.Fill;
@@ -240,7 +243,7 @@ public sealed class AdminPlansControl : UserControl
         var head = new Panel { Dock = DockStyle.Top, Height = 40, BackColor = UITheme.White };
         var title = new Label
         {
-            Text = "Đăng ký gói",
+            Text = Ui.T("Subscriptions"),
             Font = UITheme.FontH3,
             ForeColor = UITheme.Ink,
             AutoSize = true,
@@ -250,12 +253,10 @@ public sealed class AdminPlansControl : UserControl
         _pageLabel.Font = UITheme.FontBody;
         _pageLabel.ForeColor = UITheme.Neutral600;
         _pageLabel.AutoSize = true;
-        _pageLabel.Anchor = AnchorStyles.Top | AnchorStyles.Right;
 
-        _btnPrev.Text = "Trước";
+        _btnPrev.Text = Ui.T("Previous");
         _btnPrev.Style = RoundButtonStyle.Secondary;
         _btnPrev.Size = new Size(80, 30);
-        _btnPrev.Anchor = AnchorStyles.Top | AnchorStyles.Right;
         _btnPrev.Click += (_, _) =>
         {
             if (_page > 0)
@@ -265,10 +266,9 @@ public sealed class AdminPlansControl : UserControl
             }
         };
 
-        _btnNext.Text = "Sau";
+        _btnNext.Text = Ui.T("Next");
         _btnNext.Style = RoundButtonStyle.Secondary;
         _btnNext.Size = new Size(80, 30);
-        _btnNext.Anchor = AnchorStyles.Top | AnchorStyles.Right;
         _btnNext.Click += (_, _) =>
         {
             _page++;
@@ -279,21 +279,28 @@ public sealed class AdminPlansControl : UserControl
         head.Controls.Add(_pageLabel);
         head.Controls.Add(_btnPrev);
         head.Controls.Add(_btnNext);
-        head.Resize += (_, _) =>
+        head.Layout += (_, _) =>
         {
-            _btnNext.Location = new Point(head.Width - _btnNext.Width, 0);
-            _btnPrev.Location = new Point(_btnNext.Left - _btnPrev.Width - 8, 0);
-            _pageLabel.Location = new Point(
-                Math.Max(0, _btnPrev.Left - _pageLabel.Width - 12), 6);
+            int nextX = head.ClientSize.Width - _btnNext.Width;
+            int prevX = nextX - _btnPrev.Width - 8;
+            int labelX = prevX - _pageLabel.Width - 12;
+            int rowY = labelX < title.Right + 12 ? title.Bottom + 6 : 0;
+            int rowHeight = Math.Max(_btnNext.Height, _pageLabel.Height);
+            _btnNext.Location = new Point(nextX, rowY);
+            _btnPrev.Location = new Point(prevX, rowY);
+            _pageLabel.Location = new Point(Math.Max(0, labelX), rowY + (rowHeight - _pageLabel.Height) / 2);
+            head.Height = rowY + rowHeight + 10;
         };
+        _pageLabel.SizeChanged += (_, _) => head.PerformLayout();
+        head.PerformLayout();
 
         foreach (var column in new[]
         {
-            new DataGridViewTextBoxColumn { Name = "User", HeaderText = "NGƯỜI DÙNG", FillWeight = 30 },
-            new DataGridViewTextBoxColumn { Name = "Plan", HeaderText = "GÓI", FillWeight = 22 },
-            new DataGridViewTextBoxColumn { Name = "State", HeaderText = "TRẠNG THÁI", FillWeight = 14 },
-            new DataGridViewTextBoxColumn { Name = "Started", HeaderText = "BẮT ĐẦU", FillWeight = 16 },
-            new DataGridViewTextBoxColumn { Name = "Expires", HeaderText = "HẾT HẠN", FillWeight = 16 },
+            new DataGridViewTextBoxColumn { Name = "User", HeaderText = Ui.T("USER"), FillWeight = 30 },
+            new DataGridViewTextBoxColumn { Name = "Plan", HeaderText = Ui.T("PLAN"), FillWeight = 22 },
+            new DataGridViewTextBoxColumn { Name = "State", HeaderText = Ui.T("StatusHeading"), FillWeight = 14 },
+            new DataGridViewTextBoxColumn { Name = "Started", HeaderText = Ui.T("START"), FillWeight = 16 },
+            new DataGridViewTextBoxColumn { Name = "Expires", HeaderText = Ui.T("EXPIRES"), FillWeight = 16 },
         })
         {
             column.SortMode = DataGridViewColumnSortMode.NotSortable;
@@ -303,7 +310,7 @@ public sealed class AdminPlansControl : UserControl
         _subsGrid.SelectionChanged += (_, _) =>
             _btnChangeStatus.Enabled = !_busy && _subsGrid.CurrentRow is not null;
 
-        _subsEmpty.Text = "Chưa có đăng ký gói nào.";
+        _subsEmpty.Text = Ui.T("NoSubscriptionsYet");
         _subsEmpty.Font = UITheme.FontBody;
         _subsEmpty.ForeColor = UITheme.Neutral600;
         _subsEmpty.Dock = DockStyle.Fill;
@@ -370,7 +377,7 @@ public sealed class AdminPlansControl : UserControl
         if (!result.Succeeded || result.Response is null)
         {
             _statusLabel.ForeColor = UITheme.Danger;
-            _statusLabel.Text = result.ErrorMessage ?? "Không tải được danh sách gói.";
+            _statusLabel.Text = result.ErrorMessage ?? Ui.T("CouldNotLoadPlans");
             return;
         }
 
@@ -382,10 +389,10 @@ public sealed class AdminPlansControl : UserControl
                 plan.Code,
                 plan.Name,
                 plan.PriceMonthly.ToString("N0") + " đ",
-                plan.MaxProjects?.ToString() ?? "Không giới hạn",
-                plan.MaxMembers?.ToString() ?? "Không giới hạn",
-                plan.AiRequestLimit?.ToString() ?? "Không giới hạn",
-                plan.IsActive ? "Đang bật" : "Đã tắt");
+                plan.MaxProjects?.ToString() ?? Ui.T("Unlimited"),
+                plan.MaxMembers?.ToString() ?? Ui.T("Unlimited"),
+                plan.AiRequestLimit?.ToString() ?? Ui.T("Unlimited"),
+                plan.IsActive ? Ui.T("Enabled") : Ui.T("Disabled"));
         }
 
         _plansGrid.Visible = _plans.Count > 0;
@@ -408,7 +415,7 @@ public sealed class AdminPlansControl : UserControl
             if (!result.Succeeded || result.Response is null)
             {
                 _statusLabel.ForeColor = UITheme.Danger;
-                _statusLabel.Text = result.ErrorMessage ?? "Không tải được danh sách đăng ký gói.";
+                _statusLabel.Text = result.ErrorMessage ?? Ui.T("CouldNotLoadSubscriptions");
                 return;
             }
 
@@ -420,16 +427,16 @@ public sealed class AdminPlansControl : UserControl
                 _subsGrid.Rows.Add(
                     row.UserEmail,
                     $"{row.PlanCode} — {row.PlanName}",
-                    row.Status,
-                    row.StartedAt.LocalDateTime.ToString("dd/MM/yyyy"),
-                    row.ExpiresAt?.LocalDateTime.ToString("dd/MM/yyyy") ?? "Không hết hạn");
+                    Ui.AdminStatus(row.Status),
+                    row.StartedAt.LocalDateTime.ToString(Ui.DatePattern),
+                    row.ExpiresAt?.LocalDateTime.ToString(Ui.DatePattern) ?? Ui.T("NeverExpires"));
             }
 
             _subsGrid.Visible = _subs.Count > 0;
             _subsEmpty.Visible = _subs.Count == 0;
             RenderPager();
             _statusLabel.ForeColor = UITheme.Neutral600;
-            _statusLabel.Text = "Dữ liệu đọc trực tiếp từ hệ thống.";
+            _statusLabel.Text = Ui.T("LiveSystemData");
         }
         catch (OperationCanceledException) when (_lifetime.IsCancellationRequested) { }
         finally
@@ -447,13 +454,13 @@ public sealed class AdminPlansControl : UserControl
         int totalPages = Math.Max(1, (_totalCount + PageSize - 1) / PageSize);
         int from = _totalCount == 0 ? 0 : _page * PageSize + 1;
         int to = Math.Min(_totalCount, (_page + 1) * PageSize);
-        _pageLabel.Text = $"{from}-{to} / {_totalCount} · Trang {_page + 1}/{totalPages}";
+        _pageLabel.Text = $"{from}-{to} / {_totalCount} · {Ui.T("Page")} {_page + 1}/{totalPages}";
         _btnPrev.Enabled = !_busy && _page > 0;
         _btnNext.Enabled = !_busy && (_page + 1) * PageSize < _totalCount;
     }
 
     private string? SelectedStatus() =>
-        _segStatus.SelectedIndex <= 0 ? null : _segStatus.SelectedValue;
+        _segStatus.SelectedIndex <= 0 ? null : StatusCodes[_segStatus.SelectedIndex - 1];
 
     private void SetBusy(bool busy)
     {
@@ -480,12 +487,12 @@ public sealed class AdminPlansControl : UserControl
         if (IsDisposed || _lifetime.IsCancellationRequested) return;
         if (!result.Succeeded)
         {
-            MessageBox.Show(this, result.ErrorMessage ?? "Không tạo được gói.", "Gói dịch vụ",
+            MessageBox.Show(this, result.ErrorMessage ?? Ui.T("CouldNotCreatePlan"), Ui.T("Plans"),
                 MessageBoxButtons.OK, MessageBoxIcon.Warning);
             return;
         }
 
-        _toast?.ShowToast(this, $"Đã tạo gói {result.Response!.Code}.");
+        _toast?.ShowToast(this, string.Format(Ui.T("AdminPlansControl_PlanCreated"), result.Response!.Code));
         await LoadPlansAsync();
     }
 
@@ -503,12 +510,12 @@ public sealed class AdminPlansControl : UserControl
         if (IsDisposed || _lifetime.IsCancellationRequested) return;
         if (!result.Succeeded)
         {
-            MessageBox.Show(this, result.ErrorMessage ?? "Không cập nhật được gói.", "Gói dịch vụ",
+            MessageBox.Show(this, result.ErrorMessage ?? Ui.T("CouldNotUpdatePlan"), Ui.T("Plans"),
                 MessageBoxButtons.OK, MessageBoxIcon.Warning);
             return;
         }
 
-        _toast?.ShowToast(this, $"Đã cập nhật gói {result.Response!.Code}.");
+        _toast?.ShowToast(this, string.Format(Ui.T("AdminPlansControl_PlanUpdated"), result.Response!.Code));
         await LoadPlansAsync();
     }
 
@@ -516,7 +523,7 @@ public sealed class AdminPlansControl : UserControl
     {
         if (_plans.Count == 0)
         {
-            MessageBox.Show(this, "Chưa có gói nào để gán.", "Gói dịch vụ",
+            MessageBox.Show(this, Ui.T("NoPlansAvailable"), Ui.T("Plans"),
                 MessageBoxButtons.OK, MessageBoxIcon.Information);
             return;
         }
@@ -530,12 +537,12 @@ public sealed class AdminPlansControl : UserControl
         if (IsDisposed || _lifetime.IsCancellationRequested) return;
         if (!result.Succeeded)
         {
-            MessageBox.Show(this, result.ErrorMessage ?? "Không gán được gói.", "Đăng ký gói",
+            MessageBox.Show(this, result.ErrorMessage ?? Ui.T("CouldNotAssignPlan"), Ui.T("Subscriptions"),
                 MessageBoxButtons.OK, MessageBoxIcon.Warning);
             return;
         }
 
-        _toast?.ShowToast(this, $"Đã gán gói {result.Response!.PlanCode} cho {result.Response.UserEmail}.");
+        _toast?.ShowToast(this, string.Format(Ui.T("AdminPlansControl_AssignedTo"), result.Response!.PlanCode, result.Response.UserEmail));
         await LoadSubscriptionsAsync();
     }
 
@@ -552,12 +559,12 @@ public sealed class AdminPlansControl : UserControl
         if (IsDisposed || _lifetime.IsCancellationRequested) return;
         if (!result.Succeeded)
         {
-            MessageBox.Show(this, result.ErrorMessage ?? "Không cập nhật được đăng ký gói.", "Đăng ký gói",
+            MessageBox.Show(this, result.ErrorMessage ?? Ui.T("CouldNotUpdateSubscription"), Ui.T("Subscriptions"),
                 MessageBoxButtons.OK, MessageBoxIcon.Warning);
             return;
         }
 
-        _toast?.ShowToast(this, "Đã cập nhật đăng ký gói.");
+        _toast?.ShowToast(this, Ui.T("SubscriptionUpdated"));
         await LoadSubscriptionsAsync();
     }
 

@@ -21,6 +21,19 @@ public partial class LoginForm : Form
     {
         InitializeComponent();
         ConfigureDesignableControls();
+        Ui.BindCaptions(this);
+        Ui.Observe(this, () =>
+        {
+            passwordTextBox.AccessibleName = Ui.T("Password");
+            loginButton.AccessibleName = Ui.T("SignIn");
+        });
+        var picker = Ui.LanguagePicker();
+        Controls.Add(picker);
+        picker.BringToFront();
+        void PlacePicker() => picker.Location = new Point(Math.Max(0, ClientSize.Width - picker.Width - 16), 8);
+        SizeChanged += (_, _) => PlacePicker();
+        picker.SizeChanged += (_, _) => PlacePicker();
+        PlacePicker();
     }
 
     public LoginForm(AuthApiFacade authService, string? email = null, string? message = null) : this()
@@ -158,7 +171,7 @@ public partial class LoginForm : Form
 
     private void SetBusy(bool busy)
     {
-        loginButton.SetLoading(busy, "Đang đăng nhập…");
+        loginButton.SetLoading(busy, Ui.T("SigningIn"));
         emailTextBox.Enabled = !busy;
         passwordTextBox.Enabled = !busy;
         registerLink.Enabled = !busy;

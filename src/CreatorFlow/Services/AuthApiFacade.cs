@@ -53,9 +53,9 @@ public sealed class AuthApiFacade(ApiClient api, UserSession session)
         catch (ApiBusinessException exception)
         {
             if (exception.Code == "email_verification_required") return LoginResult.NeedsVerification(email?.Trim() ?? string.Empty);
-            return LoginResult.Failure(exception.Message);
+            return LoginResult.Failure(Ui.Error(exception));
         }
-        catch (ApiException exception) { return LoginResult.Failure(exception.Message); }
+        catch (ApiException exception) { return LoginResult.Failure(Ui.Error(exception)); }
     }
 
     public async Task<UserOperationResult> RegisterAsync(string? name, string? email, string? password, string? confirm, CancellationToken token = default)
@@ -65,8 +65,8 @@ public sealed class AuthApiFacade(ApiClient api, UserSession session)
             await api.SendJsonAsync<RegisterResponse>(HttpMethod.Post, "api/auth/register", new RegisterRequest(name, email, password, confirm), token: token);
             return UserOperationResult.Success();
         }
-        catch (ApiBusinessException exception) { return UserOperationResult.Failure(exception.Message, exception.ErrorField); }
-        catch (ApiException exception) { return UserOperationResult.Failure(exception.Message); }
+        catch (ApiBusinessException exception) { return UserOperationResult.Failure(Ui.Error(exception), exception.ErrorField); }
+        catch (ApiException exception) { return UserOperationResult.Failure(Ui.Error(exception)); }
     }
 
     public async Task<PasswordResetResult> RequestEmailVerificationAsync(string? email, CancellationToken token = default)
@@ -74,10 +74,10 @@ public sealed class AuthApiFacade(ApiClient api, UserSession session)
         try
         {
             var response = await api.SendJsonAsync<VerificationRequestResponse>(HttpMethod.Post, "api/auth/email-verification/requests", new EmailCodeRequest(email), token: token);
-            return new(true, response.Message, response.RequestId);
+            return new(true, Ui.T("CodeSent"), response.RequestId);
         }
-        catch (ApiBusinessException exception) { return new(false, exception.Message, exception.RequestId, exception.ErrorField); }
-        catch (ApiException exception) { return PasswordResetResult.Failure(exception.Message); }
+        catch (ApiBusinessException exception) { return new(false, Ui.Error(exception), exception.RequestId, exception.ErrorField); }
+        catch (ApiException exception) { return PasswordResetResult.Failure(Ui.Error(exception)); }
     }
 
     public async Task<PasswordResetResult> RequestPasswordResetAsync(string? email, CancellationToken token = default)
@@ -85,10 +85,10 @@ public sealed class AuthApiFacade(ApiClient api, UserSession session)
         try
         {
             var response = await api.SendJsonAsync<ResetRequestResponse>(HttpMethod.Post, "api/auth/password-reset/requests", new EmailCodeRequest(email), token: token);
-            return new(true, response.Message, response.RequestId);
+            return new(true, Ui.T("CodeSent"), response.RequestId);
         }
-        catch (ApiBusinessException exception) { return PasswordResetResult.Failure(exception.Message, exception.ErrorField); }
-        catch (ApiException exception) { return PasswordResetResult.Failure(exception.Message); }
+        catch (ApiBusinessException exception) { return PasswordResetResult.Failure(Ui.Error(exception), exception.ErrorField); }
+        catch (ApiException exception) { return PasswordResetResult.Failure(Ui.Error(exception)); }
     }
 
     public Task<PasswordResetResult> ResendPasswordResetAsync(string? email, CancellationToken token = default) => RequestPasswordResetAsync(email, token);
@@ -100,8 +100,8 @@ public sealed class AuthApiFacade(ApiClient api, UserSession session)
     private async Task<PasswordResetResult> ConfirmAsync(string path, object request, string message, CancellationToken token)
     {
         try { await api.SendJsonAsync<ReloginResponse>(HttpMethod.Post, path, request, token: token); return new(true, message); }
-        catch (ApiBusinessException exception) { return PasswordResetResult.Failure(exception.Message, exception.ErrorField); }
-        catch (ApiException exception) { return PasswordResetResult.Failure(exception.Message); }
+        catch (ApiBusinessException exception) { return PasswordResetResult.Failure(Ui.Error(exception), exception.ErrorField); }
+        catch (ApiException exception) { return PasswordResetResult.Failure(Ui.Error(exception)); }
     }
 
     private (string Token, long Generation)? Credentials()
@@ -125,8 +125,8 @@ public sealed class AuthApiFacade(ApiClient api, UserSession session)
             var profile = await api.SendJsonAsync<ProfileResponse>(HttpMethod.Get, "api/users/me", null, credentials.Value.Token, token);
             return credentials.Value.Generation == session.Generation ? UserOperationResult.Success(ToProfile(profile)) : UserOperationResult.Failure("Phiên đã kết thúc.");
         }
-        catch (ApiBusinessException exception) { HandleUnauthorized(exception, credentials.Value.Generation); return UserOperationResult.Failure(exception.Message, exception.ErrorField); }
-        catch (ApiException exception) { return UserOperationResult.Failure(exception.Message); }
+        catch (ApiBusinessException exception) { HandleUnauthorized(exception, credentials.Value.Generation); return UserOperationResult.Failure(Ui.Error(exception), exception.ErrorField); }
+        catch (ApiException exception) { return UserOperationResult.Failure(Ui.Error(exception)); }
     }
 
     public async Task<UserAvatar?> GetCurrentAvatarAsync(CancellationToken token = default)
@@ -174,8 +174,8 @@ public sealed class AuthApiFacade(ApiClient api, UserSession session)
             session.UpdateDisplayName(response.DisplayName, credentials.Value.Generation);
             return UserOperationResult.Success(ToProfile(response));
         }
-        catch (ApiBusinessException exception) { HandleUnauthorized(exception, credentials.Value.Generation); return UserOperationResult.Failure(exception.Message, exception.ErrorField); }
-        catch (ApiException exception) { return UserOperationResult.Failure(exception.Message); }
+        catch (ApiBusinessException exception) { HandleUnauthorized(exception, credentials.Value.Generation); return UserOperationResult.Failure(Ui.Error(exception), exception.ErrorField); }
+        catch (ApiException exception) { return UserOperationResult.Failure(Ui.Error(exception)); }
     }
 
     public async Task<UserOperationResult> ChangePasswordAsync(string? current, string? password, string? confirm, CancellationToken token = default)
@@ -188,8 +188,8 @@ public sealed class AuthApiFacade(ApiClient api, UserSession session)
             if (credentials.Value.Generation == session.Generation) session.Clear();
             return UserOperationResult.Success();
         }
-        catch (ApiBusinessException exception) { HandleUnauthorized(exception, credentials.Value.Generation); return UserOperationResult.Failure(exception.Message, exception.ErrorField); }
-        catch (ApiException exception) { return UserOperationResult.Failure(exception.Message); }
+        catch (ApiBusinessException exception) { HandleUnauthorized(exception, credentials.Value.Generation); return UserOperationResult.Failure(Ui.Error(exception), exception.ErrorField); }
+        catch (ApiException exception) { return UserOperationResult.Failure(Ui.Error(exception)); }
     }
     public void Logout() => session.Clear();
 
@@ -205,8 +205,8 @@ public sealed class AuthApiFacade(ApiClient api, UserSession session)
             if (credentials.Value.Generation != session.Generation) return AdminUsersResult.Failure("Phiên đã kết thúc.");
             return AdminUsersResult.Success(response);
         }
-        catch (ApiBusinessException exception) { HandleUnauthorized(exception, credentials.Value.Generation); return AdminUsersResult.Failure(exception.Message); }
-        catch (ApiException exception) { return AdminUsersResult.Failure(exception.Message); }
+        catch (ApiBusinessException exception) { HandleUnauthorized(exception, credentials.Value.Generation); return AdminUsersResult.Failure(Ui.Error(exception)); }
+        catch (ApiException exception) { return AdminUsersResult.Failure(Ui.Error(exception)); }
     }
 
     /// <summary>Khóa hoặc mở khóa một tài khoản (401 tự clear phiên, 403 giữ phiên).</summary>
@@ -221,8 +221,8 @@ public sealed class AuthApiFacade(ApiClient api, UserSession session)
             if (credentials.Value.Generation != session.Generation) return AdminStatusResult.Failure("Phiên đã kết thúc.");
             return AdminStatusResult.Success(response);
         }
-        catch (ApiBusinessException exception) { HandleUnauthorized(exception, credentials.Value.Generation); return AdminStatusResult.Failure(exception.Message); }
-        catch (ApiException exception) { return AdminStatusResult.Failure(exception.Message); }
+        catch (ApiBusinessException exception) { HandleUnauthorized(exception, credentials.Value.Generation); return AdminStatusResult.Failure(Ui.Error(exception)); }
+        catch (ApiException exception) { return AdminStatusResult.Failure(Ui.Error(exception)); }
     }
 
     /// <summary>Tải danh sách báo cáo cho System Admin (401 tự clear phiên, 403 giữ phiên).</summary>
@@ -237,8 +237,8 @@ public sealed class AuthApiFacade(ApiClient api, UserSession session)
             if (credentials.Value.Generation != session.Generation) return AdminReportsResult.Failure("Phiên đã kết thúc.");
             return AdminReportsResult.Success(response);
         }
-        catch (ApiBusinessException exception) { HandleUnauthorized(exception, credentials.Value.Generation); return AdminReportsResult.Failure(exception.Message); }
-        catch (ApiException exception) { return AdminReportsResult.Failure(exception.Message); }
+        catch (ApiBusinessException exception) { HandleUnauthorized(exception, credentials.Value.Generation); return AdminReportsResult.Failure(Ui.Error(exception)); }
+        catch (ApiException exception) { return AdminReportsResult.Failure(Ui.Error(exception)); }
     }
 
     /// <summary>Xử lý một báo cáo (401 tự clear phiên, 403 giữ phiên).</summary>
@@ -253,8 +253,8 @@ public sealed class AuthApiFacade(ApiClient api, UserSession session)
             if (credentials.Value.Generation != session.Generation) return AdminReportHandleResult.Failure("Phiên đã kết thúc.");
             return AdminReportHandleResult.Success(response);
         }
-        catch (ApiBusinessException exception) { HandleUnauthorized(exception, credentials.Value.Generation); return AdminReportHandleResult.Failure(exception.Message); }
-        catch (ApiException exception) { return AdminReportHandleResult.Failure(exception.Message); }
+        catch (ApiBusinessException exception) { HandleUnauthorized(exception, credentials.Value.Generation); return AdminReportHandleResult.Failure(Ui.Error(exception)); }
+        catch (ApiException exception) { return AdminReportHandleResult.Failure(Ui.Error(exception)); }
     }
     // SCRUM-23: gói dịch vụ, đăng ký gói và thống kê hệ thống.
 
@@ -268,8 +268,8 @@ public sealed class AuthApiFacade(ApiClient api, UserSession session)
             if (credentials.Value.Generation != session.Generation) return AdminPlansResult.Failure("Phiên đã kết thúc.");
             return AdminPlansResult.Success(response);
         }
-        catch (ApiBusinessException exception) { HandleUnauthorized(exception, credentials.Value.Generation); return AdminPlansResult.Failure(exception.Message); }
-        catch (ApiException exception) { return AdminPlansResult.Failure(exception.Message); }
+        catch (ApiBusinessException exception) { HandleUnauthorized(exception, credentials.Value.Generation); return AdminPlansResult.Failure(Ui.Error(exception)); }
+        catch (ApiException exception) { return AdminPlansResult.Failure(Ui.Error(exception)); }
     }
 
     public async Task<AdminPlanSaveResult> CreateAdminPlanAsync(CreatePlanRequest request,
@@ -283,8 +283,8 @@ public sealed class AuthApiFacade(ApiClient api, UserSession session)
             if (credentials.Value.Generation != session.Generation) return AdminPlanSaveResult.Failure("Phiên đã kết thúc.");
             return AdminPlanSaveResult.Success(response);
         }
-        catch (ApiBusinessException exception) { HandleUnauthorized(exception, credentials.Value.Generation); return AdminPlanSaveResult.Failure(exception.Message); }
-        catch (ApiException exception) { return AdminPlanSaveResult.Failure(exception.Message); }
+        catch (ApiBusinessException exception) { HandleUnauthorized(exception, credentials.Value.Generation); return AdminPlanSaveResult.Failure(Ui.Error(exception)); }
+        catch (ApiException exception) { return AdminPlanSaveResult.Failure(Ui.Error(exception)); }
     }
 
     public async Task<AdminPlanSaveResult> UpdateAdminPlanAsync(long planId, UpdatePlanRequest request,
@@ -298,8 +298,8 @@ public sealed class AuthApiFacade(ApiClient api, UserSession session)
             if (credentials.Value.Generation != session.Generation) return AdminPlanSaveResult.Failure("Phiên đã kết thúc.");
             return AdminPlanSaveResult.Success(response);
         }
-        catch (ApiBusinessException exception) { HandleUnauthorized(exception, credentials.Value.Generation); return AdminPlanSaveResult.Failure(exception.Message); }
-        catch (ApiException exception) { return AdminPlanSaveResult.Failure(exception.Message); }
+        catch (ApiBusinessException exception) { HandleUnauthorized(exception, credentials.Value.Generation); return AdminPlanSaveResult.Failure(Ui.Error(exception)); }
+        catch (ApiException exception) { return AdminPlanSaveResult.Failure(Ui.Error(exception)); }
     }
 
     public async Task<AdminSubscriptionsResult> GetAdminSubscriptionsAsync(string? status, long? planId,
@@ -314,8 +314,8 @@ public sealed class AuthApiFacade(ApiClient api, UserSession session)
             if (credentials.Value.Generation != session.Generation) return AdminSubscriptionsResult.Failure("Phiên đã kết thúc.");
             return AdminSubscriptionsResult.Success(response);
         }
-        catch (ApiBusinessException exception) { HandleUnauthorized(exception, credentials.Value.Generation); return AdminSubscriptionsResult.Failure(exception.Message); }
-        catch (ApiException exception) { return AdminSubscriptionsResult.Failure(exception.Message); }
+        catch (ApiBusinessException exception) { HandleUnauthorized(exception, credentials.Value.Generation); return AdminSubscriptionsResult.Failure(Ui.Error(exception)); }
+        catch (ApiException exception) { return AdminSubscriptionsResult.Failure(Ui.Error(exception)); }
     }
 
     public async Task<AdminSubscriptionSaveResult> CreateAdminSubscriptionAsync(CreateSubscriptionRequest request,
@@ -329,8 +329,8 @@ public sealed class AuthApiFacade(ApiClient api, UserSession session)
             if (credentials.Value.Generation != session.Generation) return AdminSubscriptionSaveResult.Failure("Phiên đã kết thúc.");
             return AdminSubscriptionSaveResult.Success(response);
         }
-        catch (ApiBusinessException exception) { HandleUnauthorized(exception, credentials.Value.Generation); return AdminSubscriptionSaveResult.Failure(exception.Message); }
-        catch (ApiException exception) { return AdminSubscriptionSaveResult.Failure(exception.Message); }
+        catch (ApiBusinessException exception) { HandleUnauthorized(exception, credentials.Value.Generation); return AdminSubscriptionSaveResult.Failure(Ui.Error(exception)); }
+        catch (ApiException exception) { return AdminSubscriptionSaveResult.Failure(Ui.Error(exception)); }
     }
 
     public async Task<AdminSubscriptionSaveResult> UpdateAdminSubscriptionAsync(long subscriptionId,
@@ -344,8 +344,8 @@ public sealed class AuthApiFacade(ApiClient api, UserSession session)
             if (credentials.Value.Generation != session.Generation) return AdminSubscriptionSaveResult.Failure("Phiên đã kết thúc.");
             return AdminSubscriptionSaveResult.Success(response);
         }
-        catch (ApiBusinessException exception) { HandleUnauthorized(exception, credentials.Value.Generation); return AdminSubscriptionSaveResult.Failure(exception.Message); }
-        catch (ApiException exception) { return AdminSubscriptionSaveResult.Failure(exception.Message); }
+        catch (ApiBusinessException exception) { HandleUnauthorized(exception, credentials.Value.Generation); return AdminSubscriptionSaveResult.Failure(Ui.Error(exception)); }
+        catch (ApiException exception) { return AdminSubscriptionSaveResult.Failure(Ui.Error(exception)); }
     }
 
     public async Task<AdminStatisticsResult> GetAdminStatisticsAsync(CancellationToken token = default)
@@ -358,8 +358,8 @@ public sealed class AuthApiFacade(ApiClient api, UserSession session)
             if (credentials.Value.Generation != session.Generation) return AdminStatisticsResult.Failure("Phiên đã kết thúc.");
             return AdminStatisticsResult.Success(response);
         }
-        catch (ApiBusinessException exception) { HandleUnauthorized(exception, credentials.Value.Generation); return AdminStatisticsResult.Failure(exception.Message); }
-        catch (ApiException exception) { return AdminStatisticsResult.Failure(exception.Message); }
+        catch (ApiBusinessException exception) { HandleUnauthorized(exception, credentials.Value.Generation); return AdminStatisticsResult.Failure(Ui.Error(exception)); }
+        catch (ApiException exception) { return AdminStatisticsResult.Failure(Ui.Error(exception)); }
     }
 
     private static UserProfile ToProfile(ProfileResponse profile)

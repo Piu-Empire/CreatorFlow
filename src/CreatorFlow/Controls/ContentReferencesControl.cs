@@ -33,7 +33,7 @@ public sealed partial class ContentReferencesControl : UserControl
         BackColor = UITheme.White;
         Padding = new Padding(28, 20, 28, 20);
 
-        _lblTitle.Text = "LIÊN KẾT THAM KHẢO";
+        _lblTitle.Text = Ui.T("ReferencesHeading");
         _lblTitle.Font = UITheme.FontAuthLabel;
         _lblTitle.ForeColor = UITheme.AuthTextSecondary;
 
@@ -147,12 +147,12 @@ public sealed partial class ContentReferencesControl : UserControl
         _nextDraftReferenceId = -1;
         _references.Items.Clear();
         _canManage = false;
-        _lblStatus.Text = "Đang tải reference...";
+        _lblStatus.Text = Ui.T("LoadingReferences");
         UpdateActions();
 
         if (_backend is null)
         {
-            _lblStatus.Text = "References cần kết nối API.";
+            _lblStatus.Text = Ui.T("ConnectToLoadReferences");
             return;
         }
 
@@ -161,11 +161,11 @@ public sealed partial class ContentReferencesControl : UserControl
             ContentReferenceList result = _backend.GetReferences(contentId);
             _canManage = result.CanManage;
             DisplayReferences(result.References);
-            _lblStatus.Text = result.References.Count == 0 ? "Chưa có reference." : $"{result.References.Count} reference";
+            _lblStatus.Text = result.References.Count == 0 ? Ui.T("NoReferencesYet") : $"{result.References.Count} reference";
         }
         catch (Exception ex) when (IsExpectedApiError(ex))
         {
-            _lblStatus.Text = "Không tải được reference. Content vẫn được giữ nguyên; hãy thử tải lại Content Detail.";
+            _lblStatus.Text = Ui.T("NoReferencesHint");
         }
         UpdateActions();
     }
@@ -189,7 +189,7 @@ public sealed partial class ContentReferencesControl : UserControl
         string displayName = _txtName.Text.Trim();
         if (displayName.Length is 0 or > 255)
         {
-            _lblStatus.Text = "Tên reference phải từ 1 đến 255 ký tự.";
+            _lblStatus.Text = Ui.T("ReferenceNamesMustBe1255Characters");
             return;
         }
 
@@ -197,7 +197,7 @@ public sealed partial class ContentReferencesControl : UserControl
         if (!Uri.TryCreate(rawUrl, UriKind.Absolute, out Uri? uri) ||
             (uri.Scheme != Uri.UriSchemeHttp && uri.Scheme != Uri.UriSchemeHttps))
         {
-            _lblStatus.Text = "URL phải bắt đầu bằng http:// hoặc https://.";
+            _lblStatus.Text = Ui.T("StartTheURLWithHttpOrHttps");
             return;
         }
 
@@ -213,7 +213,7 @@ public sealed partial class ContentReferencesControl : UserControl
     private void DeleteSelectedReference()
     {
         if (_backend is null || _contentId is null || SelectedReference() is not { } reference) return;
-        if (MessageBox.Show(this, $"Xóa reference ‘{reference.DisplayName}’?", "Xác nhận xóa",
+        if (MessageBox.Show(this, string.Format(Ui.T("ContentReferencesControl_RemoveReference"), reference.DisplayName), "Xác nhận xóa",
                 MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
 
         if (reference.ReferenceId < 0)
@@ -239,7 +239,7 @@ public sealed partial class ContentReferencesControl : UserControl
         _pendingDeletions.Clear();
         _nextDraftReferenceId = -1;
         DisplayReferences(saved.References);
-        _lblStatus.Text = saved.References.Count == 0 ? "Chưa có reference." : $"{saved.References.Count} reference";
+        _lblStatus.Text = saved.References.Count == 0 ? Ui.T("NoReferencesYet") : $"{saved.References.Count} reference";
         UpdateActions();
         PendingChangesChanged?.Invoke(this, EventArgs.Empty);
     }
@@ -260,9 +260,9 @@ public sealed partial class ContentReferencesControl : UserControl
     private void UpdatePendingState()
     {
         if (HasPendingChanges)
-            _lblStatus.Text = $"Có thay đổi reference chưa lưu ({_pendingAdditions.Count} thêm, {_pendingDeletions.Count} xóa).";
+            _lblStatus.Text = string.Format(Ui.T("ContentReferencesControl_UnsavedReferencesAddedRemoved"), _pendingAdditions.Count, _pendingDeletions.Count);
         else
-            _lblStatus.Text = _references.Items.Count == 0 ? "Chưa có reference." : $"{_references.Items.Count} reference";
+            _lblStatus.Text = _references.Items.Count == 0 ? Ui.T("NoReferencesYet") : $"{_references.Items.Count} reference";
         UpdateActions();
         PendingChangesChanged?.Invoke(this, EventArgs.Empty);
     }
@@ -273,18 +273,18 @@ public sealed partial class ContentReferencesControl : UserControl
         if (!Uri.TryCreate(reference.ResourceUrl, UriKind.Absolute, out Uri? uri) ||
             (uri.Scheme != Uri.UriSchemeHttp && uri.Scheme != Uri.UriSchemeHttps))
         {
-            _lblStatus.Text = "URL reference không hợp lệ. Reference và Content vẫn được giữ nguyên.";
+            _lblStatus.Text = Ui.T("InvalidURLYourReferenceAndContentAre");
             return;
         }
 
         try
         {
             Process.Start(new ProcessStartInfo(uri.AbsoluteUri) { UseShellExecute = true });
-            _lblStatus.Text = "Đã gửi link tới trình duyệt mặc định.";
+            _lblStatus.Text = Ui.T("OpenedInYourDefaultBrowser");
         }
         catch (Exception ex) when (ex is InvalidOperationException or System.ComponentModel.Win32Exception or UriFormatException)
         {
-            _lblStatus.Text = "Không mở được link. Reference và Content vẫn được giữ nguyên.";
+            _lblStatus.Text = Ui.T("CouldNotOpenLinkNoChangesMade");
         }
     }
 

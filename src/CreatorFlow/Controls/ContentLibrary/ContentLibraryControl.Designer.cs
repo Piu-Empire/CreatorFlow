@@ -200,7 +200,7 @@ partial class ContentLibraryControl
         descriptionLabel.Name = "descriptionLabel";
         descriptionLabel.Size = new Size(399, 20);
         descriptionLabel.TabIndex = 2;
-        descriptionLabel.Text = "Toàn bộ Content của Project, bao gồm nội dung đã lưu trữ.";
+        descriptionLabel.Text = Ui.T("AllProjectContentIncludingArchivedItems");
         // 
         // toolbar
         // 
@@ -279,14 +279,14 @@ partial class ContentLibraryControl
         // 
         // search
         // 
-        search.AccessibleName = "Tìm Content trong Project";
+        search.AccessibleName = Ui.T("SearchProjectContent");
         search.BackColor = Color.FromArgb(250, 251, 253);
         search.BorderStyle = BorderStyle.None;
         search.Dock = DockStyle.Fill;
         search.Location = new Point(22, 4);
         search.Margin = new Padding(0, 4, 0, 3);
         search.Name = "search";
-        search.PlaceholderText = "Tìm theo mã hoặc tên Content";
+        search.PlaceholderText = Ui.T("SearchByIDOrTitle");
         search.Size = new Size(691, 20);
         search.TabIndex = 1;
         search.TextChanged += Filter_Changed;
@@ -307,7 +307,7 @@ partial class ContentLibraryControl
         // 
         // statusFilter
         // 
-        statusFilter.AccessibleName = "Lọc theo trạng thái";
+        statusFilter.AccessibleName = Ui.T("FilterByStatus");
         statusFilter.BackColor = Color.White;
         statusFilter.Dock = DockStyle.Fill;
         statusFilter.DrawMode = DrawMode.OwnerDrawFixed;
@@ -340,7 +340,7 @@ partial class ContentLibraryControl
         // 
         // platformFilter
         // 
-        platformFilter.AccessibleName = "Lọc theo nền tảng";
+        platformFilter.AccessibleName = Ui.T("FilterByPlatform");
         platformFilter.BackColor = Color.White;
         platformFilter.Dock = DockStyle.Fill;
         platformFilter.DrawMode = DrawMode.OwnerDrawFixed;
@@ -447,7 +447,7 @@ partial class ContentLibraryControl
         headerContent.Name = "headerContent";
         headerContent.Size = new Size(310, 40);
         headerContent.TabIndex = 0;
-        headerContent.Text = "Content";
+        headerContent.Text = Ui.T("Content");
         headerContent.TextAlign = ContentAlignment.MiddleLeft;
         // 
         // headerStatus
@@ -459,7 +459,7 @@ partial class ContentLibraryControl
         headerStatus.Name = "headerStatus";
         headerStatus.Size = new Size(184, 40);
         headerStatus.TabIndex = 1;
-        headerStatus.Text = "Trạng thái";
+        headerStatus.Text = Ui.T("Status");
         headerStatus.TextAlign = ContentAlignment.MiddleLeft;
         // 
         // headerPlatform
@@ -471,7 +471,7 @@ partial class ContentLibraryControl
         headerPlatform.Name = "headerPlatform";
         headerPlatform.Size = new Size(206, 40);
         headerPlatform.TabIndex = 2;
-        headerPlatform.Text = "Nền tảng";
+        headerPlatform.Text = Ui.T("Platforms");
         headerPlatform.TextAlign = ContentAlignment.MiddleLeft;
         // 
         // headerAssignee
@@ -483,7 +483,7 @@ partial class ContentLibraryControl
         headerAssignee.Name = "headerAssignee";
         headerAssignee.Size = new Size(250, 40);
         headerAssignee.TabIndex = 3;
-        headerAssignee.Text = "Người được giao";
+        headerAssignee.Text = Ui.T("Assignee3");
         headerAssignee.TextAlign = ContentAlignment.MiddleLeft;
         // 
         // headerAction
@@ -495,7 +495,7 @@ partial class ContentLibraryControl
         headerAction.Name = "headerAction";
         headerAction.Size = new Size(88, 40);
         headerAction.TabIndex = 4;
-        headerAction.Text = "Thao tác";
+        headerAction.Text = Ui.T("Actions");
         headerAction.TextAlign = ContentAlignment.MiddleRight;
         // 
         // viewport

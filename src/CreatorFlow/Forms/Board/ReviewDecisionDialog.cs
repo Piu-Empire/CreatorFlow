@@ -28,7 +28,11 @@ public partial class ReviewDecisionDialog : Form
     private void ApplyMonochromeEditorialStyle()
     {
         DoubleBuffered = true;
-        Text = "CreatorFlow — Kiểm duyệt nội dung";
+        Text = "CreatorFlow — " + Ui.T("ReviewTitle");
+        btnApprove.Text = Ui.T("Approve");
+        btnReject.Text = Ui.T("Reject");
+        btnCancel.Text = Ui.T("Close");
+        lblFeedback.Text = Ui.T("ReviewReason");
         BackColor = UITheme.White;
         ClientSize = new Size(580, 356);
         StartPosition = FormStartPosition.CenterParent;
@@ -41,31 +45,37 @@ public partial class ReviewDecisionDialog : Form
         lblContentTitle.ForeColor = UITheme.AuthTextPrimary;
         lblContentTitle.UseMnemonic = false;
         lblContentTitle.AutoEllipsis = true;
-        lblContentTitle.SetBounds(pad - 2, 20, innerW + 2, 38);
+        int titleHeight = Math.Clamp(TextRenderer.MeasureText(lblContentTitle.Text, lblContentTitle.Font,
+            new Size(innerW, int.MaxValue), TextFormatFlags.WordBreak | TextFormatFlags.NoPrefix).Height + 6,
+            38, lblContentTitle.Font.Height * 3 + 6);
+        int extra = titleHeight - 38;
+        ClientSize = new Size(ClientSize.Width, ClientSize.Height + extra);
+        lblContentTitle.SetBounds(pad - 2, 20, innerW + 2, titleHeight);
+        lblContentTitle.Click += (_, _) => MessageBox.Show(this, lblContentTitle.Text, Text);
 
         lblReviewInfo.Font = UITheme.FontAuthBody;
         lblReviewInfo.ForeColor = UITheme.AuthTextSecondary;
         lblReviewInfo.UseMnemonic = false;
         lblReviewInfo.AutoEllipsis = true;
-        lblReviewInfo.SetBounds(pad, 62, innerW, 22);
+        lblReviewInfo.SetBounds(pad, 62 + extra, innerW, 22);
 
         var topDivider = new Panel
         {
             BackColor = UITheme.Neutral200,
-            Bounds = new Rectangle(pad, 92, innerW, 1)
+            Bounds = new Rectangle(pad, 92 + extra, innerW, 1)
         };
         Controls.Add(topDivider);
 
         lblFeedback.Font = UITheme.FontAuthLabel;
         lblFeedback.ForeColor = UITheme.Neutral600;
         lblFeedback.UseMnemonic = false;
-        lblFeedback.SetBounds(pad, 108, innerW, 20);
+        lblFeedback.SetBounds(pad, 108 + extra, innerW, 20);
 
         // Khung bo 8px tự vẽ viền focus #171717 bọc txtFeedback
         _feedbackFrame = new Panel
         {
             BackColor = UITheme.White,
-            Bounds = new Rectangle(pad, 134, innerW, 114),
+            Bounds = new Rectangle(pad, 134 + extra, innerW, 114),
             Padding = new Padding(12, 10, 12, 10)
         };
         _feedbackFrame.Paint += (_, e) =>
@@ -96,17 +106,17 @@ public partial class ReviewDecisionDialog : Form
         lblError.Font = UITheme.FontAuthError;
         lblError.ForeColor = UITheme.Danger;
         lblError.UseMnemonic = false;
-        lblError.SetBounds(pad, 254, innerW, 20);
+        lblError.SetBounds(pad, 254 + extra, innerW, 20);
 
         var bottomDivider = new Panel
         {
             BackColor = UITheme.Neutral200,
-            Bounds = new Rectangle(pad, 282, innerW, 1)
+            Bounds = new Rectangle(pad, 282 + extra, innerW, 1)
         };
         Controls.Add(bottomDivider);
 
         // Hàng nút chân form cao 40px, thẳng mép trái/phải
-        int btnY = 298;
+        int btnY = 298 + extra;
         int btnH = 40;
         btnApprove.Font = UITheme.FontAuthBodySemibold;
         btnApprove.Style = RoundButtonStyle.Primary;
@@ -132,7 +142,7 @@ public partial class ReviewDecisionDialog : Form
     {
         if (string.IsNullOrWhiteSpace(txtFeedback.Text))
         {
-            lblError.Text = "Reject bắt buộc phải nhập Feedback.";
+            lblError.Text = Ui.T("ReasonRequired");
             txtFeedback.Focus();
             return;
         }

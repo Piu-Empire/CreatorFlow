@@ -64,7 +64,7 @@ public partial class ContentDetailPanel : UserControl
     // Index: 0 Pipeline Stage (chỉ đọc) · 1 Platform · 2 Priority · 3 Sprint · 4 Target Week · 5 Estimated Duration · 6 Content Type · 7 Planned Publish Date
 
     private string _leadName = "";
-    private string _leadCaption = "Assignee";
+    private string _leadCaption = Ui.T("Assignee2");
 
     // Tab 2: Script
     private string _persistedScript = string.Empty; // script đang lưu trong DB; "Lưu thay đổi" ghi lại đúng bản này để không đụng tới script (script lưu riêng ở tab Script)
@@ -114,19 +114,28 @@ public partial class ContentDetailPanel : UserControl
             _layoutRoot.RowStyles[3] = new RowStyle(SizeType.Absolute, S(64));
         }
 
-        _lblSecTitle.Text = "Tiêu đề nội dung *";
-        _lblSecHook.Text = "Ý tưởng mở đầu";
-        _lblSecLead.Text = "Người phụ trách";
-        _lblSecWorkflow.Text = "Thao tác quy trình";
-        _lblMeta0.Text = "Giai đoạn";
-        _lblMeta1.Text = "Nền tảng";
-        _lblMeta2.Text = "Mức độ ưu tiên";
-        _lblMeta3.Text = "Sprint";
-        _lblMeta4.Text = "Hạn hoàn thành";
-        _lblMeta5.Text = "Thời lượng dự kiến";
-        _lblMeta6.Text = "Loại nội dung";
-        _lblMeta7.Text = "Ngày dự kiến đăng";
-        _btnDone.Text = "Đóng";
+        Ui.Observe(this, () =>
+        {
+            _lblSecTitle.Text = Ui.T("ContentTitle");
+            _lblSecHook.Text = Ui.T("OpeningIdea");
+            _lblSecLead.Text = Ui.T("Assignee2");
+            _lblSecWorkflow.Text = Ui.T("WorkflowActions");
+            _lblMeta0.Text = Ui.T("Stage");
+            _lblMeta1.Text = Ui.T("Platforms");
+            _lblMeta2.Text = Ui.T("Priority");
+            _lblMeta3.Text = Ui.T("Sprint");
+            _lblMeta4.Text = Ui.T("DueDate");
+            _lblMeta5.Text = Ui.T("EstimatedDuration");
+            _lblMeta6.Text = Ui.T("ContentType2");
+            _lblMeta7.Text = Ui.T("ScheduledDate");
+            _btnDone.Text = Ui.T("Close");
+            _btnSave.Text = Ui.T("SaveChanges");
+            _lblEmpty.Text = Ui.T("NoSelection");
+            _txtTitleVal.PlaceholderText = Ui.T("EnterContentTitle");
+            _txtHookVal.PlaceholderText = Ui.T("ShortDescriptionOrOpeningIdea");
+            _txtDurationEdit.PlaceholderText = Ui.T("EG24Min");
+            _dtpTargetWeek.CustomFormat = _dtpPlannedPublish.CustomFormat = Ui.DatePattern;
+        });
 
         foreach (Label sec in new[] { _lblSecTitle, _lblSecHook, _lblSecLead, _lblSecWorkflow })
         {
@@ -155,7 +164,6 @@ public partial class ContentDetailPanel : UserControl
         _txtTitleVal.Font = UITheme.FontAuthBody;
         _txtTitleVal.ForeColor = UITheme.AuthTextPrimary;
         _txtTitleVal.BackColor = UITheme.White;
-        _txtTitleVal.PlaceholderText = "Nhập tiêu đề nội dung...";
         WireAnimatedFieldBox(_boxTitle, _txtTitleVal, S(38), UITheme.White);
 
         // 2. Concept Hook (nhiều dòng cao 62px gọn đẹp, không đè viền bo 8px)
@@ -168,7 +176,6 @@ public partial class ContentDetailPanel : UserControl
         _txtHookVal.Font = UITheme.FontAuthBody;
         _txtHookVal.ForeColor = UITheme.AuthTextPrimary;
         _txtHookVal.BackColor = UITheme.White;
-        _txtHookVal.PlaceholderText = "Mô tả ngắn / ý tưởng mở đầu...";
         WireAnimatedFieldBox(_boxHook, _txtHookVal, S(62), UITheme.White);
 
         // 3. Lưới 8 ô Metadata phẳng trên nền trắng (y hệt CreateContentDialog, bỏ khung xám to bọc ngoài)
@@ -364,9 +371,10 @@ public partial class ContentDetailPanel : UserControl
             object? rawItem = cbo.Items[e.Index];
             string text = rawItem switch
             {
-                Priority.High => "Cao",
-                Priority.Medium => "Vừa",
-                Priority.Low => "Thấp",
+                Priority.High => Ui.T("High"),
+                Priority.Medium => Ui.T("Medium"),
+                Priority.Low => Ui.T("Low"),
+                string type when cbo == _cboTypeEdit => Ui.Label(type),
                 _ => cbo.GetItemText(rawItem) ?? string.Empty
             };
             int padX = isComboEdit ? 2 : S(10);
@@ -443,7 +451,7 @@ public partial class ContentDetailPanel : UserControl
         bool wasDirty = _isDirty;
         _isDirty = true;
         _btnSave.Enabled = true;
-        _lblSaveHint.Text = "Có thay đổi chưa lưu";
+        _lblSaveHint.Text = Ui.T("UnsavedChanges");
         _lblSaveHint.ForeColor = UITheme.Danger;
         if (!wasDirty) RebuildActionButtons();
     }
@@ -453,7 +461,7 @@ public partial class ContentDetailPanel : UserControl
         if (_isLoading || _current == null) return;
         bool hasPendingChanges = _isDirty || _contentReferences.HasPendingChanges;
         _btnSave.Enabled = hasPendingChanges;
-        _lblSaveHint.Text = hasPendingChanges ? "Có thay đổi chưa lưu" : string.Empty;
+        _lblSaveHint.Text = hasPendingChanges ? Ui.T("UnsavedChanges") : string.Empty;
         _lblSaveHint.ForeColor = hasPendingChanges ? UITheme.Danger : UITheme.Neutral600;
         RebuildActionButtons();
     }
@@ -465,7 +473,7 @@ public partial class ContentDetailPanel : UserControl
         string sprint = _cboSprintEdit.SelectedItem as string ?? _current.Sprint;
         _pnlHeader.SetData(_current.Code, SelectedPlatformNames(), sprint);
         MarkDirty();
-        _lblSaveHint.Text = $"{sprint} đang chọn · Chưa lưu";
+        _lblSaveHint.Text = string.Format(Ui.T("ContentDetailPanel_SelectedUnsaved"), sprint);
     }
 
     private void AddOverviewRow(Control ctl, int gapAfter)
@@ -611,7 +619,7 @@ public partial class ContentDetailPanel : UserControl
         g.SmoothingMode = SmoothingMode.AntiAlias;
         g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.ClearTypeGridFit;
 
-        string name = string.IsNullOrWhiteSpace(_leadName) ? "Chưa giao người phụ trách" : _leadName;
+        string name = string.IsNullOrWhiteSpace(_leadName) ? Ui.T("Unassigned2") : _leadName;
         string initials = "--";
         if (!string.IsNullOrWhiteSpace(_leadName))
         {
@@ -641,7 +649,7 @@ public partial class ContentDetailPanel : UserControl
     {
         int total = _chkChecklist?.Items.Count ?? 0;
         int done = _chkChecklist?.CheckedItems.Count ?? 0;
-        return new[] { "Tổng quan", "Kịch bản", $"Kiểm tra ({done}/{total})", "Hoạt động", "Tham khảo", "Số liệu" };
+        return new[] { Ui.T("Overview"), Ui.T("Script"), string.Format(Ui.T("ContentDetailPanel_Checklist"), done, total), Ui.Label("Hoạt động"), Ui.Label("Tham khảo"), Ui.Label("Số liệu") };
     }
 
     // ---------- API công khai ----------
@@ -718,7 +726,7 @@ public partial class ContentDetailPanel : UserControl
     private void UpdatePlatformButtonText()
     {
         var names = SelectedPlatformNames();
-        _btnPlatforms.Text = names.Count == 0 ? "Chọn nền tảng" : string.Join(", ", names);
+        _btnPlatforms.Text = names.Count == 0 ? Ui.T("ChoosePlatform") : string.Join(", ", names);
     }
 
     public void LoadContent(ContentBoardCard card)
@@ -790,10 +798,10 @@ public partial class ContentDetailPanel : UserControl
             : currentMember?.Name ?? card.AssigneeName ?? "";
         _leadCaption = card.Assignees.Count switch
         {
-            0 or 1 => "Assignee",
+            0 or 1 => Ui.T("Assignee2"),
             _ => card.IsTeamCompleted
-                ? $"Assignee · tất cả {card.TeamTotal} Creator đã hoàn thành"
-                : $"Assignee · {card.TeamDone}/{card.TeamTotal} Creator hoàn thành",
+                ? string.Format(Ui.T("ContentDetailPanel_AssigneesAllCompleted"), card.TeamTotal)
+                : string.Format(Ui.T("ContentDetailPanel_AssigneesCompleted"), card.TeamDone, card.TeamTotal),
         };
         _cboAssigneeEdit.Visible = false; // chỉ để lưu dữ liệu; giao việc dùng nút "Giao việc cho Creator"
         _boxLead.Invalidate();
@@ -832,7 +840,7 @@ public partial class ContentDetailPanel : UserControl
         }
         catch (Exception ex)
         {
-            MessageBox.Show(this, ex.Message, "Không tải được chi tiết nội dung", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            MessageBox.Show(this, Ui.Error(ex), Ui.T("CouldNotLoadContentDetails"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
             return null;
         }
     }
@@ -865,7 +873,7 @@ public partial class ContentDetailPanel : UserControl
         _isDirty = false;
         _detailLoaded = false;
         _scriptEditor.Reset();
-        _lblEmpty.Text = "Đang tải chi tiết nội dung...";
+        _lblEmpty.Text = Ui.T("LoadingContentDetails");
         ShowEmptyState();
     }
 
@@ -875,8 +883,8 @@ public partial class ContentDetailPanel : UserControl
         if (!HasUnsavedChanges || _current == null) return true;
 
         var result = MessageBox.Show(this,
-            "Bạn có thay đổi chưa lưu. Đóng và bỏ qua thay đổi?",
-            "Có thay đổi chưa lưu", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+            Ui.T("DiscardUnsavedChangesAndClose"),
+            Ui.T("UnsavedChanges"), MessageBoxButtons.YesNo, MessageBoxIcon.Question);
         return result == DialogResult.Yes;
     }
 
@@ -900,6 +908,13 @@ public partial class ContentDetailPanel : UserControl
     }
 
     /// <summary>true nếu có thay đổi chưa lưu — BoardForm dùng để hỏi trước khi reload/đóng.</summary>
+    public bool CanLeaveScript(long contentId)
+    {
+        if (_current?.ContentId != contentId || !_scriptEditor.IsDirty) return true;
+        MessageBox.Show(this, Ui.T("SaveScriptFirst"), Ui.T("WorkingCopy"));
+        return false;
+    }
+
     public bool HasUnsavedChanges => _isDirty || _scriptEditor.IsDirty || _contentReferences.HasPendingChanges;
 
     public void ResetProject()
@@ -937,8 +952,8 @@ public partial class ContentDetailPanel : UserControl
 
         if (_isDirty && !_detailLoaded)
         {
-            MessageBox.Show(this, "Chưa tải được chi tiết nội dung (script, loại nội dung, ngày dự kiến đăng) nên không thể lưu. Hãy đóng và mở lại nội dung này.",
-                "Không thể lưu", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            MessageBox.Show(this, Ui.T("CouldNotLoadTheScriptTypeOr"),
+                Ui.T("CannotSave"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
             return;
         }
 
@@ -973,30 +988,30 @@ public partial class ContentDetailPanel : UserControl
             _deadlineEdited = false;
             _isDirty = false;
             _btnSave.Enabled = false;
-            _lblSaveHint.Text = "Đã lưu";
+            _lblSaveHint.Text = Ui.T("Saved");
             _lblSaveHint.ForeColor = UITheme.Neutral600;
             RebuildActionButtons();
             ContentChanged?.Invoke(this, EventArgs.Empty);
         }
         catch (ContentValidationException ex)
         {
-            MessageBox.Show(this, ex.Message, "Dữ liệu không hợp lệ", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            MessageBox.Show(this, Ui.Error(ex), Ui.T("InvalidInput"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
         }
         catch (UnauthorizedWorkflowActionException ex)
         {
-            MessageBox.Show(this, ex.Message, "Không đủ quyền", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            MessageBox.Show(this, Ui.Error(ex), Ui.T("PermissionDenied"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
         }
         catch (InvalidOperationException ex)
         {
-            MessageBox.Show(this, ex.Message, "Không lưu được Content", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            MessageBox.Show(this, Ui.Error(ex), Ui.T("CouldNotSaveContent"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
         }
         catch (ApiBusinessException ex)
         {
-            MessageBox.Show(this, ex.Message, "Không lưu được thay đổi", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            MessageBox.Show(this, Ui.Error(ex), Ui.T("CouldNotSaveChanges"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
         }
         catch (ApiException ex)
         {
-            MessageBox.Show(this, ex.Message, "Không kết nối được API", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            MessageBox.Show(this, Ui.Error(ex), Ui.T("ServerUnavailable"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
         }
     }
 
@@ -1053,7 +1068,7 @@ public partial class ContentDetailPanel : UserControl
         _metricsHost.Controls.Clear();
         if (_metricBackend == null)
         {
-            _metricsHost.Controls.Add(MakeMetricsInfo("Chưa kết nối API nên không tải được số liệu."));
+            _metricsHost.Controls.Add(MakeMetricsInfo(Ui.T("ConnectToTheServerToLoadMetrics")));
             return;
         }
         try
@@ -1061,7 +1076,7 @@ public partial class ContentDetailPanel : UserControl
             var rows = _metricBackend.GetContentMetrics(_current.ContentId).Platforms
                 .Select(ContentMetric.FromResponse).ToList();
             if (rows.Count == 0)
-                _metricsHost.Controls.Add(MakeMetricsInfo("Content này chưa gắn platform nào."));
+                _metricsHost.Controls.Add(MakeMetricsInfo(Ui.T("NoPlatformsLinked")));
             else
                 foreach (var row in rows) // Dock=Top: thêm trước hiện trước, giữ đúng thứ tự API
                     _metricsHost.Controls.Add(MakeMetricRow(row));
@@ -1069,8 +1084,8 @@ public partial class ContentDetailPanel : UserControl
         }
         catch (Exception ex)
         {
-            _metricsHost.Controls.Add(MakeMetricsInfo("Không tải được số liệu: " + ex.Message));
-            MessageBox.Show(this, ex.Message, "Không tải được số liệu", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            _metricsHost.Controls.Add(MakeMetricsInfo(Ui.T("CouldNotLoadMetrics3") + Ui.Error(ex)));
+            MessageBox.Show(this, Ui.Error(ex), Ui.T("CouldNotLoadMetrics2"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
         }
     }
 
@@ -1111,7 +1126,7 @@ public partial class ContentDetailPanel : UserControl
 
         var header = new Label
         {
-            Text = $"{metric.PlatformName} · {metric.PublicationStatus}",
+            Text = $"{metric.PlatformName} · {Ui.Label(metric.PublicationStatus)}",
             Font = UITheme.FontAuthBodySemibold,
             ForeColor = UITheme.AuthTextPrimary,
             BackColor = UITheme.Neutral50,
@@ -1139,7 +1154,7 @@ public partial class ContentDetailPanel : UserControl
         {
             grid.Controls.Add(new Label
             {
-                Text = names[i],
+                Text = Ui.Label(names[i]),
                 Font = UITheme.FontAuthLabel,
                 ForeColor = UITheme.Neutral600,
                 BackColor = UITheme.Neutral50,
@@ -1176,7 +1191,7 @@ public partial class ContentDetailPanel : UserControl
         var bottom = new Panel { Dock = DockStyle.Top, Height = S(44), BackColor = UITheme.Neutral50, Padding = new Padding(0, S(6), 0, 0) };
         var btnSave = new ProjectActionButton
         {
-            Text = "Lưu",
+            Text = Ui.T("Save"),
             Style = RoundButtonStyle.Primary,
             Font = UITheme.FontAuthBodySemibold,
             Size = new Size(S(96), S(36)),
@@ -1256,9 +1271,9 @@ public partial class ContentDetailPanel : UserControl
     {
         string text = ContentMetric.UpdatedLabel(state.Metric);
         if (!state.Metric.CanRecord && state.Metric.HasData)
-            text += " Chỉ Owner/Manager được nhập sau Published.";
+            text += Ui.T("OnlyOwnersAndManagersCanEnterMetrics");
         else if (!state.Metric.CanRecord)
-            text = "Chưa có số liệu. Chỉ Owner/Manager được nhập sau Published.";
+            text = Ui.T("NoMetricsYetOnlyOwnersAndManagers");
         state.LblUpdated.Text = text;
     }
 
@@ -1266,15 +1281,15 @@ public partial class ContentDetailPanel : UserControl
     {
         if (_current == null || _metricBackend == null) return;
         if (!ContentMetric.TryParseField(state.TxtViews.Text, out long? views))
-        { WarnMetric("Views phải là số nguyên ≥ 0 (để trống = giữ nguyên)."); return; }
+        { WarnMetric(string.Format(Ui.T("InvalidMetric"), Ui.Label("Views"))); return; }
         if (!ContentMetric.TryParseField(state.TxtLikes.Text, out long? likes))
-        { WarnMetric("Likes phải là số nguyên ≥ 0 (để trống = giữ nguyên)."); return; }
+        { WarnMetric(string.Format(Ui.T("InvalidMetric"), Ui.Label("Likes"))); return; }
         if (!ContentMetric.TryParseField(state.TxtComments.Text, out long? comments))
-        { WarnMetric("Comments phải là số nguyên ≥ 0 (để trống = giữ nguyên)."); return; }
+        { WarnMetric(string.Format(Ui.T("InvalidMetric"), Ui.Label("Comments"))); return; }
         if (!ContentMetric.TryParseField(state.TxtShares.Text, out long? shares))
-        { WarnMetric("Shares phải là số nguyên ≥ 0 (để trống = giữ nguyên)."); return; }
+        { WarnMetric(string.Format(Ui.T("InvalidMetric"), Ui.Label("Shares"))); return; }
         if (views is null && likes is null && comments is null && shares is null)
-        { WarnMetric("Cần nhập ít nhất một chỉ số."); return; }
+        { WarnMetric(Ui.T("EnterAtLeastOneMetric")); return; }
         try
         {
             var saved = _metricBackend.RecordMetric(_current.ContentId, state.Metric.PlatformId, views, likes, comments, shares);
@@ -1284,12 +1299,12 @@ public partial class ContentDetailPanel : UserControl
         }
         catch (Exception ex)
         {
-            MessageBox.Show(this, ex.Message, "Không lưu được số liệu", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            MessageBox.Show(this, Ui.Error(ex), Ui.T("CouldNotSaveMetrics"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
         }
     }
 
     private void WarnMetric(string message) =>
-        MessageBox.Show(this, message, "Số liệu chưa hợp lệ", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+        MessageBox.Show(this, message, Ui.T("InvalidMetrics"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
 
     // ---------- Logic Workflow (GIỮ NGUYÊN) ----------
 
@@ -1303,10 +1318,10 @@ public partial class ContentDetailPanel : UserControl
         var canReview = role == ProjectRole.Owner || role == ProjectRole.Manager;
 
         if (_detailBackend is not null && _repurposeAi is not null && _current.Status != ContentStatus.Archived)
-            AddActionButton("Tái sử dụng (AI)", RoundButtonStyle.Secondary, OnRepurposeClicked);
+            AddActionButton(Ui.T("RepurposeAI"), RoundButtonStyle.Secondary, OnRepurposeClicked);
 
         if (TaskRules.CanAssign(role) && _current.Status is not (ContentStatus.Published or ContentStatus.Archived))
-            AddActionButton("Giao việc cho Creator", RoundButtonStyle.Secondary, OnAssignClicked);
+            AddActionButton(Ui.T("AssignToCreator"), RoundButtonStyle.Secondary, OnAssignClicked);
 
         // Quy tắc tối đa 1 nút đen: khi có thay đổi chưa lưu, nút "Lưu thay đổi" là nút đen duy nhất
         RoundButtonStyle primaryWorkflowStyle = _isDirty ? RoundButtonStyle.Secondary : RoundButtonStyle.Primary;
@@ -1314,18 +1329,18 @@ public partial class ContentDetailPanel : UserControl
         switch (_current.Status)
         {
             case ContentStatus.Editing:
-                AddActionButton("Gửi kiểm duyệt", primaryWorkflowStyle, OnSubmitReviewClicked);
+                AddActionButton(Ui.T("SubmitForReview2"), primaryWorkflowStyle, OnSubmitReviewClicked);
                 break;
 
             case ContentStatus.Review:
                 if (canReview)
                 {
                     // Một nút duy nhất: quyết định Duyệt/Từ chối nằm trong dialog kiểm duyệt.
-                    AddActionButton("Kiểm duyệt nội dung", primaryWorkflowStyle, OnReviewDecisionClicked);
+                    AddActionButton(Ui.T("ReviewTitle"), primaryWorkflowStyle, OnReviewDecisionClicked);
                 }
                 else
                 {
-                    AddInfoLabel("Đang chờ Owner/Manager duyệt...");
+                    AddInfoLabel(Ui.T("WaitingForAnOwnerOrManager"));
                 }
                 break;
 
@@ -1334,7 +1349,7 @@ public partial class ContentDetailPanel : UserControl
                 if (next.HasValue)
                 {
                     string targetName = UITheme.GetStageDisplayName(next.Value);
-                    AddActionButton($"Chuyển sang {targetName} →", primaryWorkflowStyle, OnMoveNextClicked);
+                    AddActionButton(string.Format(Ui.T("ContentDetailPanel_MoveTo"), targetName), primaryWorkflowStyle, OnMoveNextClicked);
                 }
                 break;
         }
@@ -1480,7 +1495,7 @@ public partial class ContentDetailPanel : UserControl
     private void UpdateSourceContentLabel()
     {
         _lblSourceContent.Text = _currentDetail?.SourceContentId is long sourceContentId
-            ? $"Tái sử dụng từ CNT-{sourceContentId:000}"
+            ? string.Format(Ui.T("ContentDetailPanel_ReusedFromCNT"), sourceContentId)
             : string.Empty;
         _lblSourceContent.Visible = _currentDetail?.SourceContentId is not null;
     }
@@ -1511,7 +1526,7 @@ public partial class ContentDetailPanel : UserControl
         catch (Exception ex) when (ex is ContentValidationException or UnauthorizedWorkflowActionException or
                                    InvalidOperationException or ApiBusinessException or ApiException or TimeoutException)
         {
-            MessageBox.Show(this, ex.Message, "Không tải được danh sách nền tảng", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            MessageBox.Show(this, Ui.Error(ex), Ui.T("CouldNotLoadPlatforms"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
             return;
         }
 
@@ -1530,8 +1545,8 @@ public partial class ContentDetailPanel : UserControl
 
         // Sau khi giao, drawer được tải lại → thay đổi chưa lưu sẽ mất, nên hỏi trước.
         if (HasUnsavedChanges && MessageBox.Show(this,
-                "Có thay đổi chưa lưu. Giao việc sẽ tải lại nội dung và bỏ các thay đổi này. Tiếp tục?",
-                "Giao việc", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes)
+                Ui.T("AssigningWillReloadThisItemAndDiscard"),
+                Ui.T("Assign"), MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes)
             return;
 
         List<ProjectMemberInfo> creators;
@@ -1551,17 +1566,17 @@ public partial class ContentDetailPanel : UserControl
         }
         catch (ContentValidationException ex)
         {
-            MessageBox.Show(this, ex.Message, "Không tải được danh sách giao việc", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            MessageBox.Show(this, Ui.Error(ex), Ui.T("CouldNotLoadAssignments"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
             return;
         }
         catch (UnauthorizedWorkflowActionException ex)
         {
-            MessageBox.Show(this, ex.Message, "Không đủ quyền", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            MessageBox.Show(this, Ui.Error(ex), Ui.T("PermissionDenied"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
             return;
         }
         catch (InvalidOperationException ex)
         {
-            MessageBox.Show(this, ex.Message, "Không tải được danh sách giao việc", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            MessageBox.Show(this, Ui.Error(ex), Ui.T("CouldNotLoadAssignments"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
             return;
         }
 
@@ -1580,15 +1595,15 @@ public partial class ContentDetailPanel : UserControl
         }
         catch (ContentValidationException ex)
         {
-            MessageBox.Show(this, ex.Message, "Dữ liệu không hợp lệ", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            MessageBox.Show(this, Ui.Error(ex), Ui.T("InvalidInput"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
         }
         catch (UnauthorizedWorkflowActionException ex)
         {
-            MessageBox.Show(this, ex.Message, "Không đủ quyền", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            MessageBox.Show(this, Ui.Error(ex), Ui.T("PermissionDenied"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
         }
         catch (InvalidOperationException ex)
         {
-            MessageBox.Show(this, ex.Message, "Không lưu được giao việc", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            MessageBox.Show(this, Ui.Error(ex), Ui.T("CouldNotSaveAssignment"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
         }
     }
 
@@ -1596,13 +1611,13 @@ public partial class ContentDetailPanel : UserControl
     {
         if (_current == null) return;
         var next = ContentWorkflowPolicy.GetNextSimpleStatus(_current.Status);
-        if (!next.HasValue) return;
+        if (!next.HasValue || (next == ContentStatus.Production && !CanLeaveScript(_current.ContentId))) return;
 
         string targetName = UITheme.GetStageDisplayName(next.Value);
         DialogResult confirm = MessageBox.Show(
             this,
-            $"Bạn có chắc chắn muốn chuyển \"{_current.Title}\" ({_current.Code}) sang giai đoạn \"{targetName}\" không?",
-            "Xác nhận chuyển trạng thái",
+            string.Format(Ui.T("ContentDetailPanel_MoveToDetails"), _current.Title, _current.Code, targetName),
+            Ui.T("ConfirmStageChange"),
             MessageBoxButtons.OKCancel,
             MessageBoxIcon.Question,
             MessageBoxDefaultButton.Button2);
@@ -1622,8 +1637,8 @@ public partial class ContentDetailPanel : UserControl
 
         DialogResult confirm = MessageBox.Show(
             this,
-            $"Bạn có chắc chắn muốn gửi \"{_current.Title}\" ({_current.Code}) sang kiểm duyệt (Review) không?",
-            "Xác nhận gửi kiểm duyệt",
+            string.Format(Ui.T("ContentDetailPanel_SubmitForReview"), _current.Title, _current.Code),
+            Ui.T("ConfirmSubmission"),
             MessageBoxButtons.OKCancel,
             MessageBoxIcon.Question,
             MessageBoxDefaultButton.Button2);
@@ -1644,7 +1659,7 @@ public partial class ContentDetailPanel : UserControl
 
         using var dialog = new Forms.Board.ReviewDecisionDialog(
             $"{_current.Code} — {_current.Title}",
-            "Xem chi tiết Review trong Tab Activity.");
+            Ui.T("SeeTheActivityTabForReviewDetails"));
 
         if (dialog.ShowDialog(this) != DialogResult.OK)
             return;
@@ -1677,19 +1692,19 @@ public partial class ContentDetailPanel : UserControl
         }
         catch (InvalidWorkflowTransitionException ex)
         {
-            MessageBox.Show(this, ex.Message, "Không thể chuyển trạng thái", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            MessageBox.Show(this, Ui.Error(ex), Ui.T("CannotChangeStage"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
         }
         catch (ContentValidationException ex) // chế độ API: lỗi nghiệp vụ/mạng từ Backend
         {
-            MessageBox.Show(this, ex.Message, "Không thể chuyển trạng thái", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            MessageBox.Show(this, Ui.Error(ex), Ui.T("CannotChangeStage"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
         }
         catch (UnauthorizedWorkflowActionException ex)
         {
-            MessageBox.Show(this, ex.Message, "Không đủ quyền", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            MessageBox.Show(this, Ui.Error(ex), Ui.T("PermissionDenied"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
         }
         catch (InvalidOperationException ex)
         {
-            MessageBox.Show(this, ex.Message, "Không thể chuyển trạng thái", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            MessageBox.Show(this, Ui.Error(ex), Ui.T("CannotChangeStage"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
         }
     }
 }
@@ -1737,10 +1752,10 @@ public sealed class ContentDetailHeaderPanel : Panel
         int topY = S(14);
 
         // 1. Tiêu đề "Chi tiết nội dung" (24pt Semibold #0A0A0A — đồng bộ 100% CreateContentDialog)
-        Size titleSz = TextRenderer.MeasureText(g, "Chi tiết nội dung", UITheme.FontAuthTitle, Size.Empty, TextFormatFlags.SingleLine | TextFormatFlags.NoPadding | TextFormatFlags.NoPrefix);
+        Size titleSz = TextRenderer.MeasureText(g, Ui.T("ContentDetails"), UITheme.FontAuthTitle, Size.Empty, TextFormatFlags.SingleLine | TextFormatFlags.NoPadding | TextFormatFlags.NoPrefix);
         TextRenderer.DrawText(
             g,
-            "Chi tiết nội dung",
+            Ui.T("ContentDetails"),
             UITheme.FontAuthTitle,
             new Rectangle(padX - S(2), topY, titleSz.Width + S(6), titleSz.Height),
             UITheme.AuthTextPrimary,
@@ -1784,7 +1799,7 @@ public sealed class ContentDetailHeaderPanel : Panel
         int subY = topY + titleSz.Height + S(2);
         TextRenderer.DrawText(
             g,
-            "Xem, chỉnh sửa thông tin và cập nhật tiến độ sản xuất.",
+            Ui.T("ViewDetailsEditContentAndUpdateProgress"),
             UITheme.FontAuthBody,
             new Rectangle(padX, subY, Math.Max(S(120), Width - padX * 2), S(22)),
             UITheme.AuthTextSecondary,

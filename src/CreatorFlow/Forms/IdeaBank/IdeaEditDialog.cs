@@ -37,10 +37,10 @@ public partial class IdeaEditDialog : Form
         InitializeComponent();
 
         lblHeader.UseMnemonic = false;
-        lblHeader.Text = existing is null ? "Thêm ý tưởng" : $"Sửa ý tưởng — {existing.Code}";
+        lblHeader.Text = existing is null ? Ui.T("AddIdea") : string.Format(Ui.T("IdeaEditDialog_EditIdea"), existing.Code);
         lblTagHint.Text = projectTags.Count == 0
-            ? "Chưa có tag nào trong Project. Tag mới sẽ được tạo khi lưu."
-            : "Tag đã có: " + string.Join(", ", projectTags);
+            ? Ui.T("NewTagsWillBeCreatedOnSave")
+            : Ui.T("ExistingTags") + string.Join(", ", projectTags);
 
         foreach (var status in IdeaRules.SelectableStatuses)
             cboStatus.Items.Add(new StatusItem(status));
@@ -77,7 +77,7 @@ public partial class IdeaEditDialog : Form
     {
         SuspendLayout();
         DoubleBuffered = true;
-        Text = isNew ? "CreatorFlow — Thêm ý tưởng" : "CreatorFlow — Sửa ý tưởng";
+        Text = isNew ? Ui.T("CreatorFlowAddIdea") : Ui.T("CreatorFlowEditIdea");
         BackColor = UITheme.White;
         StartPosition = FormStartPosition.CenterParent;
         FormBorderStyle = FormBorderStyle.FixedDialog;
@@ -113,8 +113,8 @@ public partial class IdeaEditDialog : Form
         var lblSub = new Label
         {
             Text = isNew
-                ? "Ghi lại ý tưởng mới để lưu trữ, gắn tag hoặc chuyển thành nội dung sản xuất."
-                : "Cập nhật nội dung, phân loại tag và trạng thái cho ý tưởng này.",
+                ? Ui.T("SaveTagOrConvertANewIdea")
+                : Ui.T("EditTheIdeaTagsAndStatus"),
             Font = UITheme.FontAuthBody,
             ForeColor = UITheme.AuthTextSecondary,
             UseMnemonic = false,
@@ -167,7 +167,7 @@ public partial class IdeaEditDialog : Form
             lblTagHint.Visible = false;
             var lblTagSuggestion = new Label
             {
-                Text = "Tag đã có:",
+                Text = Ui.T("ExistingTags2"),
                 Font = UITheme.FontAuthError,
                 ForeColor = UITheme.AuthTextSecondary,
                 UseMnemonic = false,
@@ -457,7 +457,7 @@ public partial class IdeaEditDialog : Form
     {
         public IdeaStatus Status { get; }
         public StatusItem(IdeaStatus status) => Status = status;
-        public override string ToString() => IdeaRules.StatusLabel(Status);
+        public override string ToString() => Ui.IdeaStatusLabel(Status);
     }
 
     /// <summary>Khung bo 8px bọc TextBox: viền #D4D4D4 → hover #A3A3A3 → focus 1.5px #171717, lỗi #DC2626.</summary>

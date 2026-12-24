@@ -126,14 +126,14 @@ public partial class VerifyEmailForm : Form
     private void UpdateCooldown()
     {
         long seconds = Math.Max(0, (_resendAt - Environment.TickCount64 + 999) / 1000);
-        resendLink.Text = seconds > 0 ? $"Gửi lại sau {seconds}s" : "Gửi lại mã";
+        resendLink.Text = seconds > 0 ? string.Format(Ui.T("VerifyEmailForm_ResendInS"), seconds) : "Gửi lại mã";
         resendLink.Enabled = seconds == 0 && _pending is null;
         if (seconds == 0) cooldownTimer.Stop();
     }
 
     private void SetBusy(bool busy)
     {
-        resetButton.SetLoading(busy, "Đang xác minh…");
+        resetButton.SetLoading(busy, Ui.T("Verifying"));
         if (!busy) resetButton.Enabled = _requestId != Guid.Empty;
         backLink.Enabled = !busy;
         codeTextBox.Enabled = !busy;

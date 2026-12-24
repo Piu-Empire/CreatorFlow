@@ -22,19 +22,19 @@ public partial class MyTasksControl : UserControl
 {
     private static readonly (string Label, AssignmentStatus? Value)[] StatusOptions =
     {
-        ("Tất cả", null),
-        ("Được giao", AssignmentStatus.Assigned),
-        ("Đang làm", AssignmentStatus.InProgress),
-        ("Hoàn thành", AssignmentStatus.Completed),
+        (Ui.T("All"), null),
+        (Ui.T("Assigned"), AssignmentStatus.Assigned),
+        (Ui.T("InProgress2"), AssignmentStatus.InProgress),
+        (Ui.T("Completed"), AssignmentStatus.Completed),
     };
 
     private static readonly (string Label, MyTaskDeadlineFilter Value)[] DeadlineOptions =
     {
-        ("Tất cả deadline", MyTaskDeadlineFilter.All),
-        ("Quá hạn", MyTaskDeadlineFilter.Overdue),
-        ("Hôm nay", MyTaskDeadlineFilter.Today),
-        ("7 ngày tới", MyTaskDeadlineFilter.Next7Days),
-        ("Chưa có deadline", MyTaskDeadlineFilter.NoDeadline),
+        (Ui.T("AllDueDates2"), MyTaskDeadlineFilter.All),
+        (Ui.T("Overdue"), MyTaskDeadlineFilter.Overdue),
+        (Ui.T("Today2"), MyTaskDeadlineFilter.Today),
+        (Ui.T("Next7Days"), MyTaskDeadlineFilter.Next7Days),
+        (Ui.T("NoDueDate"), MyTaskDeadlineFilter.NoDeadline),
     };
 
     // Chỉ số cột (khớp thứ tự Columns trong Designer)
@@ -115,8 +115,8 @@ public partial class MyTasksControl : UserControl
             listViewTasks.Items.Clear();
             listViewTasks.Visible = false;
             pnlEmpty.Visible = true;
-            _emptyTitle = "Project đã thay đổi";
-            _emptySub = "Mở lại My Tasks để xem công việc của Project hiện tại.";
+            _emptyTitle = Ui.T("ProjectChanged");
+            _emptySub = Ui.T("ReopenMyTasksToSeeTheCurrent");
             lblSummary.Text = string.Empty;
             btnOpenContent.Enabled = false;
             nudProgress.Enabled = false;
@@ -169,10 +169,10 @@ public partial class MyTasksControl : UserControl
         {
             if (!CheckContext()) return;
             _allTasks.Clear(); ApplyFilter();
-            _emptyTitle = "Không tải được công việc";
-            _emptySub = "Chọn Làm mới để thử lại.";
-            lblSummary.Text = "Dữ liệu chưa tải được";
-            ShowError(error.Message); pnlEmpty.Invalidate();
+            _emptyTitle = Ui.T("CouldNotLoadTasks");
+            _emptySub = Ui.T("SelectRefreshToTryAgain");
+            lblSummary.Text = Ui.T("DataUnavailable2");
+            ShowError(Ui.Error(error)); pnlEmpty.Invalidate();
         }
     }
 
@@ -206,7 +206,7 @@ public partial class MyTasksControl : UserControl
         _hoverIndex = -1;
 
         int overdue = _allTasks.Count(t => t.IsOverdue);
-        lblSummary.Text = $"Hiển thị {_visibleTasks.Count}/{_allTasks.Count} công việc • {overdue} quá hạn";
+        lblSummary.Text = string.Format(Ui.T("MyTasksControl_TasksShownOverdue"), _visibleTasks.Count, _allTasks.Count, overdue);
         // Phát hiện overdue: số quá hạn của TOÀN BỘ task (không phụ thuộc bộ lọc) được tô đỏ để dễ thấy.
         lblSummary.ForeColor = overdue > 0 ? UITheme.OverdueText : UITheme.Neutral600;
         ActiveTaskCountChanged?.Invoke(_allTasks.Count(t => t.Status != AssignmentStatus.Completed));
@@ -216,13 +216,13 @@ public partial class MyTasksControl : UserControl
         pnlEmpty.Visible = !hasRows;
         if (_allTasks.Count == 0)
         {
-            _emptyTitle = "Chưa có công việc nào";
-            _emptySub = "Khi Owner/Manager giao Content cho bạn, công việc sẽ xuất hiện tại đây.";
+            _emptyTitle = Ui.T("NoTasksYet");
+            _emptySub = Ui.T("ContentAssignedToYouAppearsHere");
         }
         else
         {
-            _emptyTitle = "Không có công việc nào khớp bộ lọc";
-            _emptySub = "Thử đổi trạng thái hoặc deadline để xem thêm.";
+            _emptyTitle = Ui.T("NoTasksMatchYourFilters");
+            _emptySub = Ui.T("TryADifferentStatusOrDueDate");
         }
         pnlEmpty.Invalidate();
 
@@ -261,8 +261,8 @@ public partial class MyTasksControl : UserControl
     // Gợi ý / báo lỗi (ngay dưới ô nhập) và Toast thành công
     // ==========================================================
     private string DefaultHint => _canChangeDeadline
-        ? "Nhấp đúp một dòng (hoặc chọn rồi bấm “Mở Content”) để xem chi tiết Content trên Board."
-        : "Chỉ Owner/Manager được đổi deadline. Nhấp đúp một dòng để mở Content.";
+        ? Ui.T("DoubleClickARowOrSelectOpen")
+        : Ui.T("OnlyOwnersAndManagersCanChangeDue");
 
     private void ShowHint(string text, Color color, bool bold = false)
     {
@@ -362,20 +362,20 @@ public partial class MyTasksControl : UserControl
             ReloadTasks();
 
             ShowSuccess(updated.Status == AssignmentStatus.Completed && wasOverdue
-                ? $"Đã hoàn thành — trễ {daysLate} ngày so với deadline"
-                : $"Đã cập nhật tiến độ {percent}% — {GetStatusStyle(updated.Status).Label}");
+                ? string.Format(Ui.T("MyTasksControl_CompletedLateDaysOverdue"), daysLate)
+                : string.Format(Ui.T("MyTasksControl_ProgressUpdatedTo"), percent, GetStatusStyle(updated.Status).Label));
         }
         catch (ContentValidationException ex)
         {
-            if (CheckContext()) ShowError(ex.Message);
+            if (CheckContext()) ShowError(Ui.Error(ex));
         }
         catch (UnauthorizedWorkflowActionException ex)
         {
-            if (CheckContext()) ShowError(ex.Message);
+            if (CheckContext()) ShowError(Ui.Error(ex));
         }
         catch (InvalidOperationException ex)
         {
-            if (CheckContext()) ShowError(ex.Message);
+            if (CheckContext()) ShowError(Ui.Error(ex));
         }
     }
 
@@ -393,20 +393,20 @@ public partial class MyTasksControl : UserControl
             ReloadTasks();
 
             ShowSuccess(updated.Deadline.HasValue
-                ? $"Đã đổi deadline thành {updated.Deadline.Value:dd/MM/yyyy}"
-                : "Đã bỏ deadline");
+                ? string.Format(Ui.T("MyTasksControl_DueDateChangedToD"), updated.Deadline.Value)
+                : Ui.T("DueDateRemoved"));
         }
         catch (ContentValidationException ex)
         {
-            if (CheckContext()) ShowError(ex.Message);
+            if (CheckContext()) ShowError(Ui.Error(ex));
         }
         catch (UnauthorizedWorkflowActionException ex)
         {
-            if (CheckContext()) ShowError(ex.Message);
+            if (CheckContext()) ShowError(Ui.Error(ex));
         }
         catch (InvalidOperationException ex)
         {
-            if (CheckContext()) ShowError(ex.Message);
+            if (CheckContext()) ShowError(Ui.Error(ex));
         }
     }
 
@@ -452,9 +452,9 @@ public partial class MyTasksControl : UserControl
     // ==========================================================
     private void panelHeader_Paint(object? sender, PaintEventArgs e)
     {
-        const string title = "My Tasks";
-        const string badge = "Được giao cho tôi";
-        const string description = "Công việc được giao cho bạn: theo dõi trạng thái, tiến độ và deadline.";
+        string title = Ui.T("MyTasks");
+        string badge = Ui.T("AssignedToMe");
+        string description = Ui.T("TrackTheStatusProgressAndDueDates");
 
         var g = e.Graphics;
         TextRenderer.DrawText(g, title, UITheme.FontPageTitle, new Point(0, 7), UITheme.Ink, TextFormatFlags.NoPadding);
@@ -646,17 +646,21 @@ public partial class MyTasksControl : UserControl
     // ==========================================================
     private static (Color Bg, Color Text, string Label) GetStatusStyle(AssignmentStatus status) => status switch
     {
-        AssignmentStatus.Assigned => (UITheme.Neutral100, UITheme.Neutral700, "ĐƯỢC GIAO"),
-        AssignmentStatus.InProgress => (Color.FromArgb(219, 234, 254), UITheme.FacebookText, "ĐANG LÀM"),
-        AssignmentStatus.Completed => (Color.FromArgb(209, 250, 229), Color.FromArgb(4, 120, 87), "HOÀN THÀNH"),
-        _ => (UITheme.Neutral100, UITheme.Neutral600, "ĐÃ HUỶ"),
+        AssignmentStatus.Assigned => (UITheme.Neutral100, UITheme.Neutral700, Ui.T("AssignedHeading")),
+        AssignmentStatus.InProgress => (Color.FromArgb(219, 234, 254), UITheme.FacebookText, Ui.T("InProgressHeading")),
+        AssignmentStatus.Completed => (Color.FromArgb(209, 250, 229), Color.FromArgb(4, 120, 87), Ui.T("CompletedHeading")),
+        _ => (UITheme.Neutral100, UITheme.Neutral600, Ui.T("CancelledHeading")),
     };
 
     // UITheme.GetPriorityStyle chưa có màu riêng cho Urgent (rơi vào LOW) nên xử lý Urgent ở đây.
-    private static (Color Bg, Color Text, string Label) GetPriorityBadge(Priority priority) =>
-        priority == Priority.Urgent
-            ? (UITheme.Danger, UITheme.White, "URGENT")
-            : UITheme.GetPriorityStyle(priority);
+    private static (Color Bg, Color Text, string Label) GetPriorityBadge(Priority priority)
+    {
+        var style = UITheme.GetPriorityStyle(priority);
+        string label = Ui.T(priority.ToString()).ToUpperInvariant();
+        return priority == Priority.Urgent
+            ? (UITheme.Danger, UITheme.White, label)
+            : (style.Bg, style.Text, label);
+    }
 
     private static string FormatTeam(MyTaskItem task) =>
         task.TeamTotal > 1 ? $"{task.TeamDone}/{task.TeamTotal}" : "—";
@@ -665,11 +669,11 @@ public partial class MyTasksControl : UserControl
     {
         if (!task.Deadline.HasValue) return "—";
 
-        string date = task.Deadline.Value.ToString("dd/MM/yyyy");
+        string date = task.Deadline.Value.ToString(Ui.DatePattern);
         if (task.IsOverdue)
-            return $"{date} (trễ {(DateTime.Today - task.Deadline.Value.Date).Days} ngày)";
+            return string.Format(Ui.T("MyTasksControl_DaysOverdue"), date, (DateTime.Today - task.Deadline.Value.Date).Days);
         if (task.Deadline.Value.Date == DateTime.Today && task.Status != AssignmentStatus.Completed)
-            return $"{date} (hôm nay)";
+            return string.Format(Ui.T("MyTasksControl_Today"), date);
         return date;
     }
 }

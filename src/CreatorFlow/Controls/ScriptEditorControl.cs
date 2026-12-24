@@ -71,7 +71,7 @@ public class ScriptEditorControl : UserControl
             // Nới rộng gấp đôi giới hạn nghiệp vụ vì mỗi dấu xuống dòng của TextBox chiếm 2 ký tự (\r\n);
             // giới hạn thật do ScriptService kiểm tra và báo lỗi rõ ràng.
             MaxLength = ScriptService.MaxScriptLength * 2,
-            PlaceholderText = "Kịch bản: [Hook 0-3s] ... [Body] ... [Call To Action] ...",
+            PlaceholderText = Ui.T("ScriptHook03sBodyCallTo"),
             ReadOnly = true,
         };
         var scriptCard = new RoundedPanel
@@ -117,7 +117,7 @@ public class ScriptEditorControl : UserControl
 
         _btnAi = new ProjectActionButton
         {
-            Text = "Trợ lý AI",
+            Text = Ui.T("AIAssistant"),
             Style = RoundButtonStyle.Secondary,
             Font = UITheme.FontAuthBodySemibold,
             Size = new Size(124, 38),
@@ -128,7 +128,7 @@ public class ScriptEditorControl : UserControl
 
         _btnSave = new ProjectActionButton
         {
-            Text = "Lưu kịch bản",
+            Text = Ui.T("SaveScript"),
             Style = RoundButtonStyle.Primary,
             Font = UITheme.FontAuthBodySemibold,
             Size = new Size(134, 38),
@@ -161,9 +161,47 @@ public class ScriptEditorControl : UserControl
         Controls.Add(_lblNotice);
         Controls.Add(_pnlAi);
         Controls.Add(bottomBar);
+
+        var versions = new FlowLayoutPanel { Dock = DockStyle.Top, AutoSize = true, WrapContents = true };
+        versions.Controls.Add(new Label { Text = Ui.T("WorkingCopy"), AutoSize = true, Margin = new Padding(0, 8, 12, 4) });
+        var original = new ProjectActionButton { Text = Ui.T("Original"), Size = new Size(248, 34), Style = RoundButtonStyle.Secondary };
+        Ui.Observe(this, () =>
+        {
+            original.Text = Ui.T("Original");
+            versions.Controls[0].Text = Ui.T("WorkingCopy");
+            _btnSave.Text = Ui.T("SaveScript");
+            _btnAi.Text = Ui.T("AIAssistant");
+            _txtAiPreview.PlaceholderText = Ui.T("DraftHint");
+            _txtScript.PlaceholderText = Ui.T("ScriptHook03sBodyCallTo");
+        });
+        original.Click += (_, _) => ShowOriginal();
+        versions.Controls.Add(original);
+        Controls.Add(versions);
     }
 
-    /// <summary>Dựng vùng xem trước của trợ lý AI (ẩn cho tới khi bấm "Trợ lý AI").</summary>
+    private void ShowOriginal()
+    {
+        if (_document?.OriginalText is not string text)
+        {
+            MessageBox.Show(this, Ui.T("NoOriginal"), Ui.T("Original"));
+            return;
+        }
+        using var viewer = new Form
+        {
+            Text = Ui.T("Original") + " • " + _document.CapturedAt?.ToString("g"),
+            StartPosition = FormStartPosition.CenterParent, Size = new Size(720, 520),
+            Padding = new Padding(16), BackColor = UITheme.White, ShowInTaskbar = false
+        };
+        viewer.Controls.Add(new TextBox
+        {
+            Multiline = true, ReadOnly = true, Dock = DockStyle.Fill, Font = _txtScript.Font,
+            BackColor = UITheme.White, ScrollBars = ScrollBars.Vertical,
+            Text = text.ReplaceLineEndings(), PlaceholderText = text.Length == 0 ? Ui.T("EmptyOriginal") : string.Empty
+        });
+        viewer.ShowDialog(this);
+    }
+
+    /// <summary>Dựng vùng xem trước của trợ lý AI.</summary>
     private void BuildAiPanel()
     {
         _pnlAi = new Panel
@@ -185,6 +223,7 @@ public class ScriptEditorControl : UserControl
             AcceptsReturn = true,
             WordWrap = true,
         };
+        _txtAiPreview.PlaceholderText = Ui.T("DraftHint");
         _txtAiPreview.TextChanged += (_, _) => UpdateState();
 
         var aiActions = new FlowLayoutPanel
@@ -199,7 +238,7 @@ public class ScriptEditorControl : UserControl
 
         _btnAiAppend = new ProjectActionButton
         {
-            Text = "Chèn vào cuối",
+            Text = Ui.T("Append"),
             Style = RoundButtonStyle.Secondary,
             Font = UITheme.FontAuthBodySemibold,
             Size = new Size(160, 34),
@@ -210,7 +249,7 @@ public class ScriptEditorControl : UserControl
 
         _btnAiReplace = new ProjectActionButton
         {
-            Text = "Thay thế toàn bộ",
+            Text = Ui.T("ReplaceAll"),
             Style = RoundButtonStyle.Secondary,
             Font = UITheme.FontAuthBodySemibold,
             Size = new Size(160, 34),
@@ -221,7 +260,7 @@ public class ScriptEditorControl : UserControl
 
         var btnClose = new ProjectActionButton
         {
-            Text = "Đóng",
+            Text = Ui.T("Close"),
             Style = RoundButtonStyle.Secondary,
             Font = UITheme.FontAuthBodySemibold,
             Size = new Size(160, 34),
@@ -263,7 +302,7 @@ public class ScriptEditorControl : UserControl
 
         var lblType = new Label
         {
-            Text = "Tạo:",
+            Text = Ui.T("Generate"),
             AutoSize = true,
             Font = UITheme.FontAuthLabel,
             ForeColor = UITheme.Neutral600,
@@ -295,20 +334,20 @@ public class ScriptEditorControl : UserControl
             TextRenderer.DrawText(e.Graphics, text, UITheme.FontAuthBody, textRect, UITheme.AuthTextPrimary,
                 TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
         };
-        _cboAiType.Items.AddRange(["Dàn ý (Outline)", "Kịch bản (Script)"]);
+        _cboAiType.Items.AddRange([Ui.T("Outline"), Ui.T("Script2")]);
         _cboAiType.SelectedIndex = 0;
 
         _txtAiInstruction = new TextBox
         {
             Dock = DockStyle.Fill,
             Font = UITheme.FontAuthBody,
-            PlaceholderText = "Yêu cầu thêm cho AI (tùy chọn)…",
+            PlaceholderText = Ui.T("ExtraInstructionsForAIOptional2"),
             Margin = new Padding(0, 4, 10, 0),
         };
 
         _btnAiGenerate = new ProjectActionButton
         {
-            Text = "Gợi ý",
+            Text = Ui.T("Suggest"),
             Style = RoundButtonStyle.Primary,
             Font = UITheme.FontAuthBodySemibold,
             Dock = DockStyle.Fill,
@@ -324,6 +363,20 @@ public class ScriptEditorControl : UserControl
         // Thứ tự add quyết định thứ tự dock (add sau dock trước): header trên, status dưới, actions phải, preview phần còn lại.
         _pnlAi.Controls.Add(_txtAiPreview);
         _pnlAi.Controls.Add(aiActions);
+        var draftLabel = new Label { Dock = DockStyle.Top, AutoSize = true };
+        _pnlAi.Controls.Add(draftLabel);
+        Ui.Observe(_pnlAi, () =>
+        {
+            draftLabel.Text = Ui.T("AiDraft");
+            _btnAiAppend.Text = Ui.T("Append");
+            _btnAiReplace.Text = Ui.T("ReplaceAll");
+            btnClose.Text = Ui.T("Close");
+            lblType.Text = Ui.T("Generate");
+            _txtAiInstruction.PlaceholderText = Ui.T("ExtraInstructionsForAIOptional2");
+            _btnAiGenerate.Text = Ui.T("Suggest");
+            _cboAiType.Items[0] = Ui.T("Outline");
+            _cboAiType.Items[1] = Ui.T("Script2");
+        });
         _pnlAi.Controls.Add(_lblAiStatus);
         _pnlAi.Controls.Add(aiHeader);
     }
@@ -355,8 +408,8 @@ public class ScriptEditorControl : UserControl
             SetText(string.Empty);
             _dirty = false;
             SetNotice(ex is TimeoutException
-                ? "Không tải được kịch bản. Vui lòng kiểm tra kết nối và thử lại."
-                : ex.Message, UITheme.Danger);
+                ? Ui.T("CouldNotLoadTheScriptCheckYour")
+                : Ui.Error(ex), UITheme.Danger);
             UpdateState();
         }
     }
@@ -429,8 +482,8 @@ public class ScriptEditorControl : UserControl
         if (_aiContentApplied)
         {
             var confirm = MessageBox.Show(this,
-                "Kịch bản đang có nội dung do AI gợi ý. Lưu lại nội dung này?",
-                "Xác nhận lưu kịch bản", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+                Ui.T("ThisScriptIncludesAISuggestionsSaveIt"),
+                Ui.T("ConfirmScriptSave"), MessageBoxButtons.YesNo, MessageBoxIcon.Question);
             if (confirm != DialogResult.Yes)
                 return;
         }
@@ -441,33 +494,33 @@ public class ScriptEditorControl : UserControl
                 ? _backend.SaveScript(_document.ContentId, _txtScript.Text, _document.Version)
                 : _service.Save(_document.ContentId, _txtScript.Text, _document.Version, _userId);
             ApplyDocument(saved);
-            SetNotice("Đã lưu kịch bản.", UITheme.Success);
+            SetNotice(Ui.T("ScriptSaved"), UITheme.Success);
             ScriptSaved?.Invoke(this, saved.Text);
         }
-        catch (ScriptConflictException ex)
+        catch (ScriptConflictException)
         {
             var answer = MessageBox.Show(this,
-                ex.Message + "\n\nTải lại bản mới nhất? (Chọn Không để giữ nội dung đang gõ và sao chép ra nơi khác trước.)",
-                "Xung đột kịch bản", MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
+                Ui.T("ReloadScript"),
+                Ui.T("ScriptConflict"), MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
             if (answer == DialogResult.Yes)
                 LoadScript(_document.ContentId, _userId);
         }
         catch (ContentValidationException ex)
         {
-            MessageBox.Show(this, ex.Message, "Không thể lưu kịch bản", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            MessageBox.Show(this, Ui.Error(ex), Ui.T("CannotSaveScript"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
         }
         catch (UnauthorizedWorkflowActionException ex)
         {
-            MessageBox.Show(this, ex.Message, "Không đủ quyền", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            MessageBox.Show(this, Ui.Error(ex), Ui.T("PermissionDenied"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
         }
         catch (InvalidOperationException ex)
         {
-            MessageBox.Show(this, ex.Message, "Không thể lưu kịch bản", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            MessageBox.Show(this, Ui.Error(ex), Ui.T("CannotSaveScript"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
         }
         catch (Exception ex) when (ex is TimeoutException)
         {
-            MessageBox.Show(this, "Không lưu được kịch bản. Vui lòng kiểm tra kết nối và thử lại.",
-                "Lỗi kết nối", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            MessageBox.Show(this, Ui.T("CouldNotSaveScriptCheckYourConnection"),
+                Ui.T("ConnectionError"), MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
     }
 
@@ -498,8 +551,8 @@ public class ScriptEditorControl : UserControl
 
         if (_dirty)
         {
-            MessageBox.Show(this, "Hãy lưu kịch bản trước khi gửi sang AI (AI nhận bản đã lưu).",
-                "Trợ lý AI", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            MessageBox.Show(this, Ui.T("SaveFirstAIUsesYourSavedScript"),
+                Ui.T("AIAssistant"), MessageBoxButtons.OK, MessageBoxIcon.Information);
             return;
         }
 
@@ -508,7 +561,7 @@ public class ScriptEditorControl : UserControl
         int generation = _documentGeneration;
         _aiBusy = true;
         UpdateState();
-        SetAiStatus("Đang tạo gợi ý từ AI…", UITheme.Neutral600);
+        SetAiStatus(Ui.T("GeneratingSuggestions"), UITheme.Neutral600);
 
         try
         {
@@ -521,13 +574,13 @@ public class ScriptEditorControl : UserControl
             if (response.Succeeded)
             {
                 _txtAiPreview.Text = (response.Text ?? string.Empty).Replace("\n", Environment.NewLine);
-                _btnAiGenerate.Text = "Gợi ý";
-                SetAiStatus("AI đã tạo xong. Xem/chỉnh rồi chọn cách đưa vào kịch bản.", UITheme.Success);
+                _btnAiGenerate.Text = Ui.T("Suggest");
+                SetAiStatus(Ui.T("ReviewOrEditTheDraftBeforeAdding"), UITheme.Success);
             }
             else
             {
-                _btnAiGenerate.Text = "Thử lại";
-                SetAiStatus(response.ErrorMessage ?? "Không nhận được gợi ý từ AI.", UITheme.Danger);
+                _btnAiGenerate.Text = Ui.T("Retry");
+                SetAiStatus(response.ErrorMessage ?? Ui.T("NoAISuggestionsReceived"), UITheme.Danger);
             }
         }
         catch (OperationCanceledException)
@@ -538,16 +591,16 @@ public class ScriptEditorControl : UserControl
         {
             if (!IsDisposed && generation == _documentGeneration)
             {
-                _btnAiGenerate.Text = "Thử lại";
-                SetAiStatus(ex.Message, UITheme.Danger);
+                _btnAiGenerate.Text = Ui.T("Retry");
+                SetAiStatus(Ui.Error(ex), UITheme.Danger);
             }
         }
         catch (UnauthorizedWorkflowActionException ex)
         {
             if (!IsDisposed && generation == _documentGeneration)
             {
-                _btnAiGenerate.Text = "Thử lại";
-                SetAiStatus(ex.Message, UITheme.Danger);
+                _btnAiGenerate.Text = Ui.T("Retry");
+                SetAiStatus(Ui.Error(ex), UITheme.Danger);
             }
         }
         finally
@@ -570,16 +623,16 @@ public class ScriptEditorControl : UserControl
         string addition = _txtAiPreview.Text;
         if (ScriptTextAnalyzer.Normalize(addition).Length == 0)
         {
-            MessageBox.Show(this, "Chưa có nội dung AI để đưa vào kịch bản.",
-                "Trợ lý AI", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            MessageBox.Show(this, Ui.T("NoAIContentToInsert"),
+                Ui.T("AIAssistant"), MessageBoxButtons.OK, MessageBoxIcon.Information);
             return;
         }
 
         if (replace && ScriptTextAnalyzer.Normalize(_txtScript.Text).Length > 0)
         {
             var confirm = MessageBox.Show(this,
-                "Thay thế TOÀN BỘ kịch bản hiện có bằng nội dung AI?",
-                "Thay thế kịch bản", MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
+                Ui.T("ReplaceTheEntireScriptWithThisDraft"),
+                Ui.T("ReplaceScript"), MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
             if (confirm != DialogResult.Yes)
                 return;
         }
@@ -591,7 +644,7 @@ public class ScriptEditorControl : UserControl
         SetText(combined);
         _dirty = true;
         _aiContentApplied = true;
-        SetNotice(replace ? "Đã thay kịch bản bằng nội dung AI (chưa lưu)." : "Đã chèn nội dung AI vào kịch bản (chưa lưu).",
+        SetNotice(replace ? Ui.T("ScriptReplacedWithAIDraftUnsaved") : Ui.T("AIDraftInsertedUnsaved"),
             UITheme.Neutral700);
         UpdateState();
     }
@@ -627,13 +680,15 @@ public class ScriptEditorControl : UserControl
         ScriptStatistics stats = ScriptTextAnalyzer.Analyze(_txtScript.Text);
         bool overLimit = stats.Characters > ScriptService.MaxScriptLength;
         _lblStats.ForeColor = overLimit ? UITheme.Danger : UITheme.Neutral600;
-        _lblStats.Text = $"{stats.Words:N0} từ · {stats.Characters:N0}/{ScriptService.MaxScriptLength:N0} ký tự · " +
+        _lblStats.Text = (stats.Words == 1
+            ? string.Format(Ui.T("OneWord"), stats.Characters, ScriptService.MaxScriptLength)
+            : string.Format(Ui.T("ScriptEditorControl_WordsNCharactersNN"), stats.Words, stats.Characters, ScriptService.MaxScriptLength)) +
                          $"~{FormatDuration(stats.EstimatedSpeakingSeconds)}" +
-                         (_dirty ? " · chưa lưu" : string.Empty);
+                         (_dirty ? Ui.T("Unsaved") : string.Empty);
     }
 
     private static string FormatDuration(int seconds) =>
-        seconds < 60 ? $"{seconds} giây" : $"{seconds / 60} phút {seconds % 60:00} giây";
+        seconds < 60 ? string.Format(Ui.T("ScriptEditorControl_Sec"), seconds) : string.Format(Ui.T("ScriptEditorControl_MinSec"), seconds / 60, seconds % 60);
 
     protected override void Dispose(bool disposing)
     {

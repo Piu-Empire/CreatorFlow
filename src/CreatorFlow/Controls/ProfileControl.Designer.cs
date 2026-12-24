@@ -19,6 +19,7 @@ partial class ProfileControl
     private CheckBox showPassword = null!;
     private readonly Dictionary<string, ProfileFieldBox> fields = new();
 
+    private readonly FlowLayoutPanel language = Ui.LanguagePicker();
     private Label titleLabel = null!, subtitleLabel = null!;
     private Panel avatarPanel = null!;
     private Panel cardsHost = null!;
@@ -33,7 +34,8 @@ partial class ProfileControl
     private void InitializeComponent()
     {
         Dock = DockStyle.Fill;
-        AutoScroll = false;
+        AutoScroll = true;
+        AutoScrollMargin = new Size(0, S(28));
         BackColor = UITheme.Neutral50;
         Font = UITheme.FontAuthBody;
         Padding = Padding.Empty;
@@ -229,6 +231,8 @@ partial class ProfileControl
         cardsHost.Controls.Add(profileCard);
         cardsHost.Controls.Add(passwordCard);
         Controls.AddRange([titleLabel, subtitleLabel, messageLabel, cardsHost]);
+        Ui.BindCaptions(this);
+        Controls.Add(language);
 
         messageLabel.TextChanged += (_, _) =>
         {
@@ -266,11 +270,14 @@ partial class ProfileControl
             int marginTop = S(14);
             int contentW = Math.Max(S(280), Math.Min(S(1440), ClientSize.Width - marginX * 2));
             int left = marginX + Math.Max(0, (ClientSize.Width - marginX * 2 - contentW) / 2);
-            int y = marginTop;
+            int y = marginTop + AutoScrollPosition.Y;
 
             int titleH = MeasureLine(titleLabel.Text, titleLabel.Font);
             titleLabel.SetBounds(left, y, contentW, titleH);
-            y += titleH + S(2);
+            bool stacked = contentW < titleLabel.PreferredWidth + language.Width + S(16);
+            language.Location = new Point(stacked ? left : left + contentW - language.Width, stacked ? y + titleH : y);
+            language.BringToFront();
+            y += (stacked ? titleH + language.Height : Math.Max(titleH, language.Height)) + S(2);
             int subtitleH = Math.Max(S(18), MeasureWrapped(subtitleLabel.Text, subtitleLabel.Font, contentW));
             subtitleLabel.SetBounds(left, y, contentW, subtitleH);
             y += subtitleH + S(12);
@@ -288,7 +295,7 @@ partial class ProfileControl
 
             int gap = S(12);
             // Chừa chân trang 28px giống trang Bảng sản xuất (cột cao h - 16 + đệm dưới 12).
-            int availH = Math.Max(0, ClientSize.Height - y - S(28));
+            int availH = Math.Max(0, ClientSize.Height - (y - AutoScrollPosition.Y) - S(28));
             bool wide = contentW >= S(960);
             if (wide)
             {
@@ -578,7 +585,7 @@ partial class ProfileControl
                 BackColor = UITheme.White,
                 UseMnemonic = false
             };
-            AddRow(label, bottomGap, w => MeasureWrapped(text, font, w));
+            AddRow(label, bottomGap, w => MeasureWrapped(label.Text, font, w));
         }
 
         public void AddField(ProfileFieldBox field, int bottomGap)
@@ -669,7 +676,7 @@ partial class ProfileControl
                     g.DrawPath(border, cardPath);
             }
 
-            TextRenderer.DrawText(g, title, UITheme.FontAuthBodySemibold,
+            TextRenderer.DrawText(g, Ui.Label(title), UITheme.FontAuthBodySemibold,
                 new Rectangle(pad, 0, Math.Max(1, Width - pad * 2), headerH),
                 UITheme.AuthTextPrimary,
                 TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine |

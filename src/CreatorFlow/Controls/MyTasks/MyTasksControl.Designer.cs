@@ -134,7 +134,7 @@ partial class MyTasksControl
         btnRefresh.Size = new Size(110, 38);
         btnRefresh.Style = RoundButtonStyle.Ghost;
         btnRefresh.TabIndex = 2;
-        btnRefresh.Text = "Làm mới";
+        btnRefresh.Text = Ui.T("Refresh");
         btnRefresh.Click += btnRefresh_Click;
         // 
         // lblSummary
@@ -187,21 +187,21 @@ partial class MyTasksControl
         // 
         // columns
         // 
-        columnCode.Text = "Mã";
+        columnCode.Text = Ui.T("ID");
         columnCode.Width = 90;
-        columnTitle.Text = "Tiêu đề";
+        columnTitle.Text = Ui.T("Title");
         columnTitle.Width = 300;
-        columnStatus.Text = "Trạng thái";
+        columnStatus.Text = Ui.T("Status");
         columnStatus.Width = 120;
-        columnPriority.Text = "Ưu tiên";
+        columnPriority.Text = Ui.T("Priority2");
         columnPriority.Width = 100;
-        columnDeadline.Text = "Deadline";
+        columnDeadline.Text = Ui.T("TaskDeadlineLabel");
         columnDeadline.Width = 170;
-        columnProgress.Text = "Tiến độ";
+        columnProgress.Text = Ui.T("Progress");
         columnProgress.Width = 170;
-        columnTeam.Text = "Nhóm";
+        columnTeam.Text = Ui.T("Group");
         columnTeam.Width = 80;
-        columnAssignedBy.Text = "Giao bởi";
+        columnAssignedBy.Text = Ui.T("AssignedBy");
         columnAssignedBy.Width = 110;
         // 
         // imageListRow  (chỉ để nới chiều cao dòng của ListView — không chứa ảnh)
@@ -253,7 +253,7 @@ partial class MyTasksControl
         lblProgressEdit.Location = new Point(20, 24);
         lblProgressEdit.Name = "lblProgressEdit";
         lblProgressEdit.TabIndex = 0;
-        lblProgressEdit.Text = "Tiến độ (%)";
+        lblProgressEdit.Text = Ui.T("Progress2");
         // 
         // nudProgress
         // 
@@ -276,7 +276,7 @@ partial class MyTasksControl
         btnSaveProgress.Size = new Size(150, 36);
         btnSaveProgress.Style = RoundButtonStyle.Primary;
         btnSaveProgress.TabIndex = 2;
-        btnSaveProgress.Text = "Cập nhật tiến độ";
+        btnSaveProgress.Text = Ui.T("UpdateProgress");
         btnSaveProgress.Click += btnSaveProgress_Click;
         // 
         // lblDeadlineEdit
@@ -284,16 +284,17 @@ partial class MyTasksControl
         lblDeadlineEdit.AutoSize = true;
         lblDeadlineEdit.Font = UITheme.FontLabelBold;
         lblDeadlineEdit.ForeColor = UITheme.Neutral600;
-        lblDeadlineEdit.Location = new Point(366, 24);
+        lblDeadlineEdit.Location = new Point(352, 24);
         lblDeadlineEdit.Name = "lblDeadlineEdit";
         lblDeadlineEdit.TabIndex = 3;
-        lblDeadlineEdit.Text = "Deadline";
+        lblDeadlineEdit.Text = Ui.T("TaskDeadlineLabel");
         // 
         // dtpDeadline
         // 
         dtpDeadline.Enabled = false;
         dtpDeadline.Font = UITheme.FontBody;
-        dtpDeadline.Format = DateTimePickerFormat.Short;
+        dtpDeadline.Format = DateTimePickerFormat.Custom;
+        dtpDeadline.CustomFormat = Ui.DatePattern;
         dtpDeadline.Location = new Point(430, 18);
         dtpDeadline.Name = "dtpDeadline";
         dtpDeadline.ShowCheckBox = true;
@@ -308,7 +309,7 @@ partial class MyTasksControl
         btnSaveDeadline.Size = new Size(130, 36);
         btnSaveDeadline.Style = RoundButtonStyle.Secondary;
         btnSaveDeadline.TabIndex = 5;
-        btnSaveDeadline.Text = "Đổi deadline";
+        btnSaveDeadline.Text = Ui.T("ChangeDueDate");
         btnSaveDeadline.Click += btnSaveDeadline_Click;
         // 
         // btnOpenContent  (Secondary, canh phải)
@@ -321,7 +322,7 @@ partial class MyTasksControl
         btnOpenContent.Size = new Size(150, 36);
         btnOpenContent.Style = RoundButtonStyle.Secondary;
         btnOpenContent.TabIndex = 6;
-        btnOpenContent.Text = "Mở Content";
+        btnOpenContent.Text = Ui.T("OpenContent");
         btnOpenContent.Click += btnOpenContent_Click;
         // 
         // lblHint  (dòng gợi ý / báo lỗi ngay dưới các ô nhập: đỏ, 11px, đậm khi là lỗi — mục 13)

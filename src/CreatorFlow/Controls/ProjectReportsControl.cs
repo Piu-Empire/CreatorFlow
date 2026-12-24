@@ -18,12 +18,12 @@ namespace CreatorFlow.Controls;
 /// </summary>
 public sealed class ProjectReportsControl : UserControl
 {
-    private static readonly (string Key, string Label)[] Dimensions =
+    private static (string Key, string Label)[] Dimensions =>
     [
-        ("content", "Theo Content"),
-        ("creator", "Theo Creator"),
-        ("platform", "Theo Platform"),
-        ("project", "Toàn Project"),
+        ("content", Ui.T("ReportByContent")),
+        ("creator", Ui.T("ReportByCreator")),
+        ("platform", Ui.T("ReportByPlatform")),
+        ("project", Ui.T("EntireProject")),
     ];
 
     private readonly IMetricBackend _backend;
@@ -87,25 +87,33 @@ public sealed class ProjectReportsControl : UserControl
         Padding = new Padding(32, 24, 32, 24);
 
         var header = new Panel { Dock = DockStyle.Top, Height = 72, BackColor = UITheme.Neutral50 };
-        header.Controls.Add(new Label
+        var summary = new Label
         {
-            Text = "Tổng hợp số Content hoàn thành, hiệu suất và tình trạng Published/Overdue theo Creator và toàn Project. "
-                 + "Engagement = (Likes + Comments + Shares) / Views × 100.",
+            Text = Ui.T("CompletedPublishedAndOverdueContentByCreator")
+                 + Ui.T("Engagement"),
             Font = UITheme.FontBody,
             ForeColor = UITheme.Neutral600,
             AutoSize = true,
             Location = new Point(1, 40),
             BackColor = Color.Transparent,
-        });
+        };
+        header.Controls.Add(summary);
         header.Controls.Add(new Label
         {
-            Text = "Báo cáo Project",
+            Text = Ui.T("ProjectReports"),
             Font = UITheme.FontPageTitle,
             ForeColor = UITheme.Ink,
             AutoSize = true,
             Location = new Point(0, 0),
             BackColor = Color.Transparent,
         });
+
+        header.SizeChanged += (_, _) =>
+        {
+            if (header.Width < 200) return;
+            summary.MaximumSize = new Size(header.Width - summary.Left, 0);
+            header.Height = Math.Max(72, summary.Bottom + 10);
+        };
 
         // Chuyển giữa bảng hiệu suất (SCRUM-52) và bảng thống kê Creator (SCRUM-55).
         var viewBar = new TableLayoutPanel
@@ -130,19 +138,19 @@ public sealed class ProjectReportsControl : UserControl
         };
         _metricsViewButton = new RoundedButton
         {
-            Text = "Hiệu suất",
+            Text = Ui.T("Performance"),
             Style = RoundButtonStyle.Primary,
             Size = new Size(150, 34),
             Margin = new Padding(0, 0, 10, 0),
         };
         _statsViewButton = new RoundedButton
         {
-            Text = "Creator & Project",
+            Text = Ui.T("ReportCreatorsProject"),
             Style = RoundButtonStyle.Secondary,
-            Size = new Size(170, 34),
+            Size = new Size(220, 34),
             Margin = new Padding(0, 0, 10, 0),
         };
-        _chartsViewButton.Text = "Biểu đồ";
+        _chartsViewButton.Text = Ui.T("Charts");
         _chartsViewButton.Style = RoundButtonStyle.Secondary;
         _chartsViewButton.Size = new Size(120, 34);
         _chartsViewButton.Margin = new Padding(0, 0, 10, 0);
@@ -154,7 +162,7 @@ public sealed class ProjectReportsControl : UserControl
         viewButtons.Controls.Add(_chartsViewButton);
 
         // SCRUM-60: điểm vào AI phân tích, đặt bên phải thanh view.
-        _aiAnalyzeButton.Text = "AI phân tích";
+        _aiAnalyzeButton.Text = Ui.T("AIAnalysis");
         _aiAnalyzeButton.Style = RoundButtonStyle.Secondary;
         _aiAnalyzeButton.Size = new Size(130, 34);
         _aiAnalyzeButton.Margin = new Padding(0, 0, 2, 0);
@@ -165,12 +173,12 @@ public sealed class ProjectReportsControl : UserControl
         viewBar.Controls.Add(_aiAnalyzeButton, 1, 0);
 
         _grid = CreateGrid();
-        AddTextColumn(_grid, "name", "Tên", 40, DataGridViewContentAlignment.MiddleLeft);
-        AddTextColumn(_grid, "views", "Views", 12, DataGridViewContentAlignment.MiddleRight);
-        AddTextColumn(_grid, "likes", "Likes", 12, DataGridViewContentAlignment.MiddleRight);
-        AddTextColumn(_grid, "comments", "Comments", 12, DataGridViewContentAlignment.MiddleRight);
-        AddTextColumn(_grid, "shares", "Shares", 12, DataGridViewContentAlignment.MiddleRight);
-        AddTextColumn(_grid, "engagement", "Engagement", 14, DataGridViewContentAlignment.MiddleRight);
+        AddTextColumn(_grid, "name", Ui.T("Name"), 40, DataGridViewContentAlignment.MiddleLeft);
+        AddTextColumn(_grid, "views", Ui.T("Views"), 12, DataGridViewContentAlignment.MiddleRight);
+        AddTextColumn(_grid, "likes", Ui.T("Likes"), 12, DataGridViewContentAlignment.MiddleRight);
+        AddTextColumn(_grid, "comments", Ui.T("Comments"), 12, DataGridViewContentAlignment.MiddleRight);
+        AddTextColumn(_grid, "shares", Ui.T("Shares"), 12, DataGridViewContentAlignment.MiddleRight);
+        AddTextColumn(_grid, "engagement", Ui.T("ReportEngagementRate"), 14, DataGridViewContentAlignment.MiddleRight);
 
         _status = CreateStatus();
 
@@ -190,7 +198,7 @@ public sealed class ProjectReportsControl : UserControl
             {
                 Text = label,
                 Style = RoundButtonStyle.Secondary,
-                Size = new Size(140, 34),
+                Size = new Size(Math.Max(140, TextRenderer.MeasureText(label, UITheme.FontBodyBold).Width + 28), 34),
                 Margin = new Padding(0, 0, 10, 0),
             };
             button.Click += (_, _) => LoadSummary(captured);
@@ -226,7 +234,7 @@ public sealed class ProjectReportsControl : UserControl
         };
         statsToolbar.Controls.Add(new Label
         {
-            Text = "Creator",
+            Text = Ui.T("Creator"),
             Font = UITheme.FontLabelBold,
             ForeColor = UITheme.Neutral700,
             AutoSize = true,
@@ -235,16 +243,16 @@ public sealed class ProjectReportsControl : UserControl
         statsToolbar.Controls.Add(_creatorFilter);
 
         _statsGrid = CreateGrid();
-        AddTextColumn(_statsGrid, "name", "Creator", 24, DataGridViewContentAlignment.MiddleLeft);
-        AddTextColumn(_statsGrid, "total", "Total", 9, DataGridViewContentAlignment.MiddleRight);
-        AddTextColumn(_statsGrid, "inProgress", "In Progress", 10, DataGridViewContentAlignment.MiddleRight);
-        AddTextColumn(_statsGrid, "published", "Published", 10, DataGridViewContentAlignment.MiddleRight);
-        AddTextColumn(_statsGrid, "overdue", "Overdue", 9, DataGridViewContentAlignment.MiddleRight);
-        AddTextColumn(_statsGrid, "views", "Views", 12, DataGridViewContentAlignment.MiddleRight);
-        AddTextColumn(_statsGrid, "likes", "Likes", 9, DataGridViewContentAlignment.MiddleRight);
-        AddTextColumn(_statsGrid, "comments", "Comments", 9, DataGridViewContentAlignment.MiddleRight);
-        AddTextColumn(_statsGrid, "shares", "Shares", 9, DataGridViewContentAlignment.MiddleRight);
-        AddTextColumn(_statsGrid, "engagement", "Engagement", 11, DataGridViewContentAlignment.MiddleRight);
+        AddTextColumn(_statsGrid, "name", Ui.T("Creator"), 24, DataGridViewContentAlignment.MiddleLeft);
+        AddTextColumn(_statsGrid, "total", Ui.T("Total"), 9, DataGridViewContentAlignment.MiddleRight);
+        AddTextColumn(_statsGrid, "inProgress", Ui.T("InProgress"), 10, DataGridViewContentAlignment.MiddleRight);
+        AddTextColumn(_statsGrid, "published", Ui.T("Published"), 10, DataGridViewContentAlignment.MiddleRight);
+        AddTextColumn(_statsGrid, "overdue", Ui.T("Overdue"), 9, DataGridViewContentAlignment.MiddleRight);
+        AddTextColumn(_statsGrid, "views", Ui.T("Views"), 12, DataGridViewContentAlignment.MiddleRight);
+        AddTextColumn(_statsGrid, "likes", Ui.T("Likes"), 9, DataGridViewContentAlignment.MiddleRight);
+        AddTextColumn(_statsGrid, "comments", Ui.T("Comments"), 9, DataGridViewContentAlignment.MiddleRight);
+        AddTextColumn(_statsGrid, "shares", Ui.T("Shares"), 9, DataGridViewContentAlignment.MiddleRight);
+        AddTextColumn(_statsGrid, "engagement", Ui.T("ReportEngagementRate"), 11, DataGridViewContentAlignment.MiddleRight);
 
         _statsStatus = CreateStatus();
 
@@ -349,7 +357,7 @@ public sealed class ProjectReportsControl : UserControl
 
         var title = new Label
         {
-            Text = "AI phân tích hiệu suất",
+            Text = Ui.T("AIPerformanceAnalysis"),
             Font = UITheme.FontH3,
             ForeColor = UITheme.Neutral900,
             AutoSize = true,
@@ -424,13 +432,13 @@ public sealed class ProjectReportsControl : UserControl
             Margin = new Padding(0, 10, 0, 0),
         };
 
-        _aiCloseButton.Text = "Đóng";
+        _aiCloseButton.Text = Ui.T("Close");
         _aiCloseButton.Style = RoundButtonStyle.Secondary;
         _aiCloseButton.Size = new Size(100, 34);
         _aiCloseButton.Margin = Padding.Empty;
         _aiCloseButton.Click += (_, _) => CloseAiPanel();
 
-        _aiCopyButton.Text = "Sao chép";
+        _aiCopyButton.Text = Ui.T("Copy");
         _aiCopyButton.Style = RoundButtonStyle.Secondary;
         _aiCopyButton.Size = new Size(110, 34);
         _aiCopyButton.Margin = new Padding(0, 0, 8, 0);
@@ -459,6 +467,7 @@ public sealed class ProjectReportsControl : UserControl
         BackgroundColor = UITheme.White,
         BorderStyle = BorderStyle.None,
         EnableHeadersVisualStyles = false,
+        ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize,
         ColumnHeadersDefaultCellStyle = new DataGridViewCellStyle
         {
             BackColor = UITheme.Neutral100,
@@ -491,6 +500,7 @@ public sealed class ProjectReportsControl : UserControl
             Name = name,
             HeaderText = header,
             FillWeight = weight,
+            MinimumWidth = TextRenderer.MeasureText(header, UITheme.FontLabelBold).Width + 18,
             DefaultCellStyle = new DataGridViewCellStyle { Alignment = alignment },
         });
     }
@@ -532,11 +542,11 @@ public sealed class ProjectReportsControl : UserControl
     {
         if (_boardBackend is null)
         {
-            SetChartsUnavailable("Biểu đồ cần chạy ở chế độ máy chủ (đã kết nối database).", UITheme.Neutral600);
+            SetChartsUnavailable(Ui.T("ConnectToTheServerToSeeCharts"), UITheme.Neutral600);
             return;
         }
 
-        _chartsStatus.Text = "Đang tải biểu đồ...";
+        _chartsStatus.Text = Ui.T("LoadingCharts");
         _chartsStatus.ForeColor = UITheme.Neutral600;
         _chartsStatus.Visible = true;
 
@@ -560,7 +570,7 @@ public sealed class ProjectReportsControl : UserControl
                 }
                 catch (Exception ex)
                 {
-                    metricsError = ex.Message;
+                    metricsError = Ui.Error(ex);
                 }
 
                 try
@@ -569,7 +579,7 @@ public sealed class ProjectReportsControl : UserControl
                 }
                 catch (Exception ex)
                 {
-                    metricsError ??= ex.Message;
+                    metricsError ??= Ui.Error(ex);
                 }
             }, token);
 
@@ -585,16 +595,16 @@ public sealed class ProjectReportsControl : UserControl
         }
         catch (Exception ex)
         {
-            if (CanUpdate) SetChartsUnavailable("Không tải được dữ liệu biểu đồ: " + ex.Message, UITheme.Danger);
+            if (CanUpdate) SetChartsUnavailable(Ui.T("CouldNotLoadCharts") + Ui.Error(ex), UITheme.Danger);
         }
     }
 
     private void SetChartsUnavailable(string message, Color color)
     {
-        _statusChart.SetEmpty("Phân bố trạng thái Content", message);
-        _platformChart.SetEmpty("Content theo Platform", message);
-        _timelineChart.SetEmpty("Kế hoạch publish theo tháng", message);
-        _performanceChart.SetEmpty("Hiệu suất Content & Platform", message);
+        _statusChart.SetEmpty(Ui.T("ContentByStatus2"), message);
+        _platformChart.SetEmpty(Ui.T("ContentByPlatform"), message);
+        _timelineChart.SetEmpty(Ui.T("MonthlyPublishingPlan"), message);
+        _performanceChart.SetEmpty(Ui.T("ContentAndPlatformPerformance"), message);
         _chartsStatus.Text = message;
         _chartsStatus.ForeColor = color;
         _chartsStatus.Visible = true;
@@ -608,8 +618,8 @@ public sealed class ProjectReportsControl : UserControl
     {
         StatusChartData status = ChartDataBuilder.BuildStatus(cards);
         _statusChart.SetBars(
-            "Phân bố trạng thái Content",
-            $"Tổng {status.Total:N0} Content trên Board (không gồm Archived).",
+            Ui.T("ContentByStatus2"),
+            string.Format(Ui.T("ProjectReportsControl_BoardItemsExcludingArchivedContent"), status.Total),
             status.Buckets.Select(bucket => new ChartBar(
                 UITheme.GetStageDisplayName(bucket.Status),
                 bucket.Count,
@@ -619,10 +629,10 @@ public sealed class ProjectReportsControl : UserControl
 
         PlatformChartData platforms = ChartDataBuilder.BuildPlatforms(cards);
         string platformCaption = platforms.Untagged > 0
-            ? $"{platforms.Total:N0} Content; {platforms.Untagged:N0} chưa gắn Platform. Một Content có thể thuộc nhiều Platform."
-            : $"{platforms.Total:N0} Content. Một Content có thể thuộc nhiều Platform.";
+            ? string.Format(Ui.T("ProjectReportsControl_ItemsNWithoutAPlatform"), platforms.Total, platforms.Untagged)
+            : string.Format(Ui.T("ProjectReportsControl_ItemsNItemsCanHave"), platforms.Total);
         _platformChart.SetBars(
-            "Content theo Platform",
+            Ui.T("ContentByPlatform"),
             platformCaption,
             platforms.Buckets.Select((bucket, index) => new ChartBar(
                 bucket.Name,
@@ -633,10 +643,10 @@ public sealed class ProjectReportsControl : UserControl
 
         TimelineChartData timeline = ChartDataBuilder.BuildTimeline(cards);
         string timelineCaption = timeline.NoDate > 0
-            ? $"Theo PlannedPublishAt (thiếu thì Deadline); {timeline.NoDate:N0} Content chưa có mốc thời gian."
-            : "Theo PlannedPublishAt của Content (thiếu thì Deadline).";
+            ? string.Format(Ui.T("ProjectReportsControl_ByPublicationDateOrDeadline"), timeline.NoDate)
+            : Ui.T("ByPublicationDateOrDueDateIf");
         _timelineChart.SetBars(
-            "Kế hoạch publish theo tháng",
+            Ui.T("MonthlyPublishingPlan"),
             timelineCaption,
             timeline.Buckets.Select(bucket => new ChartBar(
                 bucket.Month.ToString("MM/yyyy"),
@@ -648,34 +658,34 @@ public sealed class ProjectReportsControl : UserControl
         if (contentSummary is null || platformSummary is null)
         {
             _performanceChart.SetEmpty(
-                "Hiệu suất Content & Platform",
-                "Không tải được Metrics: " + (metricsError ?? "không có dữ liệu."));
+                Ui.T("ContentAndPlatformPerformance"),
+                Ui.T("CouldNotLoadMetrics3") + (metricsError ?? Ui.T("NoData")));
             return;
         }
 
         PerformanceChartData performance = ChartDataBuilder.BuildPerformance(contentSummary, platformSummary);
         if (performance.TopContents.Count == 0 && performance.Platforms.Count == 0)
         {
-            _performanceChart.SetEmpty("Hiệu suất Content & Platform", "Chưa có Metrics đã lưu cho Project.");
+            _performanceChart.SetEmpty(Ui.T("ContentAndPlatformPerformance"), Ui.T("NoSavedMetricsForThisProject"));
             return;
         }
 
         string performanceCaption = performance.ContentTotal == 0
-            ? "Chưa có Metrics đã lưu cho Project."
-            : $"Metrics đã lưu. Top {performance.TopContents.Count:N0}/{performance.ContentTotal:N0} Content theo Views.";
+            ? Ui.T("NoSavedMetricsForThisProject")
+            : string.Format(Ui.T("ProjectReportsControl_SavedMetricsTopNN"), performance.TopContents.Count, performance.ContentTotal);
         _performanceChart.SetData(
-            "Hiệu suất Content & Platform",
+            Ui.T("ContentAndPlatformPerformance"),
             performanceCaption,
             new[]
             {
-                new ChartSection("Top Content theo Views",
+                new ChartSection(Ui.T("TopByViews"),
                     performance.TopContents.Select(row => new ChartBar(
                         row.Name,
                         row.Views,
                         row.Views.ToString("N0"),
                         EngagementHint(row),
                         UITheme.Info)).ToList()),
-                new ChartSection("Platform theo Views",
+                new ChartSection(Ui.T("PlatformViews"),
                     performance.Platforms.Select((row, index) => new ChartBar(
                         row.Name,
                         row.Views,
@@ -719,7 +729,7 @@ public sealed class ProjectReportsControl : UserControl
         }
         catch (Exception ex)
         {
-            ShowStatus(_status, _grid, "Không tải được số liệu: " + ex.Message);
+            ShowStatus(_status, _grid, Ui.T("CouldNotLoadMetrics3") + Ui.Error(ex));
             return;
         }
 
@@ -741,7 +751,7 @@ public sealed class ProjectReportsControl : UserControl
 
         if (response.Rows.Count == 0)
         {
-            ShowStatus(_status, _grid, "Chưa có số liệu nào cho Project này.");
+            ShowStatus(_status, _grid, Ui.T("NoMetricsForThisProjectYet"));
             return;
         }
 
@@ -754,7 +764,7 @@ public sealed class ProjectReportsControl : UserControl
     {
         if (_statisticsBackend is null)
         {
-            ShowStatus(_statsStatus, _statsGrid, "Thống kê cần chạy ở chế độ máy chủ (đã kết nối database).");
+            ShowStatus(_statsStatus, _statsGrid, Ui.T("ConnectToTheServerToSeeStatistics"));
             return;
         }
 
@@ -766,7 +776,7 @@ public sealed class ProjectReportsControl : UserControl
         }
         catch (Exception ex)
         {
-            ShowStatus(_statsStatus, _statsGrid, "Không tải được thống kê: " + ex.Message);
+            ShowStatus(_statsStatus, _statsGrid, Ui.T("CouldNotLoadStatistics") + Ui.Error(ex));
             return;
         }
 
@@ -781,7 +791,7 @@ public sealed class ProjectReportsControl : UserControl
         try
         {
             _creatorOptions.Clear();
-            _creatorOptions.Add(new CreatorFilterOption(null, "Tất cả Creator"));
+            _creatorOptions.Add(new CreatorFilterOption(null, Ui.T("AllCreators3")));
             _creatorOptions.AddRange(creators.Select(c => new CreatorFilterOption(c.CreatorId, c.Name)));
 
             _creatorFilter.Items.Clear();
@@ -818,8 +828,8 @@ public sealed class ProjectReportsControl : UserControl
         if (response.Creators.Count == 0)
         {
             ShowStatus(_statsStatus, _statsGrid, filteredByCreator
-                ? "Creator này chưa có Content nào trong Project."
-                : "Project chưa có Creator nào có Content.");
+                ? Ui.T("ThisCreatorHasNoContentInThis")
+                : Ui.T("NoCreatorsHaveContentInThisProject"));
             return;
         }
 
@@ -862,16 +872,16 @@ public sealed class ProjectReportsControl : UserControl
             _aiSourceLabel.Text = string.Empty;
             _aiText.Clear();
             _aiCopyButton.Enabled = false;
-            ShowAiStatus("Không tải được số liệu: " + ex.Message, UITheme.Danger);
+            ShowAiStatus(Ui.T("CouldNotLoadMetrics3") + Ui.Error(ex), UITheme.Danger);
             return;
         }
 
         _aiPanel.Visible = true;
-        _aiScopeLabel.Text = "Phạm vi: " + request.ScopeLabel;
+        _aiScopeLabel.Text = Ui.T("Scope") + request.ScopeLabel;
         _aiSourceLabel.Text = SourceText(request.LoadedAt);
         _aiText.Clear();
         _aiCopyButton.Enabled = false;
-        ShowAiStatus("Đang phân tích...", UITheme.Neutral600);
+        ShowAiStatus(Ui.T("Analyzing"), UITheme.Neutral600);
         SetAiBusy(true);
 
         // Chỉ hủy token cũ; không Dispose ngay để không cắt ngang lời gọi đang dở.
@@ -882,7 +892,7 @@ public sealed class ProjectReportsControl : UserControl
             PerformanceAiResponse response = await ai.AnalyzeAsync(request, _aiCts.Token);
             if (!response.Succeeded)
             {
-                ShowAiStatus(response.ErrorMessage ?? "Không nhận được kết quả từ AI.", UITheme.Danger);
+                ShowAiStatus(response.ErrorMessage ?? Ui.T("NoAIResultReceived"), UITheme.Danger);
                 return;
             }
 
@@ -894,7 +904,7 @@ public sealed class ProjectReportsControl : UserControl
         }
         catch (Exception)
         {
-            ShowAiStatus("Không thể kết nối dịch vụ AI lúc này. Vui lòng thử lại sau.", UITheme.Danger);
+            ShowAiStatus(Ui.T("CannotReachTheAIServicePleaseTry"), UITheme.Danger);
         }
         finally
         {
@@ -930,14 +940,14 @@ public sealed class ProjectReportsControl : UserControl
     private PerformanceAiRequest BuildCreatorAiRequest()
     {
         if (_statisticsBackend is null)
-            throw new InvalidOperationException("Thống kê cần chạy ở chế độ máy chủ (đã kết nối database).");
+            throw new InvalidOperationException(Ui.T("ConnectToTheServerToSeeStatistics"));
 
         long? creatorId = SelectedCreatorId;
         CreatorStatisticsResponse response = _statisticsBackend.GetCreatorStatistics(_projectId, creatorId);
         List<PerformanceCreatorLine> lines = response.Creators.Select(ToPerformanceLine).ToList();
 
         string scopeLabel = creatorId is null
-            ? "Toàn Project"
+            ? Ui.T("EntireProject")
             : "Creator: " + (_creatorOptions.FirstOrDefault(o => o.CreatorId == creatorId)?.Label ?? $"#{creatorId}");
 
         return new PerformanceAiRequest
@@ -966,27 +976,27 @@ public sealed class ProjectReportsControl : UserControl
             : CurrentSession.CurrentProjectName;
 
     private static string SourceText(DateTime loadedAt) =>
-        $"Dựa trên Metrics đã lưu trong hệ thống (tải lúc {loadedAt:HH:mm dd/MM/yyyy}). "
-        + "AI không truy cập nền tảng mạng xã hội.";
+        string.Format(Ui.T("ProjectReportsControl_BasedOnSavedMetricsLoaded"), loadedAt)
+        + Ui.T("AICannotAccessSocialMediaPlatforms");
 
     private void RenderAi(PerformanceAiResponse response)
     {
         _aiText.Clear();
-        AppendAiHeading("NHẬN XÉT");
-        AppendAiBody(string.IsNullOrWhiteSpace(response.Remarks) ? "(Không có nhận xét.)" : response.Remarks);
+        AppendAiHeading(Ui.T("OBSERVATIONS"));
+        AppendAiBody(string.IsNullOrWhiteSpace(response.Remarks) ? Ui.T("NoObservations") : response.Remarks);
 
         if (response.Suggestions.Count > 0)
         {
-            AppendAiHeading("GỢI Ý CẢI THIỆN");
+            AppendAiHeading(Ui.T("SUGGESTIONS"));
             foreach (string suggestion in response.Suggestions)
                 AppendAiBody("• " + suggestion);
         }
 
         _aiCopyButton.Enabled = true;
         if (response.IsStructured)
-            ShowAiStatus("Dựa trên số liệu đã tải; nội dung chỉ để tham khảo, không thay đổi dữ liệu.", UITheme.Neutral600);
+            ShowAiStatus(Ui.T("AdviceOnly"), UITheme.Neutral600);
         else
-            ShowAiStatus("AI trả về không đúng định dạng, vui lòng kiểm tra lại nội dung.", UITheme.Warning);
+            ShowAiStatus(Ui.T("UnexpectedAIResponseFormatCheckTheContent"), UITheme.Warning);
     }
 
     private void AppendAiHeading(string text)
@@ -1029,11 +1039,11 @@ public sealed class ProjectReportsControl : UserControl
         {
             if (_aiText.TextLength == 0) return;
             Clipboard.SetText(_aiText.Text);
-            ShowAiStatus("Đã sao chép nội dung phân tích.", UITheme.Success);
+            ShowAiStatus(Ui.T("AnalysisCopied"), UITheme.Success);
         }
         catch (Exception)
         {
-            ShowAiStatus("Không sao chép được vào clipboard.", UITheme.Danger);
+            ShowAiStatus(Ui.T("CouldNotCopyToTheClipboard"), UITheme.Danger);
         }
     }
 

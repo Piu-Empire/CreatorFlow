@@ -188,7 +188,7 @@ partial class LoginForm
         passwordBorder.Margin = Padding.Empty;
         passwordBorder.Name = "fieldBorder";
 
-        passwordTextBox.AccessibleName = "Mật khẩu";
+        passwordTextBox.AccessibleName = Ui.T("Password");
         passwordTextBox.BorderStyle = BorderStyle.None;
         passwordTextBox.Name = "passwordTextBox";
         passwordTextBox.PlaceholderText = "Nhập mật khẩu";
@@ -227,7 +227,7 @@ partial class LoginForm
         forgotRow.Controls.Add(forgotLink);
 
         // loginButton (full-width 44px) -> 24px đến dòng link cuối
-        loginButton.AccessibleName = "Đăng nhập";
+        loginButton.AccessibleName = Ui.T("SignIn");
         loginButton.Dock = DockStyle.Top;
         loginButton.Height = 44;
         loginButton.Margin = new Padding(0, 0, 0, 24);

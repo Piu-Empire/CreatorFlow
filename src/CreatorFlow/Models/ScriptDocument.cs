@@ -6,6 +6,8 @@ namespace CreatorFlow.Models;
 /// </summary>
 public sealed record ScriptDocument
 {
+    public string? OriginalText { get; init; }
+    public DateTime? CapturedAt { get; init; }
     public long ContentId { get; init; }
 
     public long ProjectId { get; init; }

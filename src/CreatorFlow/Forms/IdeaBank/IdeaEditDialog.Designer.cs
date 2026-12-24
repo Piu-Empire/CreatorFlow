@@ -58,7 +58,7 @@ partial class IdeaEditDialog
         this.lblHeader.Name = "lblHeader";
         this.lblHeader.Size = new System.Drawing.Size(512, 30);
         this.lblHeader.TabIndex = 0;
-        this.lblHeader.Text = "Thêm ý tưởng";
+        this.lblHeader.Text = Ui.T("AddIdea");
         //
         // lblTitle
         //
@@ -67,7 +67,7 @@ partial class IdeaEditDialog
         this.lblTitle.ForeColor = UITheme.Neutral700;
         this.lblTitle.Location = new System.Drawing.Point(24, 60);
         this.lblTitle.Name = "lblTitle";
-        this.lblTitle.Text = "Tiêu đề / chủ đề *";
+        this.lblTitle.Text = Ui.T("TitleOrTopic");
         //
         // txtTitle
         //
@@ -85,7 +85,7 @@ partial class IdeaEditDialog
         this.lblDescription.ForeColor = UITheme.Neutral700;
         this.lblDescription.Location = new System.Drawing.Point(24, 120);
         this.lblDescription.Name = "lblDescription";
-        this.lblDescription.Text = "Mô tả";
+        this.lblDescription.Text = Ui.T("Description");
         //
         // txtDescription
         //
@@ -104,14 +104,14 @@ partial class IdeaEditDialog
         this.lblTags.ForeColor = UITheme.Neutral700;
         this.lblTags.Location = new System.Drawing.Point(24, 242);
         this.lblTags.Name = "lblTags";
-        this.lblTags.Text = "Tag (ngăn cách bằng dấu phẩy)";
+        this.lblTags.Text = Ui.T("TagsCommaSeparated");
         //
         // txtTags
         //
         this.txtTags.Font = UITheme.FontBody;
         this.txtTags.Location = new System.Drawing.Point(24, 262);
         this.txtTags.Name = "txtTags";
-        this.txtTags.PlaceholderText = "VD: TikTok, Marketing";
+        this.txtTags.PlaceholderText = Ui.T("IdeaTagsHint");
         this.txtTags.Size = new System.Drawing.Size(512, 29);
         this.txtTags.TabIndex = 3;
         //
@@ -131,7 +131,7 @@ partial class IdeaEditDialog
         this.lblStatus.ForeColor = UITheme.Neutral700;
         this.lblStatus.Location = new System.Drawing.Point(24, 336);
         this.lblStatus.Name = "lblStatus";
-        this.lblStatus.Text = "Trạng thái";
+        this.lblStatus.Text = Ui.T("Status");
         //
         // cboStatus
         //
@@ -149,7 +149,7 @@ partial class IdeaEditDialog
         this.lblNote.ForeColor = UITheme.Neutral700;
         this.lblNote.Location = new System.Drawing.Point(24, 398);
         this.lblNote.Name = "lblNote";
-        this.lblNote.Text = "Ghi chú";
+        this.lblNote.Text = Ui.T("Notes");
         //
         // txtNote
         //
@@ -176,7 +176,7 @@ partial class IdeaEditDialog
         this.btnSave.Size = new System.Drawing.Size(120, 38);
         this.btnSave.Style = RoundButtonStyle.Primary;
         this.btnSave.TabIndex = 6;
-        this.btnSave.Text = "Lưu";
+        this.btnSave.Text = Ui.T("Save");
         this.btnSave.Click += new System.EventHandler(this.btnSave_Click);
         //
         // btnCancel
@@ -187,7 +187,7 @@ partial class IdeaEditDialog
         this.btnCancel.Size = new System.Drawing.Size(90, 38);
         this.btnCancel.Style = RoundButtonStyle.Primary;
         this.btnCancel.TabIndex = 7;
-        this.btnCancel.Text = "Hủy";
+        this.btnCancel.Text = Ui.T("Cancel2");
         //
         // IdeaEditDialog
         //

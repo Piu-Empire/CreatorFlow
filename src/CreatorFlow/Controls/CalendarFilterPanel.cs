@@ -37,7 +37,7 @@ public sealed class CalendarFilterPanel : UserControl
 
         _btnClear = new RoundedButton
         {
-            Text = "Xóa bộ lọc",
+            Text = Ui.T("ClearFilters2"),
             Style = RoundButtonStyle.Secondary,
             Size = new Size(FieldW, 34),
         };
@@ -116,7 +116,7 @@ public sealed class CalendarFilterPanel : UserControl
             _projectIds.Clear();
             _projectIds.Add(null);
             _cboProject.Items.Clear();
-            _cboProject.Items.Add("Tất cả project");
+            _cboProject.Items.Add(Ui.T("AllProjects"));
             foreach ((long id, string name) in projects)
             {
                 _projectIds.Add(id);
@@ -141,7 +141,7 @@ public sealed class CalendarFilterPanel : UserControl
             _creatorIds.Clear();
             _creatorIds.Add(null);
             _cboCreator.Items.Clear();
-            _cboCreator.Items.Add("Tất cả creator");
+            _cboCreator.Items.Add(Ui.T("AllCreators2"));
             foreach ((long id, string name) in creators)
             {
                 _creatorIds.Add(id);

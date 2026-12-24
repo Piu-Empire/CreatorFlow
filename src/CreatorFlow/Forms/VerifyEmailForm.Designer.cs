@@ -80,14 +80,14 @@ partial class VerifyEmailForm
         formTitle.Font = UITheme.FontAuthTitle;
         formTitle.ForeColor = UITheme.AuthTextPrimary;
         formTitle.Margin = new Padding(-3, 0, 0, 8);
-        formTitle.Text = "Xác minh email";
+        formTitle.Text = Ui.T("VerifyEmail");
 
         formSubtitle.AutoSize = true;
         formSubtitle.Dock = DockStyle.Top;
         formSubtitle.Font = UITheme.FontAuthBody;
         formSubtitle.ForeColor = UITheme.AuthTextSecondary;
         formSubtitle.Margin = new Padding(0, 0, 0, 32);
-        formSubtitle.Text = "Nhập mã OTP đã được gửi đến email của bạn";
+        formSubtitle.Text = Ui.T("EnterTheCodeSentToYourEmail");
 
         messageLabel.AutoSize = true;
         messageLabel.Dock = DockStyle.Top;
@@ -101,7 +101,7 @@ partial class VerifyEmailForm
         emailTextBox.Enabled = false;
 
         // codeField (OTP) -> 8px đến link gửi lại mã
-        BuildField(codeField, codeCaption, "Mã xác nhận (OTP)", codeFieldBorder, codeTextBox, "000000", true, 1, codeError, 8);
+        BuildField(codeField, codeCaption, Ui.T("VerificationCodeOTP"), codeFieldBorder, codeTextBox, "000000", true, 1, codeError, 8);
         codeTextBox.MaxLength = 12;
 
         // resendRow -> 28px đến nút chính
@@ -116,15 +116,15 @@ partial class VerifyEmailForm
         resendLink.Margin = Padding.Empty;
         resendLink.TabIndex = 2;
         resendLink.TabStop = true;
-        resendLink.Text = "Gửi lại mã";
+        resendLink.Text = Ui.T("ResendCode");
         resendRow.Controls.Add(resendLink);
 
-        resetButton.AccessibleName = "Xác minh email";
+        resetButton.AccessibleName = Ui.T("VerifyEmail");
         resetButton.Dock = DockStyle.Top;
         resetButton.Height = 44;
         resetButton.Margin = new Padding(0, 0, 0, 24);
         resetButton.TabIndex = 3;
-        resetButton.Text = "Xác minh email";
+        resetButton.Text = Ui.T("VerifyEmail");
 
         footerRow.AutoSize = true;
         footerRow.AutoSizeMode = AutoSizeMode.GrowAndShrink;
@@ -134,7 +134,7 @@ partial class VerifyEmailForm
         backLink.AutoSize = true;
         backLink.TabIndex = 4;
         backLink.TabStop = true;
-        backLink.Text = "← Quay lại đăng nhập";
+        backLink.Text = Ui.T("BackToSignIn");
         footerRow.Controls.Add(backLink);
         footerRow.SizeChanged += (_, _) =>
         {
@@ -158,7 +158,7 @@ partial class VerifyEmailForm
         Font = UITheme.FontAuthBody;
         Name = "VerifyEmailForm";
         StartPosition = FormStartPosition.CenterScreen;
-        Text = "CreatorFlow — Xác minh email";
+        Text = Ui.T("CreatorFlowVerifyEmail");
 
         columns.ResumeLayout(false);
         formArea.ResumeLayout(false);

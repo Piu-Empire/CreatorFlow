@@ -54,7 +54,7 @@ public partial class AssignContentDialog : Form
         if (creators.Count == 0)
         {
             btnSubmit.Enabled = false;
-            ShowError("Project chưa có Creator nào để giao việc.");
+            ShowError(Ui.T("NoCreatorsAvailableForAssignment"));
         }
 
         int y = 0;
@@ -69,12 +69,26 @@ public partial class AssignContentDialog : Form
         AcceptButton = btnSubmit;
         CancelButton = btnCancel;
         ApplyMonochromeEditorialStyle();
+        Load += (_, _) =>
+        {
+            // Đo sau khi WinForms đã áp dụng DPI và phông chữ của tiêu đề.
+            int gap = LogicalToDeviceUnits(6);
+            int bottom = pnlCreators.Bottom;
+            lblSub.Top = lblHeader.Bottom + gap;
+            lblSub.Height = lblSub.Font.Height + gap;
+            pnlDivider.Top = lblSub.Bottom + gap;
+            lblCreator.Top = pnlDivider.Bottom + gap;
+            lblCreatorNote.Top = lblCreator.Bottom + gap;
+            lblCreatorNote.Height = lblCreatorNote.GetPreferredSize(new Size(lblCreatorNote.Width, 0)).Height;
+            pnlCreators.Top = lblCreatorNote.Bottom + gap;
+            pnlCreators.Height = bottom - pnlCreators.Top;
+        };
     }
 
     private void ApplyMonochromeEditorialStyle()
     {
         DoubleBuffered = true;
-        Text = "CreatorFlow — Giao việc cho Creator";
+        Text = Ui.T("CreatorFlowAssignContent");
         BackColor = UITheme.White;
         StartPosition = FormStartPosition.CenterParent;
 
@@ -107,7 +121,7 @@ public partial class AssignContentDialog : Form
 
         string label = member.Name;
         if (existing != null)
-            label += isDone ? "  (đã hoàn thành)" : $"  ({existing.ProgressPercent}%)";
+            label += isDone ? Ui.T("Completed2") : $"  ({existing.ProgressPercent}%)";
 
         var check = new CheckBox
         {
@@ -123,7 +137,8 @@ public partial class AssignContentDialog : Form
 
         var deadline = new DateTimePicker
         {
-            Format = DateTimePickerFormat.Short,
+            Format = DateTimePickerFormat.Custom,
+            CustomFormat = Ui.DatePattern,
             ShowCheckBox = true,
             Font = UITheme.FontBody,
             Size = new Size(150, 28),
@@ -163,7 +178,7 @@ public partial class AssignContentDialog : Form
         var chosen = _rows.Where(r => r.Check.Checked).ToList();
         if (chosen.Count == 0)
         {
-            ShowError("Hãy chọn ít nhất một Creator.");
+            ShowError(Ui.T("SelectAtLeastOneCreator"));
             return;
         }
 
@@ -178,7 +193,7 @@ public partial class AssignContentDialog : Form
             }
             catch (ContentValidationException ex)
             {
-                ShowError($"{row.Member.Name}: {ex.Message}");
+                ShowError($"{row.Member.Name}: {Ui.Error(ex)}");
                 row.Deadline.Focus();
                 return;
             }

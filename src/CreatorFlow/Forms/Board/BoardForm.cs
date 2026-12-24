@@ -281,6 +281,7 @@ public partial class BoardForm : Form, IMessageFilter
         foreach (var status in PipelineStages)
         {
             var col = new KanbanColumnControl(status) { Margin = new Padding(0, 0, 16, 0) };
+            if (status == ContentStatus.Idea) col.IdeaBankRequested += (_, _) => OpenIdeaBank();
             col.AddCardRequested += (_, st) => OpenCreateContentDialog(st);
             _columns[status] = col;
             _flowColumns.Controls.Add(col);
@@ -409,7 +410,7 @@ public partial class BoardForm : Form, IMessageFilter
                 {
                     Name = "noProjectContext",
                     Dock = DockStyle.Fill,
-                    Text = "Chưa chọn dự án. Bạn có thể mở Hồ sơ từ avatar bên trái để quản lý tài khoản hoặc đăng xuất.",
+                    Text = Ui.T("NoProjectSelectedOpenYourProfileTo"),
                     ForeColor = UITheme.Neutral600,
                     BackColor = UITheme.Neutral50,
                     TextAlign = ContentAlignment.MiddleCenter
@@ -504,7 +505,7 @@ public partial class BoardForm : Form, IMessageFilter
             if (_detailBackend is not null && sender is KanbanCardControl apiCardCtrl)
                 SelectCard(apiCardCtrl);
             else if (_boardBackend is not null)
-                _toast.ShowToast(this, "Chi tiết Content chưa kết nối API");
+                _toast.ShowToast(this, Ui.T("ContentDetailsUnavailable2"));
             return;
         }
         if (sender is KanbanCardControl cardCtrl)
@@ -569,14 +570,20 @@ public partial class BoardForm : Form, IMessageFilter
         // Hoãn sang vòng lặp message kế tiếp: ReloadBoard sẽ dispose chính thẻ vừa bấm.
         BeginInvoke(new Action(() =>
         {
-            if (card.Status != ContentStatus.Review && card.Status < ContentStatus.Published)
+            if (card.Status == ContentStatus.Review)
+            {
+                OpenReviewDecision(card);
+                return;
+            }
+            if (card.Status == ContentStatus.Script && !_contentDetailPanel.CanLeaveScript(card.ContentId)) return;
+            if (card.Status < ContentStatus.Published)
             {
                 string fromStage = UITheme.GetStageDisplayName(card.Status);
                 string toStage = UITheme.GetStageDisplayName(card.Status + 1);
                 DialogResult confirm = MessageBox.Show(
                     this,
-                    $"Bạn có chắc muốn chuyển \"{card.Code} — {card.Title}\" từ \"{fromStage}\" sang \"{toStage}\"?",
-                    "CreatorFlow — Xác nhận chuyển giai đoạn",
+                    string.Format(Ui.T("BoardForm_MoveFromTo"), card.Code, card.Title, fromStage, toStage),
+                    Ui.T("CreatorFlowConfirmStageChange"),
                     MessageBoxButtons.OKCancel,
                     MessageBoxIcon.Question,
                     MessageBoxDefaultButton.Button2);
@@ -589,34 +596,52 @@ public partial class BoardForm : Form, IMessageFilter
     private void OnMovePrevRequested(object? sender, ContentBoardCard card)
     {
         // Hoãn sang vòng lặp message kế tiếp: ReloadBoard sẽ dispose chính thẻ vừa bấm.
-        BeginInvoke(new Action(() => TryMovePrev(card)));
+        BeginInvoke(new Action(() => OpenReviewDecision(card)));
     }
 
-    /// <summary>
-    /// Mũi tên ‹ trên thẻ: chỉ Review mới có bước lùi hợp lệ (từ chối → Editing).
-    /// Các giai đoạn khác workflow không cho lùi nên chỉ báo cho người dùng.
-    /// </summary>
-    private void TryMovePrev(ContentBoardCard card)
+    private bool _reviewOpen;
+
+    private void OpenReviewDecision(ContentBoardCard card)
+    {
+        if (_reviewOpen) return;
+        _reviewOpen = true;
+        try { DecideReview(card); }
+        finally { _reviewOpen = false; }
+    }
+
+    private void DecideReview(ContentBoardCard card)
     {
         if (!HasProjectContext) return;
 
         if (card.Status != ContentStatus.Review)
         {
-            _toast.ShowToast(this, "Quy trình không cho phép lùi giai đoạn");
+            _toast.ShowToast(this, Ui.T("CannotMoveBackFromThisStage"));
             return;
         }
 
         if (_projects is not null && _detailBackend is null)
         {
-            _toast.ShowToast(this, "Chuyển trạng thái chưa kết nối API");
+            _toast.ShowToast(this, Ui.T("StageChangesAreOffline"));
             return;
         }
 
+        if (CurrentSession.CurrentUserRole is not (ProjectRole.Owner or ProjectRole.Manager))
+        {
+            _toast.ShowToast(this, Ui.T("NoReview"));
+            return;
+        }
         using var dialog = new ReviewDecisionDialog(
             $"{card.Code} — {card.Title}",
-            "Từ chối sẽ chuyển Content về Editing để Creator sửa lại.");
+            Ui.T("ReviewInfo"));
 
-        if (dialog.ShowDialog(this) != DialogResult.OK) return;
+        var scroll = _flowColumns.AutoScrollPosition;
+        if (dialog.ShowDialog(this) != DialogResult.OK)
+        {
+            // Khi đóng hộp thoại, WinForms có thể cuộn tới control nhận lại focus.
+            if (!_flowColumns.IsDisposed && _flowColumns.Visible)
+                _flowColumns.AutoScrollPosition = new Point(-scroll.X, -scroll.Y);
+            return;
+        }
 
         try
         {
@@ -628,23 +653,23 @@ public partial class BoardForm : Form, IMessageFilter
                 _workflowService.RejectReview(card.ContentId, CurrentSession.CurrentUserId, dialog.Feedback);
 
             ReloadBoard();
-            _toast.ShowToast(this, "Cap nhat trang thai thanh cong!");
+            _toast.ShowToast(this, Ui.T("StageUpdated"));
         }
         catch (InvalidWorkflowTransitionException ex)
         {
-            MessageBox.Show(this, ex.Message, "Không thể chuyển trạng thái", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            MessageBox.Show(this, Ui.Error(ex), Ui.T("CannotChangeStage"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
         }
         catch (ContentValidationException ex) // chế độ API: lỗi nghiệp vụ/mạng từ Backend
         {
-            MessageBox.Show(this, ex.Message, "Không thể chuyển trạng thái", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            MessageBox.Show(this, Ui.Error(ex), Ui.T("CannotChangeStage"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
         }
         catch (UnauthorizedWorkflowActionException ex)
         {
-            MessageBox.Show(this, ex.Message, "Không đủ quyền", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            MessageBox.Show(this, Ui.Error(ex), Ui.T("PermissionDenied"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
         }
         catch (InvalidOperationException ex) // chế độ API: 404 endpoint/dữ liệu
         {
-            MessageBox.Show(this, ex.Message, "Không thể chuyển trạng thái", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            MessageBox.Show(this, Ui.Error(ex), Ui.T("CannotChangeStage"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
         }
     }
 
@@ -658,7 +683,7 @@ public partial class BoardForm : Form, IMessageFilter
             {
                 if (_detailBackend is null)
                 {
-                    _toast.ShowToast(this, "Chuyển trạng thái chưa kết nối API");
+                    _toast.ShowToast(this, Ui.T("StageChangesAreOffline"));
                     return;
                 }
 
@@ -668,11 +693,6 @@ public partial class BoardForm : Form, IMessageFilter
                         _detailBackend.SubmitForReview(card.ContentId);
                         break;
 
-                    case ContentStatus.Review:
-                        // Approve/Reject cần quyết định + feedback → mở drawer để xử lý
-                        var reviewCtrl = FindCardControl(card.ContentId);
-                        if (reviewCtrl != null) SelectCard(reviewCtrl);
-                        return;
 
                     default:
                         var apiNext = ContentWorkflowPolicy.GetNextSimpleStatus(card.Status);
@@ -682,7 +702,7 @@ public partial class BoardForm : Form, IMessageFilter
                 }
 
                 ReloadBoard();
-                _toast.ShowToast(this, "Cap nhat trang thai thanh cong!");
+                _toast.ShowToast(this, Ui.T("StageUpdated"));
                 return;
             }
 
@@ -692,11 +712,6 @@ public partial class BoardForm : Form, IMessageFilter
                     _workflowService.SubmitForReview(card.ContentId, CurrentSession.CurrentUserId);
                     break;
 
-                case ContentStatus.Review:
-                    // Approve/Reject cần quyết định + feedback → mở drawer để xử lý
-                    var ctrl = FindCardControl(card.ContentId);
-                    if (ctrl != null) SelectCard(ctrl);
-                    return;
 
                 default:
                     var next = ContentWorkflowPolicy.GetNextSimpleStatus(card.Status);
@@ -706,23 +721,23 @@ public partial class BoardForm : Form, IMessageFilter
             }
 
             ReloadBoard();
-            _toast.ShowToast(this, "Cap nhat trang thai thanh cong!");
+            _toast.ShowToast(this, Ui.T("StageUpdated"));
         }
         catch (InvalidWorkflowTransitionException ex)
         {
-            MessageBox.Show(this, ex.Message, "Không thể chuyển trạng thái", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            MessageBox.Show(this, Ui.Error(ex), Ui.T("CannotChangeStage"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
         }
         catch (ContentValidationException ex) // chế độ API: lỗi nghiệp vụ/mạng từ Backend
         {
-            MessageBox.Show(this, ex.Message, "Không thể chuyển trạng thái", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            MessageBox.Show(this, Ui.Error(ex), Ui.T("CannotChangeStage"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
         }
         catch (UnauthorizedWorkflowActionException ex)
         {
-            MessageBox.Show(this, ex.Message, "Không đủ quyền", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            MessageBox.Show(this, Ui.Error(ex), Ui.T("PermissionDenied"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
         }
         catch (InvalidOperationException ex) // chế độ API: 404 endpoint/dữ liệu
         {
-            MessageBox.Show(this, ex.Message, "Không thể chuyển trạng thái", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            MessageBox.Show(this, Ui.Error(ex), Ui.T("CannotChangeStage"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
         }
     }
 
@@ -735,34 +750,34 @@ public partial class BoardForm : Form, IMessageFilter
         // Other workspaces and Profile keep their existing navigation/unsaved-state behavior.
         if (!HasProjectContext || _profile is not null || _admin is not null || _reports is not null || _adminPlans is not null || _adminStatistics is not null || _calendar is not null || _dashboard is not null) return;
         bool viaApi = _projects is not null;
-        if (viaApi && (_detailBackend is null || _assignmentBackend is null)) { ShowUnavailableModule("Tạo Content"); return; }
+        if (viaApi && (_detailBackend is null || _assignmentBackend is null)) { ShowUnavailableModule(Ui.T("CreateContent3")); return; }
 
         List<ProjectMemberInfo> members;
         List<string> platforms;
-        string apiOperation = $"lấy danh sách Creator được giao (GET /api/projects/{CurrentSession.CurrentProjectId}/assignable-members)";
+        string apiOperation = string.Format(Ui.T("BoardForm_LoadAssigneesForProject"), CurrentSession.CurrentProjectId);
         try
         {
             // Chế độ API: danh sách người nhận việc và platform lấy từ API (quyền do Backend quyết định).
             members = viaApi
                 ? _assignmentBackend!.GetAssignableMembers(CurrentSession.CurrentProjectId)
                 : _contentService.GetAssignableMembers(CurrentSession.CurrentProjectId, CurrentSession.CurrentUserId);
-            apiOperation = "lấy danh sách nền tảng (GET /api/platforms)";
+            apiOperation = Ui.T("LoadPlatforms");
             platforms = viaApi ? _detailBackend!.GetAvailablePlatforms() : _contentService.GetAvailablePlatforms();
         }
         catch (ContentValidationException ex)
         {
-            MessageBox.Show(this, ex.Message, "Không mở được hộp thoại tạo nội dung", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            MessageBox.Show(this, Ui.Error(ex), Ui.T("CouldNotOpenTheCreationDialog"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
             return;
         }
         catch (UnauthorizedWorkflowActionException ex)
         {
-            MessageBox.Show(this, ex.Message, "Không đủ quyền", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            MessageBox.Show(this, Ui.Error(ex), Ui.T("PermissionDenied"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
             return;
         }
         catch (InvalidOperationException ex)
         {
             if (viaApi) ShowContentApiNotFound(apiOperation, ex);
-            else MessageBox.Show(this, ex.Message, "Không mở được hộp thoại tạo nội dung", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            else MessageBox.Show(this, Ui.Error(ex), Ui.T("CouldNotOpenTheCreationDialog"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
             return;
         }
 
@@ -774,34 +789,42 @@ public partial class BoardForm : Form, IMessageFilter
             long newId = viaApi
                 ? _detailBackend!.Create(CurrentSession.CurrentProjectId, initialStatus, dlg.Draft)
                 : _contentService.Create(CurrentSession.CurrentProjectId, initialStatus, dlg.Draft, CurrentSession.CurrentUserId);
-            ReloadBoard();
-            _toast.ShowToast(this, $"Da tao noi dung CNT-{newId:000} thanh cong!");
+            _toast.ShowToast(this, string.Format(Ui.T("Created"), newId));
+            if (_projectPage is CreatorFlow.Controls.ContentLibrary.ContentLibraryControl library)
+                library.RefreshQuery(afterCreate: true);
+            else
+                ReloadBoard();
         }
         catch (ContentValidationException ex)
         {
-            MessageBox.Show(this, ex.Message, "Dữ liệu không hợp lệ", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            MessageBox.Show(this, Ui.Error(ex), Ui.T("InvalidInput"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
         }
         catch (UnauthorizedWorkflowActionException ex)
         {
-            MessageBox.Show(this, ex.Message, "Không đủ quyền", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            MessageBox.Show(this, Ui.Error(ex), Ui.T("PermissionDenied"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
         }
         catch (InvalidOperationException ex)
         {
             if (viaApi)
-                ShowContentApiNotFound($"tạo Content (POST /api/projects/{CurrentSession.CurrentProjectId}/contents)", ex);
+                ShowContentApiNotFound(string.Format(Ui.T("BoardForm_CreateContentForProject"), CurrentSession.CurrentProjectId), ex);
             else
-                MessageBox.Show(this, ex.Message, "Không tạo được Content", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show(this, Ui.Error(ex), Ui.T("CouldNotCreateContent"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
         }
     }
 
     private void ShowContentApiNotFound(string operation, InvalidOperationException error)
     {
+        if (error.InnerException is not (CreatorFlow.ApiClients.ApiException { StatusCode: System.Net.HttpStatusCode.NotFound }
+            or CreatorFlow.ApiClients.ApiBusinessException { StatusCode: System.Net.HttpStatusCode.NotFound }))
+        {
+            MessageBox.Show(this, Ui.Error(error.InnerException ?? error), Ui.T("CouldNotCreateContent"),
+                MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            return;
+        }
         MessageBox.Show(this,
-            $"Không thể {operation}. API trả về HTTP 404.\r\n\r\n" +
-            "Board cũng đang nhận HTTP 404, nên API ở Api:BaseUrl có thể chưa được cập nhật cùng phiên bản với ứng dụng. " +
-            "Hãy kiểm tra appsettings.Local.json hoặc Api:BaseUrl, rồi chạy/redeploy CreatorFlow.Api mới nhất.\r\n\r\n" +
-            error.Message,
-            "CreatorFlow.Api chưa đồng bộ",
+            string.Format(Ui.T("BoardForm_CouldNotServerReturnedHTTP"), operation) +
+            Ui.T("TheBoardAlsoReceivedHTTP404Check"),
+            Ui.T("ServerVersionMismatch"),
             MessageBoxButtons.OK,
             MessageBoxIcon.Warning);
     }
@@ -857,7 +880,7 @@ public partial class BoardForm : Form, IMessageFilter
         ShowProjectPage(page, "Backlog");
         _sidebarControl.SetActiveMenu("Backlog");
         if (focusIdeaId is long ideaId && !page.FocusIdea(ideaId))
-            _toast.ShowToast(this, "Không còn tìm thấy ý tưởng này trong Project.");
+            _toast.ShowToast(this, Ui.T("IdeaNoLongerFoundInThisProject"));
         RefreshBacklogCount();
 
         void RefreshBacklogCount()
@@ -868,7 +891,7 @@ public partial class BoardForm : Form, IMessageFilter
             }
             catch (Exception error) when (error is IdeaValidationException or UnauthorizedWorkflowActionException)
             {
-                _toast.ShowToast(this, "Không làm mới được số ý tưởng: " + error.Message);
+                _toast.ShowToast(this, Ui.T("CouldNotRefreshIdeaCount") + Ui.Error(error));
             }
             _sidebarControl.Invalidate();
         }
@@ -926,7 +949,7 @@ public partial class BoardForm : Form, IMessageFilter
             }
             catch (Exception error) when (error is IdeaValidationException or UnauthorizedWorkflowActionException)
             {
-                _toast.ShowToast(this, "Không làm mới được số ý tưởng: " + error.Message);
+                _toast.ShowToast(this, Ui.T("CouldNotRefreshIdeaCount") + Ui.Error(error));
             }
             _sidebarControl.Invalidate();
         }
@@ -971,7 +994,7 @@ public partial class BoardForm : Form, IMessageFilter
         CloseProfile();
         if (_invitationService is null)
         {
-            _toast.ShowToast(this, "Chua ket noi API de moi thanh vien");
+            _toast.ShowToast(this, Ui.T("Offline"));
             return;
         }
 
@@ -989,7 +1012,7 @@ public partial class BoardForm : Form, IMessageFilter
         CloseProfile();
         if (_invitationInboxService is null)
         {
-            _toast.ShowToast(this, "Chưa kết nối API để xem lời mời");
+            _toast.ShowToast(this, Ui.T("ConnectToSeeInvitations"));
             return;
         }
 
@@ -1010,7 +1033,7 @@ public partial class BoardForm : Form, IMessageFilter
         var card = _allCards.FirstOrDefault(c => c.ContentId == contentId);
         if (card is null)
         {
-            _toast.ShowToast(this, "Khong tim thay Content tren Board");
+            _toast.ShowToast(this, Ui.T("MissingItem"));
             return;
         }
 
@@ -1053,7 +1076,7 @@ public partial class BoardForm : Form, IMessageFilter
     {
         if (_notificationBackend is null)
         {
-            _toast.ShowToast(this, "Thông báo cần kết nối CreatorFlow API.");
+            _toast.ShowToast(this, Ui.T("ConnectToSeeNotifications"));
             return;
         }
         // Nếu popup Chuông đang mở sẵn thì bấm lần 2 chỉ đóng lại gọn gàng, không gọi lại toast
@@ -1088,16 +1111,13 @@ public partial class BoardForm : Form, IMessageFilter
 
             // Hiện Toast SAU khi mở panel (và luôn BringToFront) để Toast luôn nổi ở phía trước góc trên bên phải
             if (!result.SchemaReady)
-                _toast.ShowToast(this, result.SchemaMessage ?? "Thông báo cần chạy migration 09_notifications.sql.");
+                _toast.ShowToast(this, result.SchemaMessage ?? Ui.T("NotificationsRequireADatabaseUpdate"));
             else if (_toast.Visible)
                 _toast.BringToFront();
         }
         catch (Exception ex)
         {
-            string message = ex.Message;
-            if (message.Contains("404") || message.Contains("Not Found", StringComparison.OrdinalIgnoreCase))
-                message = "API chua ho tro thong bao (can deploy phien ban moi cua CreatorFlow.Api).";
-            _toast.ShowToast(this, message);
+            _toast.ShowToast(this, Ui.Error(ex));
         }
     }
 
@@ -1113,10 +1133,7 @@ public partial class BoardForm : Form, IMessageFilter
         }
         catch (Exception ex)
         {
-            string message = ex.Message;
-            if (message.Contains("404") || message.Contains("Not Found", StringComparison.OrdinalIgnoreCase))
-                message = "API chua ho tro thong bao (can deploy phien ban moi cua CreatorFlow.Api).";
-            _toast.ShowToast(this, message);
+            _toast.ShowToast(this, Ui.Error(ex));
         }
     }
 
@@ -1132,10 +1149,7 @@ public partial class BoardForm : Form, IMessageFilter
         }
         catch (Exception ex)
         {
-            string message = ex.Message;
-            if (message.Contains("404") || message.Contains("Not Found", StringComparison.OrdinalIgnoreCase))
-                message = "API chua ho tro thong bao (can deploy phien ban moi cua CreatorFlow.Api).";
-            _toast.ShowToast(this, message);
+            _toast.ShowToast(this, Ui.Error(ex));
         }
     }
 
@@ -1151,6 +1165,7 @@ public partial class BoardForm : Form, IMessageFilter
         CloseDashboard();
         var profile = new ProfileControl(_auth) { Dock = DockStyle.Fill };
         _profile = profile;
+        _sidebarControl.SetActiveMenu(string.Empty);
         UpdateProjectContext();
         profile.ProfileSaved += async saved =>
         {
@@ -1332,7 +1347,7 @@ public partial class BoardForm : Form, IMessageFilter
         var calendar = new CalendarControl { Dock = DockStyle.Fill };
         // Server mode: Lịch chỉ chạy khi có nguồn card từ server; unavailable thì không cấp provider.
         calendar.CardProvider = () => HasProjectContext && (_projects is null || _boardBackend is not null) ? _allCards : null;
-        if (_projects is not null && _boardBackend is null) calendar.UnavailableReason = "Lịch chưa có nguồn Content từ server cho Project này.";
+        if (_projects is not null && _boardBackend is null) calendar.UnavailableReason = Ui.T("CalendarContentIsUnavailable");
         calendar.ContentOpened += OpenContentById;
         _calendar = calendar;
         HideDetailDrawerImmediately();
@@ -1364,7 +1379,7 @@ public partial class BoardForm : Form, IMessageFilter
         if (!CanLeaveProjectPage()) return;
         if (_metricBackend is null || !HasProjectContext)
         {
-            _toast.ShowToast(this, "Báo cáo Metrics cần chạy ở chế độ máy chủ (đã kết nối database).");
+            _toast.ShowToast(this, Ui.T("ConnectToTheServerToViewMetrics"));
             return;
         }
 
@@ -1392,7 +1407,7 @@ public partial class BoardForm : Form, IMessageFilter
         dashboard.CardProvider = () => HasProjectContext ? _allCards : null;
         dashboard.ContentSelected += (_, card) => OpenContentFromDashboard(card);
         if (_projects is not null && _boardBackend is null)
-            dashboard.UnavailableReason = "Tổng quan chưa có nguồn Content từ server cho Project này.";
+            dashboard.UnavailableReason = Ui.T("OverviewUnavailableForThisProject");
         _dashboard = dashboard;
         HideDetailDrawerImmediately();
         _pnlBoardArea.Visible = false;

@@ -152,25 +152,25 @@ public static class UITheme
 
     public static string GetStageDisplayName(ContentStatus status) => status switch
     {
-        ContentStatus.Idea => "Ý tưởng",
-        ContentStatus.Script => "Kịch bản",
-        ContentStatus.Production => "Sản xuất",
-        ContentStatus.Editing => "Hậu kỳ",
-        ContentStatus.Review => "Kiểm duyệt",
-        ContentStatus.Ready => "Sẵn sàng",
-        ContentStatus.Published => "Đã xuất bản",
+        ContentStatus.Idea => Ui.T("Idea"),
+        ContentStatus.Script => Ui.T("Script"),
+        ContentStatus.Production => Ui.T("Production"),
+        ContentStatus.Editing => Ui.T("Editing"),
+        ContentStatus.Review => Ui.T("Review"),
+        ContentStatus.Ready => Ui.T("Ready"),
+        ContentStatus.Published => Ui.T("Published2"),
         _ => status.ToString(),
     };
 
     public static string GetStageSubtitle(ContentStatus status) => status switch
     {
-        ContentStatus.Idea => "Khám phá & phác thảo chủ đề",
-        ContentStatus.Script => "Dàn ý, mở đầu & lời thoại",
-        ContentStatus.Production => "Quay dựng & ghi hình",
-        ContentStatus.Editing => "Cắt dựng, màu sắc & âm thanh",
-        ContentStatus.Review => "Rà soát & phê duyệt chất lượng",
-        ContentStatus.Ready => "Chờ lịch đăng chính thức",
-        ContentStatus.Published => "Đã phát hành lên nền tảng",
+        ContentStatus.Idea => Ui.T("ExploreAndOutlineTopics"),
+        ContentStatus.Script => Ui.T("OutlineHookAndDialogue"),
+        ContentStatus.Production => Ui.T("FilmingAndRecording"),
+        ContentStatus.Editing => Ui.T("CutsColorAndAudio"),
+        ContentStatus.Review => Ui.T("CheckQualityAndApprove"),
+        ContentStatus.Ready => Ui.T("AwaitingPublication"),
+        ContentStatus.Published => Ui.T("PublishedOnThePlatform"),
         _ => ""
     };
 

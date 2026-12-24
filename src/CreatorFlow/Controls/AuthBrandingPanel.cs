@@ -140,9 +140,9 @@ public sealed class AuthBrandingPanel : Panel
 
         TextFormatFlags flags = TextFormatFlags.Left | TextFormatFlags.WordBreak | TextFormatFlags.NoPadding | TextFormatFlags.NoPrefix;
 
-        const string line1 = "Từ ý tưởng đến";
-        const string line2 = "nội dung hoàn chỉnh.";
-        const string descText = "Lên kế hoạch, phối hợp cùng nhóm và theo dõi hành trình\nsáng tạo ở một nơi duy nhất.";
+        string line1 = Ui.Label("Từ ý tưởng đến");
+        string line2 = Ui.Label("nội dung hoàn chỉnh.");
+        string descText = Ui.T("BrandIntro");
 
         int logoSize = S(36);
         int lineH = TextRenderer.MeasureText(g, line1, UITheme.FontAuthHero, new Size(blockWidth, 0), flags).Height;
@@ -197,6 +197,8 @@ public sealed class AuthBrandingPanel : Panel
             for (int i = 0; i < activeStage.Items.Length; i++)
             {
                 var (title, sub) = activeStage.Items[i];
+                title = Ui.Label(title);
+                sub = Ui.Label(sub);
                 TextRenderer.DrawText(
                     g, title, UITheme.FontAuthFeatureTitle,
                     new Rectangle(left, y + S(16), blockWidth, S(22)),
@@ -249,7 +251,7 @@ public sealed class AuthBrandingPanel : Panel
 
             Font labelFont = isSelected ? UITheme.FontAuthLabel : UITheme.FontAuthFeatureSub;
             Color labelColor = isSelected ? UITheme.White : (isHovered ? UITheme.Neutral200 : TextSubtle);
-            Size labelSize = TextRenderer.MeasureText(g, Stages[i].Name, labelFont, Size.Empty, TextFormatFlags.NoPadding);
+            Size labelSize = TextRenderer.MeasureText(g, Ui.Label(Stages[i].Name), labelFont, Size.Empty, TextFormatFlags.NoPadding);
 
             int contentW = dotSize + S(7) + labelSize.Width;
             int startX = tabRect.Left + (tabRect.Width - contentW) / 2;
@@ -261,7 +263,7 @@ public sealed class AuthBrandingPanel : Panel
             }
 
             TextRenderer.DrawText(
-                g, Stages[i].Name, labelFont,
+                g, Ui.Label(Stages[i].Name), labelFont,
                 new Rectangle(startX + dotSize + S(7), tabRect.Top, labelSize.Width + S(4), tabRect.Height),
                 labelColor, TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
         }

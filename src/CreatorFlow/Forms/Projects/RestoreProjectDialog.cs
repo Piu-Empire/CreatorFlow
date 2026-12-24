@@ -5,15 +5,24 @@ namespace CreatorFlow.Forms.Projects;
 public sealed class RestoreProjectDialog : ProjectModalForm
 {
     public RestoreProjectDialog(string projectName)
-        : base("Khôi phục Project", "Đưa Project đã lưu trữ trở lại hoạt động.", "Khôi phục", 112)
+        : base(Ui.T("RestoreProject"), Ui.T("ReactivateAnArchivedProject"), Ui.T("Restore"), 112)
     {
-        Body.Controls.Add(new Label
+        var message = new Label
         {
-            Text = $"Khôi phục Project “{projectName}”?\n\nCác thành viên có thể tiếp tục làm việc trong Project sau khi khôi phục.",
+            Text = string.Format(Ui.T("RestoreProjectDialog_RestoreProjectMembersWillBe"), projectName),
             Dock = DockStyle.Fill,
-            AutoEllipsis = true,
+            AutoSize = true,
+            UseMnemonic = false,
             ForeColor = UITheme.Ink
-        });
+        };
+        Body.Controls.Add(message);
+        Load += (_, _) =>
+        {
+            int width = Body.ClientSize.Width - Body.Padding.Horizontal;
+            message.MaximumSize = new Size(width, 0);
+            int required = message.GetPreferredSize(new Size(width, 0)).Height + Body.Padding.Vertical;
+            if (required > Body.Height) Height += required - Body.Height;
+        };
         Confirm.Click += (_, _) => DialogResult = DialogResult.OK;
     }
 }

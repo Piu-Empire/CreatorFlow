@@ -80,7 +80,7 @@
             this.lblTitle.Name = "lblTitle";
             this.lblTitle.Size = new System.Drawing.Size(120, 20);
             this.lblTitle.TabIndex = 0;
-            this.lblTitle.Text = "Lịch Content";
+            this.lblTitle.Text = Ui.T("PublishingCalendar2");
             //
             // badgeKind
             //
@@ -88,7 +88,7 @@
             this.badgeKind.Name = "badgeKind";
             this.badgeKind.Size = new System.Drawing.Size(90, 20);
             this.badgeKind.TabIndex = 1;
-            this.badgeKind.Text = "Lịch";
+            this.badgeKind.Text = Ui.T("Calendar");
             //
             // lblDesc
             //
@@ -97,7 +97,7 @@
             this.lblDesc.Name = "lblDesc";
             this.lblDesc.Size = new System.Drawing.Size(350, 20);
             this.lblDesc.TabIndex = 2;
-            this.lblDesc.Text = "Xem content theo hạn sản xuất và lịch đăng.";
+            this.lblDesc.Text = Ui.T("ViewDeadlinesAndPublicationDates");
             //
             // flpToolbar
             //
@@ -129,7 +129,7 @@
             this.btnToday.Size = new System.Drawing.Size(110, 36);
             this.btnToday.Style = RoundButtonStyle.Secondary;
             this.btnToday.TabIndex = 1;
-            this.btnToday.Text = "‹ Hôm nay ›";
+            this.btnToday.Text = Ui.T("Today");
             //
             // searchBox
             //
@@ -147,7 +147,7 @@
             this.btnFilter.Size = new System.Drawing.Size(120, 36);
             this.btnFilter.Style = RoundButtonStyle.Secondary;
             this.btnFilter.TabIndex = 3;
-            this.btnFilter.Text = "Bộ lọc";
+            this.btnFilter.Text = Ui.T("Filters");
             //
             // pnlGridHost
             //
@@ -177,13 +177,13 @@
             this.lblStateTitle.Name = "lblStateTitle";
             this.lblStateTitle.Size = new System.Drawing.Size(150, 20);
             this.lblStateTitle.TabIndex = 0;
-            this.lblStateTitle.Text = "Trạng thái";
+            this.lblStateTitle.Text = Ui.T("Status");
             this.lblStateSub.AutoSize = true;
             this.lblStateSub.Location = new System.Drawing.Point(700, 280);
             this.lblStateSub.Name = "lblStateSub";
             this.lblStateSub.Size = new System.Drawing.Size(150, 20);
             this.lblStateSub.TabIndex = 1;
-            this.lblStateSub.Text = "Chi tiết";
+            this.lblStateSub.Text = Ui.T("Details");
             //
             // btnState
             //
@@ -192,7 +192,7 @@
             this.btnState.Size = new System.Drawing.Size(130, 36);
             this.btnState.Style = RoundButtonStyle.Secondary;
             this.btnState.TabIndex = 2;
-            this.btnState.Text = "Thử lại";
+            this.btnState.Text = Ui.T("Retry");
             //
             // pnlPager
             //
@@ -212,7 +212,7 @@
             this.lblSummary.Name = "lblSummary";
             this.lblSummary.Size = new System.Drawing.Size(120, 20);
             this.lblSummary.TabIndex = 0;
-            this.lblSummary.Text = "Đang hiện…";
+            this.lblSummary.Text = Ui.T("Showing");
             this.lblSummary.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             //
             // flpPager
@@ -237,7 +237,7 @@
             this.btnPrev.Size = new System.Drawing.Size(90, 32);
             this.btnPrev.Style = RoundButtonStyle.Secondary;
             this.btnPrev.TabIndex = 0;
-            this.btnPrev.Text = "Trước";
+            this.btnPrev.Text = Ui.T("Previous");
             //
             // lblPage
             //
@@ -247,7 +247,7 @@
             this.lblPage.Name = "lblPage";
             this.lblPage.Size = new System.Drawing.Size(60, 20);
             this.lblPage.TabIndex = 1;
-            this.lblPage.Text = "Trang";
+            this.lblPage.Text = Ui.T("Page");
             //
             // btnNext
             //
@@ -257,7 +257,7 @@
             this.btnNext.Size = new System.Drawing.Size(90, 32);
             this.btnNext.Style = RoundButtonStyle.Secondary;
             this.btnNext.TabIndex = 2;
-            this.btnNext.Text = "Sau";
+            this.btnNext.Text = Ui.T("Next");
             //
             // CalendarControl
             //

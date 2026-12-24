@@ -8,13 +8,18 @@ public sealed class HandleReportDialog : Form
     private readonly ComboBox _cboStatus = new();
     private readonly TextBox _txtNote = new();
 
-    public string SelectedStatus => _cboStatus.SelectedItem?.ToString() ?? "IN_REVIEW";
+    private sealed record StatusOption(string Code, string Caption)
+    {
+        public override string ToString() => Caption;
+    }
+
+    public string SelectedStatus => (_cboStatus.SelectedItem as StatusOption)?.Code ?? "IN_REVIEW";
 
     public string? Note => string.IsNullOrWhiteSpace(_txtNote.Text) ? null : _txtNote.Text.Trim();
 
     public HandleReportDialog(string reportedEmail)
     {
-        Text = "Xử lý báo cáo";
+        Text = Ui.T("HandleReport");
         FormBorderStyle = FormBorderStyle.FixedDialog;
         StartPosition = FormStartPosition.CenterParent;
         MaximizeBox = false;
@@ -25,7 +30,7 @@ public sealed class HandleReportDialog : Form
 
         var info = new Label
         {
-            Text = $"Báo cáo về: {reportedEmail}",
+            Text = string.Format(Ui.T("HandleReportDialog_ReportAbout"), reportedEmail),
             Font = UITheme.FontBodyBold,
             ForeColor = UITheme.Ink,
             AutoSize = true,
@@ -33,7 +38,7 @@ public sealed class HandleReportDialog : Form
         };
         var statusLabel = new Label
         {
-            Text = "Trạng thái xử lý",
+            Text = Ui.T("ResolutionStatus"),
             Font = UITheme.FontLabelBold,
             ForeColor = UITheme.Neutral600,
             AutoSize = true,
@@ -41,13 +46,17 @@ public sealed class HandleReportDialog : Form
         };
         _cboStatus.DropDownStyle = ComboBoxStyle.DropDownList;
         _cboStatus.Font = UITheme.FontBody;
-        _cboStatus.Items.AddRange(["IN_REVIEW", "RESOLVED", "REJECTED"]);
+        _cboStatus.Items.AddRange([
+            new StatusOption("IN_REVIEW", Ui.T("InReview")),
+            new StatusOption("RESOLVED", Ui.T("Resolved")),
+            new StatusOption("REJECTED", Ui.T("ReportRejectedLabel"))
+        ]);
         _cboStatus.SelectedIndex = 0;
         _cboStatus.Location = new Point(20, 68);
         _cboStatus.Width = 380;
         var noteLabel = new Label
         {
-            Text = "Ghi chú xử lý (tối đa 1000 ký tự)",
+            Text = Ui.T("NotesUpTo1000Characters"),
             Font = UITheme.FontLabelBold,
             ForeColor = UITheme.Neutral600,
             AutoSize = true,
@@ -61,7 +70,7 @@ public sealed class HandleReportDialog : Form
         _txtNote.Size = new Size(380, 64);
         var btnOk = new RoundedButton
         {
-            Text = "Xác nhận",
+            Text = Ui.T("Confirm"),
             Style = RoundButtonStyle.Primary,
             Size = new Size(110, 34),
             Location = new Point(180, 198),
@@ -69,7 +78,7 @@ public sealed class HandleReportDialog : Form
         };
         var btnCancel = new RoundedButton
         {
-            Text = "Hủy",
+            Text = Ui.T("Cancel2"),
             Style = RoundButtonStyle.Secondary,
             Size = new Size(100, 34),
             Location = new Point(300, 198),

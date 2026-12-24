@@ -1,0 +1,1063 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <data name="WorkingCopy" xml:space="preserve"><value>Bản làm việc</value></data>
+  <data name="Original" xml:space="preserve"><value>Bản gốc khi vào sản xuất</value></data>
+  <data name="NoOriginal" xml:space="preserve"><value>Chưa có bản gốc.</value></data>
+  <data name="EmptyOriginal" xml:space="preserve"><value>Bản gốc trống.</value></data>
+  <data name="DraftHint" xml:space="preserve"><value>Chọn Gợi ý để tạo bản nháp. Bạn có thể sửa trước khi chèn.</value></data>
+  <data name="AiDraft" xml:space="preserve"><value>Bản nháp do AI gợi ý</value></data>
+  <data name="SaveScriptFirst" xml:space="preserve"><value>Hãy lưu kịch bản trước khi chuyển sang sản xuất.</value></data>
+  <data name="NoReview" xml:space="preserve"><value>Bạn không có quyền kiểm duyệt nội dung này.</value></data>
+  <data name="Created" xml:space="preserve"><value>Đã tạo nội dung CNT-{0:000}.</value></data>
+  <data name="OpenIdeas" xml:space="preserve"><value>Mở ngân hàng ý tưởng</value></data>
+  <data name="Refresh" xml:space="preserve"><value>Làm mới</value></data>
+  <data name="CreatedRefreshError" xml:space="preserve"><value>Đã tạo nội dung nhưng chưa tải lại được danh sách.</value></data>
+  <data name="RefreshError" xml:space="preserve"><value>Không tải lại được danh sách. Hãy thử lại.</value></data>
+  <data name="Language" xml:space="preserve"><value>Ngôn ngữ giao diện</value></data>
+  <data name="SessionOnly" xml:space="preserve"><value>Không lưu được ngôn ngữ. Lựa chọn chỉ áp dụng trong phiên này.</value></data>
+  <data name="ReviewInfo" xml:space="preserve"><value>Khi từ chối, nội dung sẽ quay lại bước Hậu kỳ.</value></data>
+  <data name="ReviewReason" xml:space="preserve"><value>Phản hồi (bắt buộc khi từ chối)</value></data>
+  <data name="ReasonRequired" xml:space="preserve"><value>Hãy nhập lý do từ chối.</value></data>
+  <data name="Approve" xml:space="preserve"><value>Phê duyệt</value></data>
+  <data name="Reject" xml:space="preserve"><value>Từ chối</value></data>
+  <data name="ReviewTitle" xml:space="preserve"><value>Kiểm duyệt nội dung</value></data>
+  <data name="AccountState" xml:space="preserve"><value>Trạng thái tài khoản</value></data>
+  <data name="GenericError" xml:space="preserve"><value>Không thể hoàn tất thao tác. Vui lòng thử lại.</value></data>
+  <data name="Stats" xml:space="preserve"><value>{0:N0} từ · {1:N0}/{2:N0} ký tự</value></data>
+  <data name="Seconds" xml:space="preserve"><value>~{0} giây</value></data>
+  <data name="WelcomeBack" xml:space="preserve"><value>Chào mừng trở lại</value></data>
+  <data name="SignInToYourWorkspace" xml:space="preserve"><value>Đăng nhập vào không gian làm việc của bạn</value></data>
+  <data name="Password" xml:space="preserve"><value>Mật khẩu</value></data>
+  <data name="EnterYourPassword" xml:space="preserve"><value>Nhập mật khẩu</value></data>
+  <data name="ForgotYourPassword" xml:space="preserve"><value>Quên mật khẩu?</value></data>
+  <data name="SignIn" xml:space="preserve"><value>Đăng nhập</value></data>
+  <data name="DonTHaveAnAccount" xml:space="preserve"><value>Chưa có tài khoản?</value></data>
+  <data name="SignUp" xml:space="preserve"><value>Đăng ký</value></data>
+  <data name="CreatorFlowSignIn" xml:space="preserve"><value>CreatorFlow — Đăng nhập</value></data>
+  <data name="NameExampleCom" xml:space="preserve"><value>ten@example.com</value></data>
+  <data name="Profile" xml:space="preserve"><value>Hồ sơ cá nhân</value></data>
+  <data name="ManageYourPersonalDetailsPhotoAndAccount" xml:space="preserve"><value>Quản lý thông tin cá nhân, ảnh đại diện và bảo mật tài khoản.</value></data>
+  <data name="ChoosePhoto" xml:space="preserve"><value>Chọn ảnh từ máy</value></data>
+  <data name="RemovePhoto" xml:space="preserve"><value>Xóa ảnh</value></data>
+  <data name="SaveChanges" xml:space="preserve"><value>Lưu thay đổi</value></data>
+  <data name="DiscardChanges" xml:space="preserve"><value>Hủy thay đổi</value></data>
+  <data name="ChangePasswordAndSignOut" xml:space="preserve"><value>Đổi mật khẩu và đăng xuất</value></data>
+  <data name="SignOut" xml:space="preserve"><value>Đăng xuất</value></data>
+  <data name="ShowPassword" xml:space="preserve"><value>Hiện mật khẩu</value></data>
+  <data name="HidePassword" xml:space="preserve"><value>Ẩn mật khẩu</value></data>
+  <data name="OrUseAnImageURLOptional" xml:space="preserve"><value>Hoặc dùng URL ảnh (tùy chọn)</value></data>
+  <data name="DisplayName" xml:space="preserve"><value>Tên hiển thị</value></data>
+  <data name="EmailReadOnly" xml:space="preserve"><value>Email (chỉ đọc)</value></data>
+  <data name="CurrentPassword" xml:space="preserve"><value>Mật khẩu hiện tại</value></data>
+  <data name="NewPassword" xml:space="preserve"><value>Mật khẩu mới</value></data>
+  <data name="ConfirmNewPassword" xml:space="preserve"><value>Xác nhận mật khẩu mới</value></data>
+  <data name="PersonalInformation" xml:space="preserve"><value>Thông tin cá nhân</value></data>
+  <data name="Security" xml:space="preserve"><value>Bảo mật</value></data>
+  <data name="UpdateYourPhotoAndDisplayName" xml:space="preserve"><value>Cập nhật ảnh đại diện và tên hiển thị của bạn.</value></data>
+  <data name="JPEGOrPNGUpTo2MiB" xml:space="preserve"><value>JPEG hoặc PNG, tối đa 2 MiB. Ảnh chưa được lưu cho đến khi bạn bấm Lưu thay đổi.</value></data>
+  <data name="UseAnHTTPOrHTTPSURLInitials" xml:space="preserve"><value>Dùng URL HTTP/HTTPS. Nếu không có ảnh hoặc ảnh lỗi, hiển thị chữ viết tắt.</value></data>
+  <data name="AfterChangingYourPasswordSignInAgain" xml:space="preserve"><value>Đổi mật khẩu thành công sẽ đăng xuất và yêu cầu bạn đăng nhập lại.</value></data>
+  <data name="ChangePassword" xml:space="preserve"><value>Đổi mật khẩu</value></data>
+  <data name="Session" xml:space="preserve"><value>Phiên đăng nhập</value></data>
+  <data name="SignOutOfCreatorFlowOnThisDevice" xml:space="preserve"><value>Đăng xuất khỏi CreatorFlow trên thiết bị này.</value></data>
+  <data name="Account" xml:space="preserve"><value>Tài khoản</value></data>
+  <data name="PersonalAccount" xml:space="preserve"><value>Tài khoản cá nhân</value></data>
+  <data name="SystemAdmin" xml:space="preserve"><value>Quản trị viên hệ thống</value></data>
+  <data name="CurrentProjectHeading" xml:space="preserve"><value>DỰ ÁN ĐANG MỞ</value></data>
+  <data name="ProjectHeading" xml:space="preserve"><value>DỰ ÁN</value></data>
+  <data name="WORK" xml:space="preserve"><value>CÔNG VIỆC</value></data>
+  <data name="AIAssistantHeading" xml:space="preserve"><value>TRỢ LÝ AI</value></data>
+  <data name="ADMIN" xml:space="preserve"><value>QUẢN TRỊ</value></data>
+  <data name="Overview" xml:space="preserve"><value>Tổng quan</value></data>
+  <data name="ProductionBoard" xml:space="preserve"><value>Bảng sản xuất</value></data>
+  <data name="ContentLibrary" xml:space="preserve"><value>Kho nội dung</value></data>
+  <data name="IdeaBank" xml:space="preserve"><value>Ngân hàng ý tưởng</value></data>
+  <data name="PublishingCalendar" xml:space="preserve"><value>Lịch xuất bản</value></data>
+  <data name="Reports" xml:space="preserve"><value>Báo cáo</value></data>
+  <data name="MyTasks" xml:space="preserve"><value>Việc của tôi</value></data>
+  <data name="ReviewQueue" xml:space="preserve"><value>Hàng đợi duyệt</value></data>
+  <data name="AIAssistant" xml:space="preserve"><value>Trợ lý AI</value></data>
+  <data name="ProjectSettings" xml:space="preserve"><value>Cài đặt dự án</value></data>
+  <data name="Active" xml:space="preserve"><value>Đang hoạt động</value></data>
+  <data name="CreateContent" xml:space="preserve"><value>Tạo nội dung</value></data>
+  <data name="SearchProjectsContentIdeasTasks" xml:space="preserve"><value>Tìm dự án, nội dung, ý tưởng, công việc...</value></data>
+  <data name="SignInToSearch" xml:space="preserve"><value>Tìm kiếm toàn cục cần đăng nhập</value></data>
+  <data name="NoProjectSelected" xml:space="preserve"><value>Chưa chọn dự án</value></data>
+  <data name="ManageProjects" xml:space="preserve"><value>Quản lý dự án</value></data>
+  <data name="Members" xml:space="preserve"><value>Thành viên</value></data>
+  <data name="Invitations" xml:space="preserve"><value>Lời mời</value></data>
+  <data name="RolesAndPermissions" xml:space="preserve"><value>Vai trò và quyền</value></data>
+  <data name="Platforms" xml:space="preserve"><value>Nền tảng</value></data>
+  <data name="Tags" xml:space="preserve"><value>Thẻ</value></data>
+  <data name="Unavailable" xml:space="preserve"><value>Chưa khả dụng</value></data>
+  <data name="UserManagement" xml:space="preserve"><value>Quản trị người dùng</value></data>
+  <data name="SystemStatistics" xml:space="preserve"><value>Thống kê hệ thống</value></data>
+  <data name="AbuseReports" xml:space="preserve"><value>Báo cáo vi phạm</value></data>
+  <data name="Plans" xml:space="preserve"><value>Gói dịch vụ</value></data>
+  <data name="Subscriptions" xml:space="preserve"><value>Đăng ký gói</value></data>
+  <data name="Notifications" xml:space="preserve"><value>Thông báo</value></data>
+  <data name="NoNotifications" xml:space="preserve"><value>Chưa có thông báo nào.</value></data>
+  <data name="SelectAProjectToWorkOn" xml:space="preserve"><value>Xem và chọn dự án để làm việc.</value></data>
+  <data name="AddProject" xml:space="preserve"><value>Thêm dự án</value></data>
+  <data name="CreateProject" xml:space="preserve"><value>Tạo dự án</value></data>
+  <data name="CurrentProject" xml:space="preserve"><value>Dự án hiện tại</value></data>
+  <data name="ActiveProjects" xml:space="preserve"><value>Dự án đang hoạt động</value></data>
+  <data name="ArchivedProjects" xml:space="preserve"><value>Dự án đã lưu trữ</value></data>
+  <data name="LoadingProjects" xml:space="preserve"><value>Đang tải dự án</value></data>
+  <data name="NoProjectsInThisGroup" xml:space="preserve"><value>Không có dự án trong nhóm này.</value></data>
+  <data name="Open" xml:space="preserve"><value>Đang mở</value></data>
+  <data name="DangerZone" xml:space="preserve"><value>Khu vực nguy hiểm</value></data>
+  <data name="ArchiveProject" xml:space="preserve"><value>Lưu trữ dự án</value></data>
+  <data name="DeleteProject" xml:space="preserve"><value>Xóa dự án</value></data>
+  <data name="StopWorkingOnThisProjectAndKeep" xml:space="preserve"><value>Ngừng làm việc trong dự án này nhưng vẫn giữ dữ liệu.</value></data>
+  <data name="PermanentlyDeleteThisProjectAndItsData" xml:space="preserve"><value>Xóa vĩnh viễn dự án và dữ liệu liên quan. Không thể hoàn tác.</value></data>
+  <data name="Owner" xml:space="preserve"><value>Chủ dự án</value></data>
+  <data name="Manager" xml:space="preserve"><value>Quản lý</value></data>
+  <data name="Creator" xml:space="preserve"><value>Người sáng tạo</value></data>
+  <data name="ChangeRole" xml:space="preserve"><value>Đổi vai trò</value></data>
+  <data name="RemoveMember" xml:space="preserve"><value>Gỡ thành viên</value></data>
+  <data name="InviteMember" xml:space="preserve"><value>Mời thành viên</value></data>
+  <data name="Role" xml:space="preserve"><value>Vai trò</value></data>
+  <data name="Idea" xml:space="preserve"><value>Ý tưởng</value></data>
+  <data name="Script" xml:space="preserve"><value>Kịch bản</value></data>
+  <data name="Production" xml:space="preserve"><value>Sản xuất</value></data>
+  <data name="Editing" xml:space="preserve"><value>Hậu kỳ</value></data>
+  <data name="Review" xml:space="preserve"><value>Kiểm duyệt</value></data>
+  <data name="Ready" xml:space="preserve"><value>Sẵn sàng</value></data>
+  <data name="Published" xml:space="preserve"><value>Đã xuất bản</value></data>
+  <data name="Archived" xml:space="preserve"><value>Đã lưu trữ</value></data>
+  <data name="ExploreAndOutlineTopics" xml:space="preserve"><value>Khám phá &amp; phác thảo chủ đề</value></data>
+  <data name="OutlineHookAndDialogue" xml:space="preserve"><value>Dàn ý, mở đầu &amp; lời thoại</value></data>
+  <data name="FilmingAndRecording" xml:space="preserve"><value>Quay dựng &amp; ghi hình</value></data>
+  <data name="CutsColorAndAudio" xml:space="preserve"><value>Cắt dựng, màu sắc &amp; âm thanh</value></data>
+  <data name="CheckQualityAndApprove" xml:space="preserve"><value>Rà soát &amp; phê duyệt chất lượng</value></data>
+  <data name="AwaitingPublication" xml:space="preserve"><value>Chờ lịch đăng chính thức</value></data>
+  <data name="PublishedOnThePlatform" xml:space="preserve"><value>Đã phát hành lên nền tảng</value></data>
+  <data name="TrackContentFromTheFirstIdeaTo" xml:space="preserve"><value>Theo dõi tiến độ sản xuất nội dung trực quan từ ý tưởng đến khi xuất bản.</value></data>
+  <data name="All" xml:space="preserve"><value>Tất cả</value></data>
+  <data name="AllSprints" xml:space="preserve"><value>Tất cả đợt</value></data>
+  <data name="SearchTheBoard" xml:space="preserve"><value>Tìm trên bảng...</value></data>
+  <data name="NoContentAtThisStage" xml:space="preserve"><value>Chưa có nội dung ở giai đoạn này</value></data>
+  <data name="NoDeadline" xml:space="preserve"><value>Chưa có hạn</value></data>
+  <data name="Unassigned" xml:space="preserve"><value>Chưa giao</value></data>
+  <data name="NotSelected" xml:space="preserve"><value>Chưa chọn</value></data>
+  <data name="Low" xml:space="preserve"><value>Thấp</value></data>
+  <data name="Medium" xml:space="preserve"><value>Vừa</value></data>
+  <data name="High" xml:space="preserve"><value>Cao</value></data>
+  <data name="Urgent" xml:space="preserve"><value>Khẩn cấp</value></data>
+  <data name="ContentDetails" xml:space="preserve"><value>Chi tiết nội dung</value></data>
+  <data name="ViewDetailsEditContentAndUpdateProgress" xml:space="preserve"><value>Xem, chỉnh sửa thông tin và cập nhật tiến độ sản xuất.</value></data>
+  <data name="Checklist" xml:space="preserve"><value>Kiểm tra</value></data>
+  <data name="Activity" xml:space="preserve"><value>Hoạt động</value></data>
+  <data name="References" xml:space="preserve"><value>Tham khảo</value></data>
+  <data name="Metrics" xml:space="preserve"><value>Số liệu</value></data>
+  <data name="CreateContent2" xml:space="preserve"><value>Tạo nội dung mới</value></data>
+  <data name="CreatorFlowCreateContent" xml:space="preserve"><value>CreatorFlow — Tạo nội dung mới</value></data>
+  <data name="EnterDetailsToStartProduction" xml:space="preserve"><value>Điền thông tin để đưa vào quy trình sản xuất.</value></data>
+  <data name="ContentTitle" xml:space="preserve"><value>Tiêu đề nội dung *</value></data>
+  <data name="ContentTitle2" xml:space="preserve"><value>Tiêu đề nội dung</value></data>
+  <data name="OpeningIdea" xml:space="preserve"><value>Ý tưởng mở đầu</value></data>
+  <data name="ShortDescriptionOrOpeningIdea" xml:space="preserve"><value>Mô tả ngắn / ý tưởng mở đầu...</value></data>
+  <data name="PublishingPlatforms" xml:space="preserve"><value>Nền tảng đăng bài</value></data>
+  <data name="Priority" xml:space="preserve"><value>Mức độ ưu tiên</value></data>
+  <data name="Assignee" xml:space="preserve"><value>Người phụ trách</value></data>
+  <data name="EstimatedDuration" xml:space="preserve"><value>Thời lượng dự kiến</value></data>
+  <data name="DueDate" xml:space="preserve"><value>Hạn hoàn thành</value></data>
+  <data name="ScheduledDate" xml:space="preserve"><value>Ngày dự kiến đăng</value></data>
+  <data name="ContentType" xml:space="preserve"><value>Loại nội dung *</value></data>
+  <data name="ContentType2" xml:space="preserve"><value>Loại nội dung</value></data>
+  <data name="Stage" xml:space="preserve"><value>Giai đoạn</value></data>
+  <data name="WorkflowActions" xml:space="preserve"><value>Thao tác quy trình</value></data>
+  <data name="RepurposeAI" xml:space="preserve"><value>Tái sử dụng (AI)</value></data>
+  <data name="AssignToCreator" xml:space="preserve"><value>Giao cho người sáng tạo</value></data>
+  <data name="UnsavedChanges" xml:space="preserve"><value>Có thay đổi chưa lưu</value></data>
+  <data name="ShortVideo" xml:space="preserve"><value>Video ngắn</value></data>
+  <data name="LongVideo" xml:space="preserve"><value>Video dài</value></data>
+  <data name="ShortVideo2" xml:space="preserve"><value>Video ngắn</value></data>
+  <data name="LongVideo2" xml:space="preserve"><value>Video dài</value></data>
+  <data name="Assignee2" xml:space="preserve"><value>Người phụ trách</value></data>
+  <data name="Views" xml:space="preserve"><value>Lượt xem</value></data>
+  <data name="Likes" xml:space="preserve"><value>Lượt thích</value></data>
+  <data name="Comments" xml:space="preserve"><value>Bình luận</value></data>
+  <data name="Shares" xml:space="preserve"><value>Lượt chia sẻ</value></data>
+  <data name="Planned" xml:space="preserve"><value>Đã lên kế hoạch</value></data>
+  <data name="Published2" xml:space="preserve"><value>Đã xuất bản</value></data>
+  <data name="NoMetricsYet" xml:space="preserve"><value>Chưa có số liệu.</value></data>
+  <data name="NoMetricsYetOnlyOwnersAndManagers" xml:space="preserve"><value>Chưa có số liệu. Chỉ chủ dự án và quản lý được nhập sau khi xuất bản.</value></data>
+  <data name="Generate" xml:space="preserve"><value>Tạo:</value></data>
+  <data name="Outline" xml:space="preserve"><value>Dàn ý</value></data>
+  <data name="ExtraInstructionsForAIOptional" xml:space="preserve"><value>Yêu cầu thêm cho AI (tùy chọn)...</value></data>
+  <data name="Suggest" xml:space="preserve"><value>Gợi ý</value></data>
+  <data name="Append" xml:space="preserve"><value>Chèn vào cuối</value></data>
+  <data name="ReplaceAll" xml:space="preserve"><value>Thay thế toàn bộ</value></data>
+  <data name="SaveScript" xml:space="preserve"><value>Lưu kịch bản</value></data>
+  <data name="FindAndManageAllProjectContentIncluding" xml:space="preserve"><value>Quản lý và tra cứu toàn bộ nội dung của dự án, bao gồm cả mục đã lưu trữ.</value></data>
+  <data name="SearchByTitleOrContentID" xml:space="preserve"><value>Tìm theo tiêu đề hoặc mã nội dung</value></data>
+  <data name="RecentlyAdded" xml:space="preserve"><value>Mới thêm</value></data>
+  <data name="Ascending" xml:space="preserve"><value>Tăng dần ↑</value></data>
+  <data name="Descending" xml:space="preserve"><value>Giảm dần ↓</value></data>
+  <data name="ClearFilters" xml:space="preserve"><value>Xóa lọc</value></data>
+  <data name="AllStatuses" xml:space="preserve"><value>Mọi trạng thái</value></data>
+  <data name="AllPlatforms" xml:space="preserve"><value>Mọi nền tảng</value></data>
+  <data name="AllCreators" xml:space="preserve"><value>Mọi người sáng tạo</value></data>
+  <data name="AllPriorities" xml:space="preserve"><value>Mọi mức ưu tiên</value></data>
+  <data name="AllDueDates" xml:space="preserve"><value>Mọi hạn hoàn thành</value></data>
+  <data name="AllTags" xml:space="preserve"><value>Mọi thẻ</value></data>
+  <data name="Status" xml:space="preserve"><value>Trạng thái</value></data>
+  <data name="Assignee3" xml:space="preserve"><value>Người được giao</value></data>
+  <data name="Actions" xml:space="preserve"><value>Thao tác</value></data>
+  <data name="OpenDetails" xml:space="preserve"><value>Mở chi tiết</value></data>
+  <data name="Content" xml:space="preserve"><value>Nội dung</value></data>
+  <data name="Close" xml:space="preserve"><value>Đóng</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Hủy</value></data>
+  <data name="Cancel2" xml:space="preserve"><value>Hủy</value></data>
+  <data name="Save" xml:space="preserve"><value>Lưu</value></data>
+  <data name="Confirm" xml:space="preserve"><value>Xác nhận</value></data>
+  <data name="Delete" xml:space="preserve"><value>Xóa</value></data>
+  <data name="Edit" xml:space="preserve"><value>Sửa</value></data>
+  <data name="Create" xml:space="preserve"><value>Tạo</value></data>
+  <data name="Back" xml:space="preserve"><value>Quay lại</value></data>
+  <data name="Previous" xml:space="preserve"><value>Trước</value></data>
+  <data name="Next" xml:space="preserve"><value>Tiếp</value></data>
+  <data name="Title" xml:space="preserve"><value>Tiêu đề</value></data>
+  <data name="Description" xml:space="preserve"><value>Mô tả</value></data>
+  <data name="Notes" xml:space="preserve"><value>Ghi chú</value></data>
+  <data name="Retry" xml:space="preserve"><value>Thử lại</value></data>
+  <data name="Filter" xml:space="preserve"><value>Lọc</value></data>
+  <data name="Search" xml:space="preserve"><value>Tìm kiếm</value></data>
+  <data name="ClearFilters2" xml:space="preserve"><value>Xóa bộ lọc</value></data>
+  <data name="AddIdea" xml:space="preserve"><value>Thêm ý tưởng</value></data>
+  <data name="Expired" xml:space="preserve"><value>Hết hạn</value></data>
+  <data name="Unlimited" xml:space="preserve"><value>Không giới hạn</value></data>
+  <data name="NeedsAttention" xml:space="preserve"><value>Cần chú ý</value></data>
+  <data name="Loading" xml:space="preserve"><value>Đang tải dữ liệu…</value></data>
+  <data name="PleaseWait" xml:space="preserve"><value>Vui lòng đợi trong giây lát.</value></data>
+  <data name="UnableToLoadData" xml:space="preserve"><value>Không tải được dữ liệu</value></data>
+  <data name="PermissionDenied" xml:space="preserve"><value>Không đủ quyền</value></data>
+  <data name="CannotChangeStage" xml:space="preserve"><value>Không thể chuyển trạng thái</value></data>
+  <data name="InvalidInput" xml:space="preserve"><value>Dữ liệu không hợp lệ</value></data>
+  <data name="PleaseSignInAgain" xml:space="preserve"><value>Vui lòng đăng nhập lại.</value></data>
+  <data name="YourSessionHasEnded" xml:space="preserve"><value>Phiên đã kết thúc.</value></data>
+  <data name="CheckYourConnectionAndTryAgain" xml:space="preserve"><value>Kiểm tra kết nối và thử lại.</value></data>
+  <data name="TheRequestTimedOut" xml:space="preserve"><value>API phản hồi quá thời gian chờ.</value></data>
+  <data name="CannotConnectToTheServer" xml:space="preserve"><value>Không kết nối được API.</value></data>
+  <data name="TheServerReturnedInvalidData" xml:space="preserve"><value>API trả dữ liệu không hợp lệ.</value></data>
+  <data name="CannotReachTheAIServicePleaseTry" xml:space="preserve"><value>Không thể kết nối dịch vụ AI lúc này. Vui lòng thử lại sau.</value></data>
+  <data name="NoAIResultReceived" xml:space="preserve"><value>Không nhận được kết quả từ AI.</value></data>
+  <data name="AIReturnedNoContent" xml:space="preserve"><value>AI không trả về nội dung.</value></data>
+  <data name="CreateAccount" xml:space="preserve"><value>Tạo tài khoản</value></data>
+  <data name="ResetPassword" xml:space="preserve"><value>Đặt lại mật khẩu</value></data>
+  <data name="VerifyEmail" xml:space="preserve"><value>Xác minh email</value></data>
+  <data name="ResendCode" xml:space="preserve"><value>Gửi lại mã</value></data>
+  <data name="BackToSignIn" xml:space="preserve"><value>← Quay lại đăng nhập</value></data>
+  <data name="ConfirmPassword" xml:space="preserve"><value>Xác nhận mật khẩu</value></data>
+  <data name="ForgotPassword" xml:space="preserve"><value>Quên mật khẩu</value></data>
+  <data name="SelectProject" xml:space="preserve"><value>Chọn dự án</value></data>
+  <data name="ChangeStatus" xml:space="preserve"><value>Đổi trạng thái</value></data>
+  <data name="Archive" xml:space="preserve"><value>Lưu trữ</value></data>
+  <data name="PublishingCalendar2" xml:space="preserve"><value>Lịch xuất bản</value></data>
+  <data name="StageUpdated" xml:space="preserve"><value>Đã cập nhật giai đoạn!</value></data>
+  <data name="SubmitForReview" xml:space="preserve"><value>Gửi duyệt</value></data>
+  <data name="Time" xml:space="preserve"><value>Thời gian</value></data>
+  <data name="Event" xml:space="preserve"><value>Sự kiện</value></data>
+  <data name="Actor" xml:space="preserve"><value>Người thực hiện</value></data>
+  <data name="CreatePlan" xml:space="preserve"><value>Tạo gói dịch vụ</value></data>
+  <data name="EditPlan" xml:space="preserve"><value>Sửa gói dịch vụ</value></data>
+  <data name="PlanCode" xml:space="preserve"><value>Mã gói</value></data>
+  <data name="PlanName" xml:space="preserve"><value>Tên gói</value></data>
+  <data name="MonthlyPrice" xml:space="preserve"><value>Giá mỗi tháng (đ)</value></data>
+  <data name="EnabledForAssignment" xml:space="preserve"><value>Đang bật (cho phép gán gói này)</value></data>
+  <data name="EnterAPlanCode" xml:space="preserve"><value>Mã gói là bắt buộc.</value></data>
+  <data name="EnterAPlanName" xml:space="preserve"><value>Tên gói là bắt buộc.</value></data>
+  <data name="EnterAWholeNumberForTheProject" xml:space="preserve"><value>Số dự án tối đa phải là số nguyên.</value></data>
+  <data name="EnterAWholeNumberForTheMember" xml:space="preserve"><value>Số thành viên tối đa phải là số nguyên.</value></data>
+  <data name="EnterAWholeNumberForTheAI" xml:space="preserve"><value>Giới hạn lượt AI phải là số nguyên.</value></data>
+  <data name="HasExpiryDate" xml:space="preserve"><value>Có hạn dùng</value></data>
+  <data name="AssignPlan" xml:space="preserve"><value>Gán gói dịch vụ</value></data>
+  <data name="FindAUserByEmail" xml:space="preserve"><value>Tìm người dùng theo email</value></data>
+  <data name="Search2" xml:space="preserve"><value>Tìm</value></data>
+  <data name="SelectOneUserFromTheResults" xml:space="preserve"><value>Chọn đúng một người dùng trong danh sách kết quả.</value></data>
+  <data name="AssignPlan2" xml:space="preserve"><value>Gán gói</value></data>
+  <data name="UserNotFound" xml:space="preserve"><value>Không tìm được người dùng.</value></data>
+  <data name="NoMatchingUsers" xml:space="preserve"><value>Không tìm thấy người dùng phù hợp.</value></data>
+  <data name="ExtendUntil" xml:space="preserve"><value>Gia hạn đến</value></data>
+  <data name="UpdateSubscription" xml:space="preserve"><value>Cập nhật đăng ký gói</value></data>
+  <data name="ManagePlansAndAssignThemToUsers" xml:space="preserve"><value>Quản lý gói dịch vụ của hệ thống và gán gói cho từng người dùng.</value></data>
+  <data name="SearchByEmail" xml:space="preserve"><value>Tìm email người dùng...</value></data>
+  <data name="CreatePlan2" xml:space="preserve"><value>Tạo gói</value></data>
+  <data name="EditPlan2" xml:space="preserve"><value>Sửa gói</value></data>
+  <data name="Plans2" xml:space="preserve"><value>Danh sách gói</value></data>
+  <data name="PlanCodeHeading" xml:space="preserve"><value>MÃ GÓI</value></data>
+  <data name="PlanNameHeading" xml:space="preserve"><value>TÊN GÓI</value></data>
+  <data name="PRICEMONTH" xml:space="preserve"><value>GIÁ/THÁNG</value></data>
+  <data name="MembersHeading" xml:space="preserve"><value>THÀNH VIÊN</value></data>
+  <data name="AIREQUESTS" xml:space="preserve"><value>LƯỢT AI</value></data>
+  <data name="StatusHeading" xml:space="preserve"><value>TRẠNG THÁI</value></data>
+  <data name="USER" xml:space="preserve"><value>NGƯỜI DÙNG</value></data>
+  <data name="PLAN" xml:space="preserve"><value>GÓI</value></data>
+  <data name="START" xml:space="preserve"><value>BẮT ĐẦU</value></data>
+  <data name="EXPIRES" xml:space="preserve"><value>HẾT HẠN</value></data>
+  <data name="NoSubscriptionsYet" xml:space="preserve"><value>Chưa có đăng ký gói nào.</value></data>
+  <data name="CouldNotLoadPlans" xml:space="preserve"><value>Không tải được danh sách gói.</value></data>
+  <data name="Enabled" xml:space="preserve"><value>Đang bật</value></data>
+  <data name="Disabled" xml:space="preserve"><value>Đã tắt</value></data>
+  <data name="CouldNotLoadSubscriptions" xml:space="preserve"><value>Không tải được danh sách đăng ký gói.</value></data>
+  <data name="NeverExpires" xml:space="preserve"><value>Không hết hạn</value></data>
+  <data name="LiveSystemData" xml:space="preserve"><value>Dữ liệu đọc trực tiếp từ hệ thống.</value></data>
+  <data name="CouldNotCreatePlan" xml:space="preserve"><value>Không tạo được gói.</value></data>
+  <data name="CouldNotUpdatePlan" xml:space="preserve"><value>Không cập nhật được gói.</value></data>
+  <data name="NoPlansAvailable" xml:space="preserve"><value>Chưa có gói nào để gán.</value></data>
+  <data name="CouldNotAssignPlan" xml:space="preserve"><value>Không gán được gói.</value></data>
+  <data name="CouldNotUpdateSubscription" xml:space="preserve"><value>Không cập nhật được đăng ký gói.</value></data>
+  <data name="SubscriptionUpdated" xml:space="preserve"><value>Đã cập nhật đăng ký gói.</value></data>
+  <data name="ReviewUserReportsAndRecordDecisions" xml:space="preserve"><value>Xem xét tố cáo từ người dùng và ghi nhận kết quả xử lý.</value></data>
+  <data name="FindReporterOrReportedUserByEmail" xml:space="preserve"><value>Tìm email người tố cáo/bị tố cáo...</value></data>
+  <data name="REPORTER" xml:space="preserve"><value>NGƯỜI TỐ CÁO</value></data>
+  <data name="REPORTEDUSER" xml:space="preserve"><value>BỊ TỐ CÁO</value></data>
+  <data name="REASON" xml:space="preserve"><value>LÝ DO</value></data>
+  <data name="SUBMITTED" xml:space="preserve"><value>NGÀY GỬI</value></data>
+  <data name="ActionsHeading" xml:space="preserve"><value>THAO TÁC</value></data>
+  <data name="NoReports" xml:space="preserve"><value>Chưa có báo cáo nào</value></data>
+  <data name="TryAnotherKeywordOrStatus" xml:space="preserve"><value>Thử đổi từ khóa tìm kiếm hoặc bộ lọc trạng thái.</value></data>
+  <data name="New" xml:space="preserve"><value>Mới</value></data>
+  <data name="UnderReview" xml:space="preserve"><value>Đang xem xét</value></data>
+  <data name="Resolved" xml:space="preserve"><value>Đã xử lý</value></data>
+  <data name="Dismissed" xml:space="preserve"><value>Đã bác bỏ</value></data>
+  <data name="Review2" xml:space="preserve"><value>Xử lý</value></data>
+  <data name="ActionFailed" xml:space="preserve"><value>Không thực hiện được</value></data>
+  <data name="TotalsFromTheSystemDatabase" xml:space="preserve"><value>Số liệu tổng hợp trực tiếp từ cơ sở dữ liệu của hệ thống.</value></data>
+  <data name="Reload" xml:space="preserve"><value>Tải lại</value></data>
+  <data name="Users" xml:space="preserve"><value>Người dùng</value></data>
+  <data name="CONTENTCOUNT" xml:space="preserve"><value>SỐ NỘI DUNG</value></data>
+  <data name="TotalHeading" xml:space="preserve"><value>TỔNG</value></data>
+  <data name="ReportsHeading" xml:space="preserve"><value>SỐ BÁO CÁO</value></data>
+  <data name="ContentByStatus" xml:space="preserve"><value>nội dung theo trạng thái</value></data>
+  <data name="CurrentPlans" xml:space="preserve"><value>Gói dịch vụ đang dùng</value></data>
+  <data name="ReportsByStatus" xml:space="preserve"><value>Báo cáo theo trạng thái</value></data>
+  <data name="LoadingMetrics" xml:space="preserve"><value>Đang tải số liệu...</value></data>
+  <data name="CouldNotLoadSystemStatistics" xml:space="preserve"><value>Không tải được thống kê hệ thống.</value></data>
+  <data name="NoContentYet" xml:space="preserve"><value>Chưa có nội dung nào</value></data>
+  <data name="NoPlansYet" xml:space="preserve"><value>Chưa có gói nào</value></data>
+  <data name="FindLockAndUnlockUserAccounts" xml:space="preserve"><value>Xem, tìm kiếm và khóa/mở khóa tài khoản trong hệ thống.</value></data>
+  <data name="SearchByEmailOrName" xml:space="preserve"><value>Tìm email hoặc tên...</value></data>
+  <data name="DisplayNameHeading" xml:space="preserve"><value>TÊN HIỂN THỊ</value></data>
+  <data name="RoleHeading" xml:space="preserve"><value>QUYỀN</value></data>
+  <data name="JOINED" xml:space="preserve"><value>NGÀY ĐĂNG KÝ</value></data>
+  <data name="LASTSIGNIN" xml:space="preserve"><value>ĐĂNG NHẬP CUỐI</value></data>
+  <data name="NoAccountsYet" xml:space="preserve"><value>Chưa có tài khoản nào</value></data>
+  <data name="Unlock" xml:space="preserve"><value>Mở khóa</value></data>
+  <data name="Lock" xml:space="preserve"><value>Khóa</value></data>
+  <data name="Locked" xml:space="preserve"><value>Bị khóa</value></data>
+  <data name="Disabled2" xml:space="preserve"><value>Vô hiệu hóa</value></data>
+  <data name="CannotLockYourOwnAccount" xml:space="preserve"><value>Không thể tự khóa</value></data>
+  <data name="YouCannotChangeYourOwnAccountHere" xml:space="preserve"><value>Tài khoản của chính mình không thao tác được ở màn hình này.</value></data>
+  <data name="ActionUnavailable" xml:space="preserve"><value>Không thao tác được</value></data>
+  <data name="YouCannotChangeDisabledAccountsHere" xml:space="preserve"><value>Tài khoản vô hiệu hóa (DISABLED) không thao tác được ở màn hình này.</value></data>
+  <data name="Lock2" xml:space="preserve"><value>khóa</value></data>
+  <data name="Unlock2" xml:space="preserve"><value>mở khóa</value></data>
+  <data name="AllIdeasInOnePlace" xml:space="preserve"><value>Ngân hàng ý tưởng tập trung</value></data>
+  <data name="CollectIdeasOrganizeThemAndTurnThem" xml:space="preserve"><value>Lưu trữ, phân loại và chuyển đổi ý tưởng thành kịch bản nhanh chóng.</value></data>
+  <data name="AIScriptAssistant" xml:space="preserve"><value>Trợ lý AI gợi ý kịch bản</value></data>
+  <data name="DraftAnOutlineCreateAHookAnd" xml:space="preserve"><value>Xây dựng dàn ý, mở đầu thu hút và tối ưu nội dung ngay trong trình soạn thảo.</value></data>
+  <data name="SourcesAndReferences" xml:space="preserve"><value>Liên kết nguồn &amp; tài liệu</value></data>
+  <data name="LinkReferencesAndTrackReusedMaterial" xml:space="preserve"><value>Gắn tài liệu tham khảo và tái sử dụng nội dung gốc minh bạch.</value></data>
+  <data name="VisualProductionWorkflow" xml:space="preserve"><value>Quy trình sản xuất trực quan</value></data>
+  <data name="FollowIdeasScriptsProductionAndPublishingOn" xml:space="preserve"><value>Ý tưởng, kịch bản, sản xuất và xuất bản trên một bảng.</value></data>
+  <data name="AssignmentsAndSchedules" xml:space="preserve"><value>Phân công &amp; lịch sản xuất</value></data>
+  <data name="AssignTasksToTeamMembersAndTrack" xml:space="preserve"><value>Giao việc rõ ràng cho từng thành viên và theo dõi hạn chót sát sao.</value></data>
+  <data name="PlanAcrossPlatforms" xml:space="preserve"><value>Phối hợp đa nền tảng</value></data>
+  <data name="PrepareContentForYouTubeTikTokFacebookAnd" xml:space="preserve"><value>Chuẩn bị nội dung đồng bộ cho YouTube, TikTok, Facebook và Instagram.</value></data>
+  <data name="PostProduction" xml:space="preserve"><value>Quản lý bản dựng &amp; hậu kỳ</value></data>
+  <data name="TrackCutsColorGradingAndFinalEdits" xml:space="preserve"><value>Theo dõi tiến độ cắt dựng, chỉnh màu và hoàn thiện từng phiên bản.</value></data>
+  <data name="RevisionNotes" xml:space="preserve"><value>Ghi chú chỉnh sửa chi tiết</value></data>
+  <data name="KeepFeedbackAndRequestedChangesTogether" xml:space="preserve"><value>Lưu lại mọi yêu cầu sửa đổi rõ ràng, không thất lạc phản hồi.</value></data>
+  <data name="ReuseContent" xml:space="preserve"><value>Tái sử dụng nội dung thông minh</value></data>
+  <data name="CreateShortClipsWithoutAlteringTheOriginal" xml:space="preserve"><value>Tạo clip ngắn phái sinh từ nội dung nguồn mà không thay đổi bản gốc.</value></data>
+  <data name="ReviewAndPermissions" xml:space="preserve"><value>Kiểm duyệt &amp; phân quyền rõ ràng</value></data>
+  <data name="FollowFeedbackVersionsAndHistory" xml:space="preserve"><value>Phản hồi trực tiếp, theo dõi phiên bản và lịch sử minh bạch.</value></data>
+  <data name="FeedbackAndRevisions" xml:space="preserve"><value>Vòng lặp phản hồi chuẩn xác</value></data>
+  <data name="RequireFeedbackForRejectionAndKeepEvery" xml:space="preserve"><value>Từ chối kèm góp ý bắt buộc và gửi duyệt lại không ghi đè lịch sử cũ.</value></data>
+  <data name="PublishAndMeasure" xml:space="preserve"><value>Sẵn sàng xuất bản &amp; đo lường</value></data>
+  <data name="ApproveContentAndTrackPerformanceOnEach" xml:space="preserve"><value>Chốt nội dung đạt chuẩn và theo dõi hiệu suất trên từng nền tảng.</value></data>
+  <data name="FromIdeaTo" xml:space="preserve"><value>Từ ý tưởng đến</value></data>
+  <data name="FinishedContent" xml:space="preserve"><value>nội dung hoàn chỉnh.</value></data>
+  <data name="Edit2" xml:space="preserve"><value>Chỉnh sửa</value></data>
+  <data name="Published3" xml:space="preserve"><value>Đã đăng</value></data>
+  <data name="Month" xml:space="preserve"><value>Tháng</value></data>
+  <data name="Week" xml:space="preserve"><value>Tuần</value></data>
+  <data name="Day" xml:space="preserve"><value>Ngày</value></data>
+  <data name="FindContentByNameOrID" xml:space="preserve"><value>Tìm theo tên hoặc mã nội dung...</value></data>
+  <data name="DataUnavailable" xml:space="preserve"><value>Nguồn dữ liệu chưa khả dụng</value></data>
+  <data name="NoProjectSelected2" xml:space="preserve"><value>Chưa chọn dự án</value></data>
+  <data name="SelectAProjectToSeeTheSchedule" xml:space="preserve"><value>Chọn một dự án để xem lịch nội dung.</value></data>
+  <data name="ChangeFiltersOrAddContentWithA" xml:space="preserve"><value>Thử đổi bộ lọc hoặc thêm nội dung có hạn hoàn thành.</value></data>
+  <data name="Calendar" xml:space="preserve"><value>Lịch</value></data>
+  <data name="ViewDeadlinesAndPublicationDates" xml:space="preserve"><value>Xem nội dung theo hạn sản xuất và lịch đăng.</value></data>
+  <data name="Today" xml:space="preserve"><value>‹ Hôm nay ›</value></data>
+  <data name="Filters" xml:space="preserve"><value>Bộ lọc</value></data>
+  <data name="Details" xml:space="preserve"><value>Chi tiết</value></data>
+  <data name="Showing" xml:space="preserve"><value>Đang hiện…</value></data>
+  <data name="Publish" xml:space="preserve"><value>[Đăng] </value></data>
+  <data name="Due" xml:space="preserve"><value>[Hạn] </value></data>
+  <data name="AllProjects" xml:space="preserve"><value>Tất cả dự án</value></data>
+  <data name="AllCreators2" xml:space="preserve"><value>Tất cả người sáng tạo</value></data>
+  <data name="AllDay" xml:space="preserve"><value>Cả ngày</value></data>
+  <data name="NoContentForThisDate" xml:space="preserve"><value>Không có nội dung nào trong ngày này.</value></data>
+  <data name="ScrollForMore" xml:space="preserve"><value> · cuộn chuột để xem thêm</value></data>
+  <data name="NoDate" xml:space="preserve"><value> · chưa có ngày</value></data>
+  <data name="EnterContentTitle" xml:space="preserve"><value>Nhập tiêu đề nội dung...</value></data>
+  <data name="Unassigned2" xml:space="preserve"><value>Chưa giao người phụ trách</value></data>
+  <data name="ChoosePlatform" xml:space="preserve"><value>Chọn nền tảng</value></data>
+  <data name="CouldNotLoadContentDetails" xml:space="preserve"><value>Không tải được chi tiết nội dung</value></data>
+  <data name="LoadingContentDetails" xml:space="preserve"><value>Đang tải chi tiết nội dung...</value></data>
+  <data name="DiscardUnsavedChangesAndClose" xml:space="preserve"><value>Bạn có thay đổi chưa lưu. Đóng và bỏ qua thay đổi?</value></data>
+  <data name="CouldNotLoadTheScriptTypeOr" xml:space="preserve"><value>Chưa tải được chi tiết nội dung (script, loại nội dung, ngày dự kiến đăng) nên không thể lưu. Hãy đóng và mở lại nội dung này.</value></data>
+  <data name="CannotSave" xml:space="preserve"><value>Không thể lưu</value></data>
+  <data name="Saved" xml:space="preserve"><value>Đã lưu</value></data>
+  <data name="CouldNotSaveContent" xml:space="preserve"><value>Không lưu được nội dung</value></data>
+  <data name="CouldNotSaveChanges" xml:space="preserve"><value>Không lưu được thay đổi</value></data>
+  <data name="ServerUnavailable" xml:space="preserve"><value>Không kết nối được API</value></data>
+  <data name="ConnectToTheServerToLoadMetrics" xml:space="preserve"><value>Chưa kết nối API nên không tải được số liệu.</value></data>
+  <data name="NoPlatformsLinked" xml:space="preserve"><value>nội dung này chưa gắn nền tảng nào.</value></data>
+  <data name="CouldNotLoadMetrics" xml:space="preserve"><value>Không tải được số liệu: </value></data>
+  <data name="CouldNotLoadMetrics2" xml:space="preserve"><value>Không tải được số liệu</value></data>
+  <data name="OnlyOwnersAndManagersCanEnterMetrics" xml:space="preserve"><value> Chỉ chủ dự án hoặc quản lý được nhập sau xuất bản.</value></data>
+  <data name="EnterAtLeastOneMetric" xml:space="preserve"><value>Cần nhập ít nhất một chỉ số.</value></data>
+  <data name="CouldNotSaveMetrics" xml:space="preserve"><value>Không lưu được số liệu</value></data>
+  <data name="InvalidMetrics" xml:space="preserve"><value>Số liệu chưa hợp lệ</value></data>
+  <data name="SubmitForReview2" xml:space="preserve"><value>Gửi kiểm duyệt</value></data>
+  <data name="WaitingForAnOwnerOrManager" xml:space="preserve"><value>Đang chờ chủ dự án hoặc quản lý duyệt...</value></data>
+  <data name="CouldNotLoadPlatforms" xml:space="preserve"><value>Không tải được danh sách nền tảng</value></data>
+  <data name="AssigningWillReloadThisItemAndDiscard" xml:space="preserve"><value>Có thay đổi chưa lưu. Giao việc sẽ tải lại nội dung và bỏ các thay đổi này. Tiếp tục?</value></data>
+  <data name="Assign" xml:space="preserve"><value>Giao việc</value></data>
+  <data name="CouldNotLoadAssignments" xml:space="preserve"><value>Không tải được danh sách giao việc</value></data>
+  <data name="CouldNotSaveAssignment" xml:space="preserve"><value>Không lưu được giao việc</value></data>
+  <data name="ConfirmStageChange" xml:space="preserve"><value>Xác nhận chuyển trạng thái</value></data>
+  <data name="ConfirmSubmission" xml:space="preserve"><value>Xác nhận gửi kiểm duyệt</value></data>
+  <data name="SeeTheActivityTabForReviewDetails" xml:space="preserve"><value>Xem chi tiết kiểm duyệt trong mục Hoạt động.</value></data>
+  <data name="Label1OutlineTheScript" xml:space="preserve"><value>1. Lên dàn ý kịch bản</value></data>
+  <data name="Label2ApproveTheScript" xml:space="preserve"><value>2. Duyệt kịch bản chính thức</value></data>
+  <data name="Label3PreparePropsAndEquipment" xml:space="preserve"><value>3. Chuẩn bị đạo cụ &amp; thiết bị quay</value></data>
+  <data name="Label4FilmMainScenes" xml:space="preserve"><value>4. Quay phân cảnh chính</value></data>
+  <data name="Label5RecordVoiceover" xml:space="preserve"><value>5. Thu âm lồng tiếng</value></data>
+  <data name="Label6AssembleRoughCut" xml:space="preserve"><value>6. Dựng nháp</value></data>
+  <data name="Label7GradeColorAndMixSound" xml:space="preserve"><value>7. Hậu kỳ màu sắc và âm thanh</value></data>
+  <data name="Label8CheckMusicAndStickerRights" xml:space="preserve"><value>8. Kiểm tra bản quyền âm nhạc &amp; nhãn dán</value></data>
+  <data name="ReferencesHeading" xml:space="preserve"><value>LIÊN KẾT THAM KHẢO</value></data>
+  <data name="LoadingReferences" xml:space="preserve"><value>Đang tải tài liệu tham khảo...</value></data>
+  <data name="ConnectToLoadReferences" xml:space="preserve"><value>References cần kết nối API.</value></data>
+  <data name="NoReferencesYet" xml:space="preserve"><value>Chưa có tài liệu tham khảo.</value></data>
+  <data name="ReferenceNamesMustBe1255Characters" xml:space="preserve"><value>Tên tài liệu tham khảo phải từ 1 đến 255 ký tự.</value></data>
+  <data name="StartTheURLWithHttpOrHttps" xml:space="preserve"><value>URL phải bắt đầu bằng http:// hoặc https://.</value></data>
+  <data name="InvalidURLYourReferenceAndContentAre" xml:space="preserve"><value>URL tài liệu tham khảo không hợp lệ. Reference và nội dung vẫn được giữ nguyên.</value></data>
+  <data name="OpenedInYourDefaultBrowser" xml:space="preserve"><value>Đã gửi link tới trình duyệt mặc định.</value></data>
+  <data name="CouldNotOpenLinkNoChangesMade" xml:space="preserve"><value>Không mở được link. Reference và nội dung vẫn được giữ nguyên.</value></data>
+  <data name="ReferenceName" xml:space="preserve"><value>Tên tài liệu tham khảo</value></data>
+  <data name="AddReference" xml:space="preserve"><value>Thêm tài liệu tham khảo</value></data>
+  <data name="Name" xml:space="preserve"><value>Tên</value></data>
+  <data name="RemoveReference" xml:space="preserve"><value>Xóa tài liệu tham khảo</value></data>
+  <data name="OpenLink" xml:space="preserve"><value>Mở link</value></data>
+  <data name="ProjectContentByStage" xml:space="preserve"><value>Số liệu nội dung của dự án đang mở theo từng giai đoạn.</value></data>
+  <data name="Total" xml:space="preserve"><value>Tổng số</value></data>
+  <data name="AllProjectContent" xml:space="preserve"><value>Tất cả nội dung của dự án</value></data>
+  <data name="InProgress" xml:space="preserve"><value>Đang thực hiện</value></data>
+  <data name="ProductionAndEditing" xml:space="preserve"><value>Đang sản xuất &amp; chỉnh sửa</value></data>
+  <data name="PendingReview" xml:space="preserve"><value>Chờ duyệt</value></data>
+  <data name="WaitingForReview" xml:space="preserve"><value>Đang chờ kiểm duyệt</value></data>
+  <data name="ReadyToPublish" xml:space="preserve"><value>Sẵn sàng xuất bản</value></data>
+  <data name="PublishedToPlatforms" xml:space="preserve"><value>Đã xuất bản lên nền tảng</value></data>
+  <data name="Overdue" xml:space="preserve"><value>Quá hạn</value></data>
+  <data name="OverdueAndUnpublished" xml:space="preserve"><value>Quá hạn, chưa đăng</value></data>
+  <data name="CouldNotLoadDataCheckYourConnection" xml:space="preserve"><value>Không tải được dữ liệu. Kiểm tra kết nối và thử lại.</value></data>
+  <data name="SelectAProjectToSeeItsOverview" xml:space="preserve"><value>Chưa chọn dự án. Chọn một dự án để xem tổng quan.</value></data>
+  <data name="Untitled" xml:space="preserve"><value>(Chưa đặt tiêu đề)</value></data>
+  <data name="Today2" xml:space="preserve"><value>Hôm nay</value></data>
+  <data name="BreakdownByStage" xml:space="preserve"><value>Phân bổ theo giai đoạn</value></data>
+  <data name="ContentAcrossTheSevenStages" xml:space="preserve"><value>Tỷ trọng nội dung trên 7 bước quy trình.</value></data>
+  <data name="AllContentIsOnSchedule" xml:space="preserve"><value>Tất cả nội dung đều đang đúng tiến độ.</value></data>
+  <data name="ItemsOverdueOrDueInTheNext" xml:space="preserve"><value>Bài quá hạn và sắp đến hạn trong 7 ngày tới.</value></data>
+  <data name="HandleReport" xml:space="preserve"><value>Xử lý báo cáo</value></data>
+  <data name="ResolutionStatus" xml:space="preserve"><value>Trạng thái xử lý</value></data>
+  <data name="NotesUpTo1000Characters" xml:space="preserve"><value>Ghi chú xử lý (tối đa 1000 ký tự)</value></data>
+  <data name="Overdue2" xml:space="preserve"><value>Quá hạn · </value></data>
+  <data name="NoDataSourceConnected" xml:space="preserve"><value>Chưa kết nối nguồn dữ liệu</value></data>
+  <data name="SearchBoard" xml:space="preserve"><value>Tìm trên bảng</value></data>
+  <data name="MarkAllAsRead" xml:space="preserve"><value>Đánh dấu tất cả đã đọc</value></data>
+  <data name="LoadingProfile" xml:space="preserve"><value>Đang tải hồ sơ…</value></data>
+  <data name="PhotoPreviewSelectSaveChangesToKeep" xml:space="preserve"><value>Ảnh đang xem trước. Bấm Lưu thay đổi để lưu.</value></data>
+  <data name="CannotReadThisImage" xml:space="preserve"><value>Không thể đọc ảnh đã chọn.</value></data>
+  <data name="SelectSaveChangesToRemoveYourPhoto" xml:space="preserve"><value>Bấm Lưu thay đổi để xóa ảnh đại diện.</value></data>
+  <data name="Saving" xml:space="preserve"><value>Đang lưu…</value></data>
+  <data name="ProfileSaved" xml:space="preserve"><value>Đã lưu hồ sơ.</value></data>
+  <data name="ChangingPassword" xml:space="preserve"><value>Đang đổi mật khẩu…</value></data>
+  <data name="ActiveProjects0" xml:space="preserve"><value>Dự án đang hoạt động · 0</value></data>
+  <data name="YouHaveNoProjects" xml:space="preserve"><value>Bạn chưa có dự án nào</value></data>
+  <data name="CreateAProjectOrCheckTeamInvitations" xml:space="preserve"><value>Tạo dự án đầu tiên hoặc kiểm tra lời mời từ nhóm.</value></data>
+  <data name="CreateFirstProject" xml:space="preserve"><value>Tạo dự án đầu tiên</value></data>
+  <data name="ShowingPreviousResults" xml:space="preserve"><value> Danh sách hiển thị là lần tải trước.</value></data>
+  <data name="CouldNotLoadProjects" xml:space="preserve"><value>Không thể tải danh sách dự án. </value></data>
+  <data name="CouldNotRestoreProject" xml:space="preserve"><value>Không thể khôi phục dự án. </value></data>
+  <data name="CreateProject2" xml:space="preserve"><value>Tạo dự án mới</value></data>
+  <data name="CreateProject3" xml:space="preserve"><value>+ Tạo dự án mới</value></data>
+  <data name="EntireProject" xml:space="preserve"><value>Toàn dự án</value></data>
+  <data name="CompletedPublishedAndOverdueContentByCreator" xml:space="preserve"><value>Nội dung hoàn thành, đã xuất bản và quá hạn theo người sáng tạo và dự án. </value></data>
+  <data name="ProjectReports" xml:space="preserve"><value>Báo cáo dự án</value></data>
+  <data name="Performance" xml:space="preserve"><value>Hiệu suất</value></data>
+  <data name="Charts" xml:space="preserve"><value>Biểu đồ</value></data>
+  <data name="AIAnalysis" xml:space="preserve"><value>AI phân tích</value></data>
+  <data name="AIPerformanceAnalysis" xml:space="preserve"><value>AI phân tích hiệu suất</value></data>
+  <data name="Copy" xml:space="preserve"><value>Sao chép</value></data>
+  <data name="ConnectToTheServerToSeeCharts" xml:space="preserve"><value>Biểu đồ cần chạy ở chế độ máy chủ (đã kết nối database).</value></data>
+  <data name="LoadingCharts" xml:space="preserve"><value>Đang tải biểu đồ...</value></data>
+  <data name="CouldNotLoadCharts" xml:space="preserve"><value>Không tải được dữ liệu biểu đồ: </value></data>
+  <data name="ContentByStatus2" xml:space="preserve"><value>Phân bố trạng thái nội dung</value></data>
+  <data name="MonthlyPublishingPlan" xml:space="preserve"><value>Kế hoạch xuất bản theo tháng</value></data>
+  <data name="ContentAndPlatformPerformance" xml:space="preserve"><value>Hiệu suất nội dung &amp; nền tảng</value></data>
+  <data name="ByPublicationDateOrDueDateIf" xml:space="preserve"><value>Theo ngày dự kiến đăng hoặc hạn hoàn thành nếu chưa có lịch.</value></data>
+  <data name="CouldNotLoadMetrics3" xml:space="preserve"><value>Không tải được số liệu: </value></data>
+  <data name="NoData" xml:space="preserve"><value>không có dữ liệu.</value></data>
+  <data name="NoSavedMetricsForThisProject" xml:space="preserve"><value>Chưa có số liệu đã lưu cho dự án.</value></data>
+  <data name="NoMetricsForThisProjectYet" xml:space="preserve"><value>Chưa có số liệu nào cho dự án này.</value></data>
+  <data name="ConnectToTheServerToSeeStatistics" xml:space="preserve"><value>Thống kê cần chạy ở chế độ máy chủ (đã kết nối database).</value></data>
+  <data name="CouldNotLoadStatistics" xml:space="preserve"><value>Không tải được thống kê: </value></data>
+  <data name="AllCreators3" xml:space="preserve"><value>Tất cả người sáng tạo</value></data>
+  <data name="ThisCreatorHasNoContentInThis" xml:space="preserve"><value>người sáng tạo này chưa có nội dung nào trong dự án.</value></data>
+  <data name="NoCreatorsHaveContentInThisProject" xml:space="preserve"><value>Dự án chưa có người sáng tạo nào có nội dung.</value></data>
+  <data name="Scope" xml:space="preserve"><value>Phạm vi: </value></data>
+  <data name="Analyzing" xml:space="preserve"><value>Đang phân tích...</value></data>
+  <data name="AICannotAccessSocialMediaPlatforms" xml:space="preserve"><value>AI không truy cập nền tảng mạng xã hội.</value></data>
+  <data name="OBSERVATIONS" xml:space="preserve"><value>NHẬN XÉT</value></data>
+  <data name="NoObservations" xml:space="preserve"><value>(Không có nhận xét.)</value></data>
+  <data name="SUGGESTIONS" xml:space="preserve"><value>GỢI Ý CẢI THIỆN</value></data>
+  <data name="UnexpectedAIResponseFormatCheckTheContent" xml:space="preserve"><value>AI trả về không đúng định dạng, vui lòng kiểm tra lại nội dung.</value></data>
+  <data name="AnalysisCopied" xml:space="preserve"><value>Đã sao chép nội dung phân tích.</value></data>
+  <data name="CouldNotCopyToTheClipboard" xml:space="preserve"><value>Không sao chép được vào clipboard.</value></data>
+  <data name="LoadingProjects2" xml:space="preserve"><value>Đang tải danh sách dự án…</value></data>
+  <data name="NoProjectSelected3" xml:space="preserve"><value>Chưa chọn dự án.</value></data>
+  <data name="CurrentProject2" xml:space="preserve"><value>, dự án hiện tại</value></data>
+  <data name="Restore" xml:space="preserve"><value>Khôi phục</value></data>
+  <data name="MembersOwnerOnly" xml:space="preserve"><value>Thành viên · Chỉ chủ dự án</value></data>
+  <data name="InvitationsOwnerOnly" xml:space="preserve"><value>Lời mời · Chỉ chủ dự án</value></data>
+  <data name="NoProjectsYet" xml:space="preserve"><value>Chưa có dự án nào</value></data>
+  <data name="UnableToLoadDetailsSelectRefresh" xml:space="preserve"><value> · Chưa tải được chi tiết. Chọn Làm mới.</value></data>
+  <data name="YouNoLongerHaveAccessToThis" xml:space="preserve"><value>Dự án không còn trong danh sách có quyền truy cập.</value></data>
+  <data name="ConfirmAgainToContinue" xml:space="preserve"><value> Nếu cần thao tác mới, hãy xác nhận lại.</value></data>
+  <data name="CouldNotLoadProjects2" xml:space="preserve"><value>Không tải được danh sách dự án</value></data>
+  <data name="YouCanNoLongerChangeThisProject" xml:space="preserve"><value>Bạn không còn quyền thao tác trên dự án này.</value></data>
+  <data name="TheProjectStatusOrYourRestorePermission" xml:space="preserve"><value>Dự án đã thay đổi trạng thái hoặc bạn không còn quyền khôi phục.</value></data>
+  <data name="LoadingProject" xml:space="preserve"><value>Đang tải dự án…</value></data>
+  <data name="Open2" xml:space="preserve"><value>, đang mở</value></data>
+  <data name="NoActiveProjects" xml:space="preserve"><value>Chưa có dự án đang hoạt động.</value></data>
+  <data name="ScriptHook03sBodyCallTo" xml:space="preserve"><value>Kịch bản: [Mở đầu 0–3 giây] ... [Nội dung] ... [Kêu gọi hành động] ...</value></data>
+  <data name="Script2" xml:space="preserve"><value>Kịch bản</value></data>
+  <data name="ExtraInstructionsForAIOptional2" xml:space="preserve"><value>Yêu cầu thêm cho AI (tùy chọn)…</value></data>
+  <data name="CouldNotLoadTheScriptCheckYour" xml:space="preserve"><value>Không tải được kịch bản. Vui lòng kiểm tra kết nối và thử lại.</value></data>
+  <data name="ThisScriptIncludesAISuggestionsSaveIt" xml:space="preserve"><value>Kịch bản đang có nội dung do AI gợi ý. Lưu lại nội dung này?</value></data>
+  <data name="ConfirmScriptSave" xml:space="preserve"><value>Xác nhận lưu kịch bản</value></data>
+  <data name="ScriptSaved" xml:space="preserve"><value>Đã lưu kịch bản.</value></data>
+  <data name="ScriptConflict" xml:space="preserve"><value>Xung đột kịch bản</value></data>
+  <data name="CannotSaveScript" xml:space="preserve"><value>Không thể lưu kịch bản</value></data>
+  <data name="CouldNotSaveScriptCheckYourConnection" xml:space="preserve"><value>Không lưu được kịch bản. Vui lòng kiểm tra kết nối và thử lại.</value></data>
+  <data name="ConnectionError" xml:space="preserve"><value>Lỗi kết nối</value></data>
+  <data name="SaveFirstAIUsesYourSavedScript" xml:space="preserve"><value>Hãy lưu kịch bản trước khi gửi sang AI (AI nhận bản đã lưu).</value></data>
+  <data name="GeneratingSuggestions" xml:space="preserve"><value>Đang tạo gợi ý từ AI…</value></data>
+  <data name="ReviewOrEditTheDraftBeforeAdding" xml:space="preserve"><value>AI đã tạo xong. Xem/chỉnh rồi chọn cách đưa vào kịch bản.</value></data>
+  <data name="NoAISuggestionsReceived" xml:space="preserve"><value>Không nhận được gợi ý từ AI.</value></data>
+  <data name="NoAIContentToInsert" xml:space="preserve"><value>Chưa có nội dung AI để đưa vào kịch bản.</value></data>
+  <data name="ReplaceTheEntireScriptWithThisDraft" xml:space="preserve"><value>Thay thế TOÀN BỘ kịch bản hiện có bằng nội dung AI?</value></data>
+  <data name="ReplaceScript" xml:space="preserve"><value>Thay thế kịch bản</value></data>
+  <data name="ScriptReplacedWithAIDraftUnsaved" xml:space="preserve"><value>Đã thay kịch bản bằng nội dung AI (chưa lưu).</value></data>
+  <data name="AIDraftInsertedUnsaved" xml:space="preserve"><value>Đã chèn nội dung AI vào kịch bản (chưa lưu).</value></data>
+  <data name="Unsaved" xml:space="preserve"><value> · chưa lưu</value></data>
+  <data name="SelectProject2" xml:space="preserve"><value>Chọn dự án</value></data>
+  <data name="SelectProject3" xml:space="preserve"><value>Chọn dự án: </value></data>
+  <data name="NewHeading" xml:space="preserve"><value>MỚI</value></data>
+  <data name="ProjectOverview" xml:space="preserve"><value>Tổng quan dự án</value></data>
+  <data name="GlobalSearch" xml:space="preserve"><value>Tìm kiếm toàn cục</value></data>
+  <data name="Searching" xml:space="preserve"><value>Đang tìm kiếm…</value></data>
+  <data name="NoMatchesFound" xml:space="preserve"><value>Không tìm thấy kết quả phù hợp.</value></data>
+  <data name="SearchUnavailableTryAgain" xml:space="preserve"><value>Không thể tìm kiếm lúc này. Hãy thử lại.</value></data>
+  <data name="AssignedTasks" xml:space="preserve"><value>Công việc được giao</value></data>
+  <data name="Processing" xml:space="preserve"><value>Đang xử lý…</value></data>
+  <data name="EnterYourAccountEmailToGetA" xml:space="preserve"><value>Nhập email tài khoản để nhận mã xác nhận</value></data>
+  <data name="SendCode" xml:space="preserve"><value>Gửi mã xác nhận</value></data>
+  <data name="CreatorFlowForgotPassword" xml:space="preserve"><value>CreatorFlow — Quên mật khẩu</value></data>
+  <data name="SigningIn" xml:space="preserve"><value>Đang đăng nhập…</value></data>
+  <data name="RegistrationRequiresEmailAndVerificationSetup" xml:space="preserve"><value>Đăng ký chưa sẵn sàng: cần cấu hình email và schema xác minh.</value></data>
+  <data name="CreatingAccount" xml:space="preserve"><value>Đang tạo tài khoản…</value></data>
+  <data name="StartYourCreativeWorkspace" xml:space="preserve"><value>Bắt đầu không gian sáng tạo của bạn</value></data>
+  <data name="FullName" xml:space="preserve"><value>Họ và tên</value></data>
+  <data name="AlexSmith" xml:space="preserve"><value>Nguyễn Văn A</value></data>
+  <data name="AtLeast8Characters" xml:space="preserve"><value>Ít nhất 8 ký tự</value></data>
+  <data name="RepeatPassword" xml:space="preserve"><value>Nhập lại mật khẩu</value></data>
+  <data name="AlreadyHaveAnAccount" xml:space="preserve"><value>Đã có tài khoản?</value></data>
+  <data name="CreatorFlowSignUp" xml:space="preserve"><value>CreatorFlow — Đăng ký</value></data>
+  <data name="Resetting" xml:space="preserve"><value>Đang đặt lại…</value></data>
+  <data name="EnterYourCodeAndNewPassword" xml:space="preserve"><value>Nhập mã OTP và mật khẩu mới cho tài khoản</value></data>
+  <data name="VerificationCodeOTP" xml:space="preserve"><value>Mã xác nhận (OTP)</value></data>
+  <data name="RepeatNewPassword" xml:space="preserve"><value>Nhập lại mật khẩu mới</value></data>
+  <data name="CreatorFlowResetPassword" xml:space="preserve"><value>CreatorFlow — Đặt lại mật khẩu</value></data>
+  <data name="Verifying" xml:space="preserve"><value>Đang xác minh…</value></data>
+  <data name="EnterTheCodeSentToYourEmail" xml:space="preserve"><value>Nhập mã OTP đã được gửi đến email của bạn</value></data>
+  <data name="CreatorFlowVerifyEmail" xml:space="preserve"><value>CreatorFlow — Xác minh email</value></data>
+  <data name="Topic" xml:space="preserve"><value>Chủ đề *</value></data>
+  <data name="ExampleEnglishTipsForBeginners" xml:space="preserve"><value>Ví dụ: mẹo học tiếng Anh cho người mới</value></data>
+  <data name="Goal" xml:space="preserve"><value>Mục tiêu *</value></data>
+  <data name="ExampleGainFollowersIntroduceANewProduct" xml:space="preserve"><value>Ví dụ: tăng lượt theo dõi, giới thiệu sản phẩm mới…</value></data>
+  <data name="AISuggestions" xml:space="preserve"><value>Gợi ý từ AI</value></data>
+  <data name="EditBeforeSaving" xml:space="preserve"><value>Chỉnh sửa trước khi lưu</value></data>
+  <data name="SaveAsIdea" xml:space="preserve"><value>Lưu thành ý tưởng</value></data>
+  <data name="SaveAsContent" xml:space="preserve"><value>Lưu thành nội dung</value></data>
+  <data name="EnterATopic" xml:space="preserve"><value>Vui lòng nhập chủ đề.</value></data>
+  <data name="EnterAGoal" xml:space="preserve"><value>Vui lòng nhập mục tiêu.</value></data>
+  <data name="Generating" xml:space="preserve"><value>Đang gợi ý…</value></data>
+  <data name="AIRequestFailedPleaseRetry" xml:space="preserve"><value>Có lỗi xảy ra khi gọi AI. Vui lòng thử lại.</value></data>
+  <data name="NoSuggestionsReceived" xml:space="preserve"><value>Không nhận được gợi ý.</value></data>
+  <data name="NoDataSourceAvailable" xml:space="preserve"><value>Không có nguồn dữ liệu để lưu.</value></data>
+  <data name="EnterATitleBeforeSaving" xml:space="preserve"><value>Vui lòng nhập tiêu đề trước khi lưu.</value></data>
+  <data name="SaveFailedPleaseRetry" xml:space="preserve"><value>Không lưu được. Vui lòng thử lại.</value></data>
+  <data name="IdeaSavedAndConvertedToContent" xml:space="preserve"><value>Đã lưu ý tưởng và chuyển thành nội dung.</value></data>
+  <data name="IdeaSaved" xml:space="preserve"><value>Đã lưu thành ý tưởng.</value></data>
+  <data name="NoDataYet" xml:space="preserve"><value>Chưa có dữ liệu</value></data>
+  <data name="FilterByAssignee" xml:space="preserve"><value>Lọc theo người sáng tạo được giao</value></data>
+  <data name="FilterByPriority" xml:space="preserve"><value>Lọc theo độ ưu tiên</value></data>
+  <data name="FilterByDueDate" xml:space="preserve"><value>Lọc theo hạn hoàn thành</value></data>
+  <data name="DueFrom" xml:space="preserve"><value>Hạn hoàn thành từ ngày</value></data>
+  <data name="DueUntil" xml:space="preserve"><value>Hạn hoàn thành đến ngày</value></data>
+  <data name="FilterByTag" xml:space="preserve"><value>Lọc theo thẻ</value></data>
+  <data name="SortBy" xml:space="preserve"><value>Sắp xếp theo trường</value></data>
+  <data name="ReverseSortOrder" xml:space="preserve"><value>Đổi thứ tự sắp xếp</value></data>
+  <data name="ClearFiltersAndSearch" xml:space="preserve"><value>Xóa tất cả bộ lọc và tìm kiếm</value></data>
+  <data name="Ascending2" xml:space="preserve"><value>Tăng</value></data>
+  <data name="FilterByStatus" xml:space="preserve"><value>Lọc theo trạng thái</value></data>
+  <data name="FilterByPlatform" xml:space="preserve"><value>Lọc theo nền tảng</value></data>
+  <data name="ClearFiltersAndSearch2" xml:space="preserve"><value>Xóa tất cả bộ lọc và từ khóa tìm kiếm</value></data>
+  <data name="Editing2" xml:space="preserve"><value>Đang chỉnh sửa</value></data>
+  <data name="HasDueDate" xml:space="preserve"><value>Có hạn hoàn thành</value></data>
+  <data name="None" xml:space="preserve"><value>Chưa có</value></data>
+  <data name="Priority2" xml:space="preserve"><value>Ưu tiên</value></data>
+  <data name="CouldNotLoadProjectContent" xml:space="preserve"><value>Không tải được nội dung của dự án.</value></data>
+  <data name="LoadingProjectContent" xml:space="preserve"><value>Đang tải nội dung của dự án…</value></data>
+  <data name="NoContentInThisProjectYet" xml:space="preserve"><value>Dự án này chưa có nội dung.</value></data>
+  <data name="NoMatchingContent" xml:space="preserve"><value>Không tìm thấy nội dung phù hợp.</value></data>
+  <data name="Descending2" xml:space="preserve"><value>Giảm</value></data>
+  <data name="Medium2" xml:space="preserve"><value>Trung bình</value></data>
+  <data name="InProduction" xml:space="preserve"><value>Đang sản xuất</value></data>
+  <data name="InReview" xml:space="preserve"><value>Đang duyệt</value></data>
+  <data name="Status2" xml:space="preserve"><value>Trạng thái: </value></data>
+  <data name="Platform" xml:space="preserve"><value>Nền tảng: </value></data>
+  <data name="Assignee4" xml:space="preserve"><value>Người được giao: </value></data>
+  <data name="AllProjectContentIncludingArchivedItems" xml:space="preserve"><value>Toàn bộ nội dung của dự án, bao gồm nội dung đã lưu trữ.</value></data>
+  <data name="SearchProjectContent" xml:space="preserve"><value>Tìm nội dung trong dự án</value></data>
+  <data name="SearchByIDOrTitle" xml:space="preserve"><value>Tìm theo mã hoặc tên nội dung</value></data>
+  <data name="AllStatuses2" xml:space="preserve"><value>Tất cả trạng thái</value></data>
+  <data name="AllTags2" xml:space="preserve"><value>Tất cả thẻ</value></data>
+  <data name="AddEditTagAnnotateAndFilterProject" xml:space="preserve"><value>Kho ý tưởng của dự án: thêm, sửa, gắn thẻ, ghi chú, tìm kiếm và lọc theo trạng thái.</value></data>
+  <data name="CouldNotLoadIdeas" xml:space="preserve"><value>Không tải được ý tưởng.</value></data>
+  <data name="NoMatchingIdeas" xml:space="preserve"><value>Không có ý tưởng phù hợp.</value></data>
+  <data name="Description2" xml:space="preserve"><value>Mô tả: </value></data>
+  <data name="None2" xml:space="preserve"><value>(chưa có)</value></data>
+  <data name="Notes2" xml:space="preserve"><value>Ghi chú: </value></data>
+  <data name="IdeaAdded" xml:space="preserve"><value>Đã thêm ý tưởng mới</value></data>
+  <data name="IdeaUpdated" xml:space="preserve"><value>Đã cập nhật ý tưởng</value></data>
+  <data name="ConvertToContent" xml:space="preserve"><value>Chuyển thành nội dung</value></data>
+  <data name="ConvertedToContent" xml:space="preserve"><value>Đã chuyển thành nội dung</value></data>
+  <data name="DeleteIdea" xml:space="preserve"><value>Xóa ý tưởng</value></data>
+  <data name="IdeaDeleted" xml:space="preserve"><value>Đã xóa ý tưởng</value></data>
+  <data name="InvalidInput2" xml:space="preserve"><value>Dữ liệu chưa hợp lệ</value></data>
+  <data name="ID" xml:space="preserve"><value>Mã</value></data>
+  <data name="CreatedBy" xml:space="preserve"><value>Người tạo</value></data>
+  <data name="Updated" xml:space="preserve"><value>Cập nhật</value></data>
+  <data name="SearchIdeas" xml:space="preserve"><value>Tìm ý tưởng</value></data>
+  <data name="SearchTitlesDescriptionsNotesTags" xml:space="preserve"><value>Tìm theo tiêu đề, mô tả, ghi chú, thẻ...</value></data>
+  <data name="ProjectIdeas" xml:space="preserve"><value>Danh sách ý tưởng trong dự án</value></data>
+  <data name="ID2" xml:space="preserve"><value>MÃ</value></data>
+  <data name="TitleHeading" xml:space="preserve"><value>TIÊU ĐỀ</value></data>
+  <data name="CreatedByHeading" xml:space="preserve"><value>NGƯỜI TẠO</value></data>
+  <data name="UpdatedHeading" xml:space="preserve"><value>CẬP NHẬT</value></data>
+  <data name="NotesAndIdeaDetailsAppearHere" xml:space="preserve"><value>Ghi chú và nội dung chi tiết ý tưởng hiển thị tại đây</value></data>
+  <data name="Assigned" xml:space="preserve"><value>Được giao</value></data>
+  <data name="InProgress2" xml:space="preserve"><value>Đang làm</value></data>
+  <data name="Completed" xml:space="preserve"><value>Hoàn thành</value></data>
+  <data name="AllDueDates2" xml:space="preserve"><value>Tất cả hạn hoàn thành</value></data>
+  <data name="Next7Days" xml:space="preserve"><value>7 ngày tới</value></data>
+  <data name="NoDueDate" xml:space="preserve"><value>Chưa có hạn hoàn thành</value></data>
+  <data name="ProjectChanged" xml:space="preserve"><value>Dự án đã thay đổi</value></data>
+  <data name="ReopenMyTasksToSeeTheCurrent" xml:space="preserve"><value>Mở lại Việc của tôi để xem công việc của dự án hiện tại.</value></data>
+  <data name="CouldNotLoadTasks" xml:space="preserve"><value>Không tải được công việc</value></data>
+  <data name="SelectRefreshToTryAgain" xml:space="preserve"><value>Chọn Làm mới để thử lại.</value></data>
+  <data name="DataUnavailable2" xml:space="preserve"><value>Dữ liệu chưa tải được</value></data>
+  <data name="NoTasksYet" xml:space="preserve"><value>Chưa có công việc nào</value></data>
+  <data name="ContentAssignedToYouAppearsHere" xml:space="preserve"><value>Khi chủ dự án hoặc quản lý giao nội dung cho bạn, công việc sẽ xuất hiện tại đây.</value></data>
+  <data name="NoTasksMatchYourFilters" xml:space="preserve"><value>Không có công việc nào khớp bộ lọc</value></data>
+  <data name="TryADifferentStatusOrDueDate" xml:space="preserve"><value>Thử đổi trạng thái hoặc hạn hoàn thành để xem thêm.</value></data>
+  <data name="DoubleClickARowOrSelectOpen" xml:space="preserve"><value>Nhấp đúp một dòng (hoặc chọn rồi bấm “Mở nội dung”) để xem chi tiết nội dung trên bảng sản xuất.</value></data>
+  <data name="OnlyOwnersAndManagersCanChangeDue" xml:space="preserve"><value>Chỉ chủ dự án hoặc quản lý được đổi hạn hoàn thành. Nhấp đúp một dòng để mở nội dung.</value></data>
+  <data name="DueDateRemoved" xml:space="preserve"><value>Đã bỏ hạn hoàn thành</value></data>
+  <data name="AssignedToMe" xml:space="preserve"><value>Được giao cho tôi</value></data>
+  <data name="TrackTheStatusProgressAndDueDates" xml:space="preserve"><value>Công việc được giao cho bạn: theo dõi trạng thái, tiến độ và hạn hoàn thành.</value></data>
+  <data name="AssignedHeading" xml:space="preserve"><value>ĐƯỢC GIAO</value></data>
+  <data name="InProgressHeading" xml:space="preserve"><value>ĐANG LÀM</value></data>
+  <data name="CompletedHeading" xml:space="preserve"><value>HOÀN THÀNH</value></data>
+  <data name="CancelledHeading" xml:space="preserve"><value>ĐÃ HUỶ</value></data>
+  <data name="Progress" xml:space="preserve"><value>Tiến độ</value></data>
+  <data name="Group" xml:space="preserve"><value>Nhóm</value></data>
+  <data name="AssignedBy" xml:space="preserve"><value>Giao bởi</value></data>
+  <data name="Progress2" xml:space="preserve"><value>Tiến độ (%)</value></data>
+  <data name="UpdateProgress" xml:space="preserve"><value>Cập nhật tiến độ</value></data>
+  <data name="ChangeDueDate" xml:space="preserve"><value>Đổi hạn hoàn thành</value></data>
+  <data name="OpenContent" xml:space="preserve"><value>Mở nội dung</value></data>
+  <data name="NoCreatorsAvailableForAssignment" xml:space="preserve"><value>Dự án chưa có người sáng tạo nào để giao việc.</value></data>
+  <data name="CreatorFlowAssignContent" xml:space="preserve"><value>CreatorFlow — Giao việc cho người sáng tạo</value></data>
+  <data name="Completed2" xml:space="preserve"><value>  (đã hoàn thành)</value></data>
+  <data name="SelectAtLeastOneCreator" xml:space="preserve"><value>Hãy chọn ít nhất một người sáng tạo.</value></data>
+  <data name="Assignee5" xml:space="preserve"><value>Người sáng tạo nhận việc *</value></data>
+  <data name="ContentDetailsUnavailable" xml:space="preserve"><value>Chi tiết nội dung chưa kết nối API.</value></data>
+  <data name="CouldNotLoadContent" xml:space="preserve"><value>Không tải được nội dung: </value></data>
+  <data name="CouldNotFilterContent" xml:space="preserve"><value>Không lọc được nội dung từ API: </value></data>
+  <data name="ContentLibraryIsOffline" xml:space="preserve"><value>Kho nội dung chưa được kết nối API.</value></data>
+  <data name="ContentNotFoundInThisProject" xml:space="preserve"><value>Không tìm thấy nội dung trong dự án hiện tại.</value></data>
+  <data name="CouldNotRefreshContentLibrary" xml:space="preserve"><value>Không làm mới được Kho nội dung: </value></data>
+  <data name="NoProjectSelectedOpenYourProfileTo" xml:space="preserve"><value>Chưa chọn dự án. Bạn có thể mở Hồ sơ từ avatar bên trái để quản lý tài khoản hoặc đăng xuất.</value></data>
+  <data name="ContentDetailsUnavailable2" xml:space="preserve"><value>Chi tiết nội dung chưa kết nối API</value></data>
+  <data name="CreatorFlowConfirmStageChange" xml:space="preserve"><value>CreatorFlow — Xác nhận chuyển giai đoạn</value></data>
+  <data name="CannotMoveBackFromThisStage" xml:space="preserve"><value>Quy trình không cho phép lùi giai đoạn</value></data>
+  <data name="StageChangesAreOffline" xml:space="preserve"><value>Chuyển trạng thái chưa kết nối API</value></data>
+  <data name="CreateContent3" xml:space="preserve"><value>Tạo nội dung</value></data>
+  <data name="LoadPlatforms" xml:space="preserve"><value>lấy danh sách nền tảng (GET /api/nền tảngs)</value></data>
+  <data name="CouldNotOpenTheCreationDialog" xml:space="preserve"><value>Không mở được hộp thoại tạo nội dung</value></data>
+  <data name="CouldNotCreateContent" xml:space="preserve"><value>Không tạo được nội dung</value></data>
+  <data name="TheBoardAlsoReceivedHTTP404Check" xml:space="preserve"><value>bảng sản xuất cũng đang nhận HTTP 404, nên API ở Api:BaseUrl có thể chưa được cập nhật cùng phiên bản với ứng dụng. </value></data>
+  <data name="ServerVersionMismatch" xml:space="preserve"><value>CreatorFlow.Api chưa đồng bộ</value></data>
+  <data name="IdeaNoLongerFoundInThisProject" xml:space="preserve"><value>Không còn tìm thấy ý tưởng này trong dự án.</value></data>
+  <data name="CouldNotRefreshIdeaCount" xml:space="preserve"><value>Không làm mới được số ý tưởng: </value></data>
+  <data name="ConnectToSeeInvitations" xml:space="preserve"><value>Chưa kết nối API để xem lời mời</value></data>
+  <data name="ConnectToSeeNotifications" xml:space="preserve"><value>Thông báo cần kết nối CreatorFlow API.</value></data>
+  <data name="NotificationsRequireADatabaseUpdate" xml:space="preserve"><value>Thông báo cần chạy migration 09_notifications.sql.</value></data>
+  <data name="Administration" xml:space="preserve"><value>Quản trị hệ thống</value></data>
+  <data name="CalendarContentIsUnavailable" xml:space="preserve"><value>Lịch chưa có nguồn nội dung từ server cho dự án này.</value></data>
+  <data name="ConnectToTheServerToViewMetrics" xml:space="preserve"><value>Báo cáo số liệu cần chạy ở chế độ máy chủ (đã kết nối database).</value></data>
+  <data name="MetricsReport" xml:space="preserve"><value>Báo cáo số liệu</value></data>
+  <data name="OverviewUnavailableForThisProject" xml:space="preserve"><value>Tổng quan chưa có nguồn nội dung từ server cho dự án này.</value></data>
+  <data name="SessionEndedSignInAgain" xml:space="preserve"><value>Phiên đăng nhập đã kết thúc. Hãy đăng nhập lại.</value></data>
+  <data name="CannotOpenThisTypeOfResult" xml:space="preserve"><value>Loại kết quả tìm kiếm này chưa thể mở.</value></data>
+  <data name="ContentServiceUnavailable" xml:space="preserve"><value>nội dung chưa được kết nối với API.</value></data>
+  <data name="ThisContentIsUnavailableInTheCurrent" xml:space="preserve"><value>nội dung không còn tồn tại hoặc không thuộc dự án này.</value></data>
+  <data name="CannotOpenContent" xml:space="preserve"><value>Không mở được nội dung: </value></data>
+  <data name="DiscardUnsavedProfileChanges" xml:space="preserve"><value>Bỏ thay đổi hồ sơ chưa lưu?</value></data>
+  <data name="UnsavedChanges2" xml:space="preserve"><value>Thay đổi chưa lưu</value></data>
+  <data name="DraftChangedSelectAProjectAgain" xml:space="preserve"><value>Bản nháp đã thay đổi. Vui lòng chọn lại dự án.</value></data>
+  <data name="ProjectOrDraftChangedSelectAgain" xml:space="preserve"><value>Thông tin dự án hoặc bản nháp đã thay đổi. Vui lòng chọn lại.</value></data>
+  <data name="CannotSelectProject" xml:space="preserve"><value>Không thể chọn dự án</value></data>
+  <data name="ProjectUnavailableSelectAnother" xml:space="preserve"><value>Dự án không còn khả dụng. Vui lòng chọn lại.</value></data>
+  <data name="LoadingBoard" xml:space="preserve"><value>Đang tải bảng sản xuất…</value></data>
+  <data name="BoardUnavailableMyTasksAndInvitationsAre" xml:space="preserve"><value>bảng sản xuất chưa kết nối nguồn nội dung cho dự án này. Bạn vẫn có thể mở Việc của tôi và Lời mời.</value></data>
+  <data name="SelectOrCreateAProjectToBegin" xml:space="preserve"><value>Chưa chọn dự án. Hãy tạo hoặc chọn dự án để bắt đầu.</value></data>
+  <data name="CouldNotLoadBoard" xml:space="preserve"><value>Không tải được bảng sản xuất: </value></data>
+  <data name="CouldNotLoadData" xml:space="preserve"><value>Không tải được dữ liệu. </value></data>
+  <data name="NoPlatformsEnabledCheckThePlatformCatalog" xml:space="preserve"><value>Chưa có nền tảng nào đang bật. Hãy kiểm tra catalog nền tảng của API.</value></data>
+  <data name="EnterDetailsToStartProduction2" xml:space="preserve"><value>Điền thông tin để đưa vào pipeline sản xuất.</value></data>
+  <data name="EnterAnIdeaOrVideoTitle" xml:space="preserve"><value>Nhập tiêu đề ý tưởng hoặc video...</value></data>
+  <data name="CreatorFlowRepurposeWithAI" xml:space="preserve"><value>CreatorFlow — Tái sử dụng nội dung bằng AI</value></data>
+  <data name="RepurposeContent" xml:space="preserve"><value>Tái sử dụng nội dung</value></data>
+  <data name="PlatformsHeading" xml:space="preserve"><value>NỀN TẢNG</value></data>
+  <data name="INSTRUCTIONS" xml:space="preserve"><value>YÊU CẦU</value></data>
+  <data name="GenerateDraft" xml:space="preserve"><value>Tạo đề xuất</value></data>
+  <data name="NoEnabledPlatforms" xml:space="preserve"><value>Không có nền tảng nào đang được bật trong dự án.</value></data>
+  <data name="StyleDurationCallToAction" xml:space="preserve"><value>Gợi ý phong cách, thời lượng, lời kêu gọi hành động...</value></data>
+  <data name="Under30s" xml:space="preserve"><value>Dưới 30s</value></data>
+  <data name="Under30Seconds" xml:space="preserve"><value>Dưới 30 giây</value></data>
+  <data name="Humorous" xml:space="preserve"><value>Hài hước</value></data>
+  <data name="HumorousTone" xml:space="preserve"><value>Giọng hài hước</value></data>
+  <data name="AddCTA" xml:space="preserve"><value>Kèm CTA</value></data>
+  <data name="IncludeACallToAction" xml:space="preserve"><value>Kèm lời kêu gọi hành động (CTA)</value></data>
+  <data name="SUGGESTEDDRAFT" xml:space="preserve"><value>KẾT QUẢ ĐỀ XUẤT</value></data>
+  <data name="AIResults" xml:space="preserve"><value>Kết quả AI</value></data>
+  <data name="NoDraftYet" xml:space="preserve"><value>●  Chưa có đề xuất</value></data>
+  <data name="ContentHashtags" xml:space="preserve"><value>Nội dung &amp;&amp; Hashtag</value></data>
+  <data name="Regenerate" xml:space="preserve"><value>Tạo lại bản khác</value></data>
+  <data name="CreateContent4" xml:space="preserve"><value>Tạo nội dung mới</value></data>
+  <data name="NoOtherTargetPlatformIsEnabled" xml:space="preserve"><value>Không có nền tảng đích nào khác với nội dung gốc đang được bật.</value></data>
+  <data name="PlatformChangedGenerateANewDraft" xml:space="preserve"><value>Bạn đã đổi nền tảng. Hãy tạo đề xuất mới cho nền tảng này.</value></data>
+  <data name="RegeneratingWillDiscardYourEditsContinue" xml:space="preserve"><value>Bạn đã sửa bản đề xuất. Tạo lại sẽ bỏ các chỉnh sửa này. Tiếp tục?</value></data>
+  <data name="RegenerateDraft" xml:space="preserve"><value>Tạo lại đề xuất</value></data>
+  <data name="GeneratingDraft" xml:space="preserve"><value>Đang tạo bản đề xuất...</value></data>
+  <data name="Draft" xml:space="preserve"><value>●  Bản nháp</value></data>
+  <data name="ReviewAndEditBeforeCreatingContent" xml:space="preserve"><value>Kiểm tra và chỉnh sửa bản nháp trước khi tạo nội dung mới.</value></data>
+  <data name="CannotCopyNowPleaseRetry" xml:space="preserve"><value>Không thể sao chép lúc này. Vui lòng thử lại.</value></data>
+  <data name="ConfirmContentCreation" xml:space="preserve"><value>Xác nhận tạo nội dung</value></data>
+  <data name="RequestTimedOutTryAgain" xml:space="preserve"><value>API phản hồi quá thời gian chờ. Hãy thử lại.</value></data>
+  <data name="CNT000ContentTitle" xml:space="preserve"><value>CNT-000 — Tiêu đề nội dung</value></data>
+  <data name="FeedbackRequiredForRejection" xml:space="preserve"><value>Phản hồi (bắt buộc khi từ chối)</value></data>
+  <data name="Approve2" xml:space="preserve"><value>Phê duyệt</value></data>
+  <data name="Reject2" xml:space="preserve"><value>Từ chối</value></data>
+  <data name="ReviewContentCreatorFlow" xml:space="preserve"><value>Kiểm duyệt nội dung — CreatorFlow</value></data>
+  <data name="NewTagsWillBeCreatedOnSave" xml:space="preserve"><value>Chưa có thẻ nào. Thẻ mới sẽ được tạo khi lưu.</value></data>
+  <data name="ExistingTags" xml:space="preserve"><value>Thẻ đã có: </value></data>
+  <data name="CreatorFlowAddIdea" xml:space="preserve"><value>CreatorFlow — Thêm ý tưởng</value></data>
+  <data name="CreatorFlowEditIdea" xml:space="preserve"><value>CreatorFlow — Sửa ý tưởng</value></data>
+  <data name="SaveTagOrConvertANewIdea" xml:space="preserve"><value>Ghi lại ý tưởng mới để lưu trữ, gắn thẻ hoặc chuyển thành nội dung sản xuất.</value></data>
+  <data name="EditTheIdeaTagsAndStatus" xml:space="preserve"><value>Cập nhật nội dung, phân loại thẻ và trạng thái cho ý tưởng này.</value></data>
+  <data name="ExistingTags2" xml:space="preserve"><value>Thẻ đã có:</value></data>
+  <data name="TitleOrTopic" xml:space="preserve"><value>Tiêu đề / chủ đề *</value></data>
+  <data name="TagsCommaSeparated" xml:space="preserve"><value>Thẻ (ngăn cách bằng dấu phẩy)</value></data>
+  <data name="LoadingInvitations" xml:space="preserve"><value>Đang tải lời mời…</value></data>
+  <data name="NoInvitationsYet" xml:space="preserve"><value>Bạn chưa có lời mời nào</value></data>
+  <data name="ProjectInvitationsWillAppearHere" xml:space="preserve"><value>Khi có nhóm mời bạn tham gia dự án, lời mời sẽ xuất hiện tại đây.</value></data>
+  <data name="Pending" xml:space="preserve"><value>Đang chờ</value></data>
+  <data name="Accepted" xml:space="preserve"><value>Đã chấp nhận</value></data>
+  <data name="Declined" xml:space="preserve"><value>Đã từ chối</value></data>
+  <data name="Cancelled" xml:space="preserve"><value>Đã huỷ</value></data>
+  <data name="MyInvitations" xml:space="preserve"><value>Lời mời của tôi</value></data>
+  <data name="InvitationsSentToYourAccountEmail" xml:space="preserve"><value>Các lời mời tham gia dự án được gửi tới email tài khoản của bạn.</value></data>
+  <data name="Accept" xml:space="preserve"><value>Chấp nhận</value></data>
+  <data name="Invitations0Pending0" xml:space="preserve"><value>Lời mời (0) · Đang chờ: 0</value></data>
+  <data name="InvitedBy" xml:space="preserve"><value>Người mời</value></data>
+  <data name="CreatorFlowMyInvitations" xml:space="preserve"><value>CreatorFlow — Lời mời của tôi</value></data>
+  <data name="TheProjectWillBecomeInactiveItsData" xml:space="preserve"><value>Dự án sẽ ngừng hoạt động, dữ liệu vẫn được giữ lại.</value></data>
+  <data name="SelectAnotherProjectToContinue" xml:space="preserve"><value>Bạn sẽ cần chọn dự án khác để tiếp tục làm việc.</value></data>
+  <data name="ArchiveProject2" xml:space="preserve"><value>Lưu trữ dự án “dự án”?</value></data>
+  <data name="ProjectName" xml:space="preserve"><value>Tên dự án</value></data>
+  <data name="ExampleTechReviewChannel" xml:space="preserve"><value>Ví dụ: Kênh YouTube Tech Review</value></data>
+  <data name="BrieflyDescribeTheProjectTopicOrGoal" xml:space="preserve"><value>Mô tả ngắn về mục tiêu hoặc chủ đề của dự án…</value></data>
+  <data name="TheNewProjectWillOpenUnsavedDrafts" xml:space="preserve"><value>Dự án mới sẽ được mở sau khi tạo. Bản nháp chưa lưu sẽ bị bỏ.</value></data>
+  <data name="CreateAWorkspaceForYourContentAnd" xml:space="preserve"><value>Tạo không gian làm việc mới cho nội dung và thành viên.</value></data>
+  <data name="DescriptionOptional" xml:space="preserve"><value>Mô tả (tùy chọn)</value></data>
+  <data name="Creating" xml:space="preserve"><value>Đang tạo…</value></data>
+  <data name="NewProjectName" xml:space="preserve"><value>Tên dự án mới</value></data>
+  <data name="OwnerProjectPreview" xml:space="preserve"><value>Chủ dự án · Xem trước thẻ dự án của bạn</value></data>
+  <data name="TheProjectContentAssignmentsReviewsHistoryMetrics" xml:space="preserve"><value>Xóa vĩnh viễn dự án, nội dung, phân công, kiểm duyệt, lịch sử, số liệu và liên kết.</value></data>
+  <data name="DeleteProjectPermanently" xml:space="preserve"><value>Xóa dự án vĩnh viễn</value></data>
+  <data name="ThisCannotBeUndone" xml:space="preserve"><value>Hành động này không thể hoàn tác.</value></data>
+  <data name="DeletePermanently" xml:space="preserve"><value>Xóa vĩnh viễn</value></data>
+  <data name="TypeTheExactProjectNameToConfirm" xml:space="preserve"><value>Nhập chính xác tên dự án để xác nhận</value></data>
+  <data name="EnterTheExactProjectName" xml:space="preserve"><value>Nhập chính xác tên dự án</value></data>
+  <data name="CreatorFlowSelectProject" xml:space="preserve"><value>CreatorFlow — Chọn dự án</value></data>
+  <data name="ChooseAWorkspaceToContinue" xml:space="preserve"><value>Chọn không gian làm việc để tiếp tục.</value></data>
+  <data name="ProjectNameChangedSelectItAgainTo" xml:space="preserve"><value>Tên dự án đã thay đổi. Vui lòng chọn lại để xác nhận.</value></data>
+  <data name="CannotOpenProject" xml:space="preserve"><value>Không thể mở dự án</value></data>
+  <data name="OpenProject" xml:space="preserve"><value>Mở dự án</value></data>
+  <data name="SwitchProject" xml:space="preserve"><value>Chuyển dự án</value></data>
+  <data name="ConfirmYourWorkspace" xml:space="preserve"><value>Xác nhận không gian làm việc bạn muốn truy cập.</value></data>
+  <data name="SwitchingDiscardsUnsavedProfileAndContentChanges" xml:space="preserve"><value>Lưu ý: Thay đổi hồ sơ/nội dung chưa lưu sẽ bị bỏ khi chuyển thành công.</value></data>
+  <data name="ThisWorkspaceIsOpen" xml:space="preserve"><value>Bạn đang mở không gian làm việc này.</value></data>
+  <data name="SwitchingToThisWorkspace" xml:space="preserve"><value>Bạn đang chuyển sang không gian làm việc này.</value></data>
+  <data name="RestoreProject" xml:space="preserve"><value>Khôi phục dự án</value></data>
+  <data name="ReactivateAnArchivedProject" xml:space="preserve"><value>Đưa dự án đã lưu trữ trở lại hoạt động.</value></data>
+  <data name="CreatorFlowInviteMember" xml:space="preserve"><value>CreatorFlow - Mời thành viên</value></data>
+  <data name="LoadingInvitations2" xml:space="preserve"><value>Đang tải danh sách lời mời...</value></data>
+  <data name="CouldNotLoadInvitations" xml:space="preserve"><value>Không tải được danh sách lời mời: </value></data>
+  <data name="EnterAnInvitationEmail" xml:space="preserve"><value>Vui lòng nhập email người được mời.</value></data>
+  <data name="InvalidEmailAddress" xml:space="preserve"><value>Email không hợp lệ.</value></data>
+  <data name="CouldNotSendInvitation" xml:space="preserve"><value>Không gửi được lời mời: </value></data>
+  <data name="InviteeEmail" xml:space="preserve"><value>Email người được mời *</value></data>
+  <data name="ProjectRole" xml:space="preserve"><value>Vai trò trong dự án *</value></data>
+  <data name="SendInvitation" xml:space="preserve"><value>Gửi lời mời</value></data>
+  <data name="SentInvitations0" xml:space="preserve"><value>Lời mời đã gửi (0)</value></data>
+  <data name="CreatorFlowProjectMembers" xml:space="preserve"><value>CreatorFlow - Thành viên dự án</value></data>
+  <data name="ProjectMembers" xml:space="preserve"><value>Thành viên dự án</value></data>
+  <data name="LoadingMembers" xml:space="preserve"><value>Đang tải danh sách thành viên…</value></data>
+  <data name="NoActiveMembers" xml:space="preserve"><value>Dự án chưa có thành viên đang hoạt động.</value></data>
+  <data name="OnlyTheOwnerCanManageProjectMembers" xml:space="preserve"><value>Chỉ chủ dự án có thể xem và quản lý thành viên của dự án.</value></data>
+  <data name="Remove" xml:space="preserve"><value>Gỡ</value></data>
+  <data name="CannotChangeTheLastOwnerSRole" xml:space="preserve"><value>Không thể đổi vai trò chủ dự án cuối cùng.</value></data>
+  <data name="CannotRemoveTheLastOwner" xml:space="preserve"><value>Không thể gỡ chủ dự án cuối cùng.</value></data>
+  <data name="NoChanges" xml:space="preserve"><value>Chưa có bất kỳ thay đổi nào hết.</value></data>
+  <data name="SavingChanges" xml:space="preserve"><value>Đang lưu thay đổi…</value></data>
+  <data name="ListRefreshed" xml:space="preserve"><value> Danh sách đã được tải lại.</value></data>
+  <data name="OnlyOwnersCanChangeRolesAndRemove" xml:space="preserve"><value>Chỉ chủ dự án có thể đổi vai trò hoặc gỡ thành viên. Mỗi dự án lưu vai trò riêng và phải luôn giữ ít nhất một chủ dự án.</value></data>
+  <data name="Members0" xml:space="preserve"><value>Danh sách thành viên (0)</value></data>
+  <data name="ReloadMembers" xml:space="preserve"><value>Tải lại danh sách thành viên</value></data>
+  <data name="CouldNotLoadReviewQueue" xml:space="preserve"><value>Không tải được Hàng đợi duyệt</value></data>
+  <data name="CannotProcessRequest" xml:space="preserve"><value>Không thể xử lý</value></data>
+  <data name="Refresh2" xml:space="preserve"><value>⟳ Làm mới</value></data>
+  <data name="ReviewQueue2" xml:space="preserve"><value>Hàng đợi duyệt — Danh sách chờ duyệt</value></data>
+  <data name="SubmittedBy" xml:space="preserve"><value>Người gửi duyệt</value></data>
+  <data name="SubmittedAt" xml:space="preserve"><value>Thời gian gửi</value></data>
+  <data name="ReviewRound" xml:space="preserve"><value>Lần duyệt</value></data>
+  <data name="UseAtLeast8CharactersWithUpper" xml:space="preserve"><value>Ít nhất 8 ký tự, gồm chữ hoa, chữ thường, số và ký tự đặc biệt. Tối đa 72 byte UTF-8.</value></data>
+  <data name="CurrentProject3" xml:space="preserve"><value>Dự án hiện tại: </value></data>
+  <data name="Post" xml:space="preserve"><value>Bài viết</value></data>
+  <data name="Active2" xml:space="preserve"><value>Đang hoạt động</value></data>
+  <data name="Locked2" xml:space="preserve"><value>Bị khóa</value></data>
+  <data name="Disabled3" xml:space="preserve"><value>Vô hiệu hóa</value></data>
+  <data name="Post2" xml:space="preserve"><value>Bài viết</value></data>
+  <data name="Image" xml:space="preserve"><value>Hình ảnh</value></data>
+  <data name="LiveStream" xml:space="preserve"><value>Phát trực tiếp</value></data>
+  <data name="Podcast" xml:space="preserve"><value>Podcast</value></data>
+  <data name="Loading2" xml:space="preserve"><value>Đang tải...</value></data>
+  <data name="NoData2" xml:space="preserve"><value>Không có dữ liệu</value></data>
+  <data name="Profile2" xml:space="preserve"><value>Hồ sơ</value></data>
+  <data name="ManageProjects2" xml:space="preserve"><value>Quản lý dự án</value></data>
+  <data name="EG24Min" xml:space="preserve"><value>VD: 24 phút</value></data>
+  <data name="EG60Sec24Min" xml:space="preserve"><value>VD: 60 giây, 24 phút</value></data>
+  <data name="AdminPlansControl_PlanCreated" xml:space="preserve"><value>Đã tạo gói {0}.</value></data>
+  <data name="AdminPlansControl_PlanUpdated" xml:space="preserve"><value>Đã cập nhật gói {0}.</value></data>
+  <data name="AdminPlansControl_AssignedTo" xml:space="preserve"><value>Đã gán gói {0} cho {1}.</value></data>
+  <data name="AdminReportsControl_ReportsOf" xml:space="preserve"><value>Đang hiện {0}–{1} trong tổng {2} báo cáo</value></data>
+  <data name="AdminStatisticsControl_UpdatedAtG" xml:space="preserve"><value>Cập nhật lúc {0:HH:mm:ss dd/MM/yyyy}.</value></data>
+  <data name="AdminStatisticsControl_ProjectsWithPublicationsInThe" xml:space="preserve"><value>Dự án có nội dung xuất bản trong 30 ngày qua: {0}</value></data>
+  <data name="AdminUserManagementControl_AccountsOf" xml:space="preserve"><value>Đang hiện {0}–{1} trong tổng {2} tài khoản</value></data>
+  <data name="AdminUserManagementControl_ThisIsAnAdministratorAccount" xml:space="preserve"><value>Đây là tài khoản quản trị viên ({0}). Hành động sẽ được ghi audit.
+Bạn chắc chắn muốn {1} tài khoản này?</value></data>
+  <data name="AdminUserManagementControl_AreYouSureYouWant" xml:space="preserve"><value>Bạn chắc chắn muốn {0} tài khoản {1}?</value></data>
+  <data name="AiAssistantControl_SuggestionsReceivedSelectOneTo" xml:space="preserve"><value>Đã nhận {0} gợi ý. Chọn một gợi ý để chỉnh sửa.</value></data>
+  <data name="CalendarControl_CalendarEntriesUnscheduled" xml:space="preserve"><value>{0} mốc trên lịch · {1} chưa xếp lịch</value></data>
+  <data name="CalendarControl_Filters" xml:space="preserve"><value>Bộ lọc ({0})</value></data>
+  <data name="CalendarControl_Month" xml:space="preserve"><value>Tháng {0}/{1}</value></data>
+  <data name="CalendarControl_WeekMMMDMMMD" xml:space="preserve"><value>Tuần {0:dd/MM}–{1:dd/MM}</value></data>
+  <data name="CalendarGridView_Unscheduled" xml:space="preserve"><value>Chưa xếp lịch ({0})</value></data>
+  <data name="CalendarGridView_More" xml:space="preserve"><value>+{0} nữa</value></data>
+  <data name="ContentDetailPanel_SelectedUnsaved" xml:space="preserve"><value>{0} đang chọn · Chưa lưu</value></data>
+  <data name="ContentDetailPanel_Checklist" xml:space="preserve"><value>Kiểm tra ({0}/{1})</value></data>
+  <data name="ContentDetailPanel_AssigneesAllCompleted" xml:space="preserve"><value>Người phụ trách · tất cả {0} người sáng tạo đã hoàn thành</value></data>
+  <data name="ContentDetailPanel_AssigneesCompleted" xml:space="preserve"><value>Người phụ trách · {0}/{1} người sáng tạo hoàn thành</value></data>
+  <data name="ContentDetailPanel_MoveTo" xml:space="preserve"><value>Chuyển sang {0} →</value></data>
+  <data name="ContentDetailPanel_ReusedFromCNT" xml:space="preserve"><value>Tái sử dụng từ CNT-{0:000}</value></data>
+  <data name="ContentDetailPanel_MoveToDetails" xml:space="preserve"><value>Bạn có chắc chắn muốn chuyển "{0}" ({1}) sang giai đoạn "{2}" không?</value></data>
+  <data name="ContentDetailPanel_SubmitForReview" xml:space="preserve"><value>Bạn có chắc chắn muốn gửi "{0}" ({1}) sang kiểm duyệt không?</value></data>
+  <data name="ContentLibraryControl_CheckToFilterByDate" xml:space="preserve"><value>{0} (bấm ô vuông để bật lọc ngày)</value></data>
+  <data name="ContentLibraryControl_ItemsShown" xml:space="preserve"><value>Hiển thị {0} mục dữ liệu</value></data>
+  <data name="ContentLibraryControl_ItemsShownOf" xml:space="preserve"><value>Hiển thị {0} / {1} mục dữ liệu</value></data>
+  <data name="ContentLibraryControl_Title" xml:space="preserve"><value>Tiêu đề: {0}</value></data>
+  <data name="ContentLibraryControl_OpenDetailsFor" xml:space="preserve"><value>Mở chi tiết {0}: {1}</value></data>
+  <data name="ContentReferencesControl_RemoveReference" xml:space="preserve"><value>Xóa tài liệu tham khảo ‘{0}’?</value></data>
+  <data name="ContentReferencesControl_UnsavedReferencesAddedRemoved" xml:space="preserve"><value>Có thay đổi tài liệu tham khảo chưa lưu ({0} thêm, {1} xóa).</value></data>
+  <data name="DashboardControl_DaysOverdue" xml:space="preserve"><value>Quá hạn {0} ngày</value></data>
+  <data name="DashboardControl_DaysLeft" xml:space="preserve"><value>Còn {0} ngày</value></data>
+  <data name="DashboardControl_Completed" xml:space="preserve"><value>Hoàn thành: {0}/{1} · {2}%</value></data>
+  <data name="DashboardControl_NeedsAttention" xml:space="preserve"><value>{0} bài cần chú ý: </value></data>
+  <data name="HandleReportDialog_ReportAbout" xml:space="preserve"><value>Báo cáo về: {0}</value></data>
+  <data name="IdeaBankControl_Ideas" xml:space="preserve"><value>{0} ý tưởng</value></data>
+  <data name="IdeaBankControl_IdeasShown" xml:space="preserve"><value>Hiển thị {0} ý tưởng</value></data>
+  <data name="IdeaBankControl_ConvertedToContent" xml:space="preserve"><value>Đã chuyển thành nội dung #{0}</value></data>
+  <data name="IdeaBankControl_ConvertToContent" xml:space="preserve"><value>Chuyển ý tưởng "{0}" thành nội dung?{1}{2}</value></data>
+  <data name="IdeaBankControl_DeleteIdeaThisCannotBe" xml:space="preserve"><value>Xóa ý tưởng "{0}"? Thao tác này không hoàn tác được.</value></data>
+  <data name="MyTasksControl_TasksShownOverdue" xml:space="preserve"><value>Hiển thị {0}/{1} công việc • {2} quá hạn</value></data>
+  <data name="MyTasksControl_CompletedLateDaysOverdue" xml:space="preserve"><value>Đã hoàn thành — trễ {0} ngày so với hạn hoàn thành</value></data>
+  <data name="MyTasksControl_ProgressUpdatedTo" xml:space="preserve"><value>Đã cập nhật tiến độ {0}% — {1}</value></data>
+  <data name="MyTasksControl_DueDateChangedToD" xml:space="preserve"><value>Đã đổi hạn hoàn thành thành {0:dd/MM/yyyy}</value></data>
+  <data name="MyTasksControl_DaysOverdue" xml:space="preserve"><value>{0} (trễ {1} ngày)</value></data>
+  <data name="MyTasksControl_Today" xml:space="preserve"><value>{0} (hôm nay)</value></data>
+  <data name="ProfileControl_Status" xml:space="preserve"><value>Trạng thái: {0} · {1}</value></data>
+  <data name="ProjectPickerControl_ActiveProjects" xml:space="preserve"><value>Dự án đang hoạt động · {0}</value></data>
+  <data name="ProjectPickerControl_ArchivedProjects" xml:space="preserve"><value>Dự án đã lưu trữ · {0}</value></data>
+  <data name="ProjectPickerControl_Restore" xml:space="preserve"><value>{0} · Khôi phục</value></data>
+  <data name="ProjectReportsControl_BoardItemsExcludingArchivedContent" xml:space="preserve"><value>Tổng {0:N0} nội dung trên bảng sản xuất (không gồm đã lưu trữ).</value></data>
+  <data name="ProjectReportsControl_ItemsNWithoutAPlatform" xml:space="preserve"><value>{0:N0} nội dung; {1:N0} chưa gắn nền tảng. Một nội dung có thể thuộc nhiều nền tảng.</value></data>
+  <data name="ProjectReportsControl_ItemsNItemsCanHave" xml:space="preserve"><value>{0:N0} nội dung. Một nội dung có thể thuộc nhiều nền tảng.</value></data>
+  <data name="ProjectReportsControl_ByPublicationDateOrDeadline" xml:space="preserve"><value>Theo ngày dự kiến đăng (thiếu thì hạn hoàn thành); {0:N0} nội dung chưa có mốc thời gian.</value></data>
+  <data name="ProjectReportsControl_SavedMetricsTopNN" xml:space="preserve"><value>Số liệu đã lưu. Top {0:N0}/{1:N0} nội dung theo lượt xem.</value></data>
+  <data name="ProjectReportsControl_BasedOnSavedMetricsLoaded" xml:space="preserve"><value>Dựa trên Số liệu đã lưu trong hệ thống (tải lúc {0:HH:mm dd/MM/yyyy}). </value></data>
+  <data name="ProjectSettingsControl_TotalProjects" xml:space="preserve"><value>Tổng cộng {0} dự án</value></data>
+  <data name="ProjectSettingsControl_RestoreStatus" xml:space="preserve"><value>Đã đối chiếu trạng thái khôi phục: {0} · {1}.</value></data>
+  <data name="ProjectSettingsControl_VerifiedStatus" xml:space="preserve"><value>Trạng thái đã đối chiếu: {0} · {1}.</value></data>
+  <data name="ScriptEditorControl_WordsNCharactersNN" xml:space="preserve"><value>{0:N0} từ · {1:N0}/{2:N0} ký tự · </value></data>
+  <data name="ScriptEditorControl_Sec" xml:space="preserve"><value>{0} giây</value></data>
+  <data name="ScriptEditorControl_MinSec" xml:space="preserve"><value>{0} phút {1:00} giây</value></data>
+  <data name="TopHeaderControl_OpenProfileFor" xml:space="preserve"><value>Mở hồ sơ cá nhân của {0}</value></data>
+  <data name="TopHeaderControl_ResultsPressEnterToOpen" xml:space="preserve"><value>{0} kết quả · nhấn Enter để mở kết quả đầu tiên</value></data>
+  <data name="TopHeaderControl_ContentOverdue" xml:space="preserve"><value>{0} nội dung · {1} quá hạn</value></data>
+  <data name="TopHeaderControl_InProduction" xml:space="preserve"><value>{0} nội dung đang sản xuất</value></data>
+  <data name="BoardForm_IsOffline" xml:space="preserve"><value>{0} chưa kết nối API</value></data>
+  <data name="BoardForm_IsUnavailableForThisProject" xml:space="preserve"><value>{0} chưa được kết nối nguồn dữ liệu cho dự án hiện tại.</value></data>
+  <data name="BoardForm_MoveFromTo" xml:space="preserve"><value>Bạn có chắc muốn chuyển "{0} — {1}" từ "{2}" sang "{3}"?</value></data>
+  <data name="BoardForm_LoadAssigneesForProject" xml:space="preserve"><value>tải người phụ trách của dự án {0}</value></data>
+  <data name="BoardForm_CreateContentForProject" xml:space="preserve"><value>tạo nội dung trong dự án {0}</value></data>
+  <data name="BoardForm_CouldNotServerReturnedHTTP" xml:space="preserve"><value>Không thể {0}. API trả về HTTP 404.
+
+</value></data>
+  <data name="RepurposeDialog_Source" xml:space="preserve"><value>{0} (Nguồn)</value></data>
+  <data name="RepurposeDialog_Copy" xml:space="preserve"><value>Sao chép {0}</value></data>
+  <data name="RepurposeDialog_Copied" xml:space="preserve"><value>Đã sao chép {0}.</value></data>
+  <data name="RepurposeDialog_CreateContentFromFor" xml:space="preserve"><value>Tạo nội dung mới từ {0} cho nền tảng {1}?</value></data>
+  <data name="IdeaEditDialog_EditIdea" xml:space="preserve"><value>Sửa ý tưởng — {0}</value></data>
+  <data name="MyInvitationsDialog_AcceptedInvitationTo" xml:space="preserve"><value>Đã chấp nhận lời mời vào dự án "{0}".</value></data>
+  <data name="MyInvitationsDialog_DeclinedInvitationTo" xml:space="preserve"><value>Đã từ chối lời mời vào dự án "{0}".</value></data>
+  <data name="MyInvitationsDialog_InvitationsPending" xml:space="preserve"><value>Lời mời ({0}) · Đang chờ: {1}</value></data>
+  <data name="InviteMemberDialog_InviteMembersToAndTrack" xml:space="preserve"><value>Mời thành viên vào dự án {0} và theo dõi trạng thái lời mời.</value></data>
+  <data name="InviteMemberDialog_InvitationSentToStatus" xml:space="preserve"><value>Đã gửi lời mời tới {0} ({1}) — trạng thái: {2}.</value></data>
+  <data name="InviteMemberDialog_SentInvitations" xml:space="preserve"><value>Lời mời đã gửi ({0})</value></data>
+  <data name="ProjectMembersDialog_ManageMemberRolesIn" xml:space="preserve"><value>Quản lý vai trò thành viên trong dự án {0}.</value></data>
+  <data name="ProjectMembersDialog_Members" xml:space="preserve"><value>Danh sách thành viên ({0})</value></data>
+  <data name="ProjectMembersDialog_AvatarFor" xml:space="preserve"><value>Ảnh đại diện {0}</value></data>
+  <data name="ProjectMembersDialog_RoleOf" xml:space="preserve"><value>Vai trò của {0}</value></data>
+  <data name="ProjectMembersDialog_ChangeRoleFor" xml:space="preserve"><value>Đổi vai trò của {0}</value></data>
+  <data name="ProjectMembersDialog_RemoveFromProject" xml:space="preserve"><value>Gỡ {0} khỏi dự án</value></data>
+  <data name="ProjectMembersDialog_ChangedRoleForTo" xml:space="preserve"><value>Đã đổi vai trò của {0} thành {1}.</value></data>
+  <data name="ProjectMembersDialog_RemoveFromThisProjectThey" xml:space="preserve"><value>Gỡ {0} khỏi dự án? Người này sẽ mất quyền truy cập vào dự án này.</value></data>
+  <data name="ProjectMembersDialog_RemovedFromProject" xml:space="preserve"><value>Đã gỡ {0} khỏi dự án.</value></data>
+  <data name="ArchiveProjectDialog_ArchiveProject" xml:space="preserve"><value>Lưu trữ dự án “{0}”?</value></data>
+  <data name="ProjectSelectionForm_SignedInAs" xml:space="preserve"><value>Đang đăng nhập với {0}</value></data>
+  <data name="RestoreProjectDialog_RestoreProjectMembersWillBe" xml:space="preserve"><value>Khôi phục dự án “{0}”?
+
+Các thành viên có thể tiếp tục làm việc trong dự án sau khi khôi phục.</value></data>
+  <data name="ResetPasswordForm_ResendInS" xml:space="preserve"><value>Gửi lại sau {0}s</value></data>
+  <data name="VerifyEmailForm_ResendInS" xml:space="preserve"><value>Gửi lại sau {0}s</value></data>
+  <data name="BrandIntro" xml:space="preserve"><value>Lên kế hoạch, phối hợp cùng nhóm và theo dõi hành trình sáng tạo ở một nơi duy nhất.</value></data>
+  <data name="OneWord" xml:space="preserve"><value>1 từ · {0:N0}/{1:N0} ký tự · </value></data>
+  <data name="UnknownError" xml:space="preserve"><value>Đã xảy ra lỗi. Vui lòng thử lại.</value></data>
+  <data name="InvalidCredentials" xml:space="preserve"><value>Email hoặc mật khẩu không đúng.</value></data>
+  <data name="EmailInUse" xml:space="preserve"><value>Email đã được sử dụng.</value></data>
+  <data name="ExpiredSession" xml:space="preserve"><value>Phiên đăng nhập đã hết hạn. Hãy đăng nhập lại.</value></data>
+  <data name="InvalidCode" xml:space="preserve"><value>Mã xác minh không hợp lệ hoặc đã hết hạn.</value></data>
+  <data name="Timeout" xml:space="preserve"><value>Hết thời gian chờ. Vui lòng thử lại.</value></data>
+  <data name="Offline" xml:space="preserve"><value>Không thể kết nối máy chủ.</value></data>
+  <data name="Limit" xml:space="preserve"><value>Đã đạt giới hạn sử dụng. Vui lòng thử lại sau.</value></data>
+  <data name="NoAccess" xml:space="preserve"><value>Bạn không có quyền thực hiện thao tác này.</value></data>
+  <data name="MissingItem" xml:space="preserve"><value>Không tìm thấy dữ liệu yêu cầu.</value></data>
+  <data name="CodeSent" xml:space="preserve"><value>Kiểm tra email để nhận mã nếu tài khoản đủ điều kiện.</value></data>
+  <data name="InvalidMetric" xml:space="preserve"><value>{0} phải là số nguyên không âm. Để trống nếu muốn giữ nguyên.</value></data>
+  <data name="Reel" xml:space="preserve"><value>Video ngắn</value></data>
+  <data name="ImagePost" xml:space="preserve"><value>Bài đăng ảnh</value></data>
+  <data name="Story" xml:space="preserve"><value>Tin</value></data>
+  <data name="Article" xml:space="preserve"><value>Bài viết</value></data>
+  <data name="Tag" xml:space="preserve"><value>Thẻ</value></data>
+  <data name="Project" xml:space="preserve"><value>Dự án</value></data>
+  <data name="Sprint" xml:space="preserve"><value>Đợt</value></data>
+  <data name="Page" xml:space="preserve"><value>Trang</value></data>
+  <data name="DateLabel" xml:space="preserve"><value>Ngày</value></data>
+  <data name="NewEmail" xml:space="preserve"><value>Không gửi được email. Hãy thử lại sau.</value></data>
+  <data name="NoPlansPrompt" xml:space="preserve"><value>Chưa có gói dịch vụ. Chọn Tạo gói để thêm.</value></data>
+  <data name="ProjectLimit" xml:space="preserve"><value>Số dự án tối đa (để trống nếu không giới hạn)</value></data>
+  <data name="MemberLimit" xml:space="preserve"><value>Số thành viên tối đa (để trống nếu không giới hạn)</value></data>
+  <data name="AiLimit" xml:space="preserve"><value>Lượt gọi AI (để trống nếu không giới hạn)</value></data>
+  <data name="NoSelection" xml:space="preserve"><value>Chọn một thẻ để xem chi tiết và chuyển giai đoạn.</value></data>
+  <data name="NoIdeasHint" xml:space="preserve"><value>Không có ý tưởng phù hợp. Thử đổi bộ lọc hoặc thêm ý tưởng mới.</value></data>
+  <data name="NoReferencesHint" xml:space="preserve"><value>Không tải được tài liệu tham khảo. Hãy mở lại chi tiết nội dung.</value></data>
+  <data name="AdviceOnly" xml:space="preserve"><value>Phân tích dựa trên số liệu đã tải, chỉ để tham khảo và không thay đổi dữ liệu.</value></data>
+  <data name="CheckStatus" xml:space="preserve"><value>Chưa xác định được kết quả. Đang tải lại trạng thái. Vui lòng không gửi lại.</value></data>
+  <data name="ScriptUnavailable" xml:space="preserve"><value>Không đọc được kịch bản gốc. AI sẽ dùng tiêu đề và mô tả.</value></data>
+  <data name="CheckDraft" xml:space="preserve"><value>Hãy kiểm tra và sửa định dạng bản nháp AI trước khi tạo.</value></data>
+  <data name="PhotoFilter" xml:space="preserve"><value>Ảnh JPEG/PNG</value></data>
+  <data name="ReloadScript" xml:space="preserve"><value>Kịch bản đã thay đổi. Tải lại bản mới nhất? Chọn Không để giữ bản nháp đang nhập.</value></data>
+  <data name="Engagement" xml:space="preserve"><value>Tương tác = (Lượt thích + Bình luận + Lượt chia sẻ) / Lượt xem × 100.</value></data>
+  <data name="ContentByPlatform" xml:space="preserve"><value>Nội dung theo nền tảng</value></data>
+  <data name="TopByViews" xml:space="preserve"><value>Nội dung có nhiều lượt xem nhất</value></data>
+  <data name="PlatformViews" xml:space="preserve"><value>Lượt xem theo nền tảng</value></data>
+  <data name="AssistantIntro" xml:space="preserve"><value>Nhập chủ đề, nền tảng và mục tiêu. Chỉnh sửa gợi ý trước khi lưu thành ý tưởng hoặc nội dung.</value></data>
+  <data name="AssistantTagsHint" xml:space="preserve"><value>Nhập các thẻ cách nhau bằng dấu phẩy hoặc để trống để dùng nền tảng đã chọn</value></data>
+  <data name="IdeaDraftLabel" xml:space="preserve"><value>Nháp</value></data>
+  <data name="IdeaBacklogLabel" xml:space="preserve"><value>Chờ triển khai</value></data>
+  <data name="IdeaConvertedLabel" xml:space="preserve"><value>Đã chuyển thành nội dung</value></data>
+  <data name="IdeaTagsHint" xml:space="preserve"><value>VD: TikTok, tiếp thị</value></data>
+  <data name="TaskDeadlineLabel" xml:space="preserve"><value>Hạn nộp</value></data>
+  <data name="ReportByContent" xml:space="preserve"><value>Theo nội dung</value></data>
+  <data name="ReportByCreator" xml:space="preserve"><value>Theo người sáng tạo</value></data>
+  <data name="ReportByPlatform" xml:space="preserve"><value>Theo nền tảng</value></data>
+  <data name="ReportCreatorsProject" xml:space="preserve"><value>Người sáng tạo và dự án</value></data>
+  <data name="ReportEngagementRate" xml:space="preserve"><value>Tỷ lệ tương tác</value></data>
+  <data name="ReportRejectedLabel" xml:space="preserve"><value>Đã từ chối</value></data>
+  <data name="AssignCreatorHint" xml:space="preserve"><value>Chọn một hoặc nhiều người sáng tạo. Bỏ chọn ô ngày để giữ nguyên hạn của từng người.</value></data>
+  <data name="AiUnavailableConfig" xml:space="preserve"><value>Dịch vụ AI chưa được cấu hình.</value></data>
+  <data name="IdeaConversionHint" xml:space="preserve"><value>Nội dung mới sẽ xuất hiện ở cột Ý tưởng trên bảng sản xuất. Ý tưởng gốc được giữ lại và đánh dấu đã chuyển thành nội dung.</value></data>
+  <data name="MemberSinceLabel" xml:space="preserve"><value>Tham gia {0}</value></data>
+  <data name="InviteExpiryHeading" xml:space="preserve"><value>Hết hạn</value></data>
+  <data name="AdminShortLabel" xml:space="preserve"><value>Quản trị</value></data>
+  <data name="AccountUserLabel" xml:space="preserve"><value>Thành viên</value></data>
+  <data name="AdminUserCounts" xml:space="preserve"><value>Hoạt động {0} · Khóa {1} · Vô hiệu hóa {2} · Quản trị {3}</value></data>
+  <data name="AdminActiveHeading" xml:space="preserve"><value>CÒN HẠN</value></data>
+  <data name="AdminReportOpen" xml:space="preserve"><value>Chưa xử lý</value></data>
+</root>

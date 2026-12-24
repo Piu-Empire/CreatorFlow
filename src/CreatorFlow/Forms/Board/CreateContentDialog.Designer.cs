@@ -83,7 +83,7 @@ partial class CreateContentDialog
         this.lblHeader.Location = new System.Drawing.Point(28, 24);
         this.lblHeader.Name = "lblHeader";
         this.lblHeader.TabIndex = 0;
-        this.lblHeader.Text = "Tạo nội dung mới";
+        this.lblHeader.Text = Ui.T("CreateContent4");
         // 
         // lblSub
         // 
@@ -93,7 +93,7 @@ partial class CreateContentDialog
         this.lblSub.Location = new System.Drawing.Point(28, 52);
         this.lblSub.Name = "lblSub";
         this.lblSub.TabIndex = 1;
-        this.lblSub.Text = "Điền thông tin để đưa vào pipeline sản xuất.";
+        this.lblSub.Text = Ui.T("EnterDetailsToStartProduction2");
         // 
         // pnlDivider
         // 
@@ -111,14 +111,14 @@ partial class CreateContentDialog
         this.lblTitle.Location = new System.Drawing.Point(28, 102);
         this.lblTitle.Name = "lblTitle";
         this.lblTitle.TabIndex = 3;
-        this.lblTitle.Text = "Tiêu đề nội dung *";
+        this.lblTitle.Text = Ui.T("ContentTitle");
         // 
         // _txtTitle
         // 
         this._txtTitle.Font = UITheme.FontBody;
         this._txtTitle.Location = new System.Drawing.Point(28, 122);
         this._txtTitle.Name = "_txtTitle";
-        this._txtTitle.PlaceholderText = "Nhập tiêu đề ý tưởng hoặc video...";
+        this._txtTitle.PlaceholderText = Ui.T("EnterAnIdeaOrVideoTitle");
         this._txtTitle.Size = new System.Drawing.Size(424, 29);
         this._txtTitle.TabIndex = 0;
         // 
@@ -138,7 +138,7 @@ partial class CreateContentDialog
         this._txtHook.Location = new System.Drawing.Point(28, 182);
         this._txtHook.Multiline = true;
         this._txtHook.Name = "_txtHook";
-        this._txtHook.PlaceholderText = "Mô tả ngắn / ý tưởng mở đầu...";
+        this._txtHook.PlaceholderText = Ui.T("ShortDescriptionOrOpeningIdea");
         this._txtHook.Size = new System.Drawing.Size(424, 56);
         this._txtHook.TabIndex = 1;
         // 
@@ -150,7 +150,7 @@ partial class CreateContentDialog
         this.lblPlatforms.Location = new System.Drawing.Point(28, 250);
         this.lblPlatforms.Name = "lblPlatforms";
         this.lblPlatforms.TabIndex = 5;
-        this.lblPlatforms.Text = "Nền tảng đăng bài";
+        this.lblPlatforms.Text = Ui.T("PublishingPlatforms");
         // 
         // _pnlPlatforms
         // 
@@ -168,7 +168,7 @@ partial class CreateContentDialog
         this.lblPriority.Location = new System.Drawing.Point(28, 308);
         this.lblPriority.Name = "lblPriority";
         this.lblPriority.TabIndex = 10;
-        this.lblPriority.Text = "Mức độ ưu tiên";
+        this.lblPriority.Text = Ui.T("Priority");
         // 
         // lblSprint
         // 
@@ -178,7 +178,7 @@ partial class CreateContentDialog
         this.lblSprint.Location = new System.Drawing.Point(248, 308);
         this.lblSprint.Name = "lblSprint";
         this.lblSprint.TabIndex = 11;
-        this.lblSprint.Text = "Sprint";
+        this.lblSprint.Text = Ui.T("Sprint");
         // 
         // _cboPriority
         // 
@@ -206,7 +206,7 @@ partial class CreateContentDialog
         this.lblAssignee.Location = new System.Drawing.Point(28, 368);
         this.lblAssignee.Name = "lblAssignee";
         this.lblAssignee.TabIndex = 12;
-        this.lblAssignee.Text = "Người phụ trách";
+        this.lblAssignee.Text = Ui.T("Assignee2");
         // 
         // lblDeadline
         // 
@@ -216,7 +216,7 @@ partial class CreateContentDialog
         this.lblDeadline.Location = new System.Drawing.Point(248, 368);
         this.lblDeadline.Name = "lblDeadline";
         this.lblDeadline.TabIndex = 13;
-        this.lblDeadline.Text = "Hạn hoàn thành";
+        this.lblDeadline.Text = Ui.T("DueDate");
         // 
         // _cboAssignee
         // 
@@ -232,7 +232,8 @@ partial class CreateContentDialog
         // _dtpDeadline
         // 
         this._dtpDeadline.Font = UITheme.FontBody;
-        this._dtpDeadline.Format = System.Windows.Forms.DateTimePickerFormat.Short;
+        this._dtpDeadline.Format = DateTimePickerFormat.Custom;
+        this._dtpDeadline.CustomFormat = Ui.DatePattern;
         this._dtpDeadline.Location = new System.Drawing.Point(248, 388);
         this._dtpDeadline.Name = "_dtpDeadline";
         this._dtpDeadline.Size = new System.Drawing.Size(204, 29);
@@ -246,14 +247,14 @@ partial class CreateContentDialog
         this.lblDuration.Location = new System.Drawing.Point(28, 428);
         this.lblDuration.Name = "lblDuration";
         this.lblDuration.TabIndex = 14;
-        this.lblDuration.Text = "Thời lượng dự kiến";
+        this.lblDuration.Text = Ui.T("EstimatedDuration");
         // 
         // _txtDuration
         // 
         this._txtDuration.Font = UITheme.FontBody;
         this._txtDuration.Location = new System.Drawing.Point(28, 448);
         this._txtDuration.Name = "_txtDuration";
-        this._txtDuration.PlaceholderText = "VD: 60 sec, 24 min";
+        this._txtDuration.PlaceholderText = Ui.T("EG60Sec24Min");
         this._txtDuration.Size = new System.Drawing.Size(204, 29);
         this._txtDuration.TabIndex = 10;
         // 
@@ -265,13 +266,14 @@ partial class CreateContentDialog
         this.lblPlannedPublish.Location = new System.Drawing.Point(248, 428);
         this.lblPlannedPublish.Name = "lblPlannedPublish";
         this.lblPlannedPublish.TabIndex = 15;
-        this.lblPlannedPublish.Text = "Ngày dự kiến đăng";
+        this.lblPlannedPublish.Text = Ui.T("ScheduledDate");
         // 
         // _dtpPlannedPublish
         // 
         this._dtpPlannedPublish.Checked = false;
         this._dtpPlannedPublish.Font = UITheme.FontBody;
-        this._dtpPlannedPublish.Format = System.Windows.Forms.DateTimePickerFormat.Short;
+        this._dtpPlannedPublish.Format = DateTimePickerFormat.Custom;
+        this._dtpPlannedPublish.CustomFormat = Ui.DatePattern;
         this._dtpPlannedPublish.Location = new System.Drawing.Point(248, 448);
         this._dtpPlannedPublish.Name = "_dtpPlannedPublish";
         this._dtpPlannedPublish.ShowCheckBox = true;
@@ -286,7 +288,7 @@ partial class CreateContentDialog
         this.lblContentType.Location = new System.Drawing.Point(28, 488);
         this.lblContentType.Name = "lblContentType";
         this.lblContentType.TabIndex = 16;
-        this.lblContentType.Text = "Loại nội dung *";
+        this.lblContentType.Text = Ui.T("ContentType");
         // 
         // _cboContentType
         // 
@@ -323,7 +325,7 @@ partial class CreateContentDialog
         this.btnCancel.Size = new System.Drawing.Size(90, 36);
         this.btnCancel.Style = RoundButtonStyle.Primary;
         this.btnCancel.TabIndex = 13;
-        this.btnCancel.Text = "Huỷ";
+        this.btnCancel.Text = Ui.T("Cancel2");
         this.btnCancel.UseVisualStyleBackColor = false;
         // 
         // btnSubmit
@@ -333,7 +335,7 @@ partial class CreateContentDialog
         this.btnSubmit.Size = new System.Drawing.Size(120, 36);
         this.btnSubmit.Style = RoundButtonStyle.Primary;
         this.btnSubmit.TabIndex = 14;
-        this.btnSubmit.Text = "Tạo nội dung";
+        this.btnSubmit.Text = Ui.T("CreateContent3");
         this.btnSubmit.UseVisualStyleBackColor = false;
         this.btnSubmit.Click += new System.EventHandler(this.btnSubmit_Click);
         // 
@@ -377,7 +379,7 @@ partial class CreateContentDialog
         this.MinimizeBox = false;
         this.Name = "CreateContentDialog";
         this.StartPosition = System.Windows.Forms.FormStartPosition.CenterParent;
-        this.Text = "Tạo nội dung mới";
+        this.Text = Ui.T("CreateContent4");
         this.ResumeLayout(false);
         this.PerformLayout();
     }

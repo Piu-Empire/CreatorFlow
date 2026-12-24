@@ -220,6 +220,7 @@ CREATE TABLE content_status_history (
  content_id BIGINT NOT NULL REFERENCES contents(content_id) ON DELETE CASCADE,
  from_status content_status,
  to_status content_status NOT NULL,
+ script_snapshot TEXT,
  changed_by BIGINT REFERENCES users(user_id) ON DELETE SET NULL,
  note TEXT,
  changed_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP

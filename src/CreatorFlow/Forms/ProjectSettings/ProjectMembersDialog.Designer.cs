@@ -38,7 +38,7 @@ partial class ProjectMembersDialog
         headingLabel.Location = new Point(26, 24);
         headingLabel.Name = "headingLabel";
         headingLabel.TabIndex = 0;
-        headingLabel.Text = "Thành viên Project";
+        headingLabel.Text = Ui.T("ProjectMembers");
         //
         // projectLabel
         //
@@ -73,7 +73,7 @@ partial class ProjectMembersDialog
         noticeText.Name = "noticeText";
         noticeText.Size = new Size(486, 42);
         noticeText.TabIndex = 0;
-        noticeText.Text = "Chỉ Owner có thể đổi vai trò hoặc gỡ thành viên. Mỗi Project lưu vai trò riêng và phải luôn giữ ít nhất một Owner.";
+        noticeText.Text = Ui.T("OnlyOwnersCanChangeRolesAndRemove");
         noticeText.TextAlign = ContentAlignment.MiddleLeft;
         noticeText.UseMnemonic = false;
         //
@@ -83,7 +83,7 @@ partial class ProjectMembersDialog
         listLabel.Location = new Point(28, 185);
         listLabel.Name = "listLabel";
         listLabel.TabIndex = 4;
-        listLabel.Text = "Danh sách thành viên (0)";
+        listLabel.Text = Ui.T("Members0");
         listLabel.UseMnemonic = false;
         //
         // listHost
@@ -148,13 +148,13 @@ partial class ProjectMembersDialog
         //
         // reload
         //
-        reload.AccessibleName = "Tải lại danh sách thành viên";
+        reload.AccessibleName = Ui.T("ReloadMembers");
         reload.Location = new Point(360, 432);
         reload.Name = "reload";
         reload.Size = new Size(100, 40);
         reload.Style = RoundButtonStyle.Secondary;
         reload.TabIndex = 8;
-        reload.Text = "Tải lại";
+        reload.Text = Ui.T("Reload");
         //
         // close
         //
@@ -164,7 +164,7 @@ partial class ProjectMembersDialog
         close.Size = new Size(100, 40);
         close.Style = RoundButtonStyle.Primary;
         close.TabIndex = 9;
-        close.Text = "Đóng";
+        close.Text = Ui.T("Close");
         //
         // ProjectMembersDialog
         //
@@ -189,7 +189,7 @@ partial class ProjectMembersDialog
         Name = "ProjectMembersDialog";
         ShowInTaskbar = false;
         StartPosition = FormStartPosition.CenterParent;
-        Text = "CreatorFlow - Thành viên Project";
+        Text = Ui.T("CreatorFlowProjectMembers");
         noticePanel.ResumeLayout(false);
         listHost.ResumeLayout(false);
         listViewport.ResumeLayout(false);

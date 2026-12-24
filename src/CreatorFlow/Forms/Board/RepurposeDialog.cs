@@ -93,7 +93,7 @@ public sealed class RepurposeDialog : Form
 
     private void BuildLayout(bool scriptLoadFailed)
     {
-        Text = "CreatorFlow — Tái sử dụng nội dung bằng AI";
+        Text = Ui.T("CreatorFlowRepurposeWithAI");
         StartPosition = FormStartPosition.CenterParent;
         FormBorderStyle = FormBorderStyle.FixedDialog;
         ShowIcon = false;
@@ -127,10 +127,10 @@ public sealed class RepurposeDialog : Form
         var contentWidth = ClientSize.Width - ContentInset * 2;
         int y = 20;
 
-        int titleH = TextRenderer.MeasureText("Tái sử dụng nội dung", UITheme.FontAuthTitle).Height + 2;
+        int titleH = TextRenderer.MeasureText(Ui.T("RepurposeContent"), UITheme.FontAuthTitle).Height + 2;
         var titleLabel = new Label
         {
-            Text = "Tái sử dụng nội dung",
+            Text = Ui.T("RepurposeContent"),
             Font = UITheme.FontAuthTitle,
             ForeColor = UITheme.AuthTextPrimary,
             AutoSize = false,
@@ -154,7 +154,7 @@ public sealed class RepurposeDialog : Form
         body.Controls.Add(sourceLabel);
         y += sourceLabel.Height + 10;
 
-        var platformLabel = SectionLabel("NỀN TẢNG");
+        var platformLabel = SectionLabel(Ui.T("PlatformsHeading"));
         platformLabel.Location = new Point(ContentInset, y);
         body.Controls.Add(platformLabel);
         y += platformLabel.Height + 6;
@@ -165,7 +165,7 @@ public sealed class RepurposeDialog : Form
         body.Controls.Add(platformPanel);
         y += platformPanel.Height + 12;
 
-        var instructionLabel = SectionLabel("YÊU CẦU");
+        var instructionLabel = SectionLabel(Ui.T("INSTRUCTIONS"));
         instructionLabel.Location = new Point(ContentInset, y);
         body.Controls.Add(instructionLabel);
         y += instructionLabel.Height + 6;
@@ -186,7 +186,7 @@ public sealed class RepurposeDialog : Form
         instructionChips.Location = new Point(0, 5);
         actionBar.Controls.Add(instructionChips);
 
-        _btnGenerate.Text = "Tạo đề xuất";
+        _btnGenerate.Text = Ui.T("GenerateDraft");
         _btnGenerate.Style = RoundButtonStyle.Primary;
         _btnGenerate.Font = UITheme.FontAuthBodySemibold;
         _btnGenerate.ShowPlusIcon = true;
@@ -204,9 +204,9 @@ public sealed class RepurposeDialog : Form
         _lblStatus.ForeColor = UITheme.Neutral600;
         _lblStatus.TextAlign = ContentAlignment.MiddleLeft;
         _lblStatus.Text = !_ai.IsConfigured
-            ? NotConfiguredAiService.Message
+            ? Ui.T("AiUnavailableConfig")
             : scriptLoadFailed
-                ? "Không đọc được kịch bản gốc; AI sẽ dựa trên tiêu đề và mô tả."
+                ? Ui.T("ScriptUnavailable")
                 : string.Empty;
         if (!_ai.IsConfigured)
             _lblStatus.ForeColor = UITheme.Danger;
@@ -252,7 +252,7 @@ public sealed class RepurposeDialog : Form
         {
             flow.Controls.Add(new Label
             {
-                Text = "Không có platform nào đang được bật trong Project.",
+                Text = Ui.T("NoEnabledPlatforms"),
                 ForeColor = UITheme.AuthTextSecondary,
                 Font = UITheme.FontAuthError,
                 TextAlign = ContentAlignment.MiddleLeft,
@@ -265,7 +265,7 @@ public sealed class RepurposeDialog : Form
         {
             string platform = _platforms[index];
             bool isSourcePlatform = _source.Platforms.Contains(platform, StringComparer.OrdinalIgnoreCase);
-            string caption = isSourcePlatform ? $"{platform} (Nguồn)" : platform;
+            string caption = isSourcePlatform ? string.Format(Ui.T("RepurposeDialog_Source"), platform) : platform;
             int pillW = Math.Max(84, TextRenderer.MeasureText(caption, UITheme.FontAuthBody).Width + 28);
             var tile = new ProjectActionButton
             {
@@ -312,7 +312,7 @@ public sealed class RepurposeDialog : Form
         _txtInstruction.BackColor = UITheme.White;
         _txtInstruction.Font = UITheme.FontBody;
         _txtInstruction.ForeColor = UITheme.Ink;
-        _txtInstruction.PlaceholderText = "Gợi ý phong cách, thời lượng, call-to-action...";
+        _txtInstruction.PlaceholderText = Ui.T("StyleDurationCallToAction");
         _txtInstruction.Location = new Point(10, 7);
         _txtInstruction.Size = new Size(width - 20, 48);
         _txtInstruction.MaxLength = 1000;
@@ -332,9 +332,9 @@ public sealed class RepurposeDialog : Form
             Padding = Padding.Empty,
             Margin = Padding.Empty,
         };
-        AddInstructionChip(chips, "Dưới 30s", "Dưới 30 giây");
-        AddInstructionChip(chips, "Hài hước", "Giọng hài hước");
-        AddInstructionChip(chips, "Kèm CTA", "Kèm lời kêu gọi hành động (CTA)");
+        AddInstructionChip(chips, Ui.T("Under30s"), Ui.T("Under30Seconds"));
+        AddInstructionChip(chips, Ui.T("Humorous"), Ui.T("HumorousTone"));
+        AddInstructionChip(chips, Ui.T("AddCTA"), Ui.T("IncludeACallToAction"));
         return chips;
     }
 
@@ -346,7 +346,7 @@ public sealed class RepurposeDialog : Form
             Style = RoundButtonStyle.Secondary,
             Font = UITheme.FontAuthLabel,
             AutoSize = false,
-            Size = new Size(caption == "Kèm CTA" ? 96 : 84, 30),
+            Size = new Size(caption == Ui.T("AddCTA") ? 96 : 84, 30),
             Margin = new Padding(0, 0, 8, 0),
         };
         chip.Click += (_, _) => AppendInstruction(instruction);
@@ -390,7 +390,7 @@ public sealed class RepurposeDialog : Form
 
         divider.Controls.Add(new Label
         {
-            Text = "KẾT QUẢ ĐỀ XUẤT",
+            Text = Ui.T("SUGGESTEDDRAFT"),
             Font = UITheme.FontMicro,
             ForeColor = UITheme.Neutral400,
             AutoSize = true,
@@ -412,7 +412,7 @@ public sealed class RepurposeDialog : Form
 
         var header = new Label
         {
-            Text = "Kết quả AI",
+            Text = Ui.T("AIResults"),
             Font = UITheme.FontAuthBodySemibold,
             ForeColor = UITheme.AuthTextPrimary,
             Location = new Point(16, 14),
@@ -421,7 +421,7 @@ public sealed class RepurposeDialog : Form
         };
         card.Controls.Add(header);
 
-        _lblPreviewState.Text = "●  Chưa có đề xuất";
+        _lblPreviewState.Text = Ui.T("NoDraftYet");
         _lblPreviewState.Font = UITheme.FontAuthError;
         _lblPreviewState.ForeColor = UITheme.AuthTextSecondary;
         _lblPreviewState.TextAlign = ContentAlignment.MiddleRight;
@@ -430,9 +430,9 @@ public sealed class RepurposeDialog : Form
         card.Controls.Add(_lblPreviewState);
 
         int fieldWidth = width - 32;
-        AddPreviewField(card, "Tiêu đề", _txtTitle, 42, 40, fieldWidth, singleLine: true);
-        AddPreviewField(card, "Nội dung && Hashtag", _txtDescription, 118, 66, fieldWidth, singleLine: false);
-        AddPreviewField(card, "Kịch bản", _txtScript, 220, 152, fieldWidth, singleLine: false);
+        AddPreviewField(card, Ui.T("Title"), _txtTitle, 42, 40, fieldWidth, singleLine: true);
+        AddPreviewField(card, Ui.T("ContentHashtags"), _txtDescription, 118, 66, fieldWidth, singleLine: false);
+        AddPreviewField(card, Ui.T("Script"), _txtScript, 220, 152, fieldWidth, singleLine: false);
         return card;
     }
 
@@ -464,10 +464,10 @@ public sealed class RepurposeDialog : Form
             Size = new Size(copyButtonSize, copyButtonSize),
             Location = new Point(16 + width - copyButtonSize, top - 4),
             Padding = Padding.Empty,
-            AccessibleName = $"Sao chép {label.ToLowerInvariant()}",
+            AccessibleName = string.Format(Ui.T("RepurposeDialog_Copy"), label.ToLowerInvariant()),
         };
         copyButton.Click += (_, _) => CopyField(textBox, label);
-        _toolTip.SetToolTip(copyButton, $"Sao chép {label.ToLowerInvariant()}");
+        _toolTip.SetToolTip(copyButton, string.Format(Ui.T("RepurposeDialog_Copy"), label.ToLowerInvariant()));
         parent.Controls.Add(copyButton);
 
         textBox.BorderStyle = BorderStyle.None;
@@ -478,7 +478,7 @@ public sealed class RepurposeDialog : Form
         textBox.ScrollBars = singleLine ? ScrollBars.None : ScrollBars.Vertical;
         textBox.AcceptsReturn = !singleLine;
         textBox.WordWrap = true;
-        textBox.MaxLength = singleLine ? 200 : label == "Kịch bản" ? 200_000 : 2000;
+        textBox.MaxLength = singleLine ? 200 : textBox == _txtScript ? 200_000 : 2000;
 
         var inputFrame = new BorderPanel
         {
@@ -507,17 +507,17 @@ public sealed class RepurposeDialog : Form
             e.Graphics.DrawLine(pen, 0, 0, footer.Width, 0);
         };
 
-        _btnCancel.Text = "Hủy";
+        _btnCancel.Text = Ui.T("Cancel2");
         _btnCancel.Style = RoundButtonStyle.Secondary;
         _btnCancel.Size = new Size(84, 44);
         _btnCancel.Click += (_, _) => Close();
 
-        _btnRegenerate.Text = "Tạo lại bản khác";
+        _btnRegenerate.Text = Ui.T("Regenerate");
         _btnRegenerate.Style = RoundButtonStyle.Ghost;
         _btnRegenerate.Size = new Size(174, 44);
         _btnRegenerate.Click += async (_, _) => await GenerateAsync();
 
-        _btnCreate.Text = "Tạo Content mới";
+        _btnCreate.Text = Ui.T("CreateContent4");
         _btnCreate.Style = RoundButtonStyle.Primary;
         _btnCreate.ShowPlusIcon = true;
         _btnCreate.Size = new Size(190, 44);
@@ -545,7 +545,7 @@ public sealed class RepurposeDialog : Form
         if (_targetPlatforms.Count > 0)
             SelectPlatform(_targetPlatforms[0]);
         else
-            SetStatus("Không có nền tảng đích nào khác với Content gốc đang được bật.", UITheme.Danger);
+            SetStatus(Ui.T("NoOtherTargetPlatformIsEnabled"), UITheme.Danger);
     }
 
     private void SelectPlatform(string platform)
@@ -570,7 +570,7 @@ public sealed class RepurposeDialog : Form
         if (hadPreview)
         {
             ClearPreview();
-            SetStatus("Bạn đã đổi nền tảng. Hãy tạo đề xuất mới cho nền tảng này.", UITheme.Warning);
+            SetStatus(Ui.T("PlatformChangedGenerateANewDraft"), UITheme.Warning);
         }
     }
 
@@ -590,12 +590,12 @@ public sealed class RepurposeDialog : Form
             return;
 
         if (HasEditedPreview() && MessageBox.Show(this,
-                "Bạn đã sửa bản đề xuất. Tạo lại sẽ bỏ các chỉnh sửa này. Tiếp tục?",
-                "Tạo lại đề xuất", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes)
+                Ui.T("RegeneratingWillDiscardYourEditsContinue"),
+                Ui.T("RegenerateDraft"), MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes)
             return;
 
         SetBusy(true);
-        SetStatus("Đang tạo bản đề xuất...", UITheme.Neutral600);
+        SetStatus(Ui.T("GeneratingDraft"), UITheme.Neutral600);
 
         _cts?.Cancel();
         _cts?.Dispose();
@@ -620,7 +620,7 @@ public sealed class RepurposeDialog : Form
             RepurposeAiResponse response = await _ai.RequestRepurposeAsync(request, _cts.Token);
             if (!response.Succeeded)
             {
-                SetStatus(response.ErrorMessage ?? "Không nhận được kết quả từ AI.", UITheme.Danger);
+                SetStatus(response.ErrorMessage ?? Ui.T("NoAIResultReceived"), UITheme.Danger);
                 return;
             }
 
@@ -632,7 +632,7 @@ public sealed class RepurposeDialog : Form
         }
         catch (Exception)
         {
-            SetStatus("Không thể kết nối dịch vụ AI lúc này. Vui lòng thử lại sau.", UITheme.Danger);
+            SetStatus(Ui.T("CannotReachTheAIServicePleaseTry"), UITheme.Danger);
         }
         finally
         {
@@ -651,12 +651,12 @@ public sealed class RepurposeDialog : Form
         _lastScript = _txtScript.Text;
 
         _hasPreview = true;
-        _lblPreviewState.Text = "●  Bản nháp";
+        _lblPreviewState.Text = Ui.T("Draft");
         _lblPreviewState.ForeColor = UITheme.Info;
         if (response.IsStructured)
-            SetStatus("Kiểm tra và chỉnh sửa bản nháp trước khi tạo Content mới.", UITheme.Success);
+            SetStatus(Ui.T("ReviewAndEditBeforeCreatingContent"), UITheme.Success);
         else
-            SetStatus("AI trả về nội dung chưa đúng cấu trúc; hãy kiểm tra và chỉnh sửa trước khi tạo.", UITheme.Warning);
+            SetStatus(Ui.T("CheckDraft"), UITheme.Warning);
     }
 
     private void ClearPreview()
@@ -668,7 +668,7 @@ public sealed class RepurposeDialog : Form
         _lastTitle = string.Empty;
         _lastDescription = string.Empty;
         _lastScript = string.Empty;
-        _lblPreviewState.Text = "●  Chưa có đề xuất";
+        _lblPreviewState.Text = Ui.T("NoDraftYet");
         _lblPreviewState.ForeColor = UITheme.Neutral600;
         SetBusy(false);
     }
@@ -685,11 +685,11 @@ public sealed class RepurposeDialog : Form
         try
         {
             Clipboard.SetText(textBox.Text);
-            SetStatus($"Đã sao chép {label.ToLowerInvariant()}.", UITheme.Success);
+            SetStatus(string.Format(Ui.T("RepurposeDialog_Copied"), label.ToLowerInvariant()), UITheme.Success);
         }
         catch (Exception ex) when (ex is ExternalException or InvalidOperationException)
         {
-            SetStatus("Không thể sao chép lúc này. Vui lòng thử lại.", UITheme.Danger);
+            SetStatus(Ui.T("CannotCopyNowPleaseRetry"), UITheme.Danger);
         }
     }
 
@@ -724,7 +724,7 @@ public sealed class RepurposeDialog : Form
             return;
 
         string contentType = string.IsNullOrWhiteSpace(_detail?.ContentType)
-            ? "Short video"
+            ? Ui.T("ShortVideo2")
             : _detail.ContentType;
 
         var draft = new ContentDraft
@@ -740,8 +740,8 @@ public sealed class RepurposeDialog : Form
         };
 
         if (MessageBox.Show(this,
-                $"Tạo Content mới từ {_source.Code} cho nền tảng {targetPlatform}?",
-                "Xác nhận tạo Content", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes)
+                string.Format(Ui.T("RepurposeDialog_CreateContentFromFor"), _source.Code, targetPlatform),
+                Ui.T("ConfirmContentCreation"), MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes)
             return;
 
         SetBusy(true);
@@ -753,27 +753,27 @@ public sealed class RepurposeDialog : Form
         }
         catch (ContentValidationException ex)
         {
-            SetStatus(ex.Message, UITheme.Danger);
+            SetStatus(Ui.Error(ex), UITheme.Danger);
         }
         catch (UnauthorizedWorkflowActionException ex)
         {
-            SetStatus(ex.Message, UITheme.Danger);
+            SetStatus(Ui.Error(ex), UITheme.Danger);
         }
         catch (InvalidOperationException ex)
         {
-            SetStatus(ex.Message, UITheme.Danger);
+            SetStatus(Ui.Error(ex), UITheme.Danger);
         }
         catch (ApiBusinessException ex)
         {
-            SetStatus(ex.Message, UITheme.Danger);
+            SetStatus(Ui.Error(ex), UITheme.Danger);
         }
         catch (ApiException ex)
         {
-            SetStatus(ex.Message, UITheme.Danger);
+            SetStatus(Ui.Error(ex), UITheme.Danger);
         }
         catch (TimeoutException)
         {
-            SetStatus("API phản hồi quá thời gian chờ. Hãy thử lại.", UITheme.Danger);
+            SetStatus(Ui.T("RequestTimedOutTryAgain"), UITheme.Danger);
         }
         finally
         {

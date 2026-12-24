@@ -42,7 +42,7 @@ public partial class NotificationPanelControl : UserControl
             e.Graphics.Clear(UITheme.White);
             TextRenderer.DrawText(
                 e.Graphics,
-                "Thông báo",
+                Ui.T("Notifications"),
                 _titleLabel.Font,
                 new Rectangle(16, 10, Math.Max(40, _titleLabel.Width - 32), Math.Max(18, _titleLabel.Height - 10)),
                 UITheme.AuthTextPrimary,
@@ -51,7 +51,7 @@ public partial class NotificationPanelControl : UserControl
 
         _markAllLink = new LinkLabel
         {
-            Text = "Đánh dấu tất cả đã đọc",
+            Text = Ui.T("MarkAllAsRead"),
             Font = UITheme.FontAuthError,
             LinkColor = UITheme.AuthTextSecondary,
             ActiveLinkColor = UITheme.AuthTextPrimary,
@@ -79,7 +79,7 @@ public partial class NotificationPanelControl : UserControl
 
         _emptyLabel = new Label
         {
-            Text = "No notifications.",
+            Text = Ui.T("NoNotifications"),
             Font = UITheme.FontAuthBody,
             ForeColor = UITheme.AuthTextSecondary,
             AutoSize = false,
@@ -91,7 +91,7 @@ public partial class NotificationPanelControl : UserControl
         _emptyLabel.Paint += (_, e) =>
         {
             e.Graphics.Clear(UITheme.White);
-            string display = _emptyLabel.Text == "No notifications." ? "Chưa có thông báo nào." : _emptyLabel.Text;
+            string display = _emptyLabel.Text;
             TextRenderer.DrawText(
                 e.Graphics,
                 display,
@@ -138,7 +138,7 @@ public partial class NotificationPanelControl : UserControl
             return;
         }
         _markAllLink.Visible = true;
-        _emptyLabel.Text = "No notifications.";
+        _emptyLabel.Text = Ui.T("NoNotifications");
         _emptyLabel.Visible = items.Count == 0;
         _scrollHost.Visible = items.Count > 0;
 

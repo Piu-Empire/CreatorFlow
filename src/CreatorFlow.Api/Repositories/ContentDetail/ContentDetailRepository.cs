@@ -204,9 +204,16 @@ public sealed class ContentDetailRepository(IDbConnectionFactory connectionFacto
     public async Task<ScriptRecord?> GetScriptAsync(long contentId, CancellationToken cancellationToken = default)
     {
         const string sql = """
-            SELECT content_id, project_id, status::text, created_by, script
-            FROM contents
-            WHERE content_id = @content_id;
+            SELECT c.content_id, c.project_id, c.status::text, c.created_by, c.script,
+                   original.script_snapshot, original.changed_at
+            FROM contents c
+            LEFT JOIN LATERAL (
+                SELECT script_snapshot, changed_at
+                FROM content_status_history h
+                WHERE h.content_id = c.content_id AND from_status = 'SCRIPT' AND to_status = 'PRODUCTION'
+                ORDER BY history_id LIMIT 1
+            ) original ON TRUE
+            WHERE c.content_id = @content_id;
             """;
 
         await using NpgsqlConnection connection = await connectionFactory.OpenConnectionAsync(cancellationToken);
@@ -220,7 +227,9 @@ public sealed class ContentDetailRepository(IDbConnectionFactory connectionFacto
             reader.GetInt64(1),
             TaskRepository.ToPascal(reader.GetString(2)),
             reader.GetInt64(3),
-            reader.IsDBNull(4) ? null : reader.GetString(4));
+            reader.IsDBNull(4) ? null : reader.GetString(4),
+            reader.IsDBNull(5) ? null : reader.GetString(5),
+            reader.IsDBNull(5) ? null : reader.GetDateTime(6));
     }
 
     public async Task<bool> TryUpdateScriptAsync(long contentId, string? expectedRaw, string? newScript, CancellationToken cancellationToken = default)

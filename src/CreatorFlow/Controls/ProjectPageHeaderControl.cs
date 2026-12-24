@@ -39,8 +39,8 @@ public sealed class ProjectPageHeaderControl : Panel
             AutoEllipsis = true,
             UseMnemonic = false
         };
-        retry = new SettingsActionButton { Text = "Làm mới", Kind = SettingsButtonKind.Secondary, Height = 40, TabIndex = 0 };
-        create = new SettingsActionButton { Text = "Thêm Project", Kind = SettingsButtonKind.Primary, ShowPlusIcon = true, Height = 40, TabIndex = 1 };
+        retry = new SettingsActionButton { Text = Ui.T("Refresh"), Kind = SettingsButtonKind.Secondary, Height = 40, TabIndex = 0 };
+        create = new SettingsActionButton { Text = Ui.T("AddProject"), Kind = SettingsButtonKind.Primary, ShowPlusIcon = true, Height = 40, TabIndex = 1 };
         Controls.AddRange([title, description, retry, create]);
         retry.Click += (_, _) => ReloadRequested?.Invoke(this, EventArgs.Empty);
         create.Click += (_, _) => CreateRequested?.Invoke(this, EventArgs.Empty);

@@ -12,20 +12,20 @@ namespace CreatorFlow.Controls
     /// </summary>
     public partial class CalendarControl : UserControl
     {
-        private static readonly string[] PlatformItems =
-            ["Tất cả", "TikTok", "YouTube", "Facebook", "Instagram"];
+        private readonly string[] PlatformItems =
+            [Ui.T("All"), "TikTok", "YouTube", "Facebook", "Instagram"];
 
-        private static readonly (string Label, ContentStatus Status)[] StatusItems =
+        private readonly (string Label, ContentStatus Status)[] StatusItems =
         [
-            ("Tất cả", ContentStatus.Idea),
-            ("Ý tưởng", ContentStatus.Idea),
-            ("Kịch bản", ContentStatus.Script),
-            ("Sản xuất", ContentStatus.Production),
-            ("Chỉnh sửa", ContentStatus.Editing),
-            ("Kiểm duyệt", ContentStatus.Review),
-            ("Sẵn sàng", ContentStatus.Ready),
-            ("Đã đăng", ContentStatus.Published),
-            ("Lưu trữ", ContentStatus.Archived),
+            (Ui.T("All"), ContentStatus.Idea),
+            (Ui.T("Idea"), ContentStatus.Idea),
+            (Ui.T("Script"), ContentStatus.Script),
+            (Ui.T("Production"), ContentStatus.Production),
+            (Ui.T("Editing"), ContentStatus.Editing),
+            (Ui.T("Review"), ContentStatus.Review),
+            (Ui.T("Ready"), ContentStatus.Ready),
+            (Ui.T("Published2"), ContentStatus.Published),
+            (Ui.T("Archived"), ContentStatus.Archived),
         ];
 
         private readonly CalendarGridView _grid = new();
@@ -60,7 +60,7 @@ namespace CreatorFlow.Controls
                 else _segView.SelectedIndex = 2;
             };
             _segView.Items.Clear();
-            _segView.Items.AddRange(["Tháng", "Tuần", "Ngày"]);
+            _segView.Items.AddRange([Ui.T("Month"), Ui.T("Week"), Ui.T("Day")]);
             _segView.Width = _segView.MeasureTotalWidth();
             _segView.Location = new Point(3, 0);
             pnlViewSwitch.Width = _segView.Width + 6;
@@ -71,7 +71,7 @@ namespace CreatorFlow.Controls
             };
             pnlViewSwitch.Controls.Add(_segView);
             flpToolbar.WrapContents = false;
-            searchBox.PlaceholderText = "Tìm theo tên hoặc mã content...";
+            searchBox.PlaceholderText = Ui.T("FindContentByNameOrID");
             searchBox.TextChanged += (_, _) => RefreshData();
             btnFilter.Click += (_, _) => ToggleFilterMenu();
             _filterPanel.SetPlatforms(PlatformItems);
@@ -120,7 +120,7 @@ namespace CreatorFlow.Controls
         {
             if (UnavailableReason is { } unavailable)
             {
-                ShowState("empty", "Nguồn dữ liệu chưa khả dụng", unavailable, null, string.Empty);
+                ShowState("empty", Ui.T("DataUnavailable"), unavailable, null, string.Empty);
                 return;
             }
             List<ContentBoardCard>? cards;
@@ -130,13 +130,13 @@ namespace CreatorFlow.Controls
             }
             catch
             {
-                ShowState("error", "Không tải được dữ liệu", "Kiểm tra kết nối và thử lại.", "Thử lại", "retry");
+                ShowState("error", Ui.T("UnableToLoadData"), Ui.T("CheckYourConnectionAndTryAgain"), Ui.T("Retry"), "retry");
                 return;
             }
 
             if (cards is null)
             {
-                ShowState("empty", "Chưa chọn project", "Chọn một project để xem lịch content.", null, string.Empty);
+                ShowState("empty", Ui.T("NoProjectSelected2"), Ui.T("SelectAProjectToSeeTheSchedule"), null, string.Empty);
                 return;
             }
 
@@ -149,11 +149,11 @@ namespace CreatorFlow.Controls
             _grid.Unscheduled = CalendarDateLogic.Unscheduled(filtered);
             _grid.Invalidate();
             RenderPeriod();
-            lblSummary.Text = $"{chips.Count} mốc trên lịch · {_grid.Unscheduled.Count} chưa xếp lịch";
+            lblSummary.Text = string.Format(Ui.T("CalendarControl_CalendarEntriesUnscheduled"), chips.Count, _grid.Unscheduled.Count);
             UpdateFilterBadge();
             ShowState(null, string.Empty, string.Empty, null, string.Empty);
             if (chips.Count == 0 && _grid.Unscheduled.Count == 0)
-                ShowState("empty", "Chưa có content nào", "Thử đổi bộ lọc hoặc thêm content có deadline.", "Xóa bộ lọc", "clear");
+                ShowState("empty", Ui.T("NoContentYet"), Ui.T("ChangeFiltersOrAddContentWithA"), Ui.T("ClearFilters2"), "clear");
         }
 
         private void ShowState(string? mode, string title, string sub, string? buttonText, string action)
@@ -189,7 +189,7 @@ namespace CreatorFlow.Controls
         private void UpdateFilterBadge()
         {
             int active = _filterPanel.ActiveCount + (searchBox.QueryText.Length > 0 ? 1 : 0);
-            btnFilter.Text = active > 0 ? $"Bộ lọc ({active})" : "Bộ lọc";
+            btnFilter.Text = active > 0 ? string.Format(Ui.T("CalendarControl_Filters"), active) : Ui.T("Filters");
         }
 
         /// <summary>Mở/đóng panel "Bộ lọc" ngay dưới nút.</summary>
@@ -272,9 +272,9 @@ namespace CreatorFlow.Controls
         {
             lblPage.Text = _view switch
             {
-                CalendarView.Month => $"Tháng {_cursor.Month}/{_cursor.Year}",
-                CalendarView.Week => $"Tuần {CalendarDateLogic.StartOfWeek(_cursor):dd/MM}–{CalendarDateLogic.StartOfWeek(_cursor).AddDays(6):dd/MM}",
-                _ => _cursor.ToString("dd/MM/yyyy"),
+                CalendarView.Month => string.Format(Ui.T("CalendarControl_Month"), _cursor.Month, _cursor.Year),
+                CalendarView.Week => string.Format(Ui.T("CalendarControl_WeekMMMDMMMD"), CalendarDateLogic.StartOfWeek(_cursor), CalendarDateLogic.StartOfWeek(_cursor).AddDays(6)),
+                _ => _cursor.ToString(Ui.DatePattern),
             };
         }
     }

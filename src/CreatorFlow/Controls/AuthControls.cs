@@ -274,10 +274,14 @@ public sealed class AuthEyeToggleButton : Control
         Cursor = Cursors.Hand;
         Size = new Size(32, 32);
         BackColor = UITheme.White;
-        AccessibleName = "Hiện mật khẩu";
+        AccessibleName = Ui.T("ShowPassword");
 
         _toolTip = new ToolTip();
-        _toolTip.SetToolTip(this, "Hiện mật khẩu");
+        Ui.Observe(this, () =>
+        {
+            AccessibleName = Ui.T(_revealed ? "HidePassword" : "ShowPassword");
+            _toolTip.SetToolTip(this, AccessibleName);
+        });
     }
 
     protected override void OnEnabledChanged(EventArgs e)
@@ -328,7 +332,7 @@ public sealed class AuthEyeToggleButton : Control
         _target.UseSystemPasswordChar = !_revealed;
         if (_pairedTarget is not null) _pairedTarget.UseSystemPasswordChar = !_revealed;
 
-        string tip = _revealed ? "Ẩn mật khẩu" : "Hiện mật khẩu";
+        string tip = _revealed ? Ui.T("HidePassword") : Ui.T("ShowPassword");
         AccessibleName = tip;
         _toolTip.SetToolTip(this, tip);
 

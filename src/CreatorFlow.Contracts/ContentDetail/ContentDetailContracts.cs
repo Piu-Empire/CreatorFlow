@@ -61,7 +61,8 @@ public sealed record ScriptResponse(
     string Version,
     bool CanEdit,
     bool IsContentLocked,
-    string? ReadOnlyReason);
+    string? ReadOnlyReason,
+    string? OriginalText = null, DateTime? CapturedAt = null);
 
 /// <summary>Lưu script: ExpectedVersion là Version lúc người dùng mở/lưu lần cuối (phát hiện xung đột).</summary>
 public sealed record SaveScriptRequest(string? Text, string ExpectedVersion);

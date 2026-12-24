@@ -24,7 +24,7 @@ public partial class BoardForm
             if (!IsCurrentRequest()) return;
             if (response is null)
             {
-                _topHeaderControl.SetGlobalSearchError(query, "Phiên đăng nhập đã kết thúc. Hãy đăng nhập lại.");
+                _topHeaderControl.SetGlobalSearchError(query, Ui.T("SessionEndedSignInAgain"));
                 return;
             }
             _topHeaderControl.SetGlobalSearchResults(query, response.Items);
@@ -32,7 +32,7 @@ public partial class BoardForm
         catch (OperationCanceledException) when (request.IsCancellationRequested || IsDisposed) { }
         catch (Exception error) when (error is ApiException or ApiBusinessException or InvalidOperationException)
         {
-            if (IsCurrentRequest()) _topHeaderControl.SetGlobalSearchError(query, error.Message);
+            if (IsCurrentRequest()) _topHeaderControl.SetGlobalSearchError(query, Ui.Error(error));
         }
         finally
         {
@@ -87,7 +87,7 @@ public partial class BoardForm
                 return;
 
             default:
-                _toast.ShowToast(this, "Loại kết quả tìm kiếm này chưa thể mở.");
+                _toast.ShowToast(this, Ui.T("CannotOpenThisTypeOfResult"));
                 return;
         }
     }
@@ -96,7 +96,7 @@ public partial class BoardForm
     {
         if (_boardBackend is null || _detailBackend is null)
         {
-            _toast.ShowToast(this, "Content chưa được kết nối với API.");
+            _toast.ShowToast(this, Ui.T("ContentServiceUnavailable"));
             return;
         }
 
@@ -110,7 +110,7 @@ public partial class BoardForm
             _allCards = cards;
             if (cards.All(card => card.ContentId != contentId))
             {
-                _toast.ShowToast(this, "Content không còn tồn tại hoặc không thuộc Project này.");
+                _toast.ShowToast(this, Ui.T("ThisContentIsUnavailableInTheCurrent"));
                 return;
             }
             OpenContentLibraryDetail(contentId);
@@ -119,7 +119,7 @@ public partial class BoardForm
         catch (Exception error) when (error is ContentValidationException or UnauthorizedWorkflowActionException or
                                        InvalidOperationException or ApiException or ApiBusinessException)
         {
-            if (!IsDisposed) _toast.ShowToast(this, "Không mở được Content: " + error.Message);
+            if (!IsDisposed) _toast.ShowToast(this, Ui.T("CannotOpenContent") + Ui.Error(error));
         }
     }
 }

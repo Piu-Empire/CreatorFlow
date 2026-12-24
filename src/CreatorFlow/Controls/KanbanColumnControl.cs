@@ -47,6 +47,7 @@ public class KanbanColumnControl : UserControl
     }
 
     /// <summary>Bấm nút "+" ở header cột. Không phát sinh nếu giai đoạn không cho tạo trực tiếp (VD Review).</summary>
+    public event EventHandler? IdeaBankRequested;
     public event EventHandler<ContentStatus>? AddCardRequested;
 
     public KanbanColumnControl(ContentStatus status)
@@ -69,6 +70,24 @@ public class KanbanColumnControl : UserControl
         };
         _cardsFlow.SizeChanged += (_, _) => LayoutCards();
         Controls.Add(_cardsFlow);
+        if (status == ContentStatus.Idea)
+        {
+            var ideas = new LinkLabel
+            {
+                Text = Ui.T("OpenIdeas"), LinkColor = UITheme.Neutral700, AutoSize = true,
+                BackColor = UITheme.White, Font = UITheme.FontAuthLabel
+            };
+            ideas.Click += (_, _) => IdeaBankRequested?.Invoke(this, EventArgs.Empty);
+            Controls.Add(ideas);
+            void PositionLink() => ideas.Location = new Point(Width - S(52) - ideas.PreferredWidth, S(14));
+            SizeChanged += (_, _) => PositionLink();
+            ideas.TextChanged += (_, _) => PositionLink();
+            Ui.Observe(ideas, () =>
+            {
+                ideas.Text = Ui.T("OpenIdeas");
+                PositionLink();
+            });
+        }
 
         UpdateAddButtonRect();
     }
@@ -271,7 +290,7 @@ public class KanbanColumnControl : UserControl
             var bodyRect = new Rectangle(1, headerH, Width - 2, Math.Max(S(EmptyBodyH), Height - headerH - S(12)));
             TextRenderer.DrawText(
                 g,
-                SourceAvailable ? "Chưa có nội dung ở giai đoạn này" : "Chưa kết nối nguồn dữ liệu",
+                SourceAvailable ? Ui.T("NoContentAtThisStage") : Ui.T("NoDataSourceConnected"),
                 UITheme.FontAuthError,
                 bodyRect,
                 UITheme.AuthTextSecondary,

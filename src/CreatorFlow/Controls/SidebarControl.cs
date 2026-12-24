@@ -51,6 +51,7 @@ public class SidebarControl : UserControl
 
     public event EventHandler? ProjectSelectionRequested;
     private readonly Button _projectButton;
+    private string? _projectName;
     public bool ProjectManagementEnabled { get; set; }
     public Point ProjectMenuScreenLocation => _projectButton.PointToScreen(new Point(0, _projectButton.Height + 4));
     public int ProjectMenuAnchorWidth => _projectButton.Width;
@@ -104,14 +105,14 @@ public class SidebarControl : UserControl
         BuildNavItems();
         _projectButton = new Button
         {
-            Text = "Chưa chọn dự án",
+            Text = Ui.T("NoProjectSelected2"),
             Bounds = new Rectangle(14, 72, Width - 28, 62),
             Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right,
             FlatStyle = FlatStyle.Flat,
             BackColor = SurfaceCard,
             ForeColor = UITheme.White,
             AutoEllipsis = true,
-            AccessibleName = "Chọn Project",
+            AccessibleName = Ui.T("SelectProject"),
             TabIndex = 0,
             Font = UITheme.FontAuthBodySemibold,
             Cursor = Cursors.Hand
@@ -131,7 +132,7 @@ public class SidebarControl : UserControl
             e.Graphics.FillPath(fill, path);
             e.Graphics.DrawPath(border, path);
             UIIcons.Workspace(e.Graphics, new Rectangle(14, 21, 20, 20), UITheme.White);
-            TextRenderer.DrawText(e.Graphics, "DỰ ÁN ĐANG MỞ", UITheme.FontMicro, new Rectangle(46, 11, _projectButton.Width - 76, 16), NavTextMuted,
+            TextRenderer.DrawText(e.Graphics, Ui.T("CurrentProjectHeading"), UITheme.FontMicro, new Rectangle(46, 11, _projectButton.Width - 76, 16), NavTextMuted,
                 TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.NoPadding | TextFormatFlags.NoPrefix);
             TextRenderer.DrawText(e.Graphics, _projectButton.Text, _projectButton.Font, new Rectangle(46, 28, _projectButton.Width - 76, 22), UITheme.White,
                 TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPadding | TextFormatFlags.NoPrefix);
@@ -145,14 +146,16 @@ public class SidebarControl : UserControl
         };
         _projectButton.Click += (_, _) => ProjectSelectionRequested?.Invoke(this, EventArgs.Empty);
         Controls.Add(_projectButton);
+        Ui.Observe(this, () => SetProjectName(_projectName));
         Resize += (_, _) => { LayoutNavItems(); Invalidate(); };
         LayoutNavItems();
     }
 
     public void SetProjectName(string? name)
     {
-        _projectButton.Text = string.IsNullOrWhiteSpace(name) ? "Chưa chọn dự án" : name;
-        _projectButton.AccessibleName = "Chọn Project: " + (name ?? "Chưa chọn");
+        _projectName = name;
+        _projectButton.Text = string.IsNullOrWhiteSpace(name) ? Ui.T("NoProjectSelected2") : name;
+        _projectButton.AccessibleName = Ui.T("SelectProject3") + _projectButton.Text;
     }
 
     private void BuildNavItems()
@@ -398,7 +401,7 @@ public class SidebarControl : UserControl
         {
             int sy = y - _navScrollOffset;
             if (sy >= navTop - 4 && sy + 20 <= Height - BottomReservedH + 4)
-                TextRenderer.DrawText(g, text, UITheme.FontMicro, new Rectangle(20, sy, Width - 40, 20), NavTextMuted, tf);
+                TextRenderer.DrawText(g, Ui.Label(text), UITheme.FontMicro, new Rectangle(20, sy, Width - 40, 20), NavTextMuted, tf);
         }
 
         // 4. Đường kẻ trên vùng đáy
@@ -441,7 +444,7 @@ public class SidebarControl : UserControl
 
             var font = item.IsActive ? UITheme.FontAuthBodySemibold : UITheme.FontAuthBody;
             string displayLabel = string.IsNullOrEmpty(item.Label) ? item.Title : item.Label;
-            TextRenderer.DrawText(g, displayLabel, font, new Rectangle(rect.X + 46, rect.Y, rect.Width - 96, rect.Height), fg, tf);
+            TextRenderer.DrawText(g, Ui.Label(displayLabel), font, new Rectangle(rect.X + 46, rect.Y, rect.Width - 96, rect.Height), fg, tf);
 
             int badge = ProjectActionsEnabled ? item.Badge?.Invoke() ?? 0 : 0;
             if (badge > 0)
@@ -461,7 +464,7 @@ public class SidebarControl : UserControl
                 using var bb = new SolidBrush(UITheme.Neutral200);
                 using var bp = UITheme.CreateRoundedRectanglePath(br, 6);
                 g.FillPath(bb, bp);
-                TextRenderer.DrawText(g, "MỚI", UITheme.FontMicro, br, UITheme.Black,
+                TextRenderer.DrawText(g, Ui.T("NewHeading"), UITheme.FontMicro, br, UITheme.Black,
                     TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
             }
         }
@@ -470,7 +473,7 @@ public class SidebarControl : UserControl
         int statusY = Height - 42;
         using (var dotBrush = new SolidBrush(UITheme.Success))
             g.FillEllipse(dotBrush, 22, statusY + 8, 8, 8);
-        TextRenderer.DrawText(g, "Đang hoạt động", UITheme.FontAuthLabel, new Rectangle(38, statusY, 136, 24), NavTextRest, tf);
+        TextRenderer.DrawText(g, Ui.T("Active2"), UITheme.FontAuthLabel, new Rectangle(38, statusY, 136, 24), NavTextRest, tf);
         TextRenderer.DrawText(g, "v2.4.0", UITheme.FontAuthError, new Rectangle(Width - 18 - 54, statusY, 54, 24), NavTextMuted,
             TextFormatFlags.Right | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
     }

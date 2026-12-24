@@ -6,8 +6,8 @@ namespace CreatorFlow.Forms.Projects;
 public class ProjectModalForm : Form
 {
     protected Panel Body { get; } = new() { Dock = DockStyle.Fill, Padding = new(28, 22, 28, 22), AutoScroll = true, BackColor = UITheme.White };
-    protected ProjectActionButton Confirm { get; } = new() { Name = "projectConfirm", Text = "Xác nhận", Width = 156, Height = 42 };
-    private readonly ProjectActionButton cancel = new() { Name = "projectCancel", Text = "Hủy", Style = RoundButtonStyle.Secondary, Width = 104, Height = 42, DialogResult = DialogResult.Cancel };
+    protected ProjectActionButton Confirm { get; } = new() { Name = "projectConfirm", Text = Ui.T("Confirm"), Width = 156, Height = 42 };
+    private readonly ProjectActionButton cancel = new() { Name = "projectCancel", Text = Ui.T("Cancel2"), Style = RoundButtonStyle.Secondary, Width = 104, Height = 42, DialogResult = DialogResult.Cancel };
 
     public ProjectModalForm(string title, string description, string action, int bodyHeight = 200, bool closeOnConfirm = false, bool editorial = false)
     {

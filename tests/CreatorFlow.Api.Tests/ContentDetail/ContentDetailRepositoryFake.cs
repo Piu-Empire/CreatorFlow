@@ -13,6 +13,8 @@ internal sealed class ContentDetailRepositoryFake : IContentDetailRepository
     {
         public required ContentDetailRecord Detail { get; set; }
         public string? Script { get; set; }
+        public string? OriginalText { get; set; }
+        public DateTime? CapturedAt { get; set; }
         public HashSet<string> Published { get; } = new(StringComparer.OrdinalIgnoreCase);
     }
 
@@ -85,7 +87,7 @@ internal sealed class ContentDetailRepositoryFake : IContentDetailRepository
 
     public Task<ScriptRecord?> GetScriptAsync(long contentId, CancellationToken cancellationToken = default) =>
         Task.FromResult(Rows.TryGetValue(contentId, out Row? row)
-            ? new ScriptRecord(contentId, row.Detail.ProjectId, row.Detail.Status, row.Detail.CreatedBy, row.Script)
+            ? new ScriptRecord(contentId, row.Detail.ProjectId, row.Detail.Status, row.Detail.CreatedBy, row.Script, row.OriginalText, row.CapturedAt)
             : null);
 
     public Task<bool> TryUpdateScriptAsync(long contentId, string? expectedRaw, string? newScript, CancellationToken cancellationToken = default)

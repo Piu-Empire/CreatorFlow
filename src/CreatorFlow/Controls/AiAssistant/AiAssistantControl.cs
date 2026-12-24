@@ -81,7 +81,7 @@ public sealed class AiAssistantControl : UserControl
         var header = new Panel { Dock = DockStyle.Fill, BackColor = UITheme.Neutral50 };
         header.Controls.Add(new Label
         {
-            Text = "Trợ lý AI",
+            Text = Ui.T("AIAssistant"),
             Font = UITheme.FontPageTitle,
             ForeColor = UITheme.Ink,
             AutoSize = true,
@@ -89,7 +89,7 @@ public sealed class AiAssistantControl : UserControl
         });
         header.Controls.Add(new Label
         {
-            Text = "Nhập chủ đề, nền tảng và mục tiêu để nhận gợi ý ý tưởng; chỉnh sửa trước khi lưu thành Idea hoặc Content.",
+            Text = Ui.T("AssistantIntro"),
             Font = UITheme.FontBody,
             ForeColor = UITheme.Neutral600,
             AutoSize = true,
@@ -97,7 +97,7 @@ public sealed class AiAssistantControl : UserControl
         });
         var btnClose = new ProjectActionButton
         {
-            Text = "Đóng",
+            Text = Ui.T("Close"),
             Style = RoundButtonStyle.Secondary,
             Width = 90,
             Anchor = AnchorStyles.Top | AnchorStyles.Right,
@@ -138,13 +138,13 @@ public sealed class AiAssistantControl : UserControl
         layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 48f));
         layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100f));
 
-        layout.Controls.Add(FieldLabel("Chủ đề *"), 0, 0);
+        layout.Controls.Add(FieldLabel(Ui.T("Topic")), 0, 0);
         _txtTopic.Dock = DockStyle.Fill;
         _txtTopic.Font = UITheme.FontBody;
-        _txtTopic.PlaceholderText = "Ví dụ: mẹo học tiếng Anh cho người mới";
+        _txtTopic.PlaceholderText = Ui.T("ExampleEnglishTipsForBeginners");
         layout.Controls.Add(_txtTopic, 0, 1);
 
-        layout.Controls.Add(FieldLabel("Nền tảng"), 0, 2);
+        layout.Controls.Add(FieldLabel(Ui.T("Platforms")), 0, 2);
         _clbPlatforms.Dock = DockStyle.Fill;
         _clbPlatforms.Font = UITheme.FontBody;
         _clbPlatforms.CheckOnClick = true;
@@ -152,15 +152,15 @@ public sealed class AiAssistantControl : UserControl
         _clbPlatforms.BorderStyle = BorderStyle.FixedSingle;
         layout.Controls.Add(_clbPlatforms, 0, 3);
 
-        layout.Controls.Add(FieldLabel("Mục tiêu *"), 0, 4);
+        layout.Controls.Add(FieldLabel(Ui.T("Goal")), 0, 4);
         _txtGoal.Dock = DockStyle.Fill;
         _txtGoal.Font = UITheme.FontBody;
         _txtGoal.Multiline = true;
         _txtGoal.ScrollBars = ScrollBars.Vertical;
-        _txtGoal.PlaceholderText = "Ví dụ: tăng lượt theo dõi, giới thiệu sản phẩm mới…";
+        _txtGoal.PlaceholderText = Ui.T("ExampleGainFollowersIntroduceANewProduct");
         layout.Controls.Add(_txtGoal, 0, 5);
 
-        _btnSuggest.Text = "Gợi ý";
+        _btnSuggest.Text = Ui.T("Suggest");
         _btnSuggest.Style = RoundButtonStyle.Primary;
         _btnSuggest.ShowPlusIcon = true;
         _btnSuggest.Dock = DockStyle.Fill;
@@ -190,7 +190,7 @@ public sealed class AiAssistantControl : UserControl
         layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 32f));
         layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 48f));
 
-        layout.Controls.Add(FieldLabel("Gợi ý từ AI"), 0, 0);
+        layout.Controls.Add(FieldLabel(Ui.T("AISuggestions")), 0, 0);
         _lstSuggestions.Dock = DockStyle.Fill;
         _lstSuggestions.Font = UITheme.FontBody;
         _lstSuggestions.BorderStyle = BorderStyle.FixedSingle;
@@ -198,37 +198,37 @@ public sealed class AiAssistantControl : UserControl
         _lstSuggestions.SelectedIndexChanged += (_, _) => OnSuggestionSelected();
         layout.Controls.Add(_lstSuggestions, 0, 1);
 
-        layout.Controls.Add(FieldLabel("Chỉnh sửa trước khi lưu"), 0, 2);
+        layout.Controls.Add(FieldLabel(Ui.T("EditBeforeSaving")), 0, 2);
         _txtTitle.Dock = DockStyle.Fill;
         _txtTitle.Font = UITheme.FontBody;
-        _txtTitle.PlaceholderText = "Tiêu đề";
+        _txtTitle.PlaceholderText = Ui.T("Title");
         layout.Controls.Add(_txtTitle, 0, 3);
 
         _txtDescription.Dock = DockStyle.Fill;
         _txtDescription.Font = UITheme.FontBody;
         _txtDescription.Multiline = true;
         _txtDescription.ScrollBars = ScrollBars.Vertical;
-        _txtDescription.PlaceholderText = "Mô tả";
+        _txtDescription.PlaceholderText = Ui.T("Description");
         layout.Controls.Add(_txtDescription, 0, 4);
 
         _txtTags.Dock = DockStyle.Fill;
         _txtTags.Font = UITheme.FontBody;
-        _txtTags.PlaceholderText = "Tags, cách nhau bởi dấu phẩy (bỏ trống = dùng nền tảng đã chọn)";
+        _txtTags.PlaceholderText = Ui.T("AssistantTagsHint");
         layout.Controls.Add(_txtTags, 0, 5);
 
         var actions = new FlowLayoutPanel { Dock = DockStyle.Fill, FlowDirection = FlowDirection.LeftToRight, WrapContents = false, BackColor = UITheme.White };
-        _btnSaveIdea.Text = "Lưu thành Idea";
+        _btnSaveIdea.Text = Ui.T("SaveAsIdea");
         _btnSaveIdea.Style = RoundButtonStyle.Primary;
         _btnSaveIdea.Width = 150;
         _btnSaveIdea.Margin = new Padding(0, 0, 10, 0);
         _btnSaveIdea.Click += (_, _) => SaveSuggestion(convertToContent: false);
 
-        _btnSaveContent.Text = "Lưu thành Content";
+        _btnSaveContent.Text = Ui.T("SaveAsContent");
         _btnSaveContent.Style = RoundButtonStyle.Secondary;
         _btnSaveContent.Width = 165;
         _btnSaveContent.Click += (_, _) => SaveSuggestion(convertToContent: true);
 
-        _btnRetry.Text = "Thử lại";
+        _btnRetry.Text = Ui.T("Retry");
         _btnRetry.Style = RoundButtonStyle.Ghost;
         _btnRetry.Width = 100;
         _btnRetry.Visible = false;
@@ -282,21 +282,21 @@ public sealed class AiAssistantControl : UserControl
         IdeaSuggestRequest request = BuildRequest();
         if (request.Topic.Length == 0)
         {
-            ShowStatus("Vui lòng nhập chủ đề.", isError: true);
+            ShowStatus(Ui.T("EnterATopic"), isError: true);
             _txtTopic.Focus();
             return;
         }
 
         if (request.Goal.Length == 0)
         {
-            ShowStatus("Vui lòng nhập mục tiêu.", isError: true);
+            ShowStatus(Ui.T("EnterAGoal"), isError: true);
             _txtGoal.Focus();
             return;
         }
 
         _requestCts?.Cancel();
         _requestCts = new CancellationTokenSource();
-        ShowStatus("Đang gợi ý…", isError: false);
+        ShowStatus(Ui.T("Generating"), isError: false);
         SetBusy(true);
         _lstSuggestions.Items.Clear();
         _txtTitle.Clear();
@@ -309,7 +309,7 @@ public sealed class AiAssistantControl : UserControl
         }
         catch (Exception)
         {
-            result = IdeaAssistResult.Failure("Có lỗi xảy ra khi gọi AI. Vui lòng thử lại.");
+            result = IdeaAssistResult.Failure(Ui.T("AIRequestFailedPleaseRetry"));
         }
 
         if (IsDisposed)
@@ -320,7 +320,7 @@ public sealed class AiAssistantControl : UserControl
         SetBusy(false);
         if (!result.Succeeded)
         {
-            ShowStatus(result.ErrorMessage ?? "Không nhận được gợi ý.", isError: true);
+            ShowStatus(result.ErrorMessage ?? Ui.T("NoSuggestionsReceived"), isError: true);
             _btnRetry.Visible = true;
             return;
         }
@@ -332,7 +332,7 @@ public sealed class AiAssistantControl : UserControl
         }
 
         _btnRetry.Visible = false;
-        ShowStatus($"Đã nhận {result.Suggestions.Count} gợi ý. Chọn một gợi ý để chỉnh sửa.", isError: false);
+        ShowStatus(string.Format(Ui.T("AiAssistantControl_SuggestionsReceivedSelectOneTo"), result.Suggestions.Count), isError: false);
         if (_lstSuggestions.Items.Count > 0)
         {
             _lstSuggestions.SelectedIndex = 0;
@@ -354,14 +354,14 @@ public sealed class AiAssistantControl : UserControl
     {
         if (_ideaBackend is null)
         {
-            ShowStatus("Không có nguồn dữ liệu để lưu.", isError: true);
+            ShowStatus(Ui.T("NoDataSourceAvailable"), isError: true);
             return;
         }
 
         string title = _txtTitle.Text.Trim();
         if (title.Length == 0)
         {
-            ShowStatus("Vui lòng nhập tiêu đề trước khi lưu.", isError: true);
+            ShowStatus(Ui.T("EnterATitleBeforeSaving"), isError: true);
             _txtTitle.Focus();
             return;
         }
@@ -380,23 +380,23 @@ public sealed class AiAssistantControl : UserControl
         }
         catch (IdeaValidationException ex)
         {
-            ShowStatus(ex.Message, isError: true);
+            ShowStatus(Ui.Error(ex), isError: true);
             return;
         }
         catch (UnauthorizedWorkflowActionException ex)
         {
-            ShowStatus(ex.Message, isError: true);
+            ShowStatus(Ui.Error(ex), isError: true);
             return;
         }
         catch (Exception)
         {
-            ShowStatus("Không lưu được. Vui lòng thử lại.", isError: true);
+            ShowStatus(Ui.T("SaveFailedPleaseRetry"), isError: true);
             return;
         }
 
-        ShowStatus(convertToContent ? "Đã lưu Idea và chuyển thành Content." : "Đã lưu thành Idea.", isError: false);
+        ShowStatus(convertToContent ? Ui.T("IdeaSavedAndConvertedToContent") : Ui.T("IdeaSaved"), isError: false);
         IdeasChanged?.Invoke(this, EventArgs.Empty);
-        _toast.ShowToast(this, convertToContent ? "Da luu thanh Content" : "Da luu thanh Idea");
+        _toast.ShowToast(this, convertToContent ? Ui.T("IdeaSavedAndConvertedToContent") : Ui.T("IdeaSaved"));
     }
 
     private List<string>? ParseTags()

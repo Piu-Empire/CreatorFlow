@@ -98,7 +98,7 @@ public sealed class BarChartPanel : UserControl
         int subtitleRows = _sections.Count(section => !string.IsNullOrWhiteSpace(section.Subtitle));
         if (barRows == 0 || bodyHeight <= 0)
         {
-            DrawCenteredMessage(g, "Chưa có dữ liệu", left, y, textWidth, bodyHeight);
+            DrawCenteredMessage(g, Ui.T("NoDataYet"), left, y, textWidth, bodyHeight);
             return;
         }
 

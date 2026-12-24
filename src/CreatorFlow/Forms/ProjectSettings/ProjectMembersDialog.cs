@@ -32,7 +32,7 @@ public sealed partial class ProjectMembersDialog : Form
         BackColor = UITheme.White;
 
         string displayName = string.IsNullOrWhiteSpace(projectName) ? $"#{projectId}" : projectName;
-        projectLabel.Text = $"Quản lý vai trò thành viên trong Project {displayName}.";
+        projectLabel.Text = string.Format(Ui.T("ProjectMembersDialog_ManageMemberRolesIn"), displayName);
 
         membersScrollBar.ScrollRequested += ScrollMembers;
         WireMemberScroll(listHost);
@@ -47,6 +47,9 @@ public sealed partial class ProjectMembersDialog : Form
 
     private float ScaleFactor => DeviceDpi / 96f;
     private int S(int px) => (int)Math.Round(px * ScaleFactor);
+    private int RemoveButtonWidth => Math.Max(S(48),
+        TextRenderer.MeasureText(Ui.T("Remove"), UITheme.FontAuthBodySemibold, Size.Empty,
+            TextFormatFlags.SingleLine | TextFormatFlags.NoPadding).Width + S(20));
 
     // ------------------------------------------------------------------ bố cục Monochrome Editorial
 
@@ -55,7 +58,7 @@ public sealed partial class ProjectMembersDialog : Form
         if (IsDisposed) return;
         SuspendLayout();
         DoubleBuffered = true;
-        Text = "CreatorFlow - Thành viên Project";
+        Text = Ui.T("CreatorFlowProjectMembers");
         BackColor = UITheme.White;
         StartPosition = FormStartPosition.CenterParent;
         FormBorderStyle = FormBorderStyle.FixedDialog;
@@ -65,7 +68,7 @@ public sealed partial class ProjectMembersDialog : Form
 
         int padX = S(28);
         int padTop = S(24);
-        int innerW = S(544);
+        int innerW = S(548) + RemoveButtonWidth;
         int rowGap = S(16);
         int rowH = S(80);
 
@@ -74,7 +77,7 @@ public sealed partial class ProjectMembersDialog : Form
         headingLabel.ForeColor = UITheme.AuthTextPrimary;
         headingLabel.AutoSize = true;
         headingLabel.UseMnemonic = false;
-        headingLabel.Text = "Thành viên Project";
+        headingLabel.Text = Ui.T("ProjectMembers");
         headingLabel.Location = new Point(padX - S(2), padTop);
         Size hdrSz = TextRenderer.MeasureText(headingLabel.Text, headingLabel.Font, Size.Empty,
             TextFormatFlags.SingleLine | TextFormatFlags.NoPadding);
@@ -111,7 +114,7 @@ public sealed partial class ProjectMembersDialog : Form
         listLabel.ForeColor = UITheme.Neutral600;
         listLabel.AutoSize = true;
         listLabel.UseMnemonic = false;
-        listLabel.Text = $"Danh sách thành viên ({members.RowCount})";
+        listLabel.Text = string.Format(Ui.T("ProjectMembersDialog_Members"), members.RowCount);
         int labelH = TextRenderer.MeasureText("Ag", UITheme.FontAuthLabel, Size.Empty,
             TextFormatFlags.SingleLine | TextFormatFlags.NoPadding).Height;
         listLabel.Location = new Point(padX, y);
@@ -181,7 +184,7 @@ public sealed partial class ProjectMembersDialog : Form
         int version = ++sequence;
         long generation = projects.Context.Generation;
         SetBusy(true);
-        SetMessage("Đang tải danh sách thành viên…");
+        SetMessage(Ui.T("LoadingMembers"));
         try
         {
             ProjectMembersResponse response = await projects.GetMembersAsync(projectId, lifetime.Token);
@@ -190,7 +193,7 @@ public sealed partial class ProjectMembersDialog : Form
             ClearMembers();
             foreach (ProjectMemberResponse member in response.Members) AddMember(member);
             ApplyMonochromeEditorialLayout();
-            SetMessage(response.Members.Count == 0 ? "Project chưa có thành viên đang hoạt động." : null);
+            SetMessage(response.Members.Count == 0 ? Ui.T("NoActiveMembers") : null);
         }
         catch (OperationCanceledException) when (lifetime.IsCancellationRequested || IsDisposed) { }
         catch (ApiBusinessException error)
@@ -198,21 +201,29 @@ public sealed partial class ProjectMembersDialog : Form
             if (IsCurrent(version, generation))
             {
                 SetMessage(error.StatusCode == HttpStatusCode.Forbidden
-                    ? "Chỉ Owner có thể xem và quản lý thành viên của Project."
-                    : error.Message, UITheme.Danger);
+                    ? Ui.T("OnlyTheOwnerCanManageProjectMembers")
+                    : Ui.Error(error), UITheme.Danger);
                 ClearMembers();
                 ApplyMonochromeEditorialLayout();
             }
         }
         catch (ApiException error)
         {
-            if (IsCurrent(version, generation)) SetMessage(error.Message, UITheme.Danger);
+            if (IsCurrent(version, generation)) SetMessage(Ui.Error(error), UITheme.Danger);
         }
         finally
         {
             if (IsCurrent(version, generation)) SetBusy(false);
         }
     }
+
+    private static string RoleLabel(string role) => role switch
+    {
+        "OWNER" => Ui.T("Owner"),
+        "MANAGER" => Ui.T("Manager"),
+        "CREATOR" => Ui.T("Creator"),
+        _ => role
+    };
 
     private void AddMember(ProjectMemberResponse member)
     {
@@ -225,7 +236,7 @@ public sealed partial class ProjectMembersDialog : Form
             BackColor = UITheme.White,
             Margin = Padding.Empty,
             Padding = Padding.Empty,
-            AccessibleName = $"{member.DisplayName}, {member.Role}",
+            AccessibleName = $"{member.DisplayName}, {RoleLabel(member.Role)}",
         };
         var layout = new TableLayoutPanel
         {
@@ -238,9 +249,10 @@ public sealed partial class ProjectMembersDialog : Form
         };
         layout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, S(40)));
         layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
-        layout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, S(112)));
+        layout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, S(164)));
         layout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, S(102)));
-        layout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, S(48)));
+        int removeWidth = RemoveButtonWidth;
+        layout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, removeWidth));
         layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
 
         var avatar = new Panel
@@ -249,7 +261,7 @@ public sealed partial class ProjectMembersDialog : Form
             Anchor = AnchorStyles.None,
             BackColor = UITheme.White,
             Margin = Padding.Empty,
-            AccessibleName = $"Ảnh đại diện {member.DisplayName}",
+            AccessibleName = string.Format(Ui.T("ProjectMembersDialog_AvatarFor"), member.DisplayName),
         };
         string initials = GetInitials(member.DisplayName);
         avatar.Paint += (_, e) =>
@@ -295,7 +307,7 @@ public sealed partial class ProjectMembersDialog : Form
         }, 0, 1);
         identity.Controls.Add(new Label
         {
-            Text = $"Tham gia {member.JoinedAt.ToLocalTime():dd/MM/yyyy}",
+            Text = string.Format(Ui.T("MemberSinceLabel"), member.JoinedAt.ToLocalTime().ToString(Ui.DatePattern)),
             Dock = DockStyle.Fill,
             TextAlign = ContentAlignment.MiddleLeft,
             Font = UITheme.FontAuthError,
@@ -310,43 +322,44 @@ public sealed partial class ProjectMembersDialog : Form
             DropDownStyle = ComboBoxStyle.DropDownList,
             IntegralHeight = false,
             MaxDropDownItems = 3,
-            AccessibleName = $"Vai trò của {member.DisplayName}",
+            AccessibleName = string.Format(Ui.T("ProjectMembersDialog_RoleOf"), member.DisplayName),
         };
-        role.Items.AddRange(["OWNER", "MANAGER", "CREATOR"]);
-        role.SelectedItem = member.Role;
+        foreach (string code in new[] { "OWNER", "MANAGER", "CREATOR" })
+            role.Items.Add(new Ui.Choice(code, RoleLabel(code)));
+        role.SelectedItem = role.Items.Cast<Ui.Choice>().FirstOrDefault(item => item.Code == member.Role);
         role.Enabled = !lastOwner;
-        RoundedSurfacePanel roleSurface = WrapRoleCombo(role, S(106), S(40));
+        RoundedSurfacePanel roleSurface = WrapRoleCombo(role, S(158), S(40));
 
         var change = new ProjectActionButton
         {
-            Text = "Đổi vai trò",
+            Text = Ui.T("ChangeRole"),
             Size = new Size(S(96), S(40)),
             Anchor = AnchorStyles.None,
             Style = RoundButtonStyle.Primary,
             Font = UITheme.FontAuthBodySemibold,
             Margin = Padding.Empty,
-            AccessibleName = $"Đổi vai trò của {member.DisplayName}",
+            AccessibleName = string.Format(Ui.T("ProjectMembersDialog_ChangeRoleFor"), member.DisplayName),
         };
         var remove = new ProjectActionButton
         {
-            Text = "Gỡ",
-            Size = new Size(S(48), S(40)),
+            Text = Ui.T("Remove"),
+            Size = new Size(removeWidth, S(40)),
             Anchor = AnchorStyles.None,
             Style = RoundButtonStyle.DangerGhost,
             Font = UITheme.FontAuthBodySemibold,
             Enabled = !lastOwner,
             Margin = Padding.Empty,
-            AccessibleName = $"Gỡ {member.DisplayName} khỏi Project",
+            AccessibleName = string.Format(Ui.T("ProjectMembersDialog_RemoveFromProject"), member.DisplayName),
         };
 
         // Keep the action visible and clickable even before a selection changes. The click handler
         // explains that there is nothing to save when the selected role is still the current role.
-        change.Click += async (_, _) => await ChangeRoleAsync(member, role.SelectedItem?.ToString());
+        change.Click += async (_, _) => await ChangeRoleAsync(member, (role.SelectedItem as Ui.Choice)?.Code);
         remove.Click += async (_, _) => await RemoveMemberAsync(member);
         if (lastOwner)
         {
-            toolTip.SetToolTip(roleSurface, "Không thể đổi vai trò Owner cuối cùng.");
-            toolTip.SetToolTip(remove, "Không thể gỡ Owner cuối cùng.");
+            toolTip.SetToolTip(roleSurface, Ui.T("CannotChangeTheLastOwnerSRole"));
+            toolTip.SetToolTip(remove, Ui.T("CannotRemoveTheLastOwner"));
         }
 
         layout.Controls.Add(avatar, 0, 0);
@@ -545,22 +558,22 @@ public sealed partial class ProjectMembersDialog : Form
     {
         if (string.IsNullOrWhiteSpace(role) || string.Equals(role, member.Role, StringComparison.OrdinalIgnoreCase))
         {
-            const string noChanges = "Chưa có bất kỳ thay đổi nào hết.";
+            string noChanges = Ui.T("NoChanges");
             SetMessage(noChanges, Color.FromArgb(180, 83, 9));
-            MessageBox.Show(this, noChanges, "Đổi vai trò", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            MessageBox.Show(this, noChanges, Ui.T("ChangeRole"), MessageBoxButtons.OK, MessageBoxIcon.Information);
             return;
         }
 
         await MutateAsync(async token => await projects.UpdateMemberRoleAsync(projectId, member.UserId, role, token),
-            $"Đã đổi vai trò của {member.DisplayName} thành {role}.");
+            string.Format(Ui.T("ProjectMembersDialog_ChangedRoleForTo"), member.DisplayName, RoleLabel(role)));
     }
 
     private async Task RemoveMemberAsync(ProjectMemberResponse member)
     {
-        if (MessageBox.Show(this, $"Gỡ {member.DisplayName} khỏi Project? Người này sẽ mất quyền truy cập vào Project này.",
-                "Gỡ thành viên", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) != DialogResult.Yes) return;
+        if (MessageBox.Show(this, string.Format(Ui.T("ProjectMembersDialog_RemoveFromThisProjectThey"), member.DisplayName),
+                Ui.T("RemoveMember"), MessageBoxButtons.YesNo, MessageBoxIcon.Warning) != DialogResult.Yes) return;
         await MutateAsync(async token => await projects.RemoveMemberAsync(projectId, member.UserId, token),
-            $"Đã gỡ {member.DisplayName} khỏi Project.");
+            string.Format(Ui.T("ProjectMembersDialog_RemovedFromProject"), member.DisplayName));
     }
 
     private async Task MutateAsync(Func<CancellationToken, Task<ProjectMemberMutationResponse>> operation, string successMessage)
@@ -570,7 +583,7 @@ public sealed partial class ProjectMembersDialog : Form
         long generation = projects.Context.Generation;
         bool sent = false;
         SetBusy(true);
-        SetMessage("Đang lưu thay đổi…");
+        SetMessage(Ui.T("SavingChanges"));
         try
         {
             sent = true;
@@ -595,16 +608,16 @@ public sealed partial class ProjectMembersDialog : Form
             if (sent && ((int)error.StatusCode >= 500 || error.StatusCode == HttpStatusCode.Conflict))
             {
                 await LoadMembersAsync();
-                if (!IsDisposed) SetMessage(error.Message, UITheme.Danger);
+                if (!IsDisposed) SetMessage(Ui.Error(error), UITheme.Danger);
             }
-            else SetMessage(error.Message, UITheme.Danger);
+            else SetMessage(Ui.Error(error), UITheme.Danger);
         }
         catch (ApiException error)
         {
             if (IsDisposed) return;
-            SetMessage("Chưa xác định được kết quả. Đang tải lại danh sách; không gửi lại thao tác.", Color.FromArgb(180, 83, 9));
+            SetMessage(Ui.T("CheckStatus"), Color.FromArgb(180, 83, 9));
             if (sent) await LoadMembersAsync();
-            if (!IsDisposed) SetMessage(error.Message + " Danh sách đã được tải lại.", UITheme.Danger);
+            if (!IsDisposed) SetMessage(Ui.Error(error) + Ui.T("ListRefreshed"), UITheme.Danger);
         }
         finally
         {

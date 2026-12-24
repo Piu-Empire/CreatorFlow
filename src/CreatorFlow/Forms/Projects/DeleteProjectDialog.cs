@@ -7,16 +7,17 @@ namespace CreatorFlow.Forms.Projects;
 
 public sealed class DeleteProjectDialog : ProjectModalForm
 {
-    private const string WarningText = "Project và dữ liệu liên quan sẽ bị xóa vĩnh viễn: nội dung, phân công, review, lịch sử, metrics và liên kết.";
+    private static string WarningText => Ui.T("TheProjectContentAssignmentsReviewsHistoryMetrics");
     private const int CardWidth = 544;
     private const int CardTextWidth = 468;
     private const int ProjectCardHeight = 52;
     private const int FieldHeight = 40;
 
     public DeleteProjectDialog(string projectName)
-        : base("Xóa Project vĩnh viễn", "Hành động này không thể hoàn tác.", "Xóa vĩnh viễn", MeasureBodyHeight(), false, true)
+        : base(Ui.T("DeleteProjectPermanently"), Ui.T("ThisCannotBeUndone"), Ui.T("DeletePermanently"), MeasureBodyHeight(), false, true)
     {
         Confirm.Style = RoundButtonStyle.Danger;
+        Confirm.Width = Math.Max(Confirm.Width, TextRenderer.MeasureText(Confirm.Text, Confirm.Font).Width + 24);
         Confirm.Enabled = false;
 
         int warningTextH = TextRenderer.MeasureText(WarningText, UITheme.FontAuthBody,
@@ -112,14 +113,14 @@ public sealed class DeleteProjectDialog : ProjectModalForm
             BackColor = UITheme.White,
             AutoSize = false,
             UseMnemonic = false,
-            Text = "Nhập chính xác tên Project để xác nhận",
+            Text = Ui.T("TypeTheExactProjectNameToConfirm"),
         };
         root.Controls.Add(fieldLabel);
 
         var input = new TextBox
         {
             MaxLength = 0,
-            AccessibleName = "Nhập chính xác tên Project",
+            AccessibleName = Ui.T("EnterTheExactProjectName"),
             BorderStyle = BorderStyle.None,
             BackColor = UITheme.White,
             ForeColor = UITheme.AuthTextPrimary,
