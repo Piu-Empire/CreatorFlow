@@ -1,11 +1,26 @@
-﻿namespace CreatorFlow.Controls
+﻿#nullable enable
+using System.Drawing.Drawing2D;
+using System.Drawing.Text;
+using CreatorFlow.Helpers;
+using CreatorFlow.Theme;
+
+namespace CreatorFlow.Controls
 {
     partial class CalendarControl
     {
+        private const int CardMinHeight = 520;
+        private const int FooterHeightNormal = 56;
+        private const int FooterHeightStacked = 96;
+
+        private bool arranging;
+        private bool pendingLayout;
+        private bool scrollSyncScheduled;
+        private int layoutRetryBudget;
+
         /// <summary>
         /// Required designer variable.
         /// </summary>
-        private System.ComponentModel.IContainer components = null;
+        private System.ComponentModel.IContainer? components = null;
 
         /// <summary>
         /// Clean up any resources being used.
@@ -22,289 +37,657 @@
 
         #region Component Designer generated code
 
-        /// <summary>
-        /// Required method for Designer support - do not modify
-        /// the contents of this method with the code editor.
-        /// Khung do dev viết tay đúng chuẩn VS sinh: mở Designer vẫn thấy và sửa được.
-        /// Font/màu chữ do CalendarControl.cs ép UITheme lúc chạy.
-        /// </summary>
         private void InitializeComponent()
         {
-            this.pnlHeaderCard = new RoundedPanel();
-            this.lblTitle = new System.Windows.Forms.Label();
-            this.badgeKind = new BadgeLabel();
-            this.lblDesc = new System.Windows.Forms.Label();
-            this.flpToolbar = new System.Windows.Forms.FlowLayoutPanel();
-            this.pnlViewSwitch = new System.Windows.Forms.Panel();
-            this.btnToday = new RoundedButton();
-            this.searchBox = new SearchBox();
-            this.btnFilter = new RoundedButton();
-            this.pnlGridHost = new System.Windows.Forms.Panel();
-            this.pnlState = new System.Windows.Forms.Panel();
-            this.lblStateTitle = new System.Windows.Forms.Label();
-            this.lblStateSub = new System.Windows.Forms.Label();
-            this.btnState = new RoundedButton();
-            this.pnlPager = new System.Windows.Forms.Panel();
-            this.lblSummary = new System.Windows.Forms.Label();
-            this.flpPager = new System.Windows.Forms.FlowLayoutPanel();
-            this.btnPrev = new RoundedButton();
-            this.lblPage = new System.Windows.Forms.Label();
-            this.btnNext = new RoundedButton();
-            this.pnlHeaderCard.SuspendLayout();
-            this.flpToolbar.SuspendLayout();
-            this.pnlState.SuspendLayout();
-            this.pnlPager.SuspendLayout();
-            this.flpPager.SuspendLayout();
-            this.SuspendLayout();
-            //
-            // pnlHeaderCard
-            //
-            this.pnlHeaderCard.BackColor = System.Drawing.Color.White;
-            this.pnlHeaderCard.BorderColor = System.Drawing.Color.FromArgb(229, 229, 229);
-            this.pnlHeaderCard.Controls.Add(this.lblTitle);
-            this.pnlHeaderCard.Controls.Add(this.badgeKind);
-            this.pnlHeaderCard.Controls.Add(this.lblDesc);
-            this.pnlHeaderCard.Controls.Add(this.flpToolbar);
-            this.pnlHeaderCard.Dock = System.Windows.Forms.DockStyle.Top;
-            this.pnlHeaderCard.FillColor = System.Drawing.Color.White;
-            this.pnlHeaderCard.Location = new System.Drawing.Point(24, 20);
-            this.pnlHeaderCard.Name = "pnlHeaderCard";
-            this.pnlHeaderCard.Radius = 12;
-            this.pnlHeaderCard.Size = new System.Drawing.Size(1552, 168);
-            this.pnlHeaderCard.TabIndex = 0;
-            //
-            // lblTitle
-            //
-            this.lblTitle.AutoSize = true;
-            this.lblTitle.Location = new System.Drawing.Point(20, 12);
-            this.lblTitle.Name = "lblTitle";
-            this.lblTitle.Size = new System.Drawing.Size(120, 20);
-            this.lblTitle.TabIndex = 0;
-            this.lblTitle.Text = Ui.T("PublishingCalendar2");
-            //
-            // badgeKind
-            //
-            this.badgeKind.Location = new System.Drawing.Point(250, 22);
-            this.badgeKind.Name = "badgeKind";
-            this.badgeKind.Size = new System.Drawing.Size(90, 20);
-            this.badgeKind.TabIndex = 1;
-            this.badgeKind.Text = Ui.T("Calendar");
-            //
-            // lblDesc
-            //
-            this.lblDesc.AutoSize = true;
-            this.lblDesc.Location = new System.Drawing.Point(20, 52);
-            this.lblDesc.Name = "lblDesc";
-            this.lblDesc.Size = new System.Drawing.Size(350, 20);
-            this.lblDesc.TabIndex = 2;
-            this.lblDesc.Text = Ui.T("ViewDeadlinesAndPublicationDates");
-            //
-            // flpToolbar
-            //
-            this.flpToolbar.AutoSize = true;
-            this.flpToolbar.AutoSizeMode = System.Windows.Forms.AutoSizeMode.GrowAndShrink;
-            this.flpToolbar.Controls.Add(this.pnlViewSwitch);
-            this.flpToolbar.Controls.Add(this.btnToday);
-            this.flpToolbar.Controls.Add(this.searchBox);
-            this.flpToolbar.Controls.Add(this.btnFilter);
-            this.flpToolbar.Location = new System.Drawing.Point(20, 84);
-            this.flpToolbar.Name = "flpToolbar";
-            this.flpToolbar.Size = new System.Drawing.Size(700, 42);
-            this.flpToolbar.TabIndex = 3;
-            this.flpToolbar.WrapContents = false;
-            //
-            // pnlViewSwitch
-            //
-            this.pnlViewSwitch.Location = new System.Drawing.Point(3, 3);
-            this.pnlViewSwitch.Margin = new System.Windows.Forms.Padding(0, 0, 12, 0);
-            this.pnlViewSwitch.Name = "pnlViewSwitch";
-            this.pnlViewSwitch.Size = new System.Drawing.Size(220, 36);
-            this.pnlViewSwitch.TabIndex = 0;
-            //
-            // btnToday
-            //
-            this.btnToday.Location = new System.Drawing.Point(235, 3);
-            this.btnToday.Margin = new System.Windows.Forms.Padding(0, 0, 12, 0);
-            this.btnToday.Name = "btnToday";
-            this.btnToday.Size = new System.Drawing.Size(110, 36);
-            this.btnToday.Style = RoundButtonStyle.Secondary;
-            this.btnToday.TabIndex = 1;
-            this.btnToday.Text = Ui.T("Today");
-            //
-            // searchBox
-            //
-            this.searchBox.Location = new System.Drawing.Point(357, 3);
-            this.searchBox.Margin = new System.Windows.Forms.Padding(0, 0, 12, 0);
-            this.searchBox.Name = "searchBox";
-            this.searchBox.Size = new System.Drawing.Size(260, 36);
-            this.searchBox.TabIndex = 2;
-            //
-            // btnFilter
-            //
-            this.btnFilter.Location = new System.Drawing.Point(629, 3);
-            this.btnFilter.Margin = new System.Windows.Forms.Padding(0, 0, 0, 0);
-            this.btnFilter.Name = "btnFilter";
-            this.btnFilter.Size = new System.Drawing.Size(120, 36);
-            this.btnFilter.Style = RoundButtonStyle.Secondary;
-            this.btnFilter.TabIndex = 3;
-            this.btnFilter.Text = Ui.T("Filters");
-            //
-            // pnlGridHost
-            //
-            this.pnlGridHost.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.pnlGridHost.Location = new System.Drawing.Point(24, 20);
-            this.pnlGridHost.Name = "pnlGridHost";
-            this.pnlGridHost.Size = new System.Drawing.Size(1552, 600);
-            this.pnlGridHost.TabIndex = 3;
-            //
-            // pnlState
-            //
-            this.pnlState.BackColor = System.Drawing.Color.White;
-            this.pnlState.Controls.Add(this.lblStateTitle);
-            this.pnlState.Controls.Add(this.lblStateSub);
-            this.pnlState.Controls.Add(this.btnState);
-            this.pnlState.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.pnlState.Location = new System.Drawing.Point(24, 20);
-            this.pnlState.Name = "pnlState";
-            this.pnlState.Size = new System.Drawing.Size(1552, 600);
-            this.pnlState.TabIndex = 4;
-            this.pnlState.Visible = false;
-            //
-            // lblStateTitle
-            //
-            this.lblStateTitle.AutoSize = true;
-            this.lblStateTitle.Location = new System.Drawing.Point(700, 250);
-            this.lblStateTitle.Name = "lblStateTitle";
-            this.lblStateTitle.Size = new System.Drawing.Size(150, 20);
-            this.lblStateTitle.TabIndex = 0;
-            this.lblStateTitle.Text = Ui.T("Status");
-            this.lblStateSub.AutoSize = true;
-            this.lblStateSub.Location = new System.Drawing.Point(700, 280);
-            this.lblStateSub.Name = "lblStateSub";
-            this.lblStateSub.Size = new System.Drawing.Size(150, 20);
-            this.lblStateSub.TabIndex = 1;
-            this.lblStateSub.Text = Ui.T("Details");
-            //
-            // btnState
-            //
-            this.btnState.Location = new System.Drawing.Point(711, 310);
-            this.btnState.Name = "btnState";
-            this.btnState.Size = new System.Drawing.Size(130, 36);
-            this.btnState.Style = RoundButtonStyle.Secondary;
-            this.btnState.TabIndex = 2;
-            this.btnState.Text = Ui.T("Retry");
-            //
-            // pnlPager
-            //
-            this.pnlPager.Controls.Add(this.lblSummary);
-            this.pnlPager.Controls.Add(this.flpPager);
-            this.pnlPager.Dock = System.Windows.Forms.DockStyle.Bottom;
-            this.pnlPager.Location = new System.Drawing.Point(24, 620);
-            this.pnlPager.Name = "pnlPager";
-            this.pnlPager.Size = new System.Drawing.Size(1552, 48);
-            this.pnlPager.TabIndex = 2;
-            //
-            // lblSummary
-            //
-            this.lblSummary.AutoSize = true;
-            this.lblSummary.Dock = System.Windows.Forms.DockStyle.Left;
-            this.lblSummary.Location = new System.Drawing.Point(0, 0);
-            this.lblSummary.Name = "lblSummary";
-            this.lblSummary.Size = new System.Drawing.Size(120, 20);
-            this.lblSummary.TabIndex = 0;
-            this.lblSummary.Text = Ui.T("Showing");
-            this.lblSummary.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            //
-            // flpPager
-            //
-            this.flpPager.AutoSize = true;
-            this.flpPager.AutoSizeMode = System.Windows.Forms.AutoSizeMode.GrowAndShrink;
-            this.flpPager.Controls.Add(this.btnPrev);
-            this.flpPager.Controls.Add(this.lblPage);
-            this.flpPager.Controls.Add(this.btnNext);
-            this.flpPager.Dock = System.Windows.Forms.DockStyle.Right;
-            this.flpPager.Location = new System.Drawing.Point(1300, 0);
-            this.flpPager.Name = "flpPager";
-            this.flpPager.Size = new System.Drawing.Size(252, 44);
-            this.flpPager.TabIndex = 1;
-            this.flpPager.WrapContents = false;
-            //
-            // btnPrev
-            //
-            this.btnPrev.Location = new System.Drawing.Point(3, 6);
-            this.btnPrev.Margin = new System.Windows.Forms.Padding(0, 6, 8, 0);
-            this.btnPrev.Name = "btnPrev";
-            this.btnPrev.Size = new System.Drawing.Size(90, 32);
-            this.btnPrev.Style = RoundButtonStyle.Secondary;
-            this.btnPrev.TabIndex = 0;
-            this.btnPrev.Text = Ui.T("Previous");
-            //
-            // lblPage
-            //
-            this.lblPage.AutoSize = true;
-            this.lblPage.Location = new System.Drawing.Point(101, 6);
-            this.lblPage.Margin = new System.Windows.Forms.Padding(0, 12, 8, 0);
-            this.lblPage.Name = "lblPage";
-            this.lblPage.Size = new System.Drawing.Size(60, 20);
-            this.lblPage.TabIndex = 1;
-            this.lblPage.Text = Ui.T("Page");
-            //
-            // btnNext
-            //
-            this.btnNext.Location = new System.Drawing.Point(169, 6);
-            this.btnNext.Margin = new System.Windows.Forms.Padding(0, 6, 0, 0);
-            this.btnNext.Name = "btnNext";
-            this.btnNext.Size = new System.Drawing.Size(90, 32);
-            this.btnNext.Style = RoundButtonStyle.Secondary;
-            this.btnNext.TabIndex = 2;
-            this.btnNext.Text = Ui.T("Next");
-            //
-            // CalendarControl
-            //
-            this.AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F);
-            this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi;
-            this.BackColor = System.Drawing.Color.FromArgb(250, 250, 250);
-            this.Controls.Add(this.pnlGridHost);
-            this.Controls.Add(this.pnlState);
-            this.Controls.Add(this.pnlPager);
-            this.Controls.Add(this.pnlHeaderCard);
-            this.Name = "CalendarControl";
-            this.Padding = new System.Windows.Forms.Padding(24, 20, 24, 20);
-            this.Size = new System.Drawing.Size(1600, 900);
-            this.pnlHeaderCard.ResumeLayout(false);
-            this.pnlHeaderCard.PerformLayout();
-            this.flpToolbar.ResumeLayout(false);
-            this.flpToolbar.PerformLayout();
-            this.pnlState.ResumeLayout(false);
-            this.pnlState.PerformLayout();
-            this.pnlPager.ResumeLayout(false);
-            this.pnlPager.PerformLayout();
-            this.flpPager.ResumeLayout(false);
-            this.flpPager.PerformLayout();
-            this.ResumeLayout(false);
+            SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint |
+                     ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true);
+            SuspendLayout();
+
+            Dock = DockStyle.Fill;
+            BackColor = UITheme.Neutral50;
+            Font = UITheme.FontAuthBody;
+            Padding = Padding.Empty;
+            AutoScroll = true;
+            DoubleBuffered = true;
+            Name = "CalendarControl";
+            Size = new System.Drawing.Size(1600, 900);
+
+            lblTitle = new Label
+            {
+                Name = "lblTitle",
+                Text = Ui.T("PublishingCalendar2"),
+                AutoSize = false,
+                Font = UITheme.FontAuthTitle,
+                ForeColor = UITheme.AuthTextPrimary,
+                BackColor = UITheme.Neutral50,
+                UseMnemonic = false,
+                TabIndex = 0,
+            };
+            lblDesc = new Label
+            {
+                Name = "lblDesc",
+                Text = Ui.T("WorkspaceViewContentByProductionDeadlineAndPublishing"),
+                AutoSize = false,
+                Font = UITheme.FontAuthBody,
+                ForeColor = UITheme.AuthTextSecondary,
+                BackColor = UITheme.Neutral50,
+                UseMnemonic = false,
+                TabIndex = 1,
+            };
+
+            _segView.Name = "segView";
+            _segView.AccessibleName = Ui.T("WorkspaceCalendarView");
+            _segView.TabIndex = 2;
+
+            btnToday = new SettingsActionButton
+            {
+                Name = "btnToday",
+                Text = Ui.T("Today"),
+                Kind = SettingsButtonKind.Secondary,
+                Height = 40,
+                TabIndex = 3,
+            };
+            searchBox = new CalendarSearchField
+            {
+                Name = "searchBox",
+                TabIndex = 4,
+            };
+            btnFilter = new SettingsActionButton
+            {
+                Name = "btnFilter",
+                Text = Ui.T("Filters"),
+                Kind = SettingsButtonKind.Secondary,
+                Height = 40,
+                TabIndex = 5,
+            };
+
+            pnlCalendarCard = new CalendarCardPanel
+            {
+                Name = "pnlCalendarCard",
+                TabIndex = 6,
+            };
+            pnlGridHost = new Panel
+            {
+                Name = "pnlGridHost",
+                BackColor = UITheme.White,
+                TabIndex = 0,
+            };
+            pnlPager = new CalendarFooterPanel
+            {
+                Name = "pnlPager",
+                TabIndex = 1,
+            };
+            lblSummary = new Label
+            {
+                Name = "lblSummary",
+                Text = Ui.T("Showing"),
+                AutoSize = false,
+                AutoEllipsis = true,
+                Font = UITheme.FontAuthBody,
+                ForeColor = UITheme.Neutral600,
+                BackColor = UITheme.Neutral50,
+                TextAlign = ContentAlignment.MiddleLeft,
+                UseMnemonic = false,
+                TabIndex = 0,
+            };
+            btnPrev = new SettingsActionButton
+            {
+                Name = "btnPrev",
+                Text = Ui.T("Previous"),
+                Kind = SettingsButtonKind.Secondary,
+                Height = 40,
+                TabIndex = 1,
+            };
+            lblPage = new Label
+            {
+                Name = "lblPage",
+                Text = Ui.T("Page"),
+                AutoSize = false,
+                AutoEllipsis = true,
+                Font = UITheme.FontAuthBodySemibold,
+                ForeColor = UITheme.AuthTextPrimary,
+                BackColor = UITheme.Neutral50,
+                TextAlign = ContentAlignment.MiddleCenter,
+                UseMnemonic = false,
+                TabIndex = 2,
+            };
+            btnNext = new SettingsActionButton
+            {
+                Name = "btnNext",
+                Text = Ui.T("Next"),
+                Kind = SettingsButtonKind.Secondary,
+                Height = 40,
+                TabIndex = 3,
+            };
+
+            pnlState = new Panel
+            {
+                Name = "pnlState",
+                BackColor = UITheme.White,
+                Visible = false,
+                TabIndex = 2,
+            };
+            lblStateTitle = new Label
+            {
+                Name = "lblStateTitle",
+                Text = Ui.T("Status"),
+                AutoSize = false,
+                Font = UITheme.FontAuthBodySemibold,
+                ForeColor = UITheme.AuthTextPrimary,
+                BackColor = UITheme.White,
+                TextAlign = ContentAlignment.MiddleCenter,
+                UseMnemonic = false,
+                TabIndex = 0,
+            };
+            lblStateSub = new Label
+            {
+                Name = "lblStateSub",
+                Text = Ui.T("Details"),
+                AutoSize = false,
+                Font = UITheme.FontAuthBody,
+                ForeColor = UITheme.Neutral600,
+                BackColor = UITheme.White,
+                TextAlign = ContentAlignment.MiddleCenter,
+                UseMnemonic = false,
+                TabIndex = 1,
+            };
+            btnState = new SettingsActionButton
+            {
+                Name = "btnState",
+                Text = Ui.T("Retry"),
+                Kind = SettingsButtonKind.Secondary,
+                Height = 40,
+                TabIndex = 2,
+            };
+
+            pnlPager.Controls.Add(lblSummary);
+            pnlPager.Controls.Add(btnPrev);
+            pnlPager.Controls.Add(lblPage);
+            pnlPager.Controls.Add(btnNext);
+            pnlCalendarCard.Controls.Add(pnlGridHost);
+            pnlCalendarCard.Controls.Add(pnlPager);
+            pnlCalendarCard.Controls.Add(pnlState);
+            pnlState.BringToFront();
+
+            pnlState.Controls.Add(lblStateTitle);
+            pnlState.Controls.Add(lblStateSub);
+            pnlState.Controls.Add(btnState);
+
+            Controls.Add(lblTitle);
+            Controls.Add(lblDesc);
+            Controls.Add(_segView);
+            Controls.Add(btnToday);
+            Controls.Add(searchBox);
+            Controls.Add(btnFilter);
+            Controls.Add(pnlCalendarCard);
+
+            ResumeLayout(true);
+
+            SizeChanged += (_, _) => RequestLayout();
+            HandleCreated += (_, _) => RequestLayout();
+            VisibleChanged += (_, _) => { if (Visible) RequestLayout(); };
+            DpiChangedAfterParent += (_, _) => RequestLayout();
         }
 
         #endregion
 
-        private RoundedPanel pnlHeaderCard;
-        private System.Windows.Forms.Label lblTitle;
-        private BadgeLabel badgeKind;
-        private System.Windows.Forms.Label lblDesc;
-        private System.Windows.Forms.FlowLayoutPanel flpToolbar;
-        private System.Windows.Forms.Panel pnlViewSwitch;
-        private RoundedButton btnToday;
-        private SearchBox searchBox;
-        private RoundedButton btnFilter;
-        private System.Windows.Forms.Panel pnlGridHost;
-        private System.Windows.Forms.Panel pnlState;
-        private System.Windows.Forms.Label lblStateTitle;
-        private System.Windows.Forms.Label lblStateSub;
-        private RoundedButton btnState;
-        private System.Windows.Forms.Panel pnlPager;
-        private System.Windows.Forms.Label lblSummary;
-        private System.Windows.Forms.FlowLayoutPanel flpPager;
-        private RoundedButton btnPrev;
-        private System.Windows.Forms.Label lblPage;
-        private RoundedButton btnNext;
+        private int S(int value) => (int)Math.Round(value * DeviceDpi / 96f);
+
+        private static int MeasureLine(string text, Font font) =>
+            TextRenderer.MeasureText(text, font, Size.Empty,
+                TextFormatFlags.NoPadding | TextFormatFlags.SingleLine | TextFormatFlags.NoPrefix).Height + 2;
+
+        private static int MeasureWrapped(string text, Font font, int width)
+        {
+            if (string.IsNullOrEmpty(text)) return 0;
+            return TextRenderer.MeasureText(text, font, new Size(Math.Max(1, width), 0),
+                TextFormatFlags.WordBreak | TextFormatFlags.NoPrefix).Height + 2;
+        }
+
+        private static int MeasureTextWidth(string text, Font font) =>
+            TextRenderer.MeasureText(text, font, Size.Empty,
+                TextFormatFlags.NoPadding | TextFormatFlags.SingleLine | TextFormatFlags.NoPrefix).Width;
+
+        private void RequestLayout()
+        {
+            if (IsDisposed) return;
+            if (arranging) { pendingLayout = true; return; }
+            ArrangePage();
+        }
+
+        private void ScheduleScrollSync()
+        {
+            if (scrollSyncScheduled || IsDisposed || !IsHandleCreated) return;
+            scrollSyncScheduled = true;
+            BeginInvoke(new Action(() =>
+            {
+                scrollSyncScheduled = false;
+                if (IsDisposed) return;
+                AdjustFormScrollbars(AutoScroll);
+            }));
+        }
+
+        private void ArrangePage()
+        {
+            if (arranging || IsDisposed) return;
+            if (ClientSize.Width <= S(96) || ClientSize.Height <= S(120)) return;
+
+            arranging = true;
+            try
+            {
+                pendingLayout = false;
+                int marginX = S(32);
+                int marginTop = S(14);
+                int marginBottom = S(28);
+                int contentW = Math.Max(S(280), Math.Min(S(1440), ClientSize.Width - marginX * 2));
+                int left = marginX + Math.Max(0, (ClientSize.Width - marginX * 2 - contentW) / 2);
+                int scrollY = AutoScrollPosition.Y;
+                int y = marginTop;
+
+                int titleH = Math.Max(S(36), MeasureLine(lblTitle.Text, lblTitle.Font));
+                lblTitle.SetBounds(left, y + scrollY, contentW, titleH);
+                y += titleH + S(2);
+
+                int descH = Math.Max(S(20), MeasureWrapped(lblDesc.Text, lblDesc.Font, contentW));
+                lblDesc.SetBounds(left, y + scrollY, contentW, descH);
+                y += descH + S(14);
+
+                int toolbarH = ArrangeToolbar(left, y, contentW, scrollY);
+                y += toolbarH + S(16);
+
+                int availableH = ClientSize.Height - y - marginBottom;
+                int cardH = Math.Max(S(CardMinHeight), availableH);
+                pnlCalendarCard.SetBounds(left, y + scrollY, contentW, cardH);
+                ArrangeCard(contentW, cardH);
+
+                int totalHeight = y + cardH + marginBottom;
+                var target = new Size(0, totalHeight);
+                if (AutoScrollMinSize != target)
+                {
+                    AutoScrollMinSize = target;
+                    ScheduleScrollSync();
+                }
+            }
+            finally
+            {
+                arranging = false;
+                if (pendingLayout && !IsDisposed)
+                {
+                    pendingLayout = false;
+                    if (IsHandleCreated) BeginInvoke(new Action(RequestLayout));
+                    else if (layoutRetryBudget++ < 8) RequestLayout();
+                    else layoutRetryBudget = 0;
+                }
+                else
+                {
+                    layoutRetryBudget = 0;
+                }
+            }
+        }
+
+        private int ArrangeToolbar(int left, int top, int contentW, int scrollY)
+        {
+            int buttonH = S(40);
+            int gap = S(12);
+            int rowGap = S(10);
+
+            _segView.Height = buttonH;
+            _segView.Width = _segView.MeasureTotalWidth();
+            int segW = _segView.Width;
+            int todayW = Math.Max(S(112), btnToday.PreferredWidth);
+            int filterW = Math.Max(S(120), btnFilter.PreferredWidth);
+            int searchMin = S(200);
+            int searchPreferred = S(272);
+
+            bool oneRow = contentW >= segW + gap + todayW + gap + filterW + gap + searchMin;
+            if (oneRow)
+            {
+                int searchW = Math.Clamp(contentW - segW - gap - todayW - gap - filterW - gap,
+                    searchMin, searchPreferred);
+                int x = left;
+                _segView.SetBounds(x, top + scrollY, segW, buttonH);
+                x += segW + gap;
+                btnToday.SetBounds(x, top + scrollY, todayW, buttonH);
+                x += todayW + gap;
+                searchBox.SetBounds(x, top + scrollY, searchW, buttonH);
+                x += searchW + gap;
+                btnFilter.SetBounds(x, top + scrollY, filterW, buttonH);
+                return buttonH;
+            }
+
+            bool segTodayFit = segW + gap + todayW <= contentW;
+            if (segTodayFit)
+            {
+                int row2Top = top + buttonH + rowGap;
+                int searchW = Math.Max(S(140), contentW - filterW - gap);
+                _segView.SetBounds(left, top + scrollY, segW, buttonH);
+                btnToday.SetBounds(left + segW + gap, top + scrollY, todayW, buttonH);
+                searchBox.SetBounds(left, row2Top + scrollY, searchW, buttonH);
+                btnFilter.SetBounds(left + contentW - filterW, row2Top + scrollY, filterW, buttonH);
+                return buttonH * 2 + rowGap;
+            }
+
+            int todayRowTop = top + buttonH + rowGap;
+            int searchRowTop = todayRowTop + buttonH + rowGap;
+            _segView.SetBounds(left, top + scrollY, segW, buttonH);
+            btnToday.SetBounds(left, todayRowTop + scrollY, todayW, buttonH);
+            btnFilter.SetBounds(left + contentW - filterW, todayRowTop + scrollY, filterW, buttonH);
+            searchBox.SetBounds(left, searchRowTop + scrollY, contentW, buttonH);
+            return buttonH * 3 + rowGap * 2;
+        }
+
+        private void ArrangeCard(int cardW, int cardH)
+        {
+            int padX = S(16);
+            int clusterGap = S(8);
+            int btnH = S(40);
+            int btnW = Math.Max(S(72), Math.Max(btnPrev.PreferredWidth, btnNext.PreferredWidth));
+            int pageW = Math.Max(S(64), MeasureTextWidth(lblPage.Text, lblPage.Font) + S(16));
+            int pagerW = btnW * 2 + clusterGap * 2 + pageW;
+            int summaryW = MeasureTextWidth(lblSummary.Text, lblSummary.Font);
+            int footerW = Math.Max(1, cardW - 2);
+            bool stacked = padX * 2 + summaryW + S(16) + pagerW > footerW;
+            int footerH = S(stacked ? FooterHeightStacked : FooterHeightNormal);
+            int footerTop = cardH - 1 - footerH;
+            int bodyH = Math.Max(1, footerTop - 1);
+
+            pnlGridHost.SetBounds(1, 1, Math.Max(1, cardW - 2), bodyH);
+            pnlState.SetBounds(1, 1, Math.Max(1, cardW - 2), bodyH);
+            pnlPager.SetBounds(1, footerTop, Math.Max(1, cardW - 2), footerH);
+            pnlCalendarCard.ClipChildren();
+            ArrangeFooter(footerW, footerH, stacked, padX, clusterGap, btnW, btnH, pageW);
+            if (pnlState.Visible) ArrangeState();
+        }
+
+        private void ArrangeFooter(int footerW, int footerH, bool stacked, int padX,
+            int clusterGap, int btnW, int btnH, int pageW)
+        {
+            int maxPageW = Math.Max(S(40), footerW - padX * 2 - btnW * 2 - clusterGap * 2);
+            int actualPageW = Math.Min(pageW, maxPageW);
+            int nextX = footerW - padX - btnW;
+            int pageX = nextX - clusterGap - actualPageW;
+            int prevX = pageX - clusterGap - btnW;
+
+            if (!stacked)
+            {
+                int btnY = (footerH - btnH) / 2;
+                btnPrev.SetBounds(prevX, btnY, btnW, btnH);
+                lblPage.SetBounds(pageX, btnY, actualPageW, btnH);
+                btnNext.SetBounds(nextX, btnY, btnW, btnH);
+                int summaryH = Math.Max(S(20), MeasureLine(lblSummary.Text, lblSummary.Font));
+                int summaryW = Math.Max(S(40), prevX - S(16) - padX);
+                lblSummary.TextAlign = ContentAlignment.MiddleLeft;
+                lblSummary.SetBounds(padX, (footerH - summaryH) / 2, summaryW, summaryH);
+                return;
+            }
+
+            int summaryRowH = S(24);
+            lblSummary.TextAlign = ContentAlignment.MiddleLeft;
+            lblSummary.SetBounds(padX, S(12), Math.Max(S(40), footerW - padX * 2), summaryRowH);
+            int rowY = S(44);
+            btnPrev.SetBounds(prevX, rowY, btnW, btnH);
+            lblPage.SetBounds(pageX, rowY, actualPageW, btnH);
+            btnNext.SetBounds(nextX, rowY, btnW, btnH);
+        }
+
+        private sealed class CalendarCardPanel : Panel
+        {
+            public CalendarCardPanel()
+            {
+                SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint |
+                         ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true);
+                DoubleBuffered = true;
+                BackColor = UITheme.White;
+                DpiChangedAfterParent += (_, _) => { ClipChildren(); Invalidate(); };
+            }
+
+            private int S(int value) => (int)Math.Round(value * DeviceDpi / 96f);
+
+            protected override void OnResize(EventArgs eventargs)
+            {
+                base.OnResize(eventargs);
+                ClipChildren();
+            }
+
+            /// <summary>
+            /// Clip nội dung con theo góc bo của card để nền con không tràn ra ngoài viền.
+            /// Bản thân card không đặt Region để nét viền anti-alias không bị cắt ở góc.
+            /// </summary>
+            public void ClipChildren()
+            {
+                if (Width <= 4 || Height <= 4) return;
+                int radius = Math.Max(2, S(12) - 2);
+                var inner = new Rectangle(1, 1, Math.Max(1, Width - 3), Math.Max(1, Height - 3));
+                foreach (Control child in Controls)
+                {
+                    var old = child.Region;
+                    if (child.Width <= 2 || child.Height <= 2)
+                    {
+                        child.Region = null;
+                        old?.Dispose();
+                        continue;
+                    }
+                    var rect = new Rectangle(inner.X - child.Left, inner.Y - child.Top,
+                        inner.Width, inner.Height);
+                    using var path = UITheme.CreateRoundedRectanglePath(rect, radius);
+                    child.Region = new Region(path);
+                    old?.Dispose();
+                }
+            }
+
+            protected override void OnPaint(PaintEventArgs e)
+            {
+                if (Width <= 4 || Height <= 4) return;
+                Graphics g = e.Graphics;
+                g.SmoothingMode = SmoothingMode.AntiAlias;
+                g.Clear(Parent?.BackColor ?? UITheme.Neutral50);
+                var rect = new Rectangle(0, 0, Width - 1, Height - 1);
+                using var path = UITheme.CreateRoundedRectanglePath(rect, S(12));
+                using var fill = new SolidBrush(UITheme.White);
+                using var pen = new Pen(UITheme.Neutral200, 1f);
+                g.FillPath(fill, path);
+                g.DrawPath(pen, path);
+            }
+        }
+
+        private sealed class CalendarFooterPanel : Panel
+        {
+            public CalendarFooterPanel()
+            {
+                SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint |
+                         ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true);
+                DoubleBuffered = true;
+                BackColor = UITheme.Neutral50;
+            }
+
+            protected override void OnPaint(PaintEventArgs e)
+            {
+                Graphics g = e.Graphics;
+                g.Clear(BackColor);
+                using var pen = new Pen(UITheme.Neutral200, 1f);
+                g.DrawLine(pen, 0, 0, Width, 0);
+            }
+        }
+
+        private sealed class CalendarSearchField : Panel
+        {
+            private readonly TextBox box = new();
+            private bool hovered;
+            private bool focused;
+            private Color currentBorder = UITheme.Neutral300;
+            private Color targetBorder = UITheme.Neutral300;
+
+            public new event EventHandler? TextChanged;
+
+            public string QueryText => box.Text.Trim();
+
+            public string PlaceholderText
+            {
+                get => box.PlaceholderText;
+                set => box.PlaceholderText = value;
+            }
+
+            public void Clear() => box.Clear();
+
+            public CalendarSearchField()
+            {
+                SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint |
+                         ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true);
+                DoubleBuffered = true;
+                BackColor = UITheme.Neutral50;
+                Cursor = Cursors.IBeam;
+                TabStop = false;
+
+                box.BorderStyle = BorderStyle.None;
+                box.BackColor = UITheme.White;
+                box.ForeColor = UITheme.AuthTextPrimary;
+                box.Font = UITheme.FontAuthBody;
+                box.AccessibleName = Ui.T("WorkspaceSearchContent");
+                box.TextChanged += (_, e) => TextChanged?.Invoke(this, e);
+                box.MouseEnter += (_, _) => SetHover(true);
+                box.MouseLeave += (_, _) => CheckHoverLeave();
+                box.GotFocus += (_, _) => { focused = true; TransitionVisual(true); };
+                box.LostFocus += (_, _) => { focused = false; TransitionVisual(true); };
+                Controls.Add(box);
+
+                MouseEnter += (_, _) => SetHover(true);
+                MouseLeave += (_, _) => CheckHoverLeave();
+                HandleCreated += (_, _) => { LayoutInput(); TransitionVisual(false); };
+                DpiChangedAfterParent += (_, _) => { LayoutInput(); Invalidate(); };
+            }
+
+            private int S(int value) => (int)Math.Round(value * DeviceDpi / 96f);
+
+            private bool StrongFocus => Enabled && focused;
+
+            protected override void OnEnabledChanged(EventArgs e)
+            {
+                base.OnEnabledChanged(e);
+                if (box.Enabled != Enabled) box.Enabled = Enabled;
+                TransitionVisual(false);
+            }
+
+            protected override void OnMouseDown(MouseEventArgs e)
+            {
+                base.OnMouseDown(e);
+                if (e.Button == MouseButtons.Left && box.Enabled && box.CanFocus) box.Focus();
+            }
+
+            protected override void OnResize(EventArgs eventargs)
+            {
+                base.OnResize(eventargs);
+                LayoutInput();
+                Invalidate();
+            }
+
+            protected override void OnLayout(LayoutEventArgs levent)
+            {
+                base.OnLayout(levent);
+                LayoutInput();
+            }
+
+            private void LayoutInput()
+            {
+                if (Width <= 0 || Height <= 0) return;
+                int padX = S(14);
+                int iconSz = S(17);
+                int textLeft = padX + iconSz + S(10);
+                int textH = box.PreferredHeight;
+                int textW = Math.Max(S(20), Width - textLeft - S(12));
+                box.SetBounds(textLeft, Math.Max(2, (Height - textH) / 2), textW, textH);
+            }
+
+            private void SetHover(bool value)
+            {
+                if (hovered == value) return;
+                hovered = value;
+                TransitionVisual(true);
+            }
+
+            private void CheckHoverLeave()
+            {
+                if (IsDisposed) return;
+                bool inside = IsHandleCreated && ClientRectangle.Contains(PointToClient(Cursor.Position));
+                if (!inside) SetHover(false);
+            }
+
+            private Color ResolveBorder()
+            {
+                if (!Enabled) return UITheme.Neutral200;
+                if (StrongFocus) return UITheme.Neutral900;
+                if (hovered) return UITheme.Neutral400;
+                return UITheme.Neutral300;
+            }
+
+            private void TransitionVisual(bool animate)
+            {
+                Color next = ResolveBorder();
+                if (next.ToArgb() == targetBorder.ToArgb())
+                {
+                    Invalidate();
+                    return;
+                }
+                Color from = currentBorder;
+                targetBorder = next;
+                if (!animate || !IsHandleCreated)
+                {
+                    currentBorder = targetBorder;
+                    Invalidate();
+                    return;
+                }
+                UiTheme.AnimateColor(this, from, next, c =>
+                {
+                    currentBorder = c;
+                    Invalidate();
+                }, 120);
+            }
+
+            protected override void OnPaint(PaintEventArgs e)
+            {
+                if (Width <= 2 || Height <= 2) return;
+                Graphics g = e.Graphics;
+                g.SmoothingMode = SmoothingMode.AntiAlias;
+                g.PixelOffsetMode = PixelOffsetMode.HighQuality;
+                g.Clear(Parent?.BackColor ?? UITheme.Neutral50);
+
+                float scale = DeviceDpi / 96f;
+                bool strong = StrongFocus;
+                float strokeWidth = strong ? 1.5f : 1f;
+                float stroke = Math.Max(1f, strokeWidth * scale);
+                int inset = strong ? 2 : 1;
+                int radius = Math.Max(1, S(8));
+                var rect = new Rectangle(inset, inset,
+                    Math.Max(1, Width - inset * 2 - 1), Math.Max(1, Height - inset * 2 - 1));
+                using (var path = UITheme.CreateRoundedRectanglePath(rect, radius))
+                using (var fill = new SolidBrush(Enabled ? UITheme.White : UITheme.Neutral100))
+                using (var pen = new Pen(Enabled ? currentBorder : UITheme.Neutral200, stroke))
+                {
+                    g.FillPath(fill, path);
+                    g.DrawPath(pen, path);
+                }
+
+                int padX = S(14);
+                int iconSz = S(17);
+                UIIcons.Search(g, new Rectangle(padX, (Height - iconSz) / 2, iconSz, iconSz),
+                    Enabled ? UITheme.Neutral400 : UITheme.Neutral300, 1.8f);
+            }
+        }
+
+        private Label lblTitle = null!;
+        private Label lblDesc = null!;
+        private SettingsActionButton btnToday = null!;
+        private CalendarSearchField searchBox = null!;
+        private SettingsActionButton btnFilter = null!;
+        private CalendarCardPanel pnlCalendarCard = null!;
+        private Panel pnlGridHost = null!;
+        private Panel pnlPager = null!;
+        private Label lblSummary = null!;
+        private SettingsActionButton btnPrev = null!;
+        private Label lblPage = null!;
+        private SettingsActionButton btnNext = null!;
+        private Panel pnlState = null!;
+        private Label lblStateTitle = null!;
+        private Label lblStateSub = null!;
+        private SettingsActionButton btnState = null!;
     }
 }

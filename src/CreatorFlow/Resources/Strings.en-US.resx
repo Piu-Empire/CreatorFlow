@@ -1055,4 +1055,91 @@
   <data name="AdminUserCounts" xml:space="preserve"><value>Active {0} · Locked {1} · Disabled {2} · Admin {3}</value></data>
   <data name="AdminActiveHeading" xml:space="preserve"><value>ACTIVE</value></data>
   <data name="AdminReportOpen" xml:space="preserve"><value>Open</value></data>
+  <data name="WorkspaceSelectAProject" xml:space="preserve"><value>Select a project</value></data>
+  <data name="WorkspaceSelectACreator" xml:space="preserve"><value>Select a creator</value></data>
+  <data name="WorkspaceSelectAStatus" xml:space="preserve"><value>Select a status</value></data>
+  <data name="WorkspaceReportView" xml:space="preserve"><value>Report view</value></data>
+  <data name="WorkspaceSwitchBetweenPerformanceCreatorsAndProjectAnd" xml:space="preserve"><value>Switch between performance, creators and project, and charts.</value></data>
+  <data name="WorkspaceAnalyzeTheDisplayedMetricsWithAI" xml:space="preserve"><value>Analyze the displayed metrics with AI.</value></data>
+  <data name="WorkspaceGroupBy" xml:space="preserve"><value>Group by</value></data>
+  <data name="WorkspacePerformanceGrouping" xml:space="preserve"><value>Performance grouping</value></data>
+  <data name="WorkspaceGroupPerformanceByContentCreatorPlatformOr" xml:space="preserve"><value>Group performance by content, creator, platform or the entire project.</value></data>
+  <data name="WorkspacePerformanceByGroup" xml:space="preserve"><value>Performance by group</value></data>
+  <data name="WorkspaceFilterByCreator" xml:space="preserve"><value>Filter by creator</value></data>
+  <data name="WorkspaceContentStatisticsByCreatorAndProject" xml:space="preserve"><value>Content statistics by creator and project</value></data>
+  <data name="WorkspaceAIAnalysisResults" xml:space="preserve"><value>AI analysis results</value></data>
+  <data name="WorkspaceAIPerformanceResults" xml:space="preserve"><value>AI performance results</value></data>
+  <data name="WorkspaceThisAnalysisIsForReferenceOnlyAnd" xml:space="preserve"><value>This analysis is for reference only and does not change your data.</value></data>
+  <data name="WorkspaceUseTheArrowKeysHomeEndPage" xml:space="preserve"><value>Use the arrow keys, Home, End, Page Up or Page Down to move between rows.</value></data>
+  <data name="WorkspaceTrackTheStatusProgressAndDueDates" xml:space="preserve"><value>Track the status, progress and due dates of your assigned content.</value></data>
+  <data name="WorkspaceSearchByCodeTitleOrAssigner" xml:space="preserve"><value>Search by code, title or assigner...</value></data>
+  <data name="WorkspaceLoading" xml:space="preserve"><value>Loading…</value></data>
+  <data name="WorkspaceSelectARowToUpdateProgressOr" xml:space="preserve"><value>Select a row to update progress or double-click to open details</value></data>
+  <data name="WorkspaceSelectATaskInTheTableAbove" xml:space="preserve"><value>Select a task in the table above to get started.</value></data>
+  <data name="WorkspaceSelectATaskDueDate" xml:space="preserve"><value>Select a task due date</value></data>
+  <data name="WorkspaceChangeDueDate" xml:space="preserve"><value>Change due date</value></data>
+  <data name="WorkspaceSearchMyTasks" xml:space="preserve"><value>Search my tasks</value></data>
+  <data name="WorkspaceSetProgressTo" xml:space="preserve"><value>Set progress to {0}</value></data>
+  <data name="WorkspaceNoDueDate" xml:space="preserve"><value>No due date</value></data>
+  <data name="WorkspaceAssignedTasks" xml:space="preserve"><value>Assigned tasks</value></data>
+  <data name="WorkspaceUntitled" xml:space="preserve"><value>(Untitled)</value></data>
+  <data name="WorkspaceDLate" xml:space="preserve"><value>{0} · {1}d late</value></data>
+  <data name="WorkspaceToday" xml:space="preserve"><value>{0} · Today</value></data>
+  <data name="WorkspaceReviewAndApprovePendingContentInThis" xml:space="preserve"><value>Review and approve pending content in this project.</value></data>
+  <data name="WorkspaceSearchByCodeTitleOrSubmitter" xml:space="preserve"><value>Search by code, title or submitter...</value></data>
+  <data name="WorkspaceSelectARowOrDoubleClickTo" xml:space="preserve"><value>Select a row or double-click to review</value></data>
+  <data name="WorkspaceSearchPendingReviews" xml:space="preserve"><value>Search pending reviews</value></data>
+  <data name="WorkspacePendingReviews" xml:space="preserve"><value>Pending reviews</value></data>
+  <data name="WorkspaceUnknown" xml:space="preserve"><value>Unknown</value></data>
+  <data name="WorkspaceRound" xml:space="preserve"><value>Round #{0}</value></data>
+  <data name="WorkspaceAllDueDates" xml:space="preserve"><value>All due dates</value></data>
+  <data name="WorkspaceNoDueDateWithTime" xml:space="preserve"><value>No due date</value></data>
+  <data name="WorkspaceReopenMyTasksFromTheSidebarTo" xml:space="preserve"><value>Reopen My tasks from the sidebar to see tasks in the current project.</value></data>
+  <data name="WorkspaceTheCurrentProjectHasChanged" xml:space="preserve"><value>The current project has changed.</value></data>
+  <data name="WorkspaceChooseRetryOrRefreshToReloadThe" xml:space="preserve"><value>Choose Retry or Refresh to reload the list.</value></data>
+  <data name="WorkspaceShowingTasksOverdue" xml:space="preserve"><value>Showing {0}/{1} tasks · {2} overdue</value></data>
+  <data name="WorkspaceShowingTasks" xml:space="preserve"><value>Showing {0}/{1} tasks</value></data>
+  <data name="WorkspaceTasksAppearHereWhenTheOwnerOr" xml:space="preserve"><value>Tasks appear here when the owner or a manager assigns you content.</value></data>
+  <data name="WorkspaceTryAnotherKeywordOrResetTheStatus" xml:space="preserve"><value>Try another keyword or reset the status and due date filters.</value></data>
+  <data name="WorkspaceSelectedTask" xml:space="preserve"><value>Selected task: {0} — {1}</value></data>
+  <data name="WorkspaceYouCanUpdateProgressAndChangeThe" xml:space="preserve"><value>You can update progress and change the due date.</value></data>
+  <data name="WorkspaceOnlyTheOwnerOrAManagerCan" xml:space="preserve"><value>Only the owner or a manager can change the due date.</value></data>
+  <data name="WorkspaceCompletedDaysLate" xml:space="preserve"><value>Completed {0} days late.</value></data>
+  <data name="WorkspaceProgressUpdatedTo" xml:space="preserve"><value>Progress updated to {0}% — {1}.</value></data>
+  <data name="WorkspaceDueDateChangedTo" xml:space="preserve"><value>Due date changed to {0}.</value></data>
+  <data name="WorkspaceDueDateCleared" xml:space="preserve"><value>Due date cleared.</value></data>
+  <data name="WorkspaceNoContentForThisDay" xml:space="preserve"><value>No content for this day.</value></data>
+  <data name="WorkspaceAvailableCreators" xml:space="preserve"><value>Available creators</value></data>
+  <data name="WorkspaceCompleted" xml:space="preserve"><value>Completed</value></data>
+  <data name="WorkspaceProgress" xml:space="preserve"><value>Progress {0}%</value></data>
+  <data name="WorkspaceSuggestionSettings" xml:space="preserve"><value>Suggestion settings</value></data>
+  <data name="WorkspaceSuggestionsAndEdits" xml:space="preserve"><value>Suggestions and edits</value></data>
+  <data name="WorkspaceCurrentProjectChanged" xml:space="preserve"><value>Current project changed</value></data>
+  <data name="WorkspaceReopenTheReviewQueueFromTheSidebar" xml:space="preserve"><value>Reopen the review queue from the sidebar to see the new project.</value></data>
+  <data name="WorkspaceAccessDenied" xml:space="preserve"><value>Access denied</value></data>
+  <data name="WorkspaceNoPendingReviews" xml:space="preserve"><value>No pending reviews</value></data>
+  <data name="WorkspaceNoContentAwaitingReview" xml:space="preserve"><value>No content awaiting review</value></data>
+  <data name="WorkspaceAllSubmissionsInThisProjectHaveBeen" xml:space="preserve"><value>All submissions in this project have been reviewed.</value></data>
+  <data name="WorkspaceShowingPendingReviews" xml:space="preserve"><value>Showing 0 / {0} pending reviews</value></data>
+  <data name="WorkspaceNoMatchingContent" xml:space="preserve"><value>No matching content</value></data>
+  <data name="WorkspaceTryAnotherKeywordOrClearTheSearch" xml:space="preserve"><value>Try another keyword or clear the search.</value></data>
+  <data name="WorkspaceClearSearch" xml:space="preserve"><value>Clear search</value></data>
+  <data name="WorkspaceShowingPendingReviewsWithTime" xml:space="preserve"><value>Showing {0} / {1} pending reviews</value></data>
+  <data name="WorkspacePendingReviewsWithTime" xml:space="preserve"><value>{0} pending reviews</value></data>
+  <data name="WorkspaceReviewSubmittedBy" xml:space="preserve"><value>Review #{0} · Submitted by {1}</value></data>
+  <data name="WorkspaceReviewSubmittedByAt" xml:space="preserve"><value>Review #{0} · Submitted by {1} at {2}</value></data>
+  <data name="WorkspaceApprovedContent" xml:space="preserve"><value>Approved content {0}.</value></data>
+  <data name="WorkspaceRejectedContent" xml:space="preserve"><value>Rejected content {0}.</value></data>
+  <data name="WorkspaceViewContentByProductionDeadlineAndPublishing" xml:space="preserve"><value>View content by production deadline and publishing schedule.</value></data>
+  <data name="WorkspaceCalendarView" xml:space="preserve"><value>Calendar view</value></data>
+  <data name="WorkspaceSearchContent" xml:space="preserve"><value>Search content</value></data>
+  <data name="WorkspaceCheckTheSubmissionAddFeedbackAndApprove" xml:space="preserve"><value>Check the submission, add feedback and approve or reject it.</value></data>
+  <data name="WorkspaceEnterFeedbackOrRequestChangesFromThe" xml:space="preserve"><value>Enter feedback or request changes from the creator...</value></data>
+  <data name="WorkspaceApprove" xml:space="preserve"><value>Approve “{0}”?</value></data>
+  <data name="WorkspaceConfirmApproval" xml:space="preserve"><value>Confirm approval</value></data>
+  <data name="WorkspaceRejectAndRequestChanges" xml:space="preserve"><value>Reject “{0}” and request changes?</value></data>
+  <data name="WorkspaceConfirmRejection" xml:space="preserve"><value>Confirm rejection</value></data>
+  <data name="WorkspaceCouldNotLoadStatistics" xml:space="preserve"><value>Could not load statistics</value></data>
+  <data name="WorkspaceThisCreatorHasNoContentInThis" xml:space="preserve"><value>This creator has no content in this project.</value></data>
+  <data name="WorkspaceSearchByTitleOrContentCode" xml:space="preserve"><value>Search by title or content code...</value></data>
 </root>

@@ -12,27 +12,14 @@ namespace CreatorFlow.Controls.AiAssistant;
 /// <summary>
 /// Trang Trợ lý AI (SCRUM-57): người dùng nhập chủ đề / nền tảng / mục tiêu, nhận gợi ý Idea/Title,
 /// chỉnh sửa rồi lưu thành Idea hoặc Content. Có trạng thái đang gợi ý và trạng thái lỗi (nút Thử lại).
-/// Layout dựng bằng code theo DashboardControl; cổng AI do BoardForm truyền vào.
+/// UI đồng bộ Monochrome Editorial; cổng AI do BoardForm truyền vào.
 /// </summary>
-public sealed class AiAssistantControl : UserControl
+public sealed partial class AiAssistantControl : UserControl
 {
     private readonly IdeaAssistService _assist;
     private readonly Func<List<string>> _platformProvider;
     private readonly IIdeaBackend? _ideaBackend;
     private readonly ToastNotification _toast;
-
-    private readonly TextBox _txtTopic = new();
-    private readonly CheckedListBox _clbPlatforms = new();
-    private readonly TextBox _txtGoal = new();
-    private readonly RoundedButton _btnSuggest = new();
-    private readonly RoundedButton _btnRetry = new();
-    private readonly Label _lblStatus = new();
-    private readonly ListBox _lstSuggestions = new();
-    private readonly TextBox _txtTitle = new();
-    private readonly TextBox _txtDescription = new();
-    private readonly TextBox _txtTags = new();
-    private readonly RoundedButton _btnSaveIdea = new();
-    private readonly RoundedButton _btnSaveContent = new();
 
     private IdeaSuggestRequest _lastRequest = new();
     private CancellationTokenSource? _requestCts;
@@ -51,13 +38,11 @@ public sealed class AiAssistantControl : UserControl
         _platformProvider = platformProvider;
         _ideaBackend = ideaBackend;
 
-        BackColor = UITheme.Neutral50;
-        Padding = new Padding(32, 24, 32, 24);
+        InitializeComponent();
 
         _toast = new ToastNotification();
         Controls.Add(_toast);
-
-        BuildLayout();
+        _toast.BringToFront();
 
         Load += (_, _) => LoadPlatforms();
         Disposed += (_, _) => _requestCts?.Cancel();
@@ -65,192 +50,6 @@ public sealed class AiAssistantControl : UserControl
 
     private static long ProjectId => CurrentSession.CurrentProjectId;
     private static long UserId => CurrentSession.CurrentUserId;
-
-    private void BuildLayout()
-    {
-        var root = new TableLayoutPanel
-        {
-            Dock = DockStyle.Fill,
-            ColumnCount = 1,
-            RowCount = 2,
-            BackColor = UITheme.Neutral50,
-        };
-        root.RowStyles.Add(new RowStyle(SizeType.Absolute, 72f));
-        root.RowStyles.Add(new RowStyle(SizeType.Percent, 100f));
-
-        var header = new Panel { Dock = DockStyle.Fill, BackColor = UITheme.Neutral50 };
-        header.Controls.Add(new Label
-        {
-            Text = Ui.T("AIAssistant"),
-            Font = UITheme.FontPageTitle,
-            ForeColor = UITheme.Ink,
-            AutoSize = true,
-            Location = new Point(0, 0),
-        });
-        header.Controls.Add(new Label
-        {
-            Text = Ui.T("AssistantIntro"),
-            Font = UITheme.FontBody,
-            ForeColor = UITheme.Neutral600,
-            AutoSize = true,
-            Location = new Point(1, 40),
-        });
-        var btnClose = new ProjectActionButton
-        {
-            Text = Ui.T("Close"),
-            Style = RoundButtonStyle.Secondary,
-            Width = 90,
-            Anchor = AnchorStyles.Top | AnchorStyles.Right,
-            Location = new Point(Width, 0),
-        };
-        btnClose.Click += (_, _) => CloseRequested?.Invoke(this, EventArgs.Empty);
-        header.Controls.Add(btnClose);
-        header.Resize += (_, _) => btnClose.Location = new Point(header.Width - btnClose.Width, 6);
-
-        var body = new TableLayoutPanel
-        {
-            Dock = DockStyle.Fill,
-            ColumnCount = 2,
-            RowCount = 1,
-            BackColor = UITheme.Neutral50,
-        };
-        body.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 380f));
-        body.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f));
-        body.Controls.Add(BuildInputCard(), 0, 0);
-        body.Controls.Add(BuildResultCard(), 1, 0);
-
-        root.Controls.Add(header, 0, 0);
-        root.Controls.Add(body, 0, 1);
-        Controls.Add(root);
-    }
-
-    private Control BuildInputCard()
-    {
-        var card = new IdeaCardPanel { Dock = DockStyle.Fill, Margin = new Padding(0, 0, 20, 0), Padding = new Padding(18) };
-
-        var layout = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 8, BackColor = UITheme.White };
-        layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 24f));
-        layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 32f));
-        layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 24f));
-        layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 140f));
-        layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 24f));
-        layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 100f));
-        layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 48f));
-        layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100f));
-
-        layout.Controls.Add(FieldLabel(Ui.T("Topic")), 0, 0);
-        _txtTopic.Dock = DockStyle.Fill;
-        _txtTopic.Font = UITheme.FontBody;
-        _txtTopic.PlaceholderText = Ui.T("ExampleEnglishTipsForBeginners");
-        layout.Controls.Add(_txtTopic, 0, 1);
-
-        layout.Controls.Add(FieldLabel(Ui.T("Platforms")), 0, 2);
-        _clbPlatforms.Dock = DockStyle.Fill;
-        _clbPlatforms.Font = UITheme.FontBody;
-        _clbPlatforms.CheckOnClick = true;
-        _clbPlatforms.IntegralHeight = false;
-        _clbPlatforms.BorderStyle = BorderStyle.FixedSingle;
-        layout.Controls.Add(_clbPlatforms, 0, 3);
-
-        layout.Controls.Add(FieldLabel(Ui.T("Goal")), 0, 4);
-        _txtGoal.Dock = DockStyle.Fill;
-        _txtGoal.Font = UITheme.FontBody;
-        _txtGoal.Multiline = true;
-        _txtGoal.ScrollBars = ScrollBars.Vertical;
-        _txtGoal.PlaceholderText = Ui.T("ExampleGainFollowersIntroduceANewProduct");
-        layout.Controls.Add(_txtGoal, 0, 5);
-
-        _btnSuggest.Text = Ui.T("Suggest");
-        _btnSuggest.Style = RoundButtonStyle.Primary;
-        _btnSuggest.ShowPlusIcon = true;
-        _btnSuggest.Dock = DockStyle.Fill;
-        _btnSuggest.Click += async (_, _) => await RunSuggestAsync();
-        layout.Controls.Add(_btnSuggest, 0, 6);
-
-        _lblStatus.Dock = DockStyle.Fill;
-        _lblStatus.Font = UITheme.FontBody;
-        _lblStatus.ForeColor = UITheme.Neutral600;
-        _lblStatus.AutoEllipsis = true;
-        layout.Controls.Add(_lblStatus, 0, 7);
-
-        card.Controls.Add(layout);
-        return card;
-    }
-
-    private Control BuildResultCard()
-    {
-        var card = new IdeaCardPanel { Dock = DockStyle.Fill, Padding = new Padding(18) };
-
-        var layout = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 7, BackColor = UITheme.White };
-        layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 24f));
-        layout.RowStyles.Add(new RowStyle(SizeType.Percent, 42f));
-        layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 24f));
-        layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 32f));
-        layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100f));
-        layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 32f));
-        layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 48f));
-
-        layout.Controls.Add(FieldLabel(Ui.T("AISuggestions")), 0, 0);
-        _lstSuggestions.Dock = DockStyle.Fill;
-        _lstSuggestions.Font = UITheme.FontBody;
-        _lstSuggestions.BorderStyle = BorderStyle.FixedSingle;
-        _lstSuggestions.IntegralHeight = false;
-        _lstSuggestions.SelectedIndexChanged += (_, _) => OnSuggestionSelected();
-        layout.Controls.Add(_lstSuggestions, 0, 1);
-
-        layout.Controls.Add(FieldLabel(Ui.T("EditBeforeSaving")), 0, 2);
-        _txtTitle.Dock = DockStyle.Fill;
-        _txtTitle.Font = UITheme.FontBody;
-        _txtTitle.PlaceholderText = Ui.T("Title");
-        layout.Controls.Add(_txtTitle, 0, 3);
-
-        _txtDescription.Dock = DockStyle.Fill;
-        _txtDescription.Font = UITheme.FontBody;
-        _txtDescription.Multiline = true;
-        _txtDescription.ScrollBars = ScrollBars.Vertical;
-        _txtDescription.PlaceholderText = Ui.T("Description");
-        layout.Controls.Add(_txtDescription, 0, 4);
-
-        _txtTags.Dock = DockStyle.Fill;
-        _txtTags.Font = UITheme.FontBody;
-        _txtTags.PlaceholderText = Ui.T("AssistantTagsHint");
-        layout.Controls.Add(_txtTags, 0, 5);
-
-        var actions = new FlowLayoutPanel { Dock = DockStyle.Fill, FlowDirection = FlowDirection.LeftToRight, WrapContents = false, BackColor = UITheme.White };
-        _btnSaveIdea.Text = Ui.T("SaveAsIdea");
-        _btnSaveIdea.Style = RoundButtonStyle.Primary;
-        _btnSaveIdea.Width = 150;
-        _btnSaveIdea.Margin = new Padding(0, 0, 10, 0);
-        _btnSaveIdea.Click += (_, _) => SaveSuggestion(convertToContent: false);
-
-        _btnSaveContent.Text = Ui.T("SaveAsContent");
-        _btnSaveContent.Style = RoundButtonStyle.Secondary;
-        _btnSaveContent.Width = 165;
-        _btnSaveContent.Click += (_, _) => SaveSuggestion(convertToContent: true);
-
-        _btnRetry.Text = Ui.T("Retry");
-        _btnRetry.Style = RoundButtonStyle.Ghost;
-        _btnRetry.Width = 100;
-        _btnRetry.Visible = false;
-        _btnRetry.Click += async (_, _) => await RunSuggestAsync();
-
-        actions.Controls.Add(_btnSaveIdea);
-        actions.Controls.Add(_btnSaveContent);
-        actions.Controls.Add(_btnRetry);
-        layout.Controls.Add(actions, 0, 6);
-
-        card.Controls.Add(layout);
-        return card;
-    }
-
-    private static Label FieldLabel(string text) => new()
-    {
-        Text = text,
-        Font = UITheme.FontLabelBold,
-        ForeColor = UITheme.Neutral600,
-        Dock = DockStyle.Fill,
-        TextAlign = ContentAlignment.BottomLeft,
-    };
 
     private void LoadPlatforms()
     {
@@ -267,6 +66,7 @@ public sealed class AiAssistantControl : UserControl
             // Không lấy được danh sách nền tảng: vẫn cho phép gợi ý (không chọn nền tảng nào).
         }
 
+        _clbPlatforms.Invalidate();
         UpdateButtons();
     }
 
@@ -301,6 +101,7 @@ public sealed class AiAssistantControl : UserControl
         _lstSuggestions.Items.Clear();
         _txtTitle.Clear();
         _txtDescription.Clear();
+        _lstSuggestions.Invalidate();
 
         IdeaAssistResult result;
         try
@@ -331,12 +132,14 @@ public sealed class AiAssistantControl : UserControl
             _lstSuggestions.Items.Add(new SuggestionEntry(suggestion));
         }
 
+        _lstSuggestions.Invalidate();
         _btnRetry.Visible = false;
         ShowStatus(string.Format(Ui.T("AiAssistantControl_SuggestionsReceivedSelectOneTo"), result.Suggestions.Count), isError: false);
         if (_lstSuggestions.Items.Count > 0)
         {
             _lstSuggestions.SelectedIndex = 0;
         }
+        RequestLayout();
     }
 
     private void OnSuggestionSelected()
@@ -347,6 +150,7 @@ public sealed class AiAssistantControl : UserControl
             _txtDescription.Text = entry.Suggestion.Description;
         }
 
+        _lstSuggestions.Invalidate();
         UpdateButtons();
     }
 
@@ -414,6 +218,8 @@ public sealed class AiAssistantControl : UserControl
         _clbPlatforms.Enabled = !busy;
         _txtGoal.Enabled = !busy;
         UseWaitCursor = busy;
+        _clbPlatforms.Invalidate();
+        _lstSuggestions.Invalidate();
     }
 
     private void UpdateButtons()
@@ -425,12 +231,14 @@ public sealed class AiAssistantControl : UserControl
 
     private void ShowStatus(string message, bool isError)
     {
+        _lblStatus.IsError = isError;
         _lblStatus.Text = message;
-        _lblStatus.ForeColor = isError ? UITheme.Danger : UITheme.Neutral600;
+        _lblStatus.Visible = !string.IsNullOrWhiteSpace(message);
         if (!isError)
         {
             _btnRetry.Visible = false;
         }
+        RequestLayout();
     }
 
     /// <summary>Một dòng trong danh sách gợi ý: hiện tiêu đề kèm mô tả ngắn.</summary>

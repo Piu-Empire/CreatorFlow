@@ -309,14 +309,15 @@ public sealed class LocalizedScreenTests
             Label summary = Children(reports).OfType<Label>().Single(l => l.Text.Contains("× 100"));
             Assert.IsTrue(summary.Right <= summary.Parent!.ClientSize.Width);
             Assert.IsTrue(summary.Bottom <= summary.Parent.ClientSize.Height);
-            var buttons = Children(reports).OfType<Button>().ToArray();
+            var groups = (ComboBox)reports.Controls.Find("dimensionFilter", true).Single();
             string[] labels = vi
                 ? ["Theo nội dung", "Theo người sáng tạo", "Theo nền tảng"]
                 : ["By content", "By creator", "By platform"];
             string[] keys = ["content", "creator", "platform"];
             for (int i = 0; i < keys.Length; i++)
             {
-                buttons.Single(b => b.Text == labels[i]).PerformClick();
+                Assert.AreEqual(labels[i], groups.GetItemText(groups.Items[i]));
+                groups.SelectedIndex = i;
                 Assert.AreEqual(keys[i], backend.Group);
             }
         });

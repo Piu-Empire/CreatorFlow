@@ -1,3 +1,4 @@
+using System.Drawing.Drawing2D;
 using CreatorFlow.Models;
 using CreatorFlow.Models.Enums;
 using CreatorFlow.Services;
@@ -10,9 +11,16 @@ namespace CreatorFlow.Controls
     /// Quy ước ranh giới: file này không sửa Controls trong .Designer.cs,
     /// chỉ đọc/ghi thuộc tính + gắn sự kiện; font/màu chữ ép UITheme tại ApplyTheme.
     /// </summary>
-    public partial class CalendarControl : UserControl
+    public partial class CalendarControl : UserControl, IMessageFilter
     {
-        private readonly string[] PlatformItems =
+        private const int WmLeftButtonDown = 0x0201;
+        private const int WmRightButtonDown = 0x0204;
+        private const int WmMiddleButtonDown = 0x0207;
+        private const int WmNcLeftButtonDown = 0x00A1;
+        private const int WmNcRightButtonDown = 0x00A4;
+        private const int WmNcMiddleButtonDown = 0x00A7;
+        private const int WmKeyDown = 0x0100;
+        private static string[] PlatformItems =>
             [Ui.T("All"), "TikTok", "YouTube", "Facebook", "Instagram"];
 
         private readonly (string Label, ContentStatus Status)[] StatusItems =
@@ -38,6 +46,8 @@ namespace CreatorFlow.Controls
         private readonly CalendarFilterPanel _filterPanel = new();
         private ToolStripDropDown? _filterMenu;
         private ToolStripControlHost? _filterHost;
+        private bool _filterMessageFilterAdded;
+        private Form? _trackedOwnerForm;
 
         /// <summary>Nguồn cards dùng chung với Board (BoardForm gán khi mở màn hình; null = chưa chọn project).</summary>
         public Func<List<ContentBoardCard>?>? CardProvider { get; set; }
@@ -62,16 +72,13 @@ namespace CreatorFlow.Controls
             _segView.Items.Clear();
             _segView.Items.AddRange([Ui.T("Month"), Ui.T("Week"), Ui.T("Day")]);
             _segView.Width = _segView.MeasureTotalWidth();
-            _segView.Location = new Point(3, 0);
-            pnlViewSwitch.Width = _segView.Width + 6;
             _segView.SelectedIndexChanged += (_, _) =>
             {
                 _view = (CalendarView)_segView.SelectedIndex;
                 RefreshData();
             };
-            pnlViewSwitch.Controls.Add(_segView);
-            flpToolbar.WrapContents = false;
-            searchBox.PlaceholderText = Ui.T("FindContentByNameOrID");
+            pnlState.BringToFront();
+            searchBox.PlaceholderText = Ui.T("WorkspaceSearchByTitleOrContentCode");
             searchBox.TextChanged += (_, _) => RefreshData();
             btnFilter.Click += (_, _) => ToggleFilterMenu();
             _filterPanel.SetPlatforms(PlatformItems);
@@ -91,28 +98,36 @@ namespace CreatorFlow.Controls
                 RefreshData();
             };
             pnlState.Resize += (_, _) => ArrangeState();
+            VisibleChanged += (_, _) => { if (!Visible) CloseFilterMenu(); };
         }
 
         /// <summary>Font/màu chữ ép theo UITheme (Designer chỉ giữ khung + chữ + vị trí).</summary>
         private void ApplyTheme()
         {
             BackColor = UITheme.Neutral50;
-            lblTitle.Font = UITheme.FontH2;
-            lblTitle.ForeColor = UITheme.Ink;
-            badgeKind.Location = new Point(
-                20 + TextRenderer.MeasureText(lblTitle.Text, lblTitle.Font).Width + 12, 16);
-            lblDesc.Font = UITheme.FontBody;
-            lblDesc.ForeColor = UITheme.Neutral600;
-            lblSummary.Font = UITheme.FontBody;
+            lblTitle.Font = UITheme.FontAuthTitle;
+            lblTitle.ForeColor = UITheme.AuthTextPrimary;
+            lblTitle.BackColor = UITheme.Neutral50;
+            lblDesc.Font = UITheme.FontAuthBody;
+            lblDesc.ForeColor = UITheme.AuthTextSecondary;
+            lblDesc.BackColor = UITheme.Neutral50;
+            _segView.Font = UITheme.FontAuthBody;
+            lblSummary.Font = UITheme.FontAuthBody;
             lblSummary.ForeColor = UITheme.Neutral600;
-            lblPage.Font = UITheme.FontBodyBold;
-            lblPage.ForeColor = UITheme.Ink;
-            lblStateTitle.Font = UITheme.FontH3;
-            lblStateTitle.ForeColor = UITheme.Ink;
-            lblStateSub.Font = UITheme.FontBody;
+            lblSummary.BackColor = UITheme.Neutral50;
+            lblPage.Font = UITheme.FontAuthBodySemibold;
+            lblPage.ForeColor = UITheme.AuthTextPrimary;
+            lblPage.BackColor = UITheme.Neutral50;
+            lblStateTitle.Font = UITheme.FontAuthBodySemibold;
+            lblStateTitle.ForeColor = UITheme.AuthTextPrimary;
+            lblStateTitle.BackColor = UITheme.White;
+            lblStateSub.Font = UITheme.FontAuthBody;
             lblStateSub.ForeColor = UITheme.Neutral600;
+            lblStateSub.BackColor = UITheme.White;
             pnlGridHost.BackColor = UITheme.White;
             pnlState.BackColor = UITheme.White;
+            pnlPager.BackColor = UITheme.Neutral50;
+            pnlCalendarCard.BackColor = UITheme.White;
         }
 
         /// <summary>Tải lại từ provider (BoardForm gọi khi mở màn hình và khi Drawer đóng).</summary>
@@ -170,10 +185,38 @@ namespace CreatorFlow.Controls
 
         private void ArrangeState()
         {
-            int centerX = pnlState.Width / 2;
-            lblStateTitle.Location = new Point(centerX - lblStateTitle.Width / 2, pnlState.Height / 2 - 52);
-            lblStateSub.Location = new Point(centerX - lblStateSub.Width / 2, pnlState.Height / 2 - 20);
-            btnState.Location = new Point(centerX - btnState.Width / 2, pnlState.Height / 2 + 12);
+            if (pnlState.Width <= 0 || pnlState.Height <= 0) return;
+
+            int padX = S(24);
+            int innerW = Math.Max(S(80), pnlState.ClientSize.Width - padX * 2);
+            int titleH = Math.Max(S(20), MeasureLine(lblStateTitle.Text, lblStateTitle.Font));
+            int subH = lblStateSub.Visible && lblStateSub.Text.Length > 0
+                ? Math.Max(S(18), MeasureWrapped(lblStateSub.Text, lblStateSub.Font, innerW))
+                : 0;
+            int btnH = btnState.Visible ? S(40) : 0;
+            int gap1 = subH > 0 ? S(8) : 0;
+            int gap2 = btnH > 0 ? S(16) : 0;
+            int totalH = titleH + gap1 + subH + gap2 + btnH;
+            int top = Math.Max(S(12), (pnlState.ClientSize.Height - totalH) / 2);
+
+            lblStateTitle.SetBounds(padX, top, innerW, titleH);
+            int y = top + titleH + gap1;
+            if (subH > 0)
+            {
+                lblStateSub.SetBounds(padX, y, innerW, subH);
+                y += subH + gap2;
+            }
+            else
+            {
+                lblStateSub.SetBounds(padX, y, innerW, 0);
+                y += gap2;
+            }
+
+            if (btnH > 0)
+            {
+                int btnW = Math.Max(S(120), btnState.PreferredWidth);
+                btnState.SetBounds(padX + (innerW - btnW) / 2, y, btnW, btnH);
+            }
         }
 
         private List<ContentBoardCard> Filter(List<ContentBoardCard> cards) =>
@@ -189,20 +232,118 @@ namespace CreatorFlow.Controls
         private void UpdateFilterBadge()
         {
             int active = _filterPanel.ActiveCount + (searchBox.QueryText.Length > 0 ? 1 : 0);
-            btnFilter.Text = active > 0 ? string.Format(Ui.T("CalendarControl_Filters"), active) : Ui.T("Filters");
+            string text = active > 0 ? string.Format(Ui.T("CalendarControl_Filters"), active) : Ui.T("Filters");
+            if (btnFilter.Text != text)
+            {
+                btnFilter.Text = text;
+                RequestLayout();
+            }
         }
 
         /// <summary>Mở/đóng panel "Bộ lọc" ngay dưới nút.</summary>
         private void ToggleFilterMenu()
         {
-            if (_filterMenu is { Visible: true } open)
+            if (_filterMenu is { Visible: true })
             {
-                open.Close();
+                CloseFilterMenu();
                 return;
             }
 
             EnsureFilterMenu();
-            _filterMenu!.Show(btnFilter, new Point(0, btnFilter.Height + 4));
+            _filterHost!.Size = _filterPanel.Size;
+            _filterMenu!.MinimumSize = new Size(
+                _filterPanel.Width + _filterMenu.Padding.Horizontal,
+                _filterPanel.Height + _filterMenu.Padding.Vertical);
+            _filterMenu.Show(btnFilter, new Point(0, btnFilter.Height + S(4)));
+        }
+
+        private void CloseFilterMenu()
+        {
+            _filterPanel.CloseDropdowns();
+            if (_filterMenu is { Visible: true } open) open.Close();
+            DetachFilterMenuWatchers();
+        }
+
+        private void AttachFilterMenuWatchers()
+        {
+            if (!_filterMessageFilterAdded)
+            {
+                Application.AddMessageFilter(this);
+                _filterMessageFilterAdded = true;
+            }
+            Form? form = FindForm();
+            if (form is not null && !ReferenceEquals(_trackedOwnerForm, form))
+            {
+                DetachOwnerFormWatcher();
+                _trackedOwnerForm = form;
+                _trackedOwnerForm.Deactivate += OnOwnerFormDeactivated;
+                _trackedOwnerForm.LocationChanged += OnOwnerFormMovedOrResized;
+                _trackedOwnerForm.SizeChanged += OnOwnerFormMovedOrResized;
+            }
+        }
+
+        private void DetachOwnerFormWatcher()
+        {
+            if (_trackedOwnerForm is null) return;
+            _trackedOwnerForm.Deactivate -= OnOwnerFormDeactivated;
+            _trackedOwnerForm.LocationChanged -= OnOwnerFormMovedOrResized;
+            _trackedOwnerForm.SizeChanged -= OnOwnerFormMovedOrResized;
+            _trackedOwnerForm = null;
+        }
+
+        private void DetachFilterMenuWatchers()
+        {
+            if (_filterMessageFilterAdded)
+            {
+                Application.RemoveMessageFilter(this);
+                _filterMessageFilterAdded = false;
+            }
+            DetachOwnerFormWatcher();
+        }
+
+        private void OnOwnerFormDeactivated(object? sender, EventArgs e)
+        {
+            if (IsDisposed || _filterMenu is not { Visible: true }) return;
+            BeginInvoke(new Action(() =>
+            {
+                if (IsDisposed || _filterMenu is not { Visible: true }) return;
+                if (_filterPanel.HasOpenDropdown) return;
+                if (Form.ActiveForm is null) CloseFilterMenu();
+            }));
+        }
+
+        private void OnOwnerFormMovedOrResized(object? sender, EventArgs e) => CloseFilterMenu();
+
+        public bool PreFilterMessage(ref Message m)
+        {
+            if (_filterMenu is not { Visible: true } menu) return false;
+
+            if (m.Msg == WmKeyDown && (Keys)(m.WParam.ToInt64() & 0xFFFF) == Keys.Escape)
+            {
+                // Nếu đang mở bộ lọc con thì nhường Esc đóng bộ lọc con trước, giữ nguyên bộ lọc cha.
+                if (_filterPanel.HasOpenDropdown) return false;
+                CloseFilterMenu();
+                return true;
+            }
+
+            if (m.Msg is WmLeftButtonDown or WmRightButtonDown or WmMiddleButtonDown or
+                WmNcLeftButtonDown or WmNcRightButtonDown or WmNcMiddleButtonDown)
+            {
+                Point screenPoint = Cursor.Position;
+                if (menu.Bounds.Contains(screenPoint)) return false;
+                if (_filterPanel.ContainsDropdownScreenPoint(screenPoint)) return false;
+                // Nếu một bộ lọc con đang mở mà người dùng click ra ngoài nó, chỉ đóng bộ lọc con và vẫn giữ bộ lọc cha.
+                if (_filterPanel.HasOpenDropdown) return false;
+                if (btnFilter.IsHandleCreated &&
+                    btnFilter.RectangleToScreen(btnFilter.ClientRectangle).Contains(screenPoint))
+                {
+                    // Để sự kiện Click của btnFilter tự gọi ToggleFilterMenu() đóng lại, tránh đóng rồi mở lại ngay.
+                    return false;
+                }
+                CloseFilterMenu();
+            }
+
+            return false;
         }
 
         private void EnsureFilterMenu()
@@ -215,23 +356,84 @@ namespace CreatorFlow.Controls
                 AutoSize = false,
                 Size = _filterPanel.Size,
             };
-            var menu = new ToolStripDropDown { Padding = new(4), BackColor = UITheme.White };
+            int pad = Math.Max(2, S(4));
+            var menu = new ToolStripDropDown
+            {
+                Padding = new Padding(pad),
+                BackColor = UITheme.White,
+                AutoClose = false,
+                DropShadowEnabled = false,
+                Renderer = new BorderlessPopupRenderer(),
+            };
+            menu.Opened += (_, _) => AttachFilterMenuWatchers();
+            menu.Closed += (_, _) => DetachFilterMenuWatchers();
+            _filterPanel.SizeChanged += (_, _) =>
+            {
+                if (_filterHost is null || menu.IsDisposed) return;
+                _filterHost.Size = _filterPanel.Size;
+                menu.MinimumSize = new Size(
+                    _filterPanel.Width + menu.Padding.Horizontal,
+                    _filterPanel.Height + menu.Padding.Vertical);
+            };
             menu.SizeChanged += (_, _) =>
             {
-                using var path = UITheme.CreateRoundedRectanglePath(new Rectangle(0, 0, menu.Width, menu.Height), 8);
+                int radius = Math.Max(4, S(8));
+                using var path = UITheme.CreateRoundedRectanglePath(new Rectangle(0, 0, menu.Width, menu.Height), radius);
                 var old = menu.Region;
                 menu.Region = new Region(path);
                 old?.Dispose();
             };
             menu.Paint += (_, e) =>
             {
-                using var path = UITheme.CreateRoundedRectanglePath(new Rectangle(0, 0, menu.Width - 1, menu.Height - 1), 8);
-                using var pen = new Pen(UITheme.Neutral200);
+                if (menu.Width <= 4 || menu.Height <= 4) return;
+                float radius = Math.Max(4, S(8));
+                e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
+                e.Graphics.PixelOffsetMode = PixelOffsetMode.HighQuality;
+                using var path = CreateRoundedPathF(
+                    new RectangleF(0.5f, 0.5f, menu.Width - 1f, menu.Height - 1f),
+                    Math.Max(1f, radius - 0.5f));
+                using var pen = new Pen(UITheme.Neutral200, 1.5f);
                 e.Graphics.DrawPath(pen, path);
             };
             menu.Items.Add(_filterHost);
             _filterMenu = menu;
-            Disposed += (_, _) => menu.Dispose();
+            Disposed += (_, _) =>
+            {
+                DetachFilterMenuWatchers();
+                menu.Dispose();
+            };
+        }
+
+        private static GraphicsPath CreateRoundedPathF(RectangleF bounds, float radius)
+        {
+            var path = new GraphicsPath();
+            if (bounds.Width <= 0.5f || bounds.Height <= 0.5f) return path;
+            float d = Math.Min(radius * 2f, Math.Min(bounds.Width, bounds.Height));
+            if (d <= 0.5f)
+            {
+                path.AddRectangle(bounds);
+                return path;
+            }
+            path.AddArc(bounds.Left, bounds.Top, d, d, 180f, 90f);
+            path.AddArc(bounds.Right - d, bounds.Top, d, d, 270f, 90f);
+            path.AddArc(bounds.Right - d, bounds.Bottom - d, d, d, 0f, 90f);
+            path.AddArc(bounds.Left, bounds.Bottom - d, d, d, 90f, 90f);
+            path.CloseFigure();
+            return path;
+        }
+
+        private sealed class BorderlessPopupRenderer : ToolStripProfessionalRenderer
+        {
+            protected override void OnRenderToolStripBackground(ToolStripRenderEventArgs e)
+            {
+                using var brush = new SolidBrush(UITheme.White);
+                e.Graphics.FillRectangle(brush, e.AffectedBounds);
+            }
+
+            protected override void OnRenderToolStripBorder(ToolStripRenderEventArgs e)
+            {
+                // Bỏ viền vuông #808080 mặc định của ToolStripDropDown để không đè lên góc bo của Region.
+            }
         }
 
         /// <summary>Dựng option Creator/Project từ chính cards (nguồn chưa lọc), giữ lựa chọn hiện tại nếu còn.</summary>
@@ -276,6 +478,7 @@ namespace CreatorFlow.Controls
                 CalendarView.Week => string.Format(Ui.T("CalendarControl_WeekMMMDMMMD"), CalendarDateLogic.StartOfWeek(_cursor), CalendarDateLogic.StartOfWeek(_cursor).AddDays(6)),
                 _ => _cursor.ToString(Ui.DatePattern),
             };
+            RequestLayout();
         }
     }
 }

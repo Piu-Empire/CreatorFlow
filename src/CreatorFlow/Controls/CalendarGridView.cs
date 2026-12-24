@@ -8,12 +8,15 @@ public class CalendarGridView : Control
 {
     private const int MaxChipsPerCell = 3;
     private int S(int px) => (int)Math.Round(px * DeviceDpi / 96f);
-    private int HeaderH => S(30);
-    private int ChipH => S(24);
+    private int HeaderH => S(38);
+    private int ChipH => S(26);
     private int ChipGap => S(4);
-    private int CellPad => S(6);
-    private int UnscheduledRowH => S(26);
-    private int UnscheduledHeaderH => S(30);
+    private int CellPad => S(8);
+    private int UnscheduledRowH => S(34);
+    private int UnscheduledHeaderH => S(36);
+    private int UnscheduledRowGap => S(8);
+    private int UnscheduledColGap => S(10);
+    private int MoreH => S(18);
     private static int Edge(int total, int parts, int i) => (int)((long)total * i / parts);
     private Rectangle _hoverRect;
     private string _tipText = string.Empty;
@@ -27,9 +30,22 @@ public class CalendarGridView : Control
     private static readonly string[] EnglishDays = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
     private static string[] WeekdayNames => Ui.English ? EnglishDays : VietnameseDays;
 
+    /// <summary>Số cột thẻ "Chưa xếp lịch" theo bề rộng hiện tại.</summary>
+    private int UnscheduledColumns => Width >= S(620) ? 3 : Width >= S(380) ? 2 : 1;
+
     /// <summary>Chiều cao dải chưa xếp lịch theo đúng số dòng vẽ (không chiếm thừa).</summary>
-    private int FooterHeight =>
-        Unscheduled.Count == 0 ? 0 : UnscheduledHeaderH + Math.Min(3, Unscheduled.Count) * (UnscheduledRowH + 2);
+    private int FooterHeight
+    {
+        get
+        {
+            if (Unscheduled.Count == 0) return 0;
+            int visible = Math.Min(3, Unscheduled.Count);
+            int cols = Math.Max(1, UnscheduledColumns);
+            int rows = (visible + cols - 1) / cols;
+            return UnscheduledHeaderH + rows * UnscheduledRowH
+                + Math.Max(0, rows - 1) * UnscheduledRowGap + S(8);
+        }
+    }
 
     /// <summary>Tên thứ theo lịch Việt Nam (tuần bắt đầu Thứ 2).</summary>
     private static string WeekdayName(DateTime date) => WeekdayNames[((int)date.DayOfWeek + 6) % 7];
@@ -52,7 +68,7 @@ public class CalendarGridView : Control
             ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true);
         BackColor = UITheme.White;
         Cursor = Cursors.Default;
-        Font = UITheme.FontBody;
+        Font = UITheme.FontAuthBody;
     }
 
     protected override void Dispose(bool disposing)
@@ -65,11 +81,12 @@ public class CalendarGridView : Control
     {
         base.OnMouseMove(e);
         var chip = _chipHits.FirstOrDefault(h => h.Rect.Contains(e.Location));
-        bool more = _moreHits.Any(h => h.Rect.Contains(e.Location));
+        var moreHit = _moreHits.FirstOrDefault(h => h.Rect.Contains(e.Location));
+        bool more = moreHit != default;
         Cursor = chip != default || more ? Cursors.Hand : Cursors.Default;
         string tip = chip != default ? chip.Label : string.Empty;
         if (tip != _tipText) { _tipText = tip; _tip.SetToolTip(this, tip); }
-        Rectangle hover = chip != default ? chip.Rect : Rectangle.Empty;
+        Rectangle hover = chip != default ? chip.Rect : more ? moreHit.Rect : Rectangle.Empty;
         if (hover != _hoverRect) { _hoverRect = hover; Invalidate(); }
     }
 
@@ -115,7 +132,7 @@ public class CalendarGridView : Control
         g.Clear(UITheme.White);
         _chipHits.Clear();
         _moreHits.Clear();
-        _viewHeight = Height - FooterHeight;
+        _viewHeight = Math.Max(0, Height - FooterHeight);
         _unschedTop = Math.Clamp(_unschedTop, 0, Math.Max(0, Unscheduled.Count - 3));
         switch (View)
         {
@@ -134,33 +151,52 @@ public class CalendarGridView : Control
 
     private void PaintMonth(Graphics g)
     {
-        int gridH = _viewHeight - HeaderH;
+        int gridH = Math.Max(0, _viewHeight - HeaderH);
         using (var headBrush = new SolidBrush(UITheme.Neutral50))
             g.FillRectangle(headBrush, 0, 0, Width, HeaderH);
         for (int i = 0; i < 7; i++)
         {
             int x = Edge(Width, 7, i);
             var r = new Rectangle(x, 0, Edge(Width, 7, i + 1) - x, HeaderH);
-            TextRenderer.DrawText(g, WeekdayNames[i], UITheme.FontLabelBold, r, UITheme.Neutral600,
-                TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine);
+            TextRenderer.DrawText(g, WeekdayNames[i], UITheme.FontAuthLabel, r, UITheme.Neutral600,
+                TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter |
+                TextFormatFlags.SingleLine | TextFormatFlags.NoPrefix);
         }
 
         List<DateTime> cells = CalendarDateLogic.MonthGrid(CursorDate.Year, CursorDate.Month);
-        using var gridPen = new Pen(UITheme.Neutral200, 1f);
         using var offBrush = new SolidBrush(UITheme.Neutral50);
         for (int i = 0; i < 42; i++)
         {
             int col = i % 7, row = i / 7;
             int x = Edge(Width, 7, col);
             int y = HeaderH + Edge(gridH, 6, row);
-            var cell = new Rectangle(x, y, Edge(Width, 7, col + 1) - x, HeaderH + Edge(gridH, 6, row + 1) - y);
+            int w = Edge(Width, 7, col + 1) - x;
+            int h = HeaderH + Edge(gridH, 6, row + 1) - y;
+            var cell = new Rectangle(x, y, w, h);
             DateTime date = cells[i];
             bool inMonth = date.Month == CursorDate.Month;
             if (!inMonth) g.FillRectangle(offBrush, cell);
-            g.DrawRectangle(gridPen, cell.X, cell.Y, cell.Width - 1, cell.Height - 1);
-            PaintDateNumber(g, date, new Rectangle(cell.X + CellPad, cell.Y + S(2), S(30), S(22)), inMonth);
+            PaintDateNumber(g, date, new Rectangle(cell.X + CellPad, cell.Y + S(3), S(30), S(24)), inMonth);
             if (!inMonth) continue;
-            PaintChips(g, Chips(date), new Rectangle(cell.X + CellPad, cell.Y + S(26), cell.Width - CellPad * 2, cell.Height - S(30)), date);
+            var moreSlot = new Rectangle(cell.X + CellPad, cell.Y + S(3),
+                Math.Max(1, cell.Width - CellPad * 2), S(24));
+            PaintChips(g, Chips(date),
+                new Rectangle(cell.X + CellPad, cell.Y + S(28), Math.Max(1, cell.Width - CellPad * 2),
+                    Math.Max(0, cell.Height - S(30))),
+                date, MaxChipsPerCell, moreSlot);
+        }
+
+        using var gridPen = new Pen(UITheme.Neutral200, 1f);
+        g.DrawLine(gridPen, 0, HeaderH, Width, HeaderH);
+        for (int c = 1; c < 7; c++)
+        {
+            int x = Edge(Width, 7, c);
+            g.DrawLine(gridPen, x, HeaderH, x, _viewHeight);
+        }
+        for (int r = 1; r < 6; r++)
+        {
+            int y = HeaderH + Edge(gridH, 6, r);
+            g.DrawLine(gridPen, 0, y, Width, y);
         }
     }
 
@@ -170,21 +206,35 @@ public class CalendarGridView : Control
     {
         List<DateTime> days = CalendarDateLogic.WeekDays(CursorDate);
         using var gridPen = new Pen(UITheme.Neutral200, 1f);
+        using var headBrush = new SolidBrush(UITheme.Neutral50);
         using var todayBrush = new SolidBrush(UITheme.Neutral50);
+        g.FillRectangle(headBrush, 0, 0, Width, HeaderH);
+
         for (int i = 0; i < 7; i++)
         {
             int x = Edge(Width, 7, i);
-            var col = new Rectangle(x, 0, Edge(Width, 7, i + 1) - x, _viewHeight);
+            int colW = Edge(Width, 7, i + 1) - x;
             DateTime date = days[i];
-            if (date.Date == DateTime.Today) g.FillRectangle(todayBrush, col);
-            g.DrawRectangle(gridPen, col.X, col.Y, col.Width - 1, col.Height - 1);
-            TextRenderer.DrawText(g, WeekdayNames[i], UITheme.FontLabel,
-                new Rectangle(col.X + CellPad, S(2), col.Width - CellPad * 2, S(16)),
-                UITheme.Neutral600, TextFormatFlags.Left | TextFormatFlags.SingleLine);
-            PaintDateNumber(g, date, new Rectangle(col.X + CellPad, S(18), S(60), S(22)), true);
+            TextRenderer.DrawText(g, WeekdayNames[i], UITheme.FontAuthLabel,
+                new Rectangle(x, 0, colW, HeaderH), UITheme.Neutral600,
+                TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter |
+                TextFormatFlags.SingleLine | TextFormatFlags.NoPrefix);
+
+            var body = new Rectangle(x, HeaderH, colW, Math.Max(0, _viewHeight - HeaderH));
+            if (date.Date == DateTime.Today && body.Height > 0) g.FillRectangle(todayBrush, body);
+            PaintDateNumber(g, date,
+                new Rectangle(x + CellPad, HeaderH + S(8), Math.Max(1, colW - CellPad * 2), S(24)), true);
             PaintChips(g, Chips(date),
-                new Rectangle(col.X + CellPad, S(46), col.Width - CellPad * 2, _viewHeight - S(46) - CellPad),
+                new Rectangle(x + CellPad, HeaderH + S(40), Math.Max(1, colW - CellPad * 2),
+                    Math.Max(0, _viewHeight - (HeaderH + S(40)) - CellPad)),
                 date, int.MaxValue);
+        }
+
+        g.DrawLine(gridPen, 0, HeaderH, Width, HeaderH);
+        for (int c = 1; c < 7; c++)
+        {
+            int x = Edge(Width, 7, c);
+            g.DrawLine(gridPen, x, HeaderH, x, _viewHeight);
         }
     }
 
@@ -193,28 +243,36 @@ public class CalendarGridView : Control
     private void PaintDay(Graphics g)
     {
         DateTime date = CursorDate.Date;
-        TextRenderer.DrawText(g, WeekdayName(date), UITheme.FontLabel, new Rectangle(CellPad, S(2), S(200), S(16)),
-            UITheme.Neutral600, TextFormatFlags.Left | TextFormatFlags.SingleLine);
-        PaintDateNumber(g, date, new Rectangle(CellPad, S(18), S(200), S(22)), true);
-        TextRenderer.DrawText(g, Ui.T("AllDay"), UITheme.FontLabelBold,
-            new Rectangle(CellPad, S(46), Width - CellPad * 2, S(18)),
-            UITheme.Neutral600, TextFormatFlags.Left | TextFormatFlags.SingleLine);
+        int x = CellPad;
+        int y = S(10);
+        TextRenderer.DrawText(g, WeekdayName(date), UITheme.FontAuthLabel,
+            new Rectangle(x, y, Math.Max(1, Width - x * 2), S(20)), UITheme.Neutral600,
+            TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.NoPrefix);
+        y += S(22);
+        PaintDateNumber(g, date, new Rectangle(x, y, S(220), S(26)), true);
+        y += S(34);
+        TextRenderer.DrawText(g, Ui.T("AllDay"), UITheme.FontAuthLabel,
+            new Rectangle(x, y, Math.Max(1, Width - x * 2), S(20)), UITheme.Neutral600,
+            TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.NoPrefix);
+        y += S(26);
+
+        using (var linePen = new Pen(UITheme.Neutral200, 1f))
+            g.DrawLine(linePen, x, y - S(4), Math.Max(x, Width - x), y - S(4));
 
         List<CalendarChip> chips = Chips(date);
-        int y = S(70);
-        int rowH = ChipH + S(8);
+        int chipW = Math.Min(Math.Max(1, Width - x * 2), S(560));
         foreach (CalendarChip chip in chips)
         {
-            var rect = new Rectangle(CellPad, y, Width - CellPad * 2, rowH);
-            if (rect.Bottom > _viewHeight - S(4)) break;
+            var rect = new Rectangle(x, y, chipW, ChipH);
+            if (rect.Bottom > _viewHeight - S(8)) break;
             PaintChip(g, chip, rect);
-            y += rowH + ChipGap;
+            y += ChipH + S(6);
         }
 
         if (chips.Count == 0)
-            TextRenderer.DrawText(g, Ui.T("NoContentForThisDate"), UITheme.FontBody,
-                new Rectangle(CellPad, y, Width - CellPad * 2, S(30)), UITheme.Neutral600,
-                TextFormatFlags.Left | TextFormatFlags.SingleLine);
+            TextRenderer.DrawText(g, Ui.T("WorkspaceNoContentForThisDay"), UITheme.FontAuthBody,
+                new Rectangle(x, y, Math.Max(1, Width - x * 2), S(26)), UITheme.Neutral600,
+                TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.NoPrefix);
     }
 
     // ---------- Dải "Chưa xếp lịch" (AC5) ----------
@@ -228,33 +286,75 @@ public class CalendarGridView : Control
             g.DrawLine(linePen, 0, top, Width, top);
         string title = string.Format(Ui.T("CalendarGridView_Unscheduled"), Unscheduled.Count)
             + (Unscheduled.Count > 3 ? Ui.T("ScrollForMore") : string.Empty);
-        TextRenderer.DrawText(g, title, UITheme.FontLabelBold,
-            new Rectangle(CellPad, top + S(4), Width - CellPad * 2, S(22)), UITheme.Neutral600,
-            TextFormatFlags.Left | TextFormatFlags.SingleLine);
-        int y = top + UnscheduledHeaderH - S(2);
+        TextRenderer.DrawText(g, title, UITheme.FontAuthLabel,
+            new Rectangle(CellPad + S(4), top, Math.Max(1, Width - CellPad * 2), UnscheduledHeaderH), UITheme.Neutral600,
+            TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.NoPrefix);
+
+        int cols = Math.Max(1, UnscheduledColumns);
+        int gap = UnscheduledColGap;
+        int availW = Math.Max(1, Width - CellPad * 2 - S(8));
+        int cardW = Math.Max(S(80), (availW - gap * (cols - 1)) / cols);
+        int y = top + UnscheduledHeaderH;
+        int index = 0;
         foreach (Models.ContentBoardCard card in Unscheduled.Skip(_unschedTop).Take(3))
         {
-            PaintUnscheduledRow(g, card, new Rectangle(CellPad, y, Width - CellPad * 2, UnscheduledRowH));
-            y += UnscheduledRowH + 2;
+            int col = index % cols;
+            int row = index / cols;
+            int x = CellPad + S(4) + col * (cardW + gap);
+            var rect = new Rectangle(x, y + row * (UnscheduledRowH + UnscheduledRowGap), cardW, UnscheduledRowH);
+            PaintUnscheduledRow(g, card, rect);
+            index++;
         }
     }
 
     private void PaintUnscheduledRow(Graphics g, Models.ContentBoardCard card, Rectangle rect)
     {
-        using (var path = UITheme.CreateRoundedRectanglePath(rect, S(6)))
-        using (var fill = new SolidBrush(rect == _hoverRect ? UITheme.Neutral200 : UITheme.Neutral100))
-        using (var pen = new Pen(UITheme.Neutral200, 1f))
+        bool hover = rect == _hoverRect;
+        using (var path = UITheme.CreateRoundedRectanglePath(rect, S(8)))
+        using (var fill = new SolidBrush(hover ? UITheme.Neutral100 : UITheme.Neutral50))
+        using (var pen = new Pen(hover ? UITheme.Neutral300 : UITheme.Neutral200, 1f))
         {
             g.FillPath(fill, path);
             g.DrawPath(pen, path);
         }
 
-        string text = card.Code + " · " + card.Title + Ui.T("NoDate");
-        TextRenderer.DrawText(g, text, UITheme.FontBody,
-            new Rectangle(rect.X + S(8), rect.Y, rect.Width - S(12), rect.Height), UITheme.Neutral600,
-            TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis
-                | TextFormatFlags.SingleLine | TextFormatFlags.NoPrefix);
-        _chipHits.Add((rect, card.ContentId, text));
+        // Chấm trạng thái monochrome + mã + tiêu đề, gọn trong một dòng.
+        int dotD = S(6);
+        int dotX = rect.X + S(12);
+        var dotRect = new Rectangle(dotX, rect.Y + (rect.Height - dotD) / 2, dotD, dotD);
+        using (var dotBrush = new SolidBrush(UITheme.GetStageMonochromeShade(card.Status)))
+            g.FillEllipse(dotBrush, dotRect);
+
+        int textLeft = dotRect.Right + S(8);
+        int textRight = rect.Right - S(12);
+        if (textLeft >= textRight) return;
+
+        string code = card.Code ?? string.Empty;
+        if (code.Length > 0)
+        {
+            int codeW = TextRenderer.MeasureText(code, UITheme.FontAuthLabel, Size.Empty,
+                TextFormatFlags.NoPadding | TextFormatFlags.SingleLine | TextFormatFlags.NoPrefix).Width + S(8);
+            codeW = Math.Min(codeW, Math.Max(0, textRight - textLeft - S(36)));
+            if (codeW > 0)
+            {
+                TextRenderer.DrawText(g, code, UITheme.FontAuthLabel,
+                    new Rectangle(textLeft, rect.Y, codeW, rect.Height), UITheme.Neutral600,
+                    TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis
+                        | TextFormatFlags.SingleLine | TextFormatFlags.NoPrefix);
+                textLeft += codeW + S(8);
+            }
+        }
+
+        if (textLeft < textRight)
+        {
+            TextRenderer.DrawText(g, card.Title, UITheme.FontAuthBody,
+                new Rectangle(textLeft, rect.Y, textRight - textLeft, rect.Height), UITheme.AuthTextPrimary,
+                TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis
+                    | TextFormatFlags.SingleLine | TextFormatFlags.NoPrefix);
+        }
+
+        string tip = card.Code + " · " + card.Title + Ui.T("NoDate");
+        _chipHits.Add((rect, card.ContentId, tip));
     }
 
     // ---------- Khối dùng chung ----------
@@ -266,49 +366,75 @@ public class CalendarGridView : Control
     {
         if (date.Date == DateTime.Today)
         {
-            int d = S(20);
-            var circle = new Rectangle(rect.X, rect.Y + 1, d, d);
+            int d = S(24);
+            var circle = new Rectangle(rect.X, rect.Y + Math.Max(0, (rect.Height - d) / 2), d, d);
             using var path = UITheme.CreateRoundedRectanglePath(circle, d / 2);
             using var fill = new SolidBrush(UITheme.Black);
             g.FillPath(fill, path);
-            TextRenderer.DrawText(g, date.Day.ToString(), UITheme.FontLabelBold, circle, UITheme.White,
-                TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine);
+            TextRenderer.DrawText(g, date.Day.ToString(), UITheme.FontAuthLabel, circle, UITheme.White,
+                TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter |
+                TextFormatFlags.SingleLine | TextFormatFlags.NoPrefix);
             return;
         }
 
-        TextRenderer.DrawText(g, date.Day.ToString(), UITheme.FontBody, rect,
+        TextRenderer.DrawText(g, date.Day.ToString(), UITheme.FontAuthBody, rect,
             inMonth ? UITheme.Ink : UITheme.Neutral400,
-            TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine);
+            TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.NoPrefix);
     }
 
-    private void PaintChips(Graphics g, List<CalendarChip> chips, Rectangle area, DateTime date, int max = MaxChipsPerCell)
+    private void PaintChips(Graphics g, List<CalendarChip> chips, Rectangle area, DateTime date,
+        int max = MaxChipsPerCell, Rectangle? moreSlot = null)
     {
         int y = area.Y;
         int shown = 0;
-        foreach (CalendarChip chip in chips)
+        for (int i = 0; i < chips.Count && shown < max; i++)
         {
-            if (shown >= max) break;
             var rect = new Rectangle(area.X, y, area.Width, ChipH);
-            if (rect.Bottom > area.Bottom) break;
-            PaintChip(g, chip, rect);
+            bool hasMoreAfter = i + 1 < chips.Count;
+            // Nếu đã có chỗ riêng cho link "+n nữa" (dòng ngày ở chế độ Tháng) thì chip không cần chừa chỗ đó nữa.
+            int reserve = hasMoreAfter && moreSlot is null ? MoreH : 0;
+            if (rect.Bottom + reserve > area.Bottom) break;
+            PaintChip(g, chips[i], rect);
             y += ChipH + ChipGap;
             shown++;
         }
 
-        if (chips.Count > shown && y + S(18) <= area.Bottom)
+        if (chips.Count <= shown) return;
+
+        string moreText = string.Format(Ui.T("CalendarGridView_More"), chips.Count - shown);
+        int w = TextRenderer.MeasureText(moreText, UITheme.FontAuthLabel,
+            Size.Empty, TextFormatFlags.NoPadding | TextFormatFlags.SingleLine | TextFormatFlags.NoPrefix).Width + S(10);
+        if (moreSlot is { } slot)
         {
-            string moreText = string.Format(Ui.T("CalendarGridView_More"), chips.Count - shown);
-            int w = TextRenderer.MeasureText(moreText, UITheme.FontLabelBold).Width + S(8);
-            var more = new Rectangle(area.X, y, w, S(18));
-            TextRenderer.DrawText(g, moreText, UITheme.FontLabelBold, more, UITheme.Neutral600,
-                TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine);
-            _moreHits.Add((more, date));
+            var more = new Rectangle(slot.Right - w, slot.Y + Math.Max(0, (slot.Height - MoreH) / 2), w, MoreH);
+            DrawMore(g, moreText, more, date);
         }
+        else if (y + MoreH <= area.Bottom)
+        {
+            var more = new Rectangle(area.X, y, w, MoreH);
+            DrawMore(g, moreText, more, date);
+        }
+    }
+
+    private void DrawMore(Graphics g, string text, Rectangle rect, DateTime date)
+    {
+        bool hover = rect == _hoverRect;
+        if (hover)
+        {
+            using var path = UITheme.CreateRoundedRectanglePath(rect, S(6));
+            using var fill = new SolidBrush(UITheme.Neutral100);
+            g.FillPath(fill, path);
+        }
+        TextRenderer.DrawText(g, text, UITheme.FontAuthLabel, rect,
+            hover ? UITheme.AuthTextPrimary : UITheme.Neutral600,
+            TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter |
+            TextFormatFlags.SingleLine | TextFormatFlags.NoPrefix);
+        _moreHits.Add((rect, date));
     }
 
     private void PaintChip(Graphics g, CalendarChip chip, Rectangle rect)
     {
-        Color bg = chip.IsOverdue ? UITheme.DangerBg : rect == _hoverRect ? UITheme.Neutral100 : UITheme.White;
+        Color bg = chip.IsOverdue ? UITheme.OverdueBg : rect == _hoverRect ? UITheme.Neutral100 : UITheme.White;
         Color border = chip.IsOverdue ? UITheme.Danger : UITheme.Neutral200;
         using (var path = UITheme.CreateRoundedRectanglePath(rect, S(6)))
         using (var fill = new SolidBrush(bg))
@@ -319,13 +445,13 @@ public class CalendarGridView : Control
             g.DrawPath(pen, path);
         }
 
-        Color dot = chip.IsOverdue ? UITheme.Danger : UITheme.GetStageColor(chip.Status);
+        Color dot = chip.IsOverdue ? UITheme.Danger : UITheme.GetStageMonochromeShade(chip.Status);
         int d = S(8);
         var dotRect = new Rectangle(rect.X + S(8), rect.Y + (rect.Height - d) / 2, d, d);
         if (chip.IsPublish)
         {
             using var ring = new Pen(dot, 2f);
-            g.DrawEllipse(ring, dotRect.X + 1, dotRect.Y + 1, d - 2, d - 2);
+            g.DrawEllipse(ring, dotRect.X + 1, dotRect.Y + 1, Math.Max(1, d - 2), Math.Max(1, d - 2));
         }
         else
         {
@@ -333,9 +459,9 @@ public class CalendarGridView : Control
             g.FillEllipse(dotBrush, dotRect);
         }
 
-        TextRenderer.DrawText(g, chip.Label, chip.IsOverdue ? UITheme.FontBodyBold : UITheme.FontBody,
-            new Rectangle(rect.X + S(22), rect.Y, rect.Width - S(26), rect.Height),
-            chip.IsOverdue ? UITheme.Danger : UITheme.Ink,
+        TextRenderer.DrawText(g, chip.Label, UITheme.FontAuthLabel,
+            new Rectangle(rect.X + S(22), rect.Y, Math.Max(1, rect.Width - S(26)), rect.Height),
+            chip.IsOverdue ? UITheme.Danger : UITheme.AuthTextPrimary,
             TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis
                 | TextFormatFlags.SingleLine | TextFormatFlags.NoPrefix);
         _chipHits.Add((rect, chip.ContentId, chip.Label));

@@ -5,6 +5,7 @@ using CreatorFlow.Controls;
 using CreatorFlow.Controls.AiAssistant;
 using CreatorFlow.Controls.IdeaBank;
 using CreatorFlow.Controls.MyTasks;
+using CreatorFlow.Controls.ReviewQueue;
 using CreatorFlow.Forms.Invitations;
 using CreatorFlow.Forms.ProjectSettings;
 using CreatorFlow.Models;
@@ -381,7 +382,7 @@ public partial class BoardForm : Form, IMessageFilter
     private void UpdateProjectContext()
     {
         _topHeaderControl.SetProjectContext(HasProjectContext ? CurrentSession.CurrentProjectName : null,
-            HasProjectContext && _profile is null && (_projects is null || CanCreateContentViaApi));
+            HasProjectContext && (_projects is null || CanCreateContentViaApi));
         _sidebarControl.SetProjectName(HasProjectContext ? CurrentSession.CurrentProjectName : null);
         _sidebarControl.ProjectActionsEnabled = HasProjectContext;
         _sidebarControl.ReviewActionsEnabled = HasProjectContext &&
@@ -746,9 +747,9 @@ public partial class BoardForm : Form, IMessageFilter
     // ==========================================================
     private void OpenCreateContentDialog(ContentStatus initialStatus = ContentStatus.Idea)
     {
-        // New Content is available over Project Settings; its modal opens above the settings page.
-        // Other workspaces and Profile keep their existing navigation/unsaved-state behavior.
-        if (!HasProjectContext || _profile is not null || _admin is not null || _reports is not null || _adminPlans is not null || _adminStatistics is not null || _calendar is not null || _dashboard is not null) return;
+        // New Content is available over Profile; its modal opens above the profile page.
+        // Other workspaces keep their existing navigation/unsaved-state behavior.
+        if (!HasProjectContext || _admin is not null || _reports is not null || _adminPlans is not null || _adminStatistics is not null) return;
         bool viaApi = _projects is not null;
         if (viaApi && (_detailBackend is null || _assignmentBackend is null)) { ShowUnavailableModule(Ui.T("CreateContent3")); return; }
 
@@ -789,11 +790,16 @@ public partial class BoardForm : Form, IMessageFilter
             long newId = viaApi
                 ? _detailBackend!.Create(CurrentSession.CurrentProjectId, initialStatus, dlg.Draft)
                 : _contentService.Create(CurrentSession.CurrentProjectId, initialStatus, dlg.Draft, CurrentSession.CurrentUserId);
-            _toast.ShowToast(this, string.Format(Ui.T("Created"), newId));
             if (_projectPage is CreatorFlow.Controls.ContentLibrary.ContentLibraryControl library)
                 library.RefreshQuery(afterCreate: true);
             else
+            {
+                CloseCalendar();
+                CloseDashboard();
+                CloseProfile();
                 ReloadBoard();
+            }
+            _toast.ShowToast(this, string.Format(Ui.T("Created"), newId));
         }
         catch (ContentValidationException ex)
         {
@@ -1054,22 +1060,30 @@ public partial class BoardForm : Form, IMessageFilter
         ShowDetailDrawer(() => _contentDetailPanel.LoadContent(card));
     }
 
-    private void OpenReviewQueue()
+    private async void OpenReviewQueue()
     {
         if (!HasProjectContext || CurrentSession.CurrentUserRole is not (ProjectRole.Owner or ProjectRole.Manager)) return;
+        if (!CanLeaveProjectPage()) return;
+        if (_projects is not null && !await ValidateProjectAsync()) return;
+        if (!HasProjectContext || CurrentSession.CurrentUserRole is not (ProjectRole.Owner or ProjectRole.Manager)) return;
         if (_projects is not null && _reviewQueueBackend is null) { ShowUnavailableModule("Review Queue"); return; }
-        CloseProfile();
-        CloseAdmin();
-        CloseReports();
-        CloseAdminPlans();
-        CloseAdminStatistics();
-        CloseCalendar();
-        CloseDashboard();
-        using var queueForm = _reviewQueueBackend is not null
-            ? new Review.ReviewQueueForm(_reviewQueueBackend)
-            : new Review.ReviewQueueForm(_reviewQueueRepository, _workflowService);
-        ShowWithActiveMenu("Review Queue", () => queueForm.ShowDialog(this));
-        ReloadBoard();
+
+        long generation = _projects?.Context.Generation ?? 0;
+        long authGeneration = _auth?.Session.Generation ?? 0;
+        ReviewQueueControl page = _reviewQueueBackend is not null
+            ? new ReviewQueueControl(_reviewQueueBackend, () => !IsDisposed &&
+                (_auth is null || (_auth.Session.IsAuthenticated && authGeneration == _auth.Session.Generation)) &&
+                (_projects is null || generation == _projects.Context.Generation))
+            : new ReviewQueueControl(_reviewQueueRepository, _workflowService);
+        page.Dock = DockStyle.Fill;
+        page.PendingCountChanged += count =>
+        {
+            _sidebarControl.ReviewQueueCount = count;
+            _sidebarControl.Invalidate();
+        };
+
+        ShowProjectPage(page, "Review Queue");
+        _sidebarControl.SetActiveMenu("Review Queue");
     }
 
     private async Task OnBellClickedAsync()
@@ -1355,7 +1369,7 @@ public partial class BoardForm : Form, IMessageFilter
         _pnlMain.Controls.Add(calendar);
         calendar.BringToFront();
         _sidebarControl.SetActiveMenu("Calendar");
-        _topHeaderControl.SetAuthenticatedPage("Lịch Content");
+        _topHeaderControl.SetAuthenticatedPage("Lịch xuất bản");
         calendar.RefreshData();
         if (_projects is not null && _boardBackend is not null) _ = LoadServerBoardAsync();
     }
@@ -1389,7 +1403,7 @@ public partial class BoardForm : Form, IMessageFilter
             _statisticsBackend, _performanceAi, _boardBackend,
             () => !IsDisposed && (_auth is null || _auth.Session.IsAuthenticated && _auth.Session.Generation == authGeneration) &&
                 (_projects is null || _projects.Context.Generation == projectGeneration)) { Dock = DockStyle.Fill };
-        ShowProjectPage(page, "Báo cáo Metrics");
+        ShowProjectPage(page, "Báo cáo");
         if (!IsDisposed) _sidebarControl.SetActiveMenu("Reports");
     }
 
@@ -1414,7 +1428,7 @@ public partial class BoardForm : Form, IMessageFilter
         _pnlMain.Controls.Add(dashboard);
         dashboard.BringToFront();
         _sidebarControl.SetActiveMenu("Summary");
-        _topHeaderControl.SetAuthenticatedPage("Tổng quan Project");
+        _topHeaderControl.SetAuthenticatedPage(Ui.T("Overview"));
 
         // Server: nạp lại card của Project hiện hành cho chắc (số liệu khớp DB), hiện trạng thái đang tải.
         // Local: _allCards đã có sẵn sau ReloadBoard nên chỉ việc vẽ.

@@ -1060,4 +1060,91 @@ Các thành viên có thể tiếp tục làm việc trong dự án sau khi khô
   <data name="AdminUserCounts" xml:space="preserve"><value>Hoạt động {0} · Khóa {1} · Vô hiệu hóa {2} · Quản trị {3}</value></data>
   <data name="AdminActiveHeading" xml:space="preserve"><value>CÒN HẠN</value></data>
   <data name="AdminReportOpen" xml:space="preserve"><value>Chưa xử lý</value></data>
+  <data name="WorkspaceSelectAProject" xml:space="preserve"><value>Chọn dự án</value></data>
+  <data name="WorkspaceSelectACreator" xml:space="preserve"><value>Chọn người sáng tạo</value></data>
+  <data name="WorkspaceSelectAStatus" xml:space="preserve"><value>Chọn trạng thái</value></data>
+  <data name="WorkspaceReportView" xml:space="preserve"><value>Chế độ xem báo cáo</value></data>
+  <data name="WorkspaceSwitchBetweenPerformanceCreatorsAndProjectAnd" xml:space="preserve"><value>Chuyển giữa Hiệu suất, người sáng tạo và dự án và Biểu đồ.</value></data>
+  <data name="WorkspaceAnalyzeTheDisplayedMetricsWithAI" xml:space="preserve"><value>Phân tích số liệu đang xem bằng AI.</value></data>
+  <data name="WorkspaceGroupBy" xml:space="preserve"><value>Nhóm số liệu</value></data>
+  <data name="WorkspacePerformanceGrouping" xml:space="preserve"><value>Nhóm số liệu hiệu suất</value></data>
+  <data name="WorkspaceGroupPerformanceByContentCreatorPlatformOr" xml:space="preserve"><value>Lọc bảng hiệu suất theo nội dung, người sáng tạo, Platform hoặc Toàn dự án.</value></data>
+  <data name="WorkspacePerformanceByGroup" xml:space="preserve"><value>Bảng hiệu suất theo nhóm số liệu</value></data>
+  <data name="WorkspaceFilterByCreator" xml:space="preserve"><value>Lọc theo người sáng tạo</value></data>
+  <data name="WorkspaceContentStatisticsByCreatorAndProject" xml:space="preserve"><value>Bảng thống kê nội dung theo người sáng tạo và dự án</value></data>
+  <data name="WorkspaceAIAnalysisResults" xml:space="preserve"><value>Kết quả phân tích của AI</value></data>
+  <data name="WorkspaceAIPerformanceResults" xml:space="preserve"><value>Kết quả AI phân tích hiệu suất</value></data>
+  <data name="WorkspaceThisAnalysisIsForReferenceOnlyAnd" xml:space="preserve"><value>Nội dung phân tích chỉ để tham khảo, không thay đổi dữ liệu.</value></data>
+  <data name="WorkspaceUseTheArrowKeysHomeEndPage" xml:space="preserve"><value>Dùng phím mũi tên, Home, End, PageUp, PageDown để di chuyển giữa các dòng.</value></data>
+  <data name="WorkspaceTrackTheStatusProgressAndDueDates" xml:space="preserve"><value>Theo dõi trạng thái, cập nhật tiến độ và hạn hoàn thành các nội dung được giao cho bạn.</value></data>
+  <data name="WorkspaceSearchByCodeTitleOrAssigner" xml:space="preserve"><value>Tìm theo mã, tiêu đề hoặc người giao...</value></data>
+  <data name="WorkspaceLoading" xml:space="preserve"><value>Đang tải…</value></data>
+  <data name="WorkspaceSelectARowToUpdateProgressOr" xml:space="preserve"><value>Chọn một dòng để cập nhật tiến độ hoặc nhấp đúp để mở chi tiết</value></data>
+  <data name="WorkspaceSelectATaskInTheTableAbove" xml:space="preserve"><value>Chưa chọn công việc — hãy chọn một dòng ở bảng trên để thao tác.</value></data>
+  <data name="WorkspaceSelectATaskDueDate" xml:space="preserve"><value>Chọn hạn hoàn thành công việc</value></data>
+  <data name="WorkspaceChangeDueDate" xml:space="preserve"><value>Đổi hạn nộp</value></data>
+  <data name="WorkspaceSearchMyTasks" xml:space="preserve"><value>Tìm kiếm công việc của tôi</value></data>
+  <data name="WorkspaceSetProgressTo" xml:space="preserve"><value>Đặt tiến độ {0}</value></data>
+  <data name="WorkspaceNoDueDate" xml:space="preserve"><value>Chưa đặt hạn</value></data>
+  <data name="WorkspaceAssignedTasks" xml:space="preserve"><value>Danh sách công việc được giao</value></data>
+  <data name="WorkspaceUntitled" xml:space="preserve"><value>(Chưa có tiêu đề)</value></data>
+  <data name="WorkspaceDLate" xml:space="preserve"><value>{0} · Trễ {1} ngày</value></data>
+  <data name="WorkspaceToday" xml:space="preserve"><value>{0} · Hôm nay</value></data>
+  <data name="WorkspaceReviewAndApprovePendingContentInThis" xml:space="preserve"><value>Xem và phê duyệt các nội dung đang chờ kiểm duyệt trong dự án.</value></data>
+  <data name="WorkspaceSearchByCodeTitleOrSubmitter" xml:space="preserve"><value>Tìm theo mã, tiêu đề hoặc người gửi duyệt...</value></data>
+  <data name="WorkspaceSelectARowOrDoubleClickTo" xml:space="preserve"><value>Chọn một dòng hoặc nhấp đúp để kiểm duyệt</value></data>
+  <data name="WorkspaceSearchPendingReviews" xml:space="preserve"><value>Tìm kiếm nội dung chờ duyệt</value></data>
+  <data name="WorkspacePendingReviews" xml:space="preserve"><value>Danh sách nội dung chờ kiểm duyệt</value></data>
+  <data name="WorkspaceUnknown" xml:space="preserve"><value>Không rõ</value></data>
+  <data name="WorkspaceRound" xml:space="preserve"><value>Lần #{0}</value></data>
+  <data name="WorkspaceAllDueDates" xml:space="preserve"><value>Tất cả hạn nộp</value></data>
+  <data name="WorkspaceNoDueDateWithTime" xml:space="preserve"><value>Chưa có hạn nộp</value></data>
+  <data name="WorkspaceReopenMyTasksFromTheSidebarTo" xml:space="preserve"><value>Mở lại Việc của tôi từ thanh điều hướng để xem công việc của dự án hiện tại.</value></data>
+  <data name="WorkspaceTheCurrentProjectHasChanged" xml:space="preserve"><value>Dự án hiện tại đã thay đổi.</value></data>
+  <data name="WorkspaceChooseRetryOrRefreshToReloadThe" xml:space="preserve"><value>Chọn Thử lại hoặc Làm mới để tải lại danh sách.</value></data>
+  <data name="WorkspaceShowingTasksOverdue" xml:space="preserve"><value>Hiển thị {0}/{1} công việc · {2} quá hạn</value></data>
+  <data name="WorkspaceShowingTasks" xml:space="preserve"><value>Hiển thị {0}/{1} công việc</value></data>
+  <data name="WorkspaceTasksAppearHereWhenTheOwnerOr" xml:space="preserve"><value>Khi chủ dự án hoặc quản lý giao nội dung cho bạn, công việc sẽ xuất hiện tại đây.</value></data>
+  <data name="WorkspaceTryAnotherKeywordOrResetTheStatus" xml:space="preserve"><value>Thử từ khóa khác hoặc đặt lại bộ lọc trạng thái và hạn hoàn thành.</value></data>
+  <data name="WorkspaceSelectedTask" xml:space="preserve"><value>Đang chọn: {0} — {1}</value></data>
+  <data name="WorkspaceYouCanUpdateProgressAndChangeThe" xml:space="preserve"><value>Bạn có quyền cập nhật tiến độ và điều chỉnh hạn hoàn thành.</value></data>
+  <data name="WorkspaceOnlyTheOwnerOrAManagerCan" xml:space="preserve"><value>Chỉ chủ dự án hoặc quản lý mới được đổi hạn hoàn thành.</value></data>
+  <data name="WorkspaceCompletedDaysLate" xml:space="preserve"><value>Đã hoàn thành — trễ {0} ngày so với hạn nộp.</value></data>
+  <data name="WorkspaceProgressUpdatedTo" xml:space="preserve"><value>Đã cập nhật tiến độ {0}% — {1}.</value></data>
+  <data name="WorkspaceDueDateChangedTo" xml:space="preserve"><value>Đã đổi hạn hoàn thành sang {0}.</value></data>
+  <data name="WorkspaceDueDateCleared" xml:space="preserve"><value>Đã bỏ hạn hoàn thành.</value></data>
+  <data name="WorkspaceNoContentForThisDay" xml:space="preserve"><value>Không có nội dung nào trong ngày này.</value></data>
+  <data name="WorkspaceAvailableCreators" xml:space="preserve"><value>Danh sách người sáng tạo nhận việc</value></data>
+  <data name="WorkspaceCompleted" xml:space="preserve"><value>Đã hoàn thành</value></data>
+  <data name="WorkspaceProgress" xml:space="preserve"><value>Tiến độ {0}%</value></data>
+  <data name="WorkspaceSuggestionSettings" xml:space="preserve"><value>Thông tin gợi ý</value></data>
+  <data name="WorkspaceSuggestionsAndEdits" xml:space="preserve"><value>Gợi ý và chỉnh sửa</value></data>
+  <data name="WorkspaceCurrentProjectChanged" xml:space="preserve"><value>Dự án hiện tại đã thay đổi</value></data>
+  <data name="WorkspaceReopenTheReviewQueueFromTheSidebar" xml:space="preserve"><value>Mở lại Hàng đợi duyệt từ thanh điều hướng để xem danh sách của dự án mới.</value></data>
+  <data name="WorkspaceAccessDenied" xml:space="preserve"><value>Không đủ quyền truy cập</value></data>
+  <data name="WorkspaceNoPendingReviews" xml:space="preserve"><value>0 nội dung đang chờ duyệt</value></data>
+  <data name="WorkspaceNoContentAwaitingReview" xml:space="preserve"><value>Không có nội dung chờ duyệt</value></data>
+  <data name="WorkspaceAllSubmissionsInThisProjectHaveBeen" xml:space="preserve"><value>Tất cả nội dung gửi kiểm duyệt trong dự án đã được xử lý.</value></data>
+  <data name="WorkspaceShowingPendingReviews" xml:space="preserve"><value>Hiển thị 0 / {0} nội dung đang chờ duyệt</value></data>
+  <data name="WorkspaceNoMatchingContent" xml:space="preserve"><value>Không tìm thấy nội dung phù hợp</value></data>
+  <data name="WorkspaceTryAnotherKeywordOrClearTheSearch" xml:space="preserve"><value>Thử từ khóa khác hoặc xóa bộ lọc tìm kiếm.</value></data>
+  <data name="WorkspaceClearSearch" xml:space="preserve"><value>Xóa tìm kiếm</value></data>
+  <data name="WorkspaceShowingPendingReviewsWithTime" xml:space="preserve"><value>Hiển thị {0} / {1} nội dung đang chờ duyệt</value></data>
+  <data name="WorkspacePendingReviewsWithTime" xml:space="preserve"><value>{0} nội dung đang chờ duyệt</value></data>
+  <data name="WorkspaceReviewSubmittedBy" xml:space="preserve"><value>Lần duyệt #{0} · Gửi bởi {1}</value></data>
+  <data name="WorkspaceReviewSubmittedByAt" xml:space="preserve"><value>Lần duyệt #{0} · Gửi bởi {1} lúc {2}</value></data>
+  <data name="WorkspaceApprovedContent" xml:space="preserve"><value>Đã phê duyệt nội dung {0}.</value></data>
+  <data name="WorkspaceRejectedContent" xml:space="preserve"><value>Đã từ chối nội dung {0}.</value></data>
+  <data name="WorkspaceViewContentByProductionDeadlineAndPublishing" xml:space="preserve"><value>Xem nội dung theo hạn sản xuất và lịch đăng.</value></data>
+  <data name="WorkspaceCalendarView" xml:space="preserve"><value>Chế độ xem lịch</value></data>
+  <data name="WorkspaceSearchContent" xml:space="preserve"><value>Tìm kiếm nội dung</value></data>
+  <data name="WorkspaceCheckTheSubmissionAddFeedbackAndApprove" xml:space="preserve"><value>Xem thông tin bản nộp, ghi nhận xét và chọn phê duyệt hoặc từ chối.</value></data>
+  <data name="WorkspaceEnterFeedbackOrRequestChangesFromThe" xml:space="preserve"><value>Nhập nhận xét hoặc yêu cầu chỉnh sửa cho người sáng tạo...</value></data>
+  <data name="WorkspaceApprove" xml:space="preserve"><value>Bạn có chắc chắn muốn phê duyệt nội dung "{0}" không?</value></data>
+  <data name="WorkspaceConfirmApproval" xml:space="preserve"><value>Xác nhận phê duyệt</value></data>
+  <data name="WorkspaceRejectAndRequestChanges" xml:space="preserve"><value>Bạn có chắc chắn muốn từ chối nội dung "{0}" và yêu cầu chỉnh sửa lại không?</value></data>
+  <data name="WorkspaceConfirmRejection" xml:space="preserve"><value>Xác nhận từ chối</value></data>
+  <data name="WorkspaceCouldNotLoadStatistics" xml:space="preserve"><value>Không tải được thống kê</value></data>
+  <data name="WorkspaceThisCreatorHasNoContentInThis" xml:space="preserve"><value>Người sáng tạo này chưa có nội dung nào trong dự án.</value></data>
+  <data name="WorkspaceSearchByTitleOrContentCode" xml:space="preserve"><value>Tìm theo tên hoặc mã nội dung...</value></data>
 </root>

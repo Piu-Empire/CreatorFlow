@@ -233,7 +233,9 @@ public partial class BoardForm
             _projects.Context.Apply(access); ResetProjectState();
             _recentProjects.Remove(id); _recentProjects.Insert(0, id);
             if (_recentProjects.Count > 5) _recentProjects.RemoveRange(5, _recentProjects.Count - 5);
-            CloseProjectPage(); CloseProfile(); CloseAdmin(); CloseReports(); CloseAdminPlans(); CloseAdminStatistics(); CloseCalendar(); ReloadBoard();
+            CloseProjectPage(); CloseProfile(); CloseAdmin(); CloseReports(); CloseAdminPlans(); CloseAdminStatistics(); CloseCalendar();
+            _sidebarControl.SetActiveMenu("Board");
+            ReloadBoard();
         }
         catch (OperationCanceledException) when (token.IsCancellationRequested || IsDisposed || authGeneration != _auth.Session.Generation) { }
         catch (Exception error) when (error is ApiException or ApiBusinessException)
