@@ -14,7 +14,6 @@ namespace CreatorFlow.Controls;
 public class ModulePageHeaderControl : UserControl
 {
     public const string AllSprintsFilter = "Tất cả Sprint";
-    private const string PageSubtitle = "Theo dõi tiến độ sản xuất nội dung trực quan từ ý tưởng đến khi xuất bản.";
 
     private readonly TextBox _txtSearch;
     private readonly SegmentedControl _segmentedFilter;
@@ -65,12 +64,12 @@ public class ModulePageHeaderControl : UserControl
 
         _txtSearch = new TextBox
         {
-            PlaceholderText = "Tìm trên bảng...",
+            PlaceholderText = Ui.T("SearchTheBoard"),
             Font = UITheme.FontAuthBody,
             BorderStyle = BorderStyle.None,
             BackColor = UITheme.White,
             ForeColor = UITheme.AuthTextPrimary,
-            AccessibleName = "Tìm trên bảng",
+            AccessibleName = Ui.T("SearchBoard"),
         };
         _txtSearch.TextChanged += (_, _) => SearchTextChanged?.Invoke(this, _txtSearch.Text);
         _txtSearch.GotFocus += (_, _) => { _searchFocused = true; StartBorderAnimation(); };
@@ -110,6 +109,12 @@ public class ModulePageHeaderControl : UserControl
         };
         _btnAddTicket.Click += (_, _) => CreateContentClicked?.Invoke(this, EventArgs.Empty);
 
+        Ui.Observe(this, () =>
+        {
+            _txtSearch.PlaceholderText = Ui.T("SearchTheBoard");
+            foreach (var item in _mnuSprintFilter.Items.OfType<ToolStripMenuItem>())
+                if (item.Tag as string == AllSprintsFilter) item.Text = Ui.Label(AllSprintsFilter);
+        });
         Controls.AddRange(new Control[] { _txtSearch, _segmentedFilter, _btnAddTicket });
         Resize += (_, _) => LayoutControls();
         LayoutControls();
@@ -129,7 +134,7 @@ public class ModulePageHeaderControl : UserControl
         int contentW = Math.Max(S(260), Width - pad * 2);
 
         // Hàng 1: Tiêu đề "Bảng sản xuất" (khớp 100% Sidebar & Breadcrumb TopHeader)
-        int titleH = TextRenderer.MeasureText(TopHeaderControl.BoardPageTitle, UITheme.FontAuthTitle, new Size(int.MaxValue, 0), TextFormatFlags.SingleLine | TextFormatFlags.NoPadding).Height;
+        int titleH = TextRenderer.MeasureText(Ui.Label(TopHeaderControl.BoardPageTitle), UITheme.FontAuthTitle, new Size(int.MaxValue, 0), TextFormatFlags.SingleLine | TextFormatFlags.NoPadding).Height;
         int row1H = titleH;
         int row1Y = topPad;
 
@@ -140,7 +145,7 @@ public class ModulePageHeaderControl : UserControl
         // Mô tả: 8px dưới tiêu đề
         int descY = row1Y + row1H + S(8);
         int descH = TextRenderer.MeasureText(
-            PageSubtitle,
+            Ui.T("TrackContentFromTheFirstIdeaTo"),
             UITheme.FontAuthBody,
             new Size(contentW, 0),
             TextFormatFlags.SingleLine | TextFormatFlags.NoPadding).Height;
@@ -202,8 +207,9 @@ public class ModulePageHeaderControl : UserControl
 
     private void AddSprintFilterOption(string sprint)
     {
-        var item = new ToolStripMenuItem(sprint)
+        var item = new ToolStripMenuItem(sprint == AllSprintsFilter ? Ui.Label(sprint) : sprint)
         {
+            Tag = sprint,
             Checked = string.Equals(sprint, _selectedSprint, StringComparison.OrdinalIgnoreCase),
         };
         item.Click += (_, _) => SetSprintFilter(sprint);
@@ -216,7 +222,7 @@ public class ModulePageHeaderControl : UserControl
 
         _selectedSprint = sprint;
         foreach (ToolStripMenuItem item in _mnuSprintFilter.Items.OfType<ToolStripMenuItem>())
-            item.Checked = string.Equals(item.Text, sprint, StringComparison.OrdinalIgnoreCase);
+            item.Checked = string.Equals(item.Tag as string, sprint, StringComparison.OrdinalIgnoreCase);
 
         Invalidate();
         SprintFilterChanged?.Invoke(this, _selectedSprint);
@@ -343,13 +349,13 @@ public class ModulePageHeaderControl : UserControl
         int contentW = Math.Max(S(260), Width - pad * 2);
 
         // 1. Tiêu đề "Bảng sản xuất" (đồng bộ 100% với Sidebar, Breadcrumb và trang Tổng quan)
-        Size titleSize = TextRenderer.MeasureText(g, TopHeaderControl.BoardPageTitle, UITheme.FontAuthTitle, Size.Empty, TextFormatFlags.SingleLine | TextFormatFlags.NoPadding | TextFormatFlags.NoPrefix);
+        Size titleSize = TextRenderer.MeasureText(g, Ui.Label(TopHeaderControl.BoardPageTitle), UITheme.FontAuthTitle, Size.Empty, TextFormatFlags.SingleLine | TextFormatFlags.NoPadding | TextFormatFlags.NoPrefix);
         int row1H = titleSize.Height;
         int row1Y = topPad;
 
         TextRenderer.DrawText(
             g,
-            TopHeaderControl.BoardPageTitle,
+            Ui.Label(TopHeaderControl.BoardPageTitle),
             UITheme.FontAuthTitle,
             new Rectangle(pad - S(3), row1Y, titleSize.Width + S(6), titleSize.Height),
             UITheme.AuthTextPrimary,
@@ -359,13 +365,13 @@ public class ModulePageHeaderControl : UserControl
         int descY = row1Y + row1H + S(8);
         int descH = TextRenderer.MeasureText(
             g,
-            PageSubtitle,
+            Ui.T("TrackContentFromTheFirstIdeaTo"),
             UITheme.FontAuthBody,
             new Size(contentW, 0),
             TextFormatFlags.SingleLine | TextFormatFlags.NoPadding | TextFormatFlags.NoPrefix).Height;
         TextRenderer.DrawText(
             g,
-            PageSubtitle,
+            Ui.T("TrackContentFromTheFirstIdeaTo"),
             UITheme.FontAuthBody,
             new Rectangle(pad, descY, contentW, descH),
             UITheme.AuthTextSecondary,
@@ -400,7 +406,7 @@ public class ModulePageHeaderControl : UserControl
             }
             TextRenderer.DrawText(
                 g,
-                _selectedSprint,
+                _selectedSprint == AllSprintsFilter ? Ui.Label(AllSprintsFilter) : _selectedSprint,
                 UITheme.FontAuthBody,
                 new Rectangle(_sprintRect.X + S(12), _sprintRect.Y, _sprintRect.Width - S(36), _sprintRect.Height),
                 UITheme.AuthTextPrimary,

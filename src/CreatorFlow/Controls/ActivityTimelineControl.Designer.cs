@@ -51,27 +51,27 @@ partial class ActivityTimelineControl
         //
         // columnTime
         //
-        this.columnTime.Text = "Thời gian";
+        this.columnTime.Text = Ui.T("Time");
         this.columnTime.Width = 110;
         //
         // columnEvent
         //
-        this.columnEvent.Text = "Sự kiện";
+        this.columnEvent.Text = Ui.T("Event");
         this.columnEvent.Width = 100;
         //
         // columnStatus
         //
-        this.columnStatus.Text = "Trạng thái";
+        this.columnStatus.Text = Ui.T("Status");
         this.columnStatus.Width = 120;
         //
         // columnActor
         //
-        this.columnActor.Text = "Người thực hiện";
+        this.columnActor.Text = Ui.T("Actor");
         this.columnActor.Width = 110;
         //
         // columnNote
         //
-        this.columnNote.Text = "Ghi chú";
+        this.columnNote.Text = Ui.T("Notes");
         this.columnNote.Width = 150;
         //
         // ActivityTimelineControl

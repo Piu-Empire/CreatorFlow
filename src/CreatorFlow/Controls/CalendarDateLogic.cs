@@ -23,7 +23,7 @@ public sealed record CalendarChip(
     bool IsOverdue)
 {
     /// <summary>Nhãn chip theo quy tắc AC: tiền tố chữ, không đoán bằng màu.</summary>
-    public string Label => (IsPublish ? "[Đăng] " : "[Hạn] ") + Code + " · " + Title;
+    public string Label => (IsPublish ? Ui.T("Publish") : Ui.T("Due")) + Code + " · " + Title;
 }
 
 /// <summary>Hàm ngày thuần cho Calendar, không chạm UI/DB để unit test được.</summary>

@@ -78,7 +78,7 @@ public partial class RegisterForm : Form
             if (_closing || IsDisposed) return;
             registerButton.Enabled = _verificationAvailable && _pending is null;
             if (!_verificationAvailable)
-                UiTheme.ShowBanner(messageLabel, "Đăng ký chưa sẵn sàng: cần cấu hình email và schema xác minh.", AuthBannerKind.Error);
+                UiTheme.ShowBanner(messageLabel, Ui.T("RegistrationRequiresEmailAndVerificationSetup"), AuthBannerKind.Error);
         }
         catch (OperationCanceledException) when (cancellation.IsCancellationRequested) { }
         finally { _readiness = null; }
@@ -120,7 +120,7 @@ public partial class RegisterForm : Form
     {
         foreach (TextBox field in new[] { nameTextBox, emailTextBox, passwordTextBox, confirmTextBox })
             field.Enabled = !busy;
-        registerButton.SetLoading(busy, "Đang tạo tài khoản…");
+        registerButton.SetLoading(busy, Ui.T("CreatingAccount"));
         if (!busy) registerButton.Enabled = _verificationAvailable;
         loginLink.Enabled = !busy;
         UseWaitCursor = busy;

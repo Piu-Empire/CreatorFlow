@@ -147,6 +147,8 @@ public sealed class ApiContentDetailBackend(ApiClient api, UserSession session) 
         ProjectId = r.ProjectId,
         Text = r.Text,
         Version = r.Version,
+        OriginalText = r.OriginalText,
+        CapturedAt = r.CapturedAt?.ToLocalTime(),
         Access = r.CanEdit ? ScriptAccess.Editable
             : r.IsContentLocked ? ScriptAccess.Locked(r.ReadOnlyReason ?? string.Empty)
             : ScriptAccess.Denied(r.ReadOnlyReason ?? string.Empty),

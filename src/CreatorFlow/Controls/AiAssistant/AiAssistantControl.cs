@@ -82,21 +82,21 @@ public sealed partial class AiAssistantControl : UserControl
         IdeaSuggestRequest request = BuildRequest();
         if (request.Topic.Length == 0)
         {
-            ShowStatus("Vui lòng nhập chủ đề.", isError: true);
+            ShowStatus(Ui.T("EnterATopic"), isError: true);
             _txtTopic.Focus();
             return;
         }
 
         if (request.Goal.Length == 0)
         {
-            ShowStatus("Vui lòng nhập mục tiêu.", isError: true);
+            ShowStatus(Ui.T("EnterAGoal"), isError: true);
             _txtGoal.Focus();
             return;
         }
 
         _requestCts?.Cancel();
         _requestCts = new CancellationTokenSource();
-        ShowStatus("Đang gợi ý…", isError: false);
+        ShowStatus(Ui.T("Generating"), isError: false);
         SetBusy(true);
         _lstSuggestions.Items.Clear();
         _txtTitle.Clear();
@@ -110,7 +110,7 @@ public sealed partial class AiAssistantControl : UserControl
         }
         catch (Exception)
         {
-            result = IdeaAssistResult.Failure("Có lỗi xảy ra khi gọi AI. Vui lòng thử lại.");
+            result = IdeaAssistResult.Failure(Ui.T("AIRequestFailedPleaseRetry"));
         }
 
         if (IsDisposed)
@@ -121,7 +121,7 @@ public sealed partial class AiAssistantControl : UserControl
         SetBusy(false);
         if (!result.Succeeded)
         {
-            ShowStatus(result.ErrorMessage ?? "Không nhận được gợi ý.", isError: true);
+            ShowStatus(result.ErrorMessage ?? Ui.T("NoSuggestionsReceived"), isError: true);
             _btnRetry.Visible = true;
             return;
         }
@@ -134,7 +134,7 @@ public sealed partial class AiAssistantControl : UserControl
 
         _lstSuggestions.Invalidate();
         _btnRetry.Visible = false;
-        ShowStatus($"Đã nhận {result.Suggestions.Count} gợi ý. Chọn một gợi ý để chỉnh sửa.", isError: false);
+        ShowStatus(string.Format(Ui.T("AiAssistantControl_SuggestionsReceivedSelectOneTo"), result.Suggestions.Count), isError: false);
         if (_lstSuggestions.Items.Count > 0)
         {
             _lstSuggestions.SelectedIndex = 0;
@@ -158,14 +158,14 @@ public sealed partial class AiAssistantControl : UserControl
     {
         if (_ideaBackend is null)
         {
-            ShowStatus("Không có nguồn dữ liệu để lưu.", isError: true);
+            ShowStatus(Ui.T("NoDataSourceAvailable"), isError: true);
             return;
         }
 
         string title = _txtTitle.Text.Trim();
         if (title.Length == 0)
         {
-            ShowStatus("Vui lòng nhập tiêu đề trước khi lưu.", isError: true);
+            ShowStatus(Ui.T("EnterATitleBeforeSaving"), isError: true);
             _txtTitle.Focus();
             return;
         }
@@ -184,23 +184,23 @@ public sealed partial class AiAssistantControl : UserControl
         }
         catch (IdeaValidationException ex)
         {
-            ShowStatus(ex.Message, isError: true);
+            ShowStatus(Ui.Error(ex), isError: true);
             return;
         }
         catch (UnauthorizedWorkflowActionException ex)
         {
-            ShowStatus(ex.Message, isError: true);
+            ShowStatus(Ui.Error(ex), isError: true);
             return;
         }
         catch (Exception)
         {
-            ShowStatus("Không lưu được. Vui lòng thử lại.", isError: true);
+            ShowStatus(Ui.T("SaveFailedPleaseRetry"), isError: true);
             return;
         }
 
-        ShowStatus(convertToContent ? "Đã lưu Idea và chuyển thành Content." : "Đã lưu thành Idea.", isError: false);
+        ShowStatus(convertToContent ? Ui.T("IdeaSavedAndConvertedToContent") : Ui.T("IdeaSaved"), isError: false);
         IdeasChanged?.Invoke(this, EventArgs.Empty);
-        _toast.ShowToast(this, convertToContent ? "Da luu thanh Content" : "Da luu thanh Idea");
+        _toast.ShowToast(this, convertToContent ? Ui.T("IdeaSavedAndConvertedToContent") : Ui.T("IdeaSaved"));
     }
 
     private List<string>? ParseTags()

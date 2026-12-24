@@ -69,9 +69,9 @@ public sealed class ProjectSettingsControl : UserControl
         archivedRows.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
         archivedRows.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 132));
 
-        currentCard = new SectionCard("Project hiện tại", currentRows);
-        activeCard = new SectionCard("Project đang hoạt động", activeRows);
-        archivedCard = new SectionCard("Project đã lưu trữ", archivedRows);
+        currentCard = new SectionCard(Ui.T("CurrentProject"), currentRows);
+        activeCard = new SectionCard(Ui.T("ActiveProjects"), activeRows);
+        archivedCard = new SectionCard(Ui.T("ArchivedProjects"), archivedRows);
         counts[currentRows] = currentCard;
         counts[activeRows] = activeCard;
         counts[archivedRows] = archivedCard;
@@ -81,7 +81,7 @@ public sealed class ProjectSettingsControl : UserControl
         archive = new SettingsActionButton
         {
             Name = "archive",
-            Text = "Lưu trữ Project",
+            Text = Ui.T("ArchiveProject"),
             Kind = SettingsButtonKind.Secondary,
             Width = 168,
             Height = 40,
@@ -90,7 +90,7 @@ public sealed class ProjectSettingsControl : UserControl
         delete = new SettingsActionButton
         {
             Name = "delete",
-            Text = "Xóa Project",
+            Text = Ui.T("DeleteProject"),
             Kind = SettingsButtonKind.Danger,
             Width = 168,
             Height = 40,
@@ -109,7 +109,7 @@ public sealed class ProjectSettingsControl : UserControl
         danger.VisibleChanged += (_, _) => RequestLayout();
         danger.LayoutChanged += (_, _) => RequestLayout();
 
-        header = new ProjectPageHeaderControl("Cài đặt dự án", "Xem các Project của bạn và chọn Project để làm việc.");
+        header = new ProjectPageHeaderControl(Ui.T("ProjectSettings"), Ui.T("SelectAProjectToWorkOn"));
         header.CreateRequested += (_, _) => CreateRequested?.Invoke(this, EventArgs.Empty);
         header.ReloadRequested += async (_, _) => { if (!busy) await LoadProjectAsync(); };
         header.SizeChanged += (_, _) => RequestLayout();
@@ -122,7 +122,7 @@ public sealed class ProjectSettingsControl : UserControl
         tabBar.LayoutChanged += (_, _) => RequestLayout();
         foreach (string title in new[] { "Quản lý dự án", "Thành viên", "Lời mời", "Vai trò & quyền", "Nền tảng", "Tags" })
         {
-            var item = new SettingsTabItem { Text = title, Selected = title == "Quản lý dự án", AccessibleName = title };
+            var item = new SettingsTabItem { Text = Ui.Label(title), Selected = title == "Quản lý dự án", AccessibleName = Ui.Label(title) };
             if (title == "Thành viên")
             {
                 memberEntry = item;
@@ -137,8 +137,8 @@ public sealed class ProjectSettingsControl : UserControl
             }
             else if (title != "Quản lý dự án")
             {
-                item.Hint = "Chưa khả dụng";
-                tabTips.SetToolTip(item, "Chưa khả dụng");
+                item.Hint = Ui.T("Unavailable");
+                tabTips.SetToolTip(item, Ui.T("Unavailable"));
             }
             tabBar.AddItem(item);
         }
@@ -152,7 +152,7 @@ public sealed class ProjectSettingsControl : UserControl
             Font = UITheme.FontAuthLabel,
             UseMnemonic = false,
             TextAlign = ContentAlignment.MiddleLeft,
-            Text = "Đang tải danh sách Project…"
+            Text = Ui.T("LoadingProjects2")
         };
         footerBand.Controls.Add(summary);
 
@@ -295,7 +295,7 @@ public sealed class ProjectSettingsControl : UserControl
     {
         UiTheme.AddRow(rows, new Label
         {
-            Text = rows == currentRows ? "Chưa chọn Project." : "Không có Project trong nhóm này.",
+            Text = rows == currentRows ? Ui.T("NoProjectSelected3") : Ui.T("NoProjectsInThisGroup"),
             AutoSize = true,
             Font = UITheme.FontAuthBody,
             ForeColor = UITheme.AuthTextSecondary,
@@ -310,7 +310,7 @@ public sealed class ProjectSettingsControl : UserControl
         currentCard.Visible = true;
         activeCard.Visible = true;
         archivedCard.Visible = true;
-        activeCard.Title = "Project đang hoạt động";
+        activeCard.Title = Ui.T("ActiveProjects");
     }
 
     private ProjectListRowControl AddProject(TableLayoutPanel rows, ProjectListItem item, bool current)
@@ -318,13 +318,13 @@ public sealed class ProjectSettingsControl : UserControl
         var row = new ProjectListRowControl
         {
             Text = item.Name,
-            Subtitle = item.CurrentUserRole,
+            Subtitle = Ui.Label(item.CurrentUserRole),
             IsCurrent = current,
-            Badge = current ? "Đang mở" : item.Status == "ACTIVE" ? "Đang hoạt động" : "Đã lưu trữ",
+            Badge = current ? Ui.T("Open") : item.Status == "ACTIVE" ? Ui.T("Active2") : Ui.T("Archived"),
             SelectableProject = item.Status == "ACTIVE",
             TabStop = item.Status == "ACTIVE",
             Tag = item.ProjectId,
-            AccessibleName = item.Name + (current ? ", Project hiện tại" : ""),
+            AccessibleName = item.Name + (current ? Ui.T("CurrentProject2") : ""),
             AccessibleDescription = item.Status,
             Height = S(64)
         };
@@ -343,7 +343,7 @@ public sealed class ProjectSettingsControl : UserControl
             var restore = new SettingsActionButton
             {
                 Name = $"restoreProject_{item.ProjectId}",
-                Text = "Khôi phục",
+                Text = Ui.T("Restore"),
                 Kind = SettingsButtonKind.Secondary,
                 Width = 112,
                 Height = 36,
@@ -371,16 +371,16 @@ public sealed class ProjectSettingsControl : UserControl
         if (memberEntry is not null)
         {
             memberEntry.Enabled = owner && !value && uncertainTarget is null;
-            memberEntry.Text = owner ? "Thành viên" : "Thành viên · Chỉ Owner";
+            memberEntry.Text = owner ? Ui.T("Members") : Ui.T("MembersOwnerOnly");
         }
         if (invitationEntry is not null)
         {
             invitationEntry.Enabled = owner && !value && uncertainTarget is null;
-            invitationEntry.Text = owner ? "Lời mời" : "Lời mời · Chỉ Owner";
+            invitationEntry.Text = owner ? Ui.T("Invitations") : Ui.T("InvitationsOwnerOnly");
         }
         danger.Visible = owner;
         archive.Enabled = delete.Enabled = owner && !value && uncertainTarget is null;
-        targetName.Text = loadedCurrent is null ? "" : "Project hiện tại: " + loadedCurrent.Name;
+        targetName.Text = loadedCurrent is null ? "" : Ui.T("CurrentProject3") + loadedCurrent.Name;
         danger.RefreshLayout();
         RequestLayout();
     }
@@ -395,14 +395,14 @@ public sealed class ProjectSettingsControl : UserControl
         SetBusy(true);
         message.Text = string.Empty;
         message.Visible = false;
-        summary.Text = "Đang tải danh sách Project…";
+        summary.Text = Ui.T("LoadingProjects2");
         bool showSkeleton = !new[] { currentRows, activeRows, archivedRows }.Any(r => r.Controls.OfType<ProjectListRowControl>().Any());
         if (showSkeleton)
         {
             currentCard.Visible = false;
             archivedCard.Visible = false;
             activeCard.Visible = true;
-            activeCard.Title = "Đang tải Project";
+            activeCard.Title = Ui.T("LoadingProjects");
             activeCard.Count = 0;
             ClearRows(activeRows);
             for (int i = 0; i < 3; i++)
@@ -432,7 +432,7 @@ public sealed class ProjectSettingsControl : UserControl
                 int total = rows.Controls.OfType<ProjectListRowControl>().Count();
                 card.Count = total;
             }
-            summary.Text = result.Items.Count == 0 ? "Chưa có Project nào" : $"Tổng cộng {result.Items.Count} Project";
+            summary.Text = result.Items.Count == 0 ? Ui.T("NoProjectsYet") : string.Format(Ui.T("ProjectSettingsControl_TotalProjects"), result.Items.Count);
             message.Text = string.Empty;
             message.Visible = false;
             RequestLayout();
@@ -442,7 +442,7 @@ public sealed class ProjectSettingsControl : UserControl
                 {
                     var detail = await projects.GetAsync(item.ProjectId, lifetime.Token);
                     if (!Valid()) return;
-                    label.Subtitle = string.IsNullOrWhiteSpace(detail.Description) ? item.CurrentUserRole : item.CurrentUserRole + " · " + detail.Description;
+                    label.Subtitle = string.IsNullOrWhiteSpace(detail.Description) ? Ui.Label(item.CurrentUserRole) : Ui.Label(item.CurrentUserRole) + " · " + detail.Description;
                     if (detail.ProjectId == current?.ProjectId) loadedCurrent = detail;
                     if (detail.ProjectId == current?.ProjectId && detail.Status != "ACTIVE")
                     { ProjectUnavailable?.Invoke(detail.ProjectId); return; }
@@ -450,7 +450,7 @@ public sealed class ProjectSettingsControl : UserControl
                 catch (Exception error) when (error is ApiException or ApiBusinessException)
                 {
                     if (!Valid()) return;
-                    label.Subtitle = item.CurrentUserRole + " · Chưa tải được chi tiết. Chọn Làm mới.";
+                    label.Subtitle = Ui.Label(item.CurrentUserRole) + Ui.T("UnableToLoadDetailsSelectRefresh");
                     if (error is ApiBusinessException invalid && item.ProjectId == current?.ProjectId && invalid.StatusCode is HttpStatusCode.Forbidden or HttpStatusCode.NotFound or HttpStatusCode.Conflict)
                     { ProjectUnavailable?.Invoke(item.ProjectId); return; }
                 }
@@ -469,8 +469,8 @@ public sealed class ProjectSettingsControl : UserControl
                 if (uncertainRestore)
                 {
                     message.Text = actual is null
-                        ? "Project không còn trong danh sách có quyền truy cập."
-                        : $"Đã đối chiếu trạng thái khôi phục: {actual.Name} · {actual.Status}.";
+                        ? Ui.T("YouNoLongerHaveAccessToThis")
+                        : string.Format(Ui.T("ProjectSettingsControl_RestoreStatus"), actual.Name, actual.Status);
                     if (actual is null || actual.Status is "ACTIVE" or "ARCHIVED")
                     {
                         uncertainTarget = null;
@@ -479,10 +479,10 @@ public sealed class ProjectSettingsControl : UserControl
                 }
                 else
                 {
-                    message.Text = actual is null ? "Project không còn trong danh sách có quyền truy cập." : $"Trạng thái đã đối chiếu: {actual.Name} · {actual.Status}.";
+                    message.Text = actual is null ? Ui.T("YouNoLongerHaveAccessToThis") : string.Format(Ui.T("ProjectSettingsControl_VerifiedStatus"), actual.Name, actual.Status);
                     if (actual is null || actual.Status == "ARCHIVED") { uncertainTarget = null; if (current?.ProjectId == target) ProjectUnavailable?.Invoke(target); }
                     else if (loadedCurrent?.ProjectId == target && loadedCurrent.Status == "ACTIVE")
-                    { uncertainTarget = null; message.Text += " Nếu cần thao tác mới, hãy xác nhận lại."; }
+                    { uncertainTarget = null; message.Text += Ui.T("ConfirmAgainToContinue"); }
                 }
             }
         }
@@ -491,8 +491,8 @@ public sealed class ProjectSettingsControl : UserControl
         {
             if (Valid())
             {
-                summary.Text = "Không tải được danh sách Project";
-                message.Text = error.Message + " Chọn Làm mới / Thử lại để đọc trạng thái; không tự gửi lại thao tác.";
+                summary.Text = Ui.T("CouldNotLoadProjects2");
+                message.Text = Ui.Error(error) + " Chọn Làm mới / Thử lại để đọc trạng thái; không tự gửi lại thao tác.";
                 if (showSkeleton)
                 {
                     ResetCardsForData();
@@ -520,7 +520,7 @@ public sealed class ProjectSettingsControl : UserControl
             var latest = await projects.GetAsync(current.ProjectId, lifetime.Token);
             if (!Valid()) return;
             loadedCurrent = latest;
-            if (latest.CurrentUserRole != "OWNER" || latest.Status != "ACTIVE") { message.Text = "Bạn không còn quyền thao tác trên Project này."; return; }
+            if (latest.CurrentUserRole != "OWNER" || latest.Status != "ACTIVE") { message.Text = Ui.T("YouCanNoLongerChangeThisProject"); return; }
             if (deleting)
             {
                 using var confirm = new DeleteProjectDialog(latest.Name);
@@ -539,9 +539,9 @@ public sealed class ProjectSettingsControl : UserControl
         catch (Exception error) when (error is ApiException or ApiBusinessException)
         {
             if (!Valid()) return;
-            message.Text = error.Message;
+            message.Text = Ui.Error(error);
             if (sent && (error is ApiException || error is ApiBusinessException unavailable && (int)unavailable.StatusCode >= 500))
-            { uncertainTarget = current.ProjectId; uncertainRestore = false; message.Text = "Chưa xác định kết quả. Đang đọc lại trạng thái; không gửi lại thao tác."; await LoadProjectAsync(); }
+            { uncertainTarget = current.ProjectId; uncertainRestore = false; message.Text = Ui.T("CheckStatus"); await LoadProjectAsync(); }
             else if (error is ApiBusinessException invalid && invalid.StatusCode is HttpStatusCode.NotFound or HttpStatusCode.Conflict) ProjectUnavailable?.Invoke(current.ProjectId);
             else if (error is ApiBusinessException denied && denied.StatusCode == HttpStatusCode.Forbidden)
             { loadedCurrent = null; await LoadProjectAsync(); }
@@ -570,7 +570,7 @@ public sealed class ProjectSettingsControl : UserControl
             if (!Valid()) return;
             if (latest.CurrentUserRole != "OWNER" || latest.Status != "ARCHIVED")
             {
-                message.Text = "Project đã thay đổi trạng thái hoặc bạn không còn quyền khôi phục.";
+                message.Text = Ui.T("TheProjectStatusOrYourRestorePermission");
                 await LoadProjectAsync();
                 return;
             }
@@ -583,12 +583,12 @@ public sealed class ProjectSettingsControl : UserControl
         catch (Exception error) when (error is ApiException or ApiBusinessException)
         {
             if (!Valid()) return;
-            message.Text = error.Message;
+            message.Text = Ui.Error(error);
             if (sent && (error is ApiException || error is ApiBusinessException unavailable && (int)unavailable.StatusCode >= 500))
             {
                 uncertainTarget = item.ProjectId;
                 uncertainRestore = true;
-                message.Text = "Chưa xác định kết quả khôi phục. Đang đọc lại trạng thái; không gửi lại thao tác.";
+                message.Text = Ui.T("CheckStatus");
                 await LoadProjectAsync();
             }
             else if (error is ApiBusinessException denied && denied.StatusCode == HttpStatusCode.Forbidden)
@@ -967,8 +967,8 @@ public sealed class ProjectSettingsControl : UserControl
             Margin = Padding.Empty;
             Padding = Padding.Empty;
             target.BackColor = UITheme.White;
-            archiveRow = new DangerActionRow("Lưu trữ Project", "Ngừng làm việc trong Project này nhưng vẫn giữ dữ liệu.", UITheme.AuthTextPrimary, archive);
-            deleteRow = new DangerActionRow("Xóa Project", "Xóa vĩnh viễn Project và dữ liệu liên quan. Không thể hoàn tác.", UITheme.Danger, delete);
+            archiveRow = new DangerActionRow(Ui.T("ArchiveProject"), Ui.T("StopWorkingOnThisProjectAndKeep"), UITheme.AuthTextPrimary, archive);
+            deleteRow = new DangerActionRow(Ui.T("DeleteProject"), Ui.T("PermanentlyDeleteThisProjectAndItsData"), UITheme.Danger, delete);
             body = new Panel { BackColor = UITheme.White, Margin = Padding.Empty, Padding = Padding.Empty };
             body.Controls.AddRange([target, archiveRow, deleteRow]);
             Controls.Add(body);
@@ -1078,7 +1078,7 @@ public sealed class ProjectSettingsControl : UserControl
             int cy = headerH / 2;
             using (var brush = new SolidBrush(UITheme.Danger))
                 g.FillEllipse(brush, pad, cy - dot / 2, dot, dot);
-            TextRenderer.DrawText(g, "Khu vực nguy hiểm", UITheme.FontAuthBodySemibold,
+            TextRenderer.DrawText(g, Ui.T("DangerZone"), UITheme.FontAuthBodySemibold,
                 new Rectangle(pad + dot + S(10), 0, Math.Max(1, Width - pad * 2 - dot - S(10)), headerH),
                 ColorTranslator.FromHtml("#B91C1C"),
                 TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine |

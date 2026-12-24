@@ -26,7 +26,7 @@ public partial class BoardForm
 
         if (_detailBackend is null)
         {
-            _toast.ShowToast(this, "Chi tiết Content chưa kết nối API.");
+            _toast.ShowToast(this, Ui.T("ContentDetailsUnavailable"));
             return;
         }
 
@@ -53,7 +53,7 @@ public partial class BoardForm
             catch (Exception error) when (error is ContentValidationException or UnauthorizedWorkflowActionException or
                                            InvalidOperationException or ApiException or ApiBusinessException)
             {
-                if (IsCurrentPage()) _toast.ShowToast(this, "Không tải được Content: " + error.Message);
+                if (IsCurrentPage()) _toast.ShowToast(this, Ui.T("CouldNotLoadContent") + Ui.Error(error));
                 return;
             }
         }
@@ -100,10 +100,32 @@ public partial class BoardForm
                                            InvalidOperationException or ApiException or ApiBusinessException)
             {
                 if (IsCurrentPage() && currentGeneration == queryGeneration)
-                    _toast.ShowToast(this, "Không lọc được Content từ API: " + error.Message);
+                    _toast.ShowToast(this, Ui.T("CouldNotFilterContent") + Ui.Error(error));
             }
         }
         page.QueryRequested += LoadQuery;
+        page.RefreshRequested += async afterCreate =>
+        {
+            if (!IsCurrentPage() || (_projects is not null && _boardBackend is null)) return;
+            int request = ++queryGeneration;
+            try
+            {
+                var updated = _projects is null
+                    ? _boardRepository.GetBoardCards(projectId)
+                    : await _boardBackend!.GetProjectContentsAsync(projectId, _authLifetime.Token);
+                if (!IsCurrentPage() || request != queryGeneration) return;
+                _allCards = updated;
+                page.SetContentsPreservingFilters(updated);
+                if (_projects is not null) page.RequestCurrentFilter();
+            }
+            catch (OperationCanceledException) when (!IsCurrentPage() || _authLifetime.IsCancellationRequested) { }
+            catch (Exception error) when (error is ContentValidationException or UnauthorizedWorkflowActionException
+                or InvalidOperationException or ApiException or ApiBusinessException)
+            {
+                if (IsCurrentPage() && request == queryGeneration)
+                    _toast.ShowToast(this, Ui.T(afterCreate ? "CreatedRefreshError" : "RefreshError"));
+            }
+        };
 
         if (_projects is null)
         {
@@ -114,28 +136,28 @@ public partial class BoardForm
             }
             catch (Exception error) when (error is InvalidOperationException or ArgumentException)
             {
-                if (IsCurrentPage()) page.SetLoadError(error.Message);
+                if (IsCurrentPage()) page.SetLoadError(Ui.Error(error));
             }
             return;
         }
 
         if (_boardBackend is null)
         {
-            page.SetLoadError("Kho Content chưa được kết nối API.");
+            page.SetLoadError(Ui.T("ContentLibraryIsOffline"));
             return;
         }
 
         try
         {
             List<CreatorFlow.Models.ContentBoardCard> cards = await _boardBackend.GetProjectContentsAsync(projectId, _authLifetime.Token);
-            if (!IsCurrentPage()) return;
+            if (!IsCurrentPage() || queryGeneration != 0) return;
             _allCards = cards;
             page.SetContents(cards);
         }
         catch (OperationCanceledException) when (_authLifetime.IsCancellationRequested || IsDisposed) { }
         catch (Exception error) when (error is ContentValidationException or UnauthorizedWorkflowActionException or InvalidOperationException or ApiException or ApiBusinessException)
         {
-            if (IsCurrentPage()) page.SetLoadError(error.Message);
+            if (IsCurrentPage()) page.SetLoadError(Ui.Error(error));
         }
     }
 
@@ -144,14 +166,14 @@ public partial class BoardForm
         if (!HasProjectContext) return;
         if (_projects is not null && _detailBackend is null)
         {
-            _toast.ShowToast(this, "Chi tiết Content chưa kết nối API.");
+            _toast.ShowToast(this, Ui.T("ContentDetailsUnavailable"));
             return;
         }
 
         ContentBoardCard? card = _allCards.FirstOrDefault(item => item.ContentId == contentId);
         if (card is null)
         {
-            _toast.ShowToast(this, "Không tìm thấy Content trong Project hiện tại.");
+            _toast.ShowToast(this, Ui.T("ContentNotFoundInThisProject"));
             return;
         }
         if (_contentDetailPanel.HasUnsavedChanges && !_contentDetailPanel.Clear()) return;
@@ -186,7 +208,7 @@ public partial class BoardForm
                 card = _allCards.FirstOrDefault(item => item.ContentId == contentId);
                 if (card is null)
                 {
-                    _toast.ShowToast(this, "Không tìm thấy Content trong Project hiện tại.");
+                    _toast.ShowToast(this, Ui.T("ContentNotFoundInThisProject"));
                     return;
                 }
             }
@@ -212,7 +234,7 @@ public partial class BoardForm
             if (_projects is not null) _reopenContentId = _selectedContentId;
             ReloadBoard();
         }
-        _toast.ShowToast(this, "Cap nhat thanh cong!");
+        _toast.ShowToast(this, Ui.T("Saved"));
     }
 
     private async Task RefreshContentLibraryAfterChangeAsync(ContentLibraryControl page)
@@ -226,7 +248,7 @@ public partial class BoardForm
             }
             catch (Exception error) when (error is InvalidOperationException or ArgumentException)
             {
-                if (!IsDisposed) _toast.ShowToast(this, "Không làm mới được Kho nội dung: " + error.Message);
+                if (!IsDisposed) _toast.ShowToast(this, Ui.T("CouldNotRefreshContentLibrary") + Ui.Error(error));
                 return;
             }
             if (!IsDisposed && ReferenceEquals(_projectPage, page)) ApplyContentLibraryRefresh(page);
@@ -250,7 +272,7 @@ public partial class BoardForm
         catch (Exception error) when (error is ContentValidationException or UnauthorizedWorkflowActionException or
                                        InvalidOperationException or ApiException or ApiBusinessException)
         {
-            if (!IsDisposed) _toast.ShowToast(this, "Không làm mới được Kho nội dung: " + error.Message);
+            if (!IsDisposed) _toast.ShowToast(this, Ui.T("CouldNotRefreshContentLibrary") + Ui.Error(error));
         }
     }
 

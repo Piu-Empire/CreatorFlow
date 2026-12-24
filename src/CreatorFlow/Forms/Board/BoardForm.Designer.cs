@@ -128,7 +128,7 @@ partial class BoardForm
         MinimumSize = new Size(1100, 700);
         Name = "BoardForm";
         StartPosition = FormStartPosition.CenterScreen;
-        Text = "CreatorFlow — Production Board";
+        Text = "CreatorFlow — " + Ui.Label(TopHeaderControl.BoardPageTitle);
         // Thứ tự Add: control Add SAU CÙNG được dock TRƯỚC → Sidebar (Left), Drawer (Right), rồi Main (Fill)
         Controls.Add(_pnlMain);
         Controls.Add(_pnlDrawerHost);

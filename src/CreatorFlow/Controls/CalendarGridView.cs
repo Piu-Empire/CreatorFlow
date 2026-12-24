@@ -26,7 +26,9 @@ public class CalendarGridView : Control
     private readonly List<(Rectangle Rect, DateTime Date)> _moreHits = new();
     private readonly ToolTip _tip = new();
 
-    private static readonly string[] WeekdayNames = ["T2", "T3", "T4", "T5", "T6", "T7", "CN"];
+    private static readonly string[] VietnameseDays = ["T2", "T3", "T4", "T5", "T6", "T7", "CN"];
+    private static readonly string[] EnglishDays = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+    private static string[] WeekdayNames => Ui.English ? EnglishDays : VietnameseDays;
 
     /// <summary>Số cột thẻ "Chưa xếp lịch" theo bề rộng hiện tại.</summary>
     private int UnscheduledColumns => Width >= S(620) ? 3 : Width >= S(380) ? 2 : 1;
@@ -249,7 +251,7 @@ public class CalendarGridView : Control
         y += S(22);
         PaintDateNumber(g, date, new Rectangle(x, y, S(220), S(26)), true);
         y += S(34);
-        TextRenderer.DrawText(g, "Cả ngày", UITheme.FontAuthLabel,
+        TextRenderer.DrawText(g, Ui.T("AllDay"), UITheme.FontAuthLabel,
             new Rectangle(x, y, Math.Max(1, Width - x * 2), S(20)), UITheme.Neutral600,
             TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.NoPrefix);
         y += S(26);
@@ -268,7 +270,7 @@ public class CalendarGridView : Control
         }
 
         if (chips.Count == 0)
-            TextRenderer.DrawText(g, "Không có content nào trong ngày này.", UITheme.FontAuthBody,
+            TextRenderer.DrawText(g, Ui.T("WorkspaceNoContentForThisDay"), UITheme.FontAuthBody,
                 new Rectangle(x, y, Math.Max(1, Width - x * 2), S(26)), UITheme.Neutral600,
                 TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.NoPrefix);
     }
@@ -282,8 +284,8 @@ public class CalendarGridView : Control
         int top = bottom - FooterHeight;
         using (var linePen = new Pen(UITheme.Neutral200, 1f))
             g.DrawLine(linePen, 0, top, Width, top);
-        string title = $"Chưa xếp lịch ({Unscheduled.Count})"
-            + (Unscheduled.Count > 3 ? " · cuộn chuột để xem thêm" : string.Empty);
+        string title = string.Format(Ui.T("CalendarGridView_Unscheduled"), Unscheduled.Count)
+            + (Unscheduled.Count > 3 ? Ui.T("ScrollForMore") : string.Empty);
         TextRenderer.DrawText(g, title, UITheme.FontAuthLabel,
             new Rectangle(CellPad + S(4), top, Math.Max(1, Width - CellPad * 2), UnscheduledHeaderH), UITheme.Neutral600,
             TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.NoPrefix);
@@ -351,7 +353,7 @@ public class CalendarGridView : Control
                     | TextFormatFlags.SingleLine | TextFormatFlags.NoPrefix);
         }
 
-        string tip = card.Code + " · " + card.Title + " · chưa có ngày";
+        string tip = card.Code + " · " + card.Title + Ui.T("NoDate");
         _chipHits.Add((rect, card.ContentId, tip));
     }
 
@@ -399,7 +401,7 @@ public class CalendarGridView : Control
 
         if (chips.Count <= shown) return;
 
-        string moreText = $"+{chips.Count - shown} nữa";
+        string moreText = string.Format(Ui.T("CalendarGridView_More"), chips.Count - shown);
         int w = TextRenderer.MeasureText(moreText, UITheme.FontAuthLabel,
             Size.Empty, TextFormatFlags.NoPadding | TextFormatFlags.SingleLine | TextFormatFlags.NoPrefix).Width + S(10);
         if (moreSlot is { } slot)

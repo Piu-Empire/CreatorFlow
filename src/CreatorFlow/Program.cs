@@ -21,6 +21,7 @@ static class Program
         // Set this before ApplicationConfiguration.Initialize().
         Application.SetHighDpiMode(HighDpiMode.PerMonitorV2);
         ApplicationConfiguration.Initialize();
+        Ui.Initialize();
 
         // AuthenticationApplicationContext binds the authenticated user; project selection belongs to SCRUM-25.
         CurrentSession.CurrentUserId = 0;

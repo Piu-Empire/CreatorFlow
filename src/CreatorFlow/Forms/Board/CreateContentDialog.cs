@@ -34,7 +34,7 @@ public partial class CreateContentDialog : Form
         {
             _pnlPlatforms.Controls.Add(new Label
             {
-                Text = "Chưa có nền tảng nào đang bật. Hãy kiểm tra catalog platform của API.",
+                Text = Ui.T("NoPlatformsEnabledCheckThePlatformCatalog"),
                 AutoSize = true,
                 ForeColor = UITheme.Danger,
                 Margin = Padding.Empty,
@@ -47,7 +47,7 @@ public partial class CreateContentDialog : Form
         }
 
         lblHeader.UseMnemonic = false;
-        lblHeader.Text = "Tạo nội dung mới";
+        lblHeader.Text = Ui.T("CreateContent4");
 
         _cboPriority.Items.AddRange(new object[] { Priority.High, Priority.Medium, Priority.Low });
         _cboPriority.SelectedIndex = 1; // Medium
@@ -81,7 +81,7 @@ public partial class CreateContentDialog : Form
     {
         SuspendLayout();
         DoubleBuffered = true;
-        Text = "CreatorFlow — Tạo nội dung mới";
+        Text = Ui.T("CreatorFlowCreateContent");
         BackColor = UITheme.White;
         StartPosition = FormStartPosition.CenterParent;
         FormBorderStyle = FormBorderStyle.FixedDialog;
@@ -115,7 +115,7 @@ public partial class CreateContentDialog : Form
 
         Size hdrSz = TextRenderer.MeasureText(lblHeader.Text, lblHeader.Font, Size.Empty, TextFormatFlags.SingleLine | TextFormatFlags.NoPadding);
 
-        lblSub.Text = "Điền thông tin để đưa vào quy trình sản xuất.";
+        lblSub.Text = Ui.T("EnterDetailsToStartProduction");
         lblSub.Font = UITheme.FontAuthBody;
         lblSub.ForeColor = UITheme.AuthTextSecondary;
         lblSub.UseMnemonic = false;
@@ -141,7 +141,7 @@ public partial class CreateContentDialog : Form
         y += fieldH + rowGap;
 
         // 3. Ý tưởng mở đầu (full-width, 76px)
-        lblHook.Text = "Ý tưởng mở đầu";
+        lblHook.Text = Ui.T("OpeningIdea");
         lblHook.Location = new Point(padX, y);
         y += labelH + labelGap;
         WrapTextBox(_txtHook, padX, y, innerW, hookH, multiline: true);
@@ -301,9 +301,10 @@ public partial class CreateContentDialog : Form
             object? rawItem = cb.Items[e.Index];
             string text = rawItem switch
             {
-                Priority.High => "Cao",
-                Priority.Medium => "Vừa",
-                Priority.Low => "Thấp",
+                Priority.High => Ui.T("High"),
+                Priority.Medium => Ui.T("Medium"),
+                Priority.Low => Ui.T("Low"),
+                string type when cb == _cboContentType => Ui.Label(type),
                 _ => cb.GetItemText(rawItem) ?? string.Empty
             };
             int padX = isComboEdit ? 2 : S(10);

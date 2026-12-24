@@ -59,24 +59,28 @@ public sealed class WorkflowRepository(IDbConnectionFactory connectionFactory) :
         await using NpgsqlConnection connection = await connectionFactory.OpenConnectionAsync(cancellationToken);
         await using NpgsqlTransaction transaction = await connection.BeginTransactionAsync(cancellationToken);
 
+        string? snapshot = null;
         await using (var update = new NpgsqlCommand("""
             UPDATE contents
             SET status = @to::content_status, updated_at = CURRENT_TIMESTAMP
-            WHERE content_id = @content_id AND status = @from::content_status;
+            WHERE content_id = @content_id AND status = @from::content_status
+            RETURNING COALESCE(script, '');
             """, connection, transaction))
         {
             update.Parameters.AddWithValue("to", NpgsqlDbType.Text, ToDbEnum(to));
             update.Parameters.AddWithValue("from", NpgsqlDbType.Text, ToDbEnum(from));
             update.Parameters.AddWithValue("content_id", NpgsqlDbType.Bigint, contentId);
-            int affected = await update.ExecuteNonQueryAsync(cancellationToken);
-            if (affected == 0)
+            object? savedScript = await update.ExecuteScalarAsync(cancellationToken);
+            if (from == WorkflowContentStatus.Script && to == WorkflowContentStatus.Production)
+                snapshot = savedScript as string;
+            if (savedScript is null)
             {
                 await transaction.RollbackAsync(cancellationToken);
                 return null; // Content không còn ở trạng thái gốc (bị đổi đồng thời).
             }
         }
 
-        await InsertHistoryAsync(connection, transaction, contentId, from, to, changedBy, note, cancellationToken);
+        await InsertHistoryAsync(connection, transaction, contentId, from, to, changedBy, note, cancellationToken, snapshot);
         await transaction.CommitAsync(cancellationToken);
         return await GetContentAsync(contentId, cancellationToken);
     }
@@ -243,17 +247,18 @@ public sealed class WorkflowRepository(IDbConnectionFactory connectionFactory) :
     private static async Task InsertHistoryAsync(
         NpgsqlConnection connection, NpgsqlTransaction transaction,
         long contentId, WorkflowContentStatus? from, WorkflowContentStatus to,
-        long changedBy, string? note, CancellationToken cancellationToken)
+        long changedBy, string? note, CancellationToken cancellationToken, string? snapshot = null)
     {
         await using var history = new NpgsqlCommand("""
-            INSERT INTO content_status_history (content_id, from_status, to_status, changed_by, note)
-            VALUES (@content_id, @from::content_status, @to::content_status, @changed_by, @note);
+            INSERT INTO content_status_history (content_id, from_status, to_status, changed_by, note, script_snapshot)
+            VALUES (@content_id, @from::content_status, @to::content_status, @changed_by, @note, @snapshot);
             """, connection, transaction);
         history.Parameters.AddWithValue("content_id", NpgsqlDbType.Bigint, contentId);
         history.Parameters.AddWithValue("from", NpgsqlDbType.Text, from is null ? DBNull.Value : ToDbEnum(from.Value));
         history.Parameters.AddWithValue("to", NpgsqlDbType.Text, ToDbEnum(to));
         history.Parameters.AddWithValue("changed_by", NpgsqlDbType.Bigint, changedBy);
         history.Parameters.AddWithValue("note", NpgsqlDbType.Text, (object?)note ?? DBNull.Value);
+        history.Parameters.AddWithValue("snapshot", NpgsqlDbType.Text, (object?)snapshot ?? DBNull.Value);
         await history.ExecuteNonQueryAsync(cancellationToken);
     }
 

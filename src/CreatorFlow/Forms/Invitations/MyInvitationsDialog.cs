@@ -79,8 +79,8 @@ public partial class MyInvitationsDialog : Form
         void ResizeColumns()
         {
             int w = Math.Max(400, lvInvitations.ClientSize.Width - 4);
-            colProject.Width = (int)(w * 0.25);
-            colRole.Width = (int)(w * 0.13);
+            colProject.Width = (int)(w * 0.18);
+            colRole.Width = (int)(w * 0.20);
             colInvitedBy.Width = (int)(w * 0.20);
             colStatus.Width = (int)(w * 0.18);
             colExpires.Width = Math.Max(140, w - colProject.Width - colRole.Width - colInvitedBy.Width - colStatus.Width);
@@ -130,10 +130,10 @@ public partial class MyInvitationsDialog : Form
         }
 
         int titleTop = top + circleSize + S(16);
-        string titleText = _busy && lvInvitations.Items.Count == 0 ? "Đang tải lời mời…" : "Bạn chưa có lời mời nào";
+        string titleText = _busy && lvInvitations.Items.Count == 0 ? Ui.T("LoadingInvitations") : Ui.T("NoInvitationsYet");
         string subText = _busy && lvInvitations.Items.Count == 0
-            ? "Vui lòng đợi trong giây lát."
-            : "Khi có nhóm mời bạn tham gia Project, lời mời sẽ xuất hiện tại đây.";
+            ? Ui.T("PleaseWait")
+            : Ui.T("ProjectInvitationsWillAppearHere");
 
         TextRenderer.DrawText(
             g, titleText, UITheme.FontAuthBodySemibold,
@@ -170,17 +170,17 @@ public partial class MyInvitationsDialog : Form
         catch (UnauthorizedWorkflowActionException ex)
         {
             if (IsDisposed) return;
-            ShowMessage(ex.Message, MessageKind.Error);
+            ShowMessage(Ui.Error(ex), MessageKind.Error);
         }
         catch (ContentValidationException ex)
         {
             if (IsDisposed) return;
-            ShowMessage(ex.Message, MessageKind.Error);
+            ShowMessage(Ui.Error(ex), MessageKind.Error);
         }
         catch (InvalidOperationException ex)
         {
             if (IsDisposed) return;
-            ShowMessage(ex.Message, MessageKind.Error);
+            ShowMessage(Ui.Error(ex), MessageKind.Error);
         }
         finally
         {
@@ -212,25 +212,25 @@ public partial class MyInvitationsDialog : Form
 
             ReplaceItem(updated);
             ShowMessage(accept
-                ? $"Đã chấp nhận lời mời vào Project \"{updated.ProjectName}\"."
-                : $"Đã từ chối lời mời vào Project \"{updated.ProjectName}\".", MessageKind.Success);
+                ? string.Format(Ui.T("MyInvitationsDialog_AcceptedInvitationTo"), updated.ProjectName)
+                : string.Format(Ui.T("MyInvitationsDialog_DeclinedInvitationTo"), updated.ProjectName), MessageKind.Success);
         }
         catch (UnauthorizedWorkflowActionException ex)
         {
             if (IsDisposed) return;
-            ShowMessage(ex.Message, MessageKind.Error);
+            ShowMessage(Ui.Error(ex), MessageKind.Error);
         }
         catch (ContentValidationException ex)
         {
             if (IsDisposed) return;
-            string message = ex.Message;
+            string message = Ui.Error(ex);
             await LoadInvitationsAsync();
             if (!IsDisposed) ShowMessage(message, MessageKind.Error);
         }
         catch (InvalidOperationException ex)
         {
             if (IsDisposed) return;
-            ShowMessage(ex.Message, MessageKind.Error);
+            ShowMessage(Ui.Error(ex), MessageKind.Error);
         }
         finally
         {
@@ -253,7 +253,7 @@ public partial class MyInvitationsDialog : Form
         item.SubItems.Add(RoleText(invitation.Role));
         item.SubItems.Add(invitation.InvitedByName);
         item.SubItems.Add(StatusText(invitation.Status));
-        item.SubItems.Add(invitation.ExpiresAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm"));
+        item.SubItems.Add(invitation.ExpiresAt.ToLocalTime().ToString(Ui.DatePattern + " HH:mm"));
         return item;
     }
 
@@ -287,18 +287,18 @@ public partial class MyInvitationsDialog : Form
 
     private static string RoleText(string role) => role switch
     {
-        "Manager" => "Manager",
-        "Creator" => "Creator",
+        "Manager" => Ui.T("Manager"),
+        "Creator" => Ui.T("Creator"),
         _ => role,
     };
 
     private static string StatusText(string status) => status switch
     {
-        "Pending" => "Đang chờ",
-        "Accepted" => "Đã chấp nhận",
-        "Rejected" => "Đã từ chối",
-        "Expired" => "Hết hạn",
-        "Cancelled" => "Đã huỷ",
+        "Pending" => Ui.T("Pending"),
+        "Accepted" => Ui.T("Accepted"),
+        "Rejected" => Ui.T("Declined"),
+        "Expired" => Ui.T("Expired"),
+        "Cancelled" => Ui.T("Cancelled"),
         _ => status,
     };
 
@@ -306,7 +306,7 @@ public partial class MyInvitationsDialog : Form
     {
         int pending = lvInvitations.Items.Cast<ListViewItem>()
             .Count(i => i.Tag is MyInvitationResponse { Status: PendingStatus });
-        lblList.Text = $"Lời mời ({lvInvitations.Items.Count}) · Đang chờ: {pending}";
+        lblList.Text = string.Format(Ui.T("MyInvitationsDialog_InvitationsPending"), lvInvitations.Items.Count, pending);
     }
 
     private void UpdateButtons()

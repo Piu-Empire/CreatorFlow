@@ -2,6 +2,12 @@
 -- 03_verify.sql
 -- Run after 01_schema.sql and 02_seed.sql
 
+SELECT EXISTS (
+    SELECT 1 FROM information_schema.columns
+    WHERE table_schema = 'public' AND table_name = 'content_status_history'
+      AND column_name = 'script_snapshot' AND data_type = 'text' AND is_nullable = 'YES'
+) AS script_snapshot_ready;
+
 -- 1. Table count: expected 22
 SELECT COUNT(*) AS table_count
 FROM information_schema.tables

@@ -57,27 +57,27 @@ public sealed class AdminStatisticsControl : UserControl
 
         var title = new Label
         {
-            Text = "Thống kê hệ thống",
+            Text = Ui.T("SystemStatistics"),
             Font = UITheme.FontPageTitle,
             ForeColor = UITheme.Ink,
             AutoSize = true,
             Location = new Point(20, 12),
         };
         int titleWidth = TextRenderer.MeasureText(title.Text, title.Font).Width;
-        var badge = new BadgeLabel("System Admin", UITheme.Neutral800, UITheme.White)
+        var badge = new BadgeLabel(Ui.T("SystemAdmin"), UITheme.Neutral800, UITheme.White)
         {
             Location = new Point(20 + titleWidth + 12, 22),
         };
         var desc = new Label
         {
-            Text = "Số liệu tổng hợp trực tiếp từ cơ sở dữ liệu của hệ thống.",
+            Text = Ui.T("TotalsFromTheSystemDatabase"),
             Font = UITheme.FontBody,
             ForeColor = UITheme.Neutral600,
             AutoSize = true,
-            Location = new Point(20, 52),
+            Location = new Point(20, title.Bottom + 4),
         };
 
-        _btnRefresh.Text = "Tải lại";
+        _btnRefresh.Text = Ui.T("Reload");
         _btnRefresh.Style = RoundButtonStyle.Primary;
         _btnRefresh.Size = new Size(110, 36);
         _btnRefresh.Anchor = AnchorStyles.Top | AnchorStyles.Right;
@@ -86,13 +86,14 @@ public sealed class AdminStatisticsControl : UserControl
         _statusLabel.Font = UITheme.FontLabel;
         _statusLabel.ForeColor = UITheme.Neutral600;
         _statusLabel.AutoSize = true;
-        _statusLabel.Location = new Point(20, 84);
+        _statusLabel.Location = new Point(20, desc.Bottom + 10);
 
         _headerCard.Controls.Add(title);
         _headerCard.Controls.Add(badge);
         _headerCard.Controls.Add(desc);
         _headerCard.Controls.Add(_statusLabel);
         _headerCard.Controls.Add(_btnRefresh);
+        AdminHeader.Arrange(_headerCard, title, desc, _statusLabel);
         _headerCard.Resize += (_, _) =>
             _btnRefresh.Location = new Point(_headerCard.Width - _btnRefresh.Width - 20, 24);
     }
@@ -119,11 +120,22 @@ public sealed class AdminStatisticsControl : UserControl
             host.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 20));
         }
 
-        host.Controls.Add(Card("Người dùng", _usersValue, _usersSub), 0, 0);
-        host.Controls.Add(Card("Project", _projectsValue, _projectsSub), 1, 0);
-        host.Controls.Add(Card("Content", _contentsValue, _contentsSub), 2, 0);
-        host.Controls.Add(Card("Đăng ký gói", _subscriptionsValue, _subscriptionsSub), 3, 0);
-        host.Controls.Add(Card("Báo cáo vi phạm", _reportsValue, _reportsSub), 4, 0);
+        host.Controls.Add(Card(Ui.T("Users"), _usersValue, _usersSub), 0, 0);
+        host.Controls.Add(Card(Ui.T("Project"), _projectsValue, _projectsSub), 1, 0);
+        host.Controls.Add(Card(Ui.T("Content"), _contentsValue, _contentsSub), 2, 0);
+        host.Controls.Add(Card(Ui.T("Subscriptions"), _subscriptionsValue, _subscriptionsSub), 3, 0);
+        host.Controls.Add(Card(Ui.T("AbuseReports"), _reportsValue, _reportsSub), 4, 0);
+        void FitCards()
+        {
+            int width = Math.Max(80, host.ClientSize.Width / 5 - 38);
+            int lines = new[] { _usersSub, _projectsSub, _contentsSub, _subscriptionsSub, _reportsSub }
+                .Max(label => TextRenderer.MeasureText(label.Text, label.Font, new Size(width, int.MaxValue),
+                    TextFormatFlags.WordBreak).Height);
+            host.Height = 20 + UITheme.FontLabel.Height + _usersValue.Height + Math.Max(lines, UITheme.FontLabel.Height * 2) + 12;
+        }
+        host.SizeChanged += (_, _) => FitCards();
+        foreach (Label label in new[] { _usersSub, _projectsSub, _contentsSub, _subscriptionsSub, _reportsSub })
+            label.TextChanged += (_, _) => FitCards();
         return host;
     }
 
@@ -150,16 +162,16 @@ public sealed class AdminStatisticsControl : UserControl
             Height = 22,
         });
         value.Dock = DockStyle.Top;
-        value.Height = 38;
+        value.Height = value.Font.Height + 6;
         sub.Dock = DockStyle.Fill;
         return card;
     }
 
     private void BuildTables()
     {
-        AddColumns(_contentsGrid, ("Key", "TRẠNG THÁI", 60), ("Count", "SỐ CONTENT", 40));
-        AddColumns(_plansGrid, ("Plan", "GÓI", 55), ("Total", "TỔNG", 22), ("Active", "ACTIVE", 23));
-        AddColumns(_reportsGrid, ("Key", "TRẠNG THÁI", 60), ("Count", "SỐ BÁO CÁO", 40));
+        AddColumns(_contentsGrid, ("Key", Ui.T("StatusHeading"), 60), ("Count", Ui.T("CONTENTCOUNT"), 40));
+        AddColumns(_plansGrid, ("Plan", Ui.T("PLAN"), 47), ("Total", Ui.T("TotalHeading"), 22), ("Active", Ui.T("AdminActiveHeading"), 31));
+        AddColumns(_reportsGrid, ("Key", Ui.T("StatusHeading"), 60), ("Count", Ui.T("ReportsHeading"), 40));
     }
 
     private Control BuildTablesHost()
@@ -177,9 +189,9 @@ public sealed class AdminStatisticsControl : UserControl
             host.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f / 3));
         }
 
-        host.Controls.Add(TableCard("Content theo trạng thái", _contentsGrid), 0, 0);
-        host.Controls.Add(TableCard("Gói dịch vụ đang dùng", _plansGrid), 1, 0);
-        host.Controls.Add(TableCard("Báo cáo theo trạng thái", _reportsGrid), 2, 0);
+        host.Controls.Add(TableCard(Ui.T("ContentByStatus"), _contentsGrid), 0, 0);
+        host.Controls.Add(TableCard(Ui.T("CurrentPlans"), _plansGrid), 1, 0);
+        host.Controls.Add(TableCard(Ui.T("ReportsByStatus"), _reportsGrid), 2, 0);
         return host;
     }
 
@@ -278,7 +290,7 @@ public sealed class AdminStatisticsControl : UserControl
         _busy = true;
         _btnRefresh.Enabled = false;
         _statusLabel.ForeColor = UITheme.Neutral600;
-        _statusLabel.Text = "Đang tải số liệu...";
+        _statusLabel.Text = Ui.T("LoadingMetrics");
         UseWaitCursor = true;
         try
         {
@@ -287,13 +299,13 @@ public sealed class AdminStatisticsControl : UserControl
             if (!result.Succeeded || result.Response is null)
             {
                 _statusLabel.ForeColor = UITheme.Danger;
-                _statusLabel.Text = result.ErrorMessage ?? "Không tải được thống kê hệ thống.";
+                _statusLabel.Text = result.ErrorMessage ?? Ui.T("CouldNotLoadSystemStatistics");
                 return false;
             }
 
             Render(result.Response);
             _statusLabel.ForeColor = UITheme.Neutral600;
-            _statusLabel.Text = $"Cập nhật lúc {result.Response.GeneratedAt.LocalDateTime:HH:mm:ss dd/MM/yyyy}.";
+            _statusLabel.Text = string.Format(Ui.T("AdminStatisticsControl_UpdatedAtG"), result.Response.GeneratedAt.LocalDateTime);
             return true;
         }
         catch (OperationCanceledException) when (_lifetime.IsCancellationRequested) { return false; }
@@ -311,34 +323,34 @@ public sealed class AdminStatisticsControl : UserControl
     private void Render(AdminStatisticsResponse data)
     {
         _usersValue.Text = data.Users.Total.ToString("N0");
-        _usersSub.Text = $"Active {data.Users.Active} · Locked {data.Users.Locked} · "
-                       + $"Disabled {data.Users.Disabled} · Admin {data.Users.SystemAdmins}";
+        _usersSub.Text = string.Format(Ui.T("AdminUserCounts"), data.Users.Active, data.Users.Locked,
+            data.Users.Disabled, data.Users.SystemAdmins);
 
         _projectsValue.Text = data.Projects.Total.ToString("N0");
-        _projectsSub.Text = $"Có content Published 30 ngày: {data.Projects.ActiveLast30Days}";
+        _projectsSub.Text = string.Format(Ui.T("AdminStatisticsControl_ProjectsWithPublicationsInThe"), data.Projects.ActiveLast30Days);
 
         int contents = data.ContentsByStatus.Sum(row => row.Count);
         _contentsValue.Text = contents.ToString("N0");
         _contentsSub.Text = data.ContentsByStatus.Count == 0
-            ? "Chưa có content nào"
-            : string.Join(" · ", data.ContentsByStatus.Select(row => $"{row.Key} {row.Count}"));
+            ? Ui.T("NoContentYet")
+            : string.Join(" · ", data.ContentsByStatus.Select(row => $"{Ui.AdminStatus(row.Key)} {row.Count}"));
 
         _subscriptionsValue.Text = data.SubscriptionsByPlan.Sum(row => row.Active).ToString("N0");
         _subscriptionsSub.Text = data.SubscriptionsByPlan.Count == 0
-            ? "Chưa có gói nào"
+            ? Ui.T("NoPlansYet")
             : string.Join(" · ", data.SubscriptionsByPlan.Where(row => row.Total > 0)
                 .Select(row => $"{row.Code} {row.Active}/{row.Total}"));
 
         int reports = data.ReportsByStatus.Sum(row => row.Count);
         _reportsValue.Text = reports.ToString("N0");
         _reportsSub.Text = data.ReportsByStatus.Count == 0
-            ? "Chưa có báo cáo nào"
-            : string.Join(" · ", data.ReportsByStatus.Select(row => $"{row.Key} {row.Count}"));
+            ? Ui.T("NoReports")
+            : string.Join(" · ", data.ReportsByStatus.Select(row => $"{Ui.AdminStatus(row.Key)} {row.Count}"));
 
-        RenderRows(_contentsGrid, data.ContentsByStatus.Select(row => new[] { row.Key, row.Count.ToString("N0") }));
+        RenderRows(_contentsGrid, data.ContentsByStatus.Select(row => new[] { Ui.AdminStatus(row.Key), row.Count.ToString("N0") }));
         RenderRows(_plansGrid, data.SubscriptionsByPlan.Select(row =>
             new[] { $"{row.Code} — {row.Name}", row.Total.ToString("N0"), row.Active.ToString("N0") }));
-        RenderRows(_reportsGrid, data.ReportsByStatus.Select(row => new[] { row.Key, row.Count.ToString("N0") }));
+        RenderRows(_reportsGrid, data.ReportsByStatus.Select(row => new[] { Ui.AdminStatus(row.Key), row.Count.ToString("N0") }));
     }
 
     private static void RenderRows(DataGridView grid, IEnumerable<string[]> rows)

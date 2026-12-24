@@ -72,8 +72,8 @@ public class TopHeaderControl : UserControl, IMessageFilter
         _globalSearchEnabled = enabled;
         _globalSearchBox.Enabled = enabled;
         _globalSearchBox.PlaceholderText = enabled
-            ? "Tìm dự án, nội dung, ý tưởng, công việc..."
-            : "Tìm kiếm toàn cục cần đăng nhập";
+            ? Ui.T("SearchProjectsContentIdeasTasks")
+            : Ui.T("SignInToSearch");
         if (!enabled) CloseGlobalSearchPopup();
         LayoutGlobalSearchBox();
         Invalidate();
@@ -81,12 +81,17 @@ public class TopHeaderControl : UserControl, IMessageFilter
 
     public void SetProjectContext(string? projectName, bool actionsEnabled)
     {
-        _projectName = string.IsNullOrWhiteSpace(projectName) ? "Chưa chọn dự án" : projectName;
+        _projectName = string.IsNullOrWhiteSpace(projectName) ? Ui.T("NoProjectSelected2") : projectName;
         _projectActionsEnabled = actionsEnabled;
         _newContentHover = false;
         Cursor = Cursors.Default;
         LayoutGlobalSearchBox();
         Invalidate();
+    }
+
+    private void UpdatePageTitle()
+    {
+        if (FindForm() is Form window) window.Text = "CreatorFlow — " + Ui.Label(_authenticatedPage);
     }
 
     public void SetAuthenticatedPage(string page)
@@ -106,6 +111,7 @@ public class TopHeaderControl : UserControl, IMessageFilter
             "Project Settings" => "Cài đặt dự án",
             _ => page
         };
+        UpdatePageTitle();
         LayoutGlobalSearchBox();
         Invalidate();
     }
@@ -116,6 +122,8 @@ public class TopHeaderControl : UserControl, IMessageFilter
 
     public TopHeaderControl()
     {
+        HandleCreated += (_, _) => UpdatePageTitle();
+        Ui.Observe(this, UpdatePageTitle);
         SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true);
         Dock = DockStyle.Top;
         Height = 68;
@@ -130,8 +138,8 @@ public class TopHeaderControl : UserControl, IMessageFilter
             Enabled = false,
             MaxLength = 100,
             TabIndex = 1,
-            AccessibleName = "Tìm kiếm toàn cục",
-            PlaceholderText = "Tìm kiếm toàn cục cần đăng nhập"
+            AccessibleName = Ui.T("GlobalSearch"),
+            PlaceholderText = Ui.T("SignInToSearch")
         };
         _globalSearchBox.TextChanged += GlobalSearchBox_TextChanged;
         _globalSearchBox.KeyDown += GlobalSearchBox_KeyDown;
@@ -159,6 +167,7 @@ public class TopHeaderControl : UserControl, IMessageFilter
             RequestGlobalSearch(_globalSearchBox.Text.Trim());
         };
         Controls.Add(_globalSearchBox);
+
         _accountButton = new Button { Name = "authenticatedAccount", Text = string.Empty,
             Bounds = new Rectangle(Math.Max(0, Width - PadX - 40), 14, 40, 40),
             Anchor = AnchorStyles.Top | AnchorStyles.Right, FlatStyle = FlatStyle.Flat,
@@ -180,6 +189,12 @@ public class TopHeaderControl : UserControl, IMessageFilter
         _accountButton.LostFocus += (_, _) => { _accountKeyboardFocused = false; _accountButton.Invalidate(); };
         _accountButton.Click += (_, _) => ProfileRequested?.Invoke(this, EventArgs.Empty);
         Controls.Add(_accountButton);
+        Ui.Observe(this, () =>
+        {
+            _globalSearchBox.AccessibleName = Ui.T("GlobalSearch");
+            _globalSearchBox.PlaceholderText = Ui.T(_globalSearchEnabled ? "SearchProjectsContentIdeasTasks" : "SignInToSearch");
+            _accountButton.AccessibleName = string.Format(Ui.T("TopHeaderControl_OpenProfileFor"), _accountName);
+        });
         LayoutToolbar();
     }
 
@@ -190,7 +205,7 @@ public class TopHeaderControl : UserControl, IMessageFilter
         Image? previous = _accountAvatar;
         _accountAvatar = avatar;
         if (!ReferenceEquals(previous, avatar)) previous?.Dispose();
-        _accountButton.AccessibleName = $"Mở hồ sơ cá nhân của {name}";
+        _accountButton.AccessibleName = string.Format(Ui.T("TopHeaderControl_OpenProfileFor"), name);
         _accountButton.Visible = true;
         _accountButton.Invalidate();
         LayoutToolbar();
@@ -347,7 +362,7 @@ public class TopHeaderControl : UserControl, IMessageFilter
     {
         if (!_globalSearchEnabled || query.Length < 2 || IsDisposed) return;
         _globalSearchQuery = query;
-        SetGlobalSearchStatus(query, "Đang tìm kiếm…");
+        SetGlobalSearchStatus(query, Ui.T("Searching"));
         GlobalSearchRequested?.Invoke(this, new GlobalSearchQueryEventArgs(query));
     }
 
@@ -358,8 +373,8 @@ public class TopHeaderControl : UserControl, IMessageFilter
         EnsureGlobalSearchPopup();
         ClearGlobalSearchRows();
         _globalSearchStatus!.Text = results.Count == 0
-            ? "Không tìm thấy kết quả phù hợp."
-            : $"{results.Count} kết quả · nhấn Enter để mở kết quả đầu tiên";
+            ? Ui.T("NoMatchesFound")
+            : string.Format(Ui.T("TopHeaderControl_ResultsPressEnterToOpen"), results.Count);
         _globalSearchStatus.ForeColor = UITheme.Neutral600;
         _globalSearchStatus.Visible = true;
 
@@ -425,7 +440,7 @@ public class TopHeaderControl : UserControl, IMessageFilter
     {
         if (!IsCurrentGlobalSearch(query)) return;
         SetGlobalSearchStatus(query, string.IsNullOrWhiteSpace(message)
-            ? "Không thể tìm kiếm lúc này. Hãy thử lại."
+            ? Ui.T("SearchUnavailableTryAgain")
             : message);
         if (_globalSearchStatus is not null) _globalSearchStatus.ForeColor = UITheme.Danger;
     }
@@ -489,7 +504,7 @@ public class TopHeaderControl : UserControl, IMessageFilter
             ForeColor = UITheme.Neutral600,
             BackColor = UITheme.White,
             AutoEllipsis = true,
-            Text = "Đang tìm kiếm…"
+            Text = Ui.T("Searching")
         };
         _globalSearchResultsPanel = new FlowLayoutPanel
         {
@@ -610,7 +625,7 @@ public class TopHeaderControl : UserControl, IMessageFilter
         int newContentX = right - btnW;
         right = newContentX - 24;
         int x = PadX;
-        string[] crumbs = { "CreatorFlow", _projectName, _authenticatedPage };
+        string[] crumbs = { "CreatorFlow", _projectName, Ui.Label(_authenticatedPage) };
         for (int i = 0; i < crumbs.Length; i++)
         {
             Font font = i == crumbs.Length - 1 ? UITheme.FontAuthBodySemibold : UITheme.FontAuthBody;
@@ -677,8 +692,8 @@ public class TopHeaderControl : UserControl, IMessageFilter
     public void UpdateStats(int totalCards, int overdueCount)
     {
         _statsText = overdueCount > 0
-            ? $"{totalCards} nội dung · {overdueCount} quá hạn"
-            : $"{totalCards} nội dung đang sản xuất";
+            ? string.Format(Ui.T("TopHeaderControl_ContentOverdue"), totalCards, overdueCount)
+            : string.Format(Ui.T("TopHeaderControl_InProduction"), totalCards);
         Invalidate();
     }
 
@@ -762,17 +777,17 @@ public class TopHeaderControl : UserControl, IMessageFilter
             _newContentHover ? UITheme.Neutral800 : UITheme.Black))
         using (var btnPath = UITheme.CreateRoundedRectanglePath(_newContentRect, 8))
             g.FillPath(btnBrush, btnPath);
-        int tW = TextRenderer.MeasureText(g, NewContentCtaText, UITheme.FontAuthBodySemibold, new Size(int.MaxValue, 20), TextFormatFlags.NoPadding).Width;
+        int tW = TextRenderer.MeasureText(g, Ui.Label(NewContentCtaText), UITheme.FontAuthBodySemibold, new Size(int.MaxValue, 20), TextFormatFlags.NoPadding).Width;
         int contentX = _newContentRect.X + (btnW - (16 + 8 + tW)) / 2;
         Color actionColor = _projectActionsEnabled ? UITheme.White : UITheme.Neutral600;
         UIIcons.Plus(g, new Rectangle(contentX, cy - 8, 16, 16), actionColor, 2f);
-        TextRenderer.DrawText(g, NewContentCtaText, UITheme.FontAuthBodySemibold, new Rectangle(contentX + 24, _newContentRect.Y, tW + 6, btnH), actionColor,
+        TextRenderer.DrawText(g, Ui.Label(NewContentCtaText), UITheme.FontAuthBodySemibold, new Rectangle(contentX + 24, _newContentRect.Y, tW + 6, btnH), actionColor,
             tf | TextFormatFlags.SingleLine);
         right = _newContentRect.X - 24;
 
         // ===== Trái → phải =====
         int x = PadX;
-        string[] crumbs = { "CreatorFlow", _projectName, _authenticatedPage };
+        string[] crumbs = { "CreatorFlow", _projectName, Ui.Label(_authenticatedPage) };
         for (int i = 0; i < crumbs.Length; i++)
         {
             bool last = i == crumbs.Length - 1;

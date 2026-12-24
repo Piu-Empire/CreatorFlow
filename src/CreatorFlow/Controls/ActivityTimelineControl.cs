@@ -70,14 +70,14 @@ public partial class ActivityTimelineControl : UserControl
     {
         string label = item.Kind switch
         {
-            ActivityKinds.ReviewSubmitted => "Gửi duyệt",
+            ActivityKinds.ReviewSubmitted => Ui.T("SubmitForReview"),
             ActivityKinds.ReviewDecided => string.Equals(item.ReviewStatus, "Approved", StringComparison.OrdinalIgnoreCase)
-                ? "Phê duyệt"
-                : "Từ chối",
+                ? Ui.T("Approve2")
+                : Ui.T("Reject2"),
             _ => item.FromStatus is not null
                  && string.Equals(item.FromStatus, item.ToStatus, StringComparison.OrdinalIgnoreCase)
-                ? "Tạo nội dung"
-                : "Đổi trạng thái",
+                ? Ui.T("CreateContent3")
+                : Ui.T("ChangeStatus"),
         };
 
         return item.ReviewNo is int reviewNo ? $"{label} #{reviewNo}" : label;

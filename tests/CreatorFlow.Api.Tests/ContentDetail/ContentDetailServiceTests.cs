@@ -574,6 +574,27 @@ public sealed class ContentDetailServiceTests
     }
 
     [TestMethod]
+    [DataRow(null)]
+    [DataRow("")]
+    [DataRow("Bản gốc A")]
+    public async Task SaveScript_PreservesOriginalAndDoesNotExposeItOutsideProject(string? original)
+    {
+        var f = new Fixture(OwnerId);
+        var row = f.Repo.Rows[OwnContent];
+        row.Detail = row.Detail with { Status = "Production" };
+        row.OriginalText = original;
+        row.CapturedAt = original is null ? null : DateTime.UtcNow;
+        row.Script = "B";
+        var before = (await f.Service.GetScriptAsync(OwnContent)).Value!;
+        var saved = await f.Service.SaveScriptAsync(OwnContent, new SaveScriptRequest("C", before.Version));
+
+        Assert.AreEqual("C", saved.Value!.Text);
+        Assert.AreEqual(original, saved.Value.OriginalText);
+        Assert.AreEqual(row.CapturedAt, saved.Value.CapturedAt);
+        Assert.AreEqual(403, (await f.ServiceFor(OutsiderId).GetScriptAsync(OwnContent)).Status);
+    }
+
+    [TestMethod]
     public async Task GetScript_ReturnsTextVersionAndWhoMayEdit()
     {
         var f = new Fixture(OwnerId);

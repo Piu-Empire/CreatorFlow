@@ -57,12 +57,12 @@ public partial class ReviewQueueForm : Form
         }
         catch (UnauthorizedWorkflowActionException ex)
         {
-            MessageBox.Show(this, ex.Message, "Không đủ quyền", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            MessageBox.Show(this, Ui.Error(ex), Ui.T("PermissionDenied"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
             return;
         }
         catch (Exception ex) when (ex is ContentValidationException or InvalidOperationException)
         {
-            MessageBox.Show(this, ex.Message, "Không tải được Review Queue", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            MessageBox.Show(this, Ui.Error(ex), Ui.T("CouldNotLoadReviewQueue"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
             return;
         }
 
@@ -117,15 +117,15 @@ public partial class ReviewQueueForm : Form
         }
         catch (UnauthorizedWorkflowActionException ex)
         {
-            MessageBox.Show(this, ex.Message, "Không đủ quyền", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            MessageBox.Show(this, Ui.Error(ex), Ui.T("PermissionDenied"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
         }
         catch (InvalidWorkflowTransitionException ex)
         {
-            MessageBox.Show(this, ex.Message, "Không thể xử lý", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            MessageBox.Show(this, Ui.Error(ex), Ui.T("CannotProcessRequest"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
         }
         catch (Exception ex) when (ex is ContentValidationException or InvalidOperationException)
         {
-            MessageBox.Show(this, ex.Message, "Không thể xử lý", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            MessageBox.Show(this, Ui.Error(ex), Ui.T("CannotProcessRequest"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
         }
     }
 }

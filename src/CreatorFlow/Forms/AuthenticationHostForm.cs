@@ -50,6 +50,10 @@ internal partial class AuthenticationHostForm : Form
 
             currentPage = page;
             Text = page.Text;
+            page.TextChanged += (_, _) =>
+            {
+                if (ReferenceEquals(currentPage, page)) Text = page.Text;
+            };
             pageHost.Controls.Add(page);
             page.Show();
 

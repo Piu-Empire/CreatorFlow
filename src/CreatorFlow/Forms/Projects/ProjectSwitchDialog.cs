@@ -8,9 +8,9 @@ public sealed class ProjectSwitchDialog : ProjectModalForm
 {
     public ProjectSwitchDialog(string targetName, bool opening, bool discardChanges = false)
         : base(
-            opening ? "Mở Project" : "Chuyển Project",
-            "Xác nhận không gian làm việc bạn muốn truy cập.",
-            opening ? "Mở Project" : "Chuyển Project",
+            opening ? Ui.T("OpenProject") : Ui.T("SwitchProject"),
+            Ui.T("ConfirmYourWorkspace"),
+            opening ? Ui.T("OpenProject") : Ui.T("SwitchProject"),
             bodyHeight: discardChanges ? 220 : 176)
     {
         Body.AutoScroll = false;
@@ -40,7 +40,7 @@ public sealed class ProjectSwitchDialog : ProjectModalForm
             {
                 Dock = DockStyle.Top,
                 AutoSize = true,
-                Text = "Lưu ý: Thay đổi hồ sơ/nội dung chưa lưu sẽ bị bỏ khi chuyển thành công.",
+                Text = Ui.T("SwitchingDiscardsUnsavedProfileAndContentChanges"),
                 Font = UITheme.FontAuthError,
                 ForeColor = UITheme.Danger,
                 BackColor = UITheme.AuthBannerErrorBg,
@@ -99,8 +99,8 @@ public sealed class ProjectSwitchDialog : ProjectModalForm
             int textX = avRect.Right + S(14);
             int textW = Math.Max(40, Width - textX - S(16));
             string sub = _opening
-                ? "Bạn đang mở không gian làm việc này."
-                : "Bạn đang chuyển sang không gian làm việc này.";
+                ? Ui.T("ThisWorkspaceIsOpen")
+                : Ui.T("SwitchingToThisWorkspace");
 
             int nameH = TextRenderer.MeasureText(g, _name, UITheme.FontH3, new Size(textW, 0), TextFormatFlags.SingleLine | TextFormatFlags.NoPadding).Height;
             int subH = TextRenderer.MeasureText(g, sub, UITheme.FontAuthError, new Size(textW, 0), TextFormatFlags.SingleLine | TextFormatFlags.NoPadding).Height;

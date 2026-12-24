@@ -125,7 +125,7 @@ partial class ContentDetailPanel
         this._btnDone.Location = new Point(366, 18);
         this._btnDone.Anchor = AnchorStyles.Top | AnchorStyles.Right;
 
-        this._btnSave.Text = "Lưu thay đổi";
+        this._btnSave.Text = Ui.T("SaveChanges");
         this._btnSave.Style = RoundButtonStyle.Primary;
         this._btnSave.Size = new Size(130, 44);
         this._btnSave.Location = new Point(224, 18);
@@ -260,7 +260,8 @@ partial class ContentDetailPanel
         // Meta 4: Target Week (Deadline)
         this._dtpTargetWeek.Dock = DockStyle.Fill;
         this._dtpTargetWeek.Font = new Font("Segoe UI", 10F, FontStyle.Regular, GraphicsUnit.Point);
-        this._dtpTargetWeek.Format = DateTimePickerFormat.Short;
+        this._dtpTargetWeek.Format = DateTimePickerFormat.Custom;
+        this._dtpTargetWeek.CustomFormat = Ui.DatePattern;
 
         this._padTargetWeek = new Panel();
         this._padTargetWeek.Dock = DockStyle.Fill;
@@ -273,7 +274,7 @@ partial class ContentDetailPanel
         this._txtDurationEdit.Dock = DockStyle.Fill;
         this._txtDurationEdit.Font = new Font("Segoe UI", 10F, FontStyle.Regular, GraphicsUnit.Point);
         this._txtDurationEdit.BorderStyle = BorderStyle.None;
-        this._txtDurationEdit.PlaceholderText = "VD: 24 min";
+        this._txtDurationEdit.PlaceholderText = Ui.T("EG24Min");
 
         this._padDuration = new Panel();
         this._padDuration.Dock = DockStyle.Fill;
@@ -298,7 +299,8 @@ partial class ContentDetailPanel
         // Meta 7: Planned Publish Date (tùy chọn)
         this._dtpPlannedPublish.Dock = DockStyle.Fill;
         this._dtpPlannedPublish.Font = new Font("Segoe UI", 10F, FontStyle.Regular, GraphicsUnit.Point);
-        this._dtpPlannedPublish.Format = DateTimePickerFormat.Short;
+        this._dtpPlannedPublish.Format = DateTimePickerFormat.Custom;
+        this._dtpPlannedPublish.CustomFormat = Ui.DatePattern;
         this._dtpPlannedPublish.ShowCheckBox = true;
         this._dtpPlannedPublish.Checked = false;
 
@@ -480,14 +482,14 @@ partial class ContentDetailPanel
         this._chkChecklist.Font = new Font("Segoe UI", 10F, FontStyle.Regular, GraphicsUnit.Point);
         this._chkChecklist.BorderStyle = BorderStyle.FixedSingle;
         this._chkChecklist.Items.AddRange(new object[] {
-            "1. Lên dàn ý kịch bản (Outline)",
-            "2. Duyệt kịch bản chính thức",
-            "3. Chuẩn bị đạo cụ & thiết bị quay",
-            "4. Quay phân cảnh chính (Studio / Hiện trường)",
-            "5. Thu âm lồng tiếng (Voiceover)",
-            "6. Dựng nháp (Rough cut)",
-            "7. Hậu kỳ màu sắc & âm thanh (Color & Mix)",
-            "8. Kiểm tra bản quyền âm nhạc & nhãn dán"});
+            Ui.T("Label1OutlineTheScript"),
+            Ui.T("Label2ApproveTheScript"),
+            Ui.T("Label3PreparePropsAndEquipment"),
+            Ui.T("Label4FilmMainScenes"),
+            Ui.T("Label5RecordVoiceover"),
+            Ui.T("Label6AssembleRoughCut"),
+            Ui.T("Label7GradeColorAndMixSound"),
+            Ui.T("Label8CheckMusicAndStickerRights")});
         this._pnlTabChecklist.Dock = DockStyle.Fill;
         this._pnlTabChecklist.Padding = new Padding(24, 20, 24, 20);
         this._pnlTabChecklist.Visible = false;
@@ -530,7 +532,7 @@ partial class ContentDetailPanel
         this._pnlContent.Controls.Add(this._pnlTabMetrics);
 
         // ===== Empty state =====
-        this._lblEmpty.Text = "Chưa chọn nội dung nào\r\n\r\nBấm vào một thẻ bất kỳ trên Board để xem chi tiết và thực hiện chuyển trạng thái.";
+        this._lblEmpty.Text = Ui.T("NoSelection");
         this._lblEmpty.Font = UITheme.FontBody;
         this._lblEmpty.ForeColor = UITheme.Neutral600;
         this._lblEmpty.TextAlign = ContentAlignment.MiddleCenter;

@@ -55,7 +55,7 @@ public partial class AssignContentDialog : Form
         if (creators.Count == 0)
         {
             btnSubmit.Enabled = false;
-            ShowError("Project chưa có Creator nào để giao việc.");
+            ShowError(Ui.T("NoCreatorsAvailableForAssignment"));
         }
 
         foreach (var member in creators)
@@ -68,6 +68,20 @@ public partial class AssignContentDialog : Form
         AcceptButton = btnSubmit;
         CancelButton = btnCancel;
         ApplyMonochromeEditorialStyle();
+        Load += (_, _) =>
+        {
+            // Đo sau khi WinForms đã áp dụng DPI và phông chữ của tiêu đề.
+            int gap = LogicalToDeviceUnits(6);
+            int bottom = pnlCreators.Bottom;
+            lblSub.Top = lblHeader.Bottom + gap;
+            lblSub.Height = lblSub.Font.Height + gap;
+            pnlDivider.Top = lblSub.Bottom + gap;
+            lblCreator.Top = pnlDivider.Bottom + gap;
+            lblCreatorNote.Top = lblCreator.Bottom + gap;
+            lblCreatorNote.Height = lblCreatorNote.GetPreferredSize(new Size(lblCreatorNote.Width, 0)).Height;
+            pnlCreators.Top = lblCreatorNote.Bottom + gap;
+            pnlCreators.Height = bottom - pnlCreators.Top;
+        };
     }
 
     private float ScaleFactor => DeviceDpi / 96f;
@@ -77,7 +91,7 @@ public partial class AssignContentDialog : Form
     {
         SuspendLayout();
         DoubleBuffered = true;
-        Text = "CreatorFlow — Giao việc cho Creator";
+        Text = Ui.T("CreatorFlowAssignContent");
         BackColor = UITheme.White;
         StartPosition = FormStartPosition.CenterParent;
         FormBorderStyle = FormBorderStyle.FixedDialog;
@@ -103,7 +117,7 @@ public partial class AssignContentDialog : Form
         lblSub.AutoSize = false;
         lblSub.AutoEllipsis = true;
         lblSub.Location = new Point(padX, padTop + hdrSz.Height + S(4));
-        lblSub.SetBounds(padX, lblSub.Top, innerW, hdrSz.Height + S(4));
+        lblSub.SetBounds(padX, lblSub.Top, innerW, lblSub.Font.Height + S(4));
 
         int y = lblSub.Bottom + S(14);
         pnlDivider.BackColor = UITheme.Neutral200;
@@ -182,7 +196,8 @@ public partial class AssignContentDialog : Form
 
         var deadline = new DateTimePicker
         {
-            Format = DateTimePickerFormat.Short,
+            Format = DateTimePickerFormat.Custom,
+            CustomFormat = Ui.DatePattern,
             ShowCheckBox = true,
             Font = UITheme.FontBody,
             Size = new Size(S(150), S(28)),
@@ -212,7 +227,7 @@ public partial class AssignContentDialog : Form
         var chosen = _rows.Where(r => r.Check.Checked).ToList();
         if (chosen.Count == 0)
         {
-            ShowError("Hãy chọn ít nhất một Creator.");
+            ShowError(Ui.T("SelectAtLeastOneCreator"));
             return;
         }
 
@@ -227,7 +242,7 @@ public partial class AssignContentDialog : Form
             }
             catch (ContentValidationException ex)
             {
-                ShowError($"{row.Member.Name}: {ex.Message}");
+                ShowError($"{row.Member.Name}: {Ui.Error(ex)}");
                 row.Deadline.Focus();
                 return;
             }
@@ -261,7 +276,7 @@ public partial class AssignContentDialog : Form
             DoubleBuffered = true;
             BackColor = UITheme.White;
             AccessibleRole = AccessibleRole.List;
-            AccessibleName = "Danh sách Creator nhận việc";
+            AccessibleName = Ui.T("WorkspaceAvailableCreators");
 
             _viewport = new Panel
             {
@@ -506,7 +521,7 @@ public partial class AssignContentDialog : Form
             _isDone = existing?.Status == AssignmentStatus.Completed;
             _metaText = existing is null
                 ? string.Empty
-                : (_isDone ? "Đã hoàn thành" : $"Tiến độ {existing.ProgressPercent}%");
+                : (_isDone ? Ui.T("WorkspaceCompleted") : string.Format(Ui.T("WorkspaceProgress"), existing.ProgressPercent));
 
             SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint |
                      ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw |
@@ -813,7 +828,7 @@ public partial class AssignContentDialog : Form
             var textRect = new Rectangle(textLeft, rect.Y,
                 Math.Max(S(20), rect.Right - textLeft - chevronSz - padR - S(4)), rect.Height);
 
-            string display = isChecked ? _picker.Value.ToString("dd/MM/yyyy") : "Chưa đặt hạn";
+            string display = isChecked ? _picker.Value.ToString(Ui.DatePattern) : Ui.T("WorkspaceNoDueDate");
             Color fg = !en
                 ? UITheme.Neutral400
                 : (isChecked ? UITheme.AuthTextPrimary : UITheme.AuthTextSecondary);

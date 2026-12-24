@@ -77,7 +77,7 @@ public partial class ForgotPasswordForm : Form
 
     private void SetBusy(bool busy)
     {
-        sendButton.SetLoading(busy, "Đang xử lý…");
+        sendButton.SetLoading(busy, Ui.T("Processing"));
         backLink.Enabled = emailTextBox.Enabled = !busy;
         UseWaitCursor = busy;
     }

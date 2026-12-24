@@ -79,14 +79,14 @@ partial class MyInvitationsDialog
         this.lblHeader.ForeColor = UITheme.AuthTextPrimary;
         this.lblHeader.Location = new System.Drawing.Point(25, 18);
         this.lblHeader.Name = "lblHeader";
-        this.lblHeader.Text = "Lời mời của tôi";
+        this.lblHeader.Text = Ui.T("MyInvitations");
 
         this.lblSub.AutoSize = true;
         this.lblSub.Font = UITheme.FontAuthBody;
         this.lblSub.ForeColor = UITheme.AuthTextSecondary;
         this.lblSub.Location = new System.Drawing.Point(28, 68);
         this.lblSub.Name = "lblSub";
-        this.lblSub.Text = "Các lời mời tham gia Project được gửi tới email tài khoản của bạn.";
+        this.lblSub.Text = Ui.T("InvitationsSentToYourAccountEmail");
         this.lblSub.UseMnemonic = false;
 
         // pnlFooter
@@ -105,7 +105,7 @@ partial class MyInvitationsDialog
         this.flpButtons.Margin = System.Windows.Forms.Padding.Empty;
 
         this.btnReject.Name = "btnReject";
-        this.btnReject.Text = "Từ chối";
+        this.btnReject.Text = Ui.T("Reject2");
         this.btnReject.Style = RoundButtonStyle.DangerGhost;
         this.btnReject.Size = new System.Drawing.Size(108, 42);
         this.btnReject.Margin = new System.Windows.Forms.Padding(0, 0, 10, 0);
@@ -113,7 +113,7 @@ partial class MyInvitationsDialog
         this.btnReject.Click += new System.EventHandler(this.btnReject_Click);
 
         this.btnAccept.Name = "btnAccept";
-        this.btnAccept.Text = "Chấp nhận";
+        this.btnAccept.Text = Ui.T("Accept");
         this.btnAccept.Style = RoundButtonStyle.Primary;
         this.btnAccept.Size = new System.Drawing.Size(128, 42);
         this.btnAccept.Margin = new System.Windows.Forms.Padding(0, 0, 10, 0);
@@ -121,7 +121,7 @@ partial class MyInvitationsDialog
         this.btnAccept.Click += new System.EventHandler(this.btnAccept_Click);
 
         this.btnClose.Name = "btnClose";
-        this.btnClose.Text = "Đóng";
+        this.btnClose.Text = Ui.T("Close");
         this.btnClose.Style = RoundButtonStyle.Secondary;
         this.btnClose.Size = new System.Drawing.Size(96, 42);
         this.btnClose.Margin = System.Windows.Forms.Padding.Empty;
@@ -148,7 +148,7 @@ partial class MyInvitationsDialog
         this.lblList.ForeColor = UITheme.Neutral600;
         this.lblList.Name = "lblList";
         this.lblList.Padding = new System.Windows.Forms.Padding(0, 0, 0, 10);
-        this.lblList.Text = "Lời mời (0) · Đang chờ: 0";
+        this.lblList.Text = Ui.T("Invitations0Pending0");
 
         this.pnlListFrame.BackColor = UITheme.White;
         this.pnlListFrame.Dock = System.Windows.Forms.DockStyle.Fill;
@@ -169,15 +169,15 @@ partial class MyInvitationsDialog
         this.lvInvitations.View = System.Windows.Forms.View.Details;
         this.lvInvitations.Visible = false;
 
-        this.colProject.Text = "Project";
+        this.colProject.Text = Ui.T("Project");
         this.colProject.Width = 175;
-        this.colRole.Text = "Vai trò";
+        this.colRole.Text = Ui.T("Role");
         this.colRole.Width = 84;
-        this.colInvitedBy.Text = "Người mời";
+        this.colInvitedBy.Text = Ui.T("InvitedBy");
         this.colInvitedBy.Width = 135;
-        this.colStatus.Text = "Trạng thái";
+        this.colStatus.Text = Ui.T("Status");
         this.colStatus.Width = 104;
-        this.colExpires.Text = "Hết hạn";
+        this.colExpires.Text = Ui.T("InviteExpiryHeading");
         this.colExpires.Width = 130;
 
         this.pnlEmptyState.BackColor = UITheme.Neutral50;
@@ -206,7 +206,7 @@ partial class MyInvitationsDialog
         this.ShowIcon = true;
         this.ShowInTaskbar = false;
         this.StartPosition = System.Windows.Forms.FormStartPosition.CenterParent;
-        this.Text = "CreatorFlow — Lời mời của tôi";
+        this.Text = Ui.T("CreatorFlowMyInvitations");
 
         this.pnlHeader.ResumeLayout(false);
         this.pnlHeader.PerformLayout();

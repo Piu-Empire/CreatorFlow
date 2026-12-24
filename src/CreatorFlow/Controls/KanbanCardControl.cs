@@ -227,9 +227,9 @@ public class KanbanCardControl : Control
 
     private static string PriorityText(Priority p) => p switch
     {
-        Priority.High => "Cao",
-        Priority.Medium => "Vừa",
-        _ => "Thấp",
+        Priority.High => Ui.T("High"),
+        Priority.Medium => Ui.T("Medium"),
+        _ => Ui.T("Low"),
     };
 
     protected override void OnPaint(PaintEventArgs e)
@@ -407,8 +407,8 @@ public class KanbanCardControl : Control
         // 7. Nhãn hạn chót / thời lượng (Overdue = pill đỏ #FEF2F2 / #DC2626 cao 24px; bình thường = chữ 9pt #737373)
         string timeText = !string.IsNullOrWhiteSpace(_card.EstimatedDuration)
             ? _card.EstimatedDuration
-            : (_card.Deadline.HasValue ? _card.Deadline.Value.ToString("dd/MM") : "Chưa có hạn");
-        if (_card.IsOverdue) timeText = "Quá hạn · " + timeText;
+            : (_card.Deadline.HasValue ? _card.Deadline.Value.ToString(Ui.English ? "MM/dd" : "dd/MM") : Ui.T("NoDeadline"));
+        if (_card.IsOverdue) timeText = Ui.T("Overdue2") + timeText;
 
         int timeX = pad + avatarsWidth + S(8);
         int timeMaxW = Math.Max(S(24), arrowsLeft - timeX - S(8));

@@ -39,7 +39,8 @@ public sealed record NewContent(
     string Script = "");
 
 /// <summary>Script thô đang lưu (null = chưa có) cùng thông tin để tính quyền.</summary>
-public sealed record ScriptRecord(long ContentId, long ProjectId, string Status, long CreatedBy, string? Script);
+public sealed record ScriptRecord(long ContentId, long ProjectId, string Status, long CreatedBy, string? Script,
+    string? OriginalText = null, DateTime? CapturedAt = null);
 
 public sealed record ActivityRecord(
     DateTime Timestamp,

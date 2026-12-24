@@ -57,7 +57,7 @@ public sealed class ProjectPickerControl : UserControl
         sectionLabel.AutoSize = true;
         sectionLabel.Font = UITheme.FontAuthLabel;
         sectionLabel.ForeColor = UITheme.Neutral600;
-        sectionLabel.Text = "Project đang hoạt động · 0";
+        sectionLabel.Text = Ui.T("ActiveProjects0");
         sectionLabel.Location = new Point(0, 4);
 
         refreshButton.TabIndex = 0;
@@ -138,7 +138,7 @@ public sealed class ProjectPickerControl : UserControl
         emptyPanel.BackColor = UITheme.White;
         var title = new Label
         {
-            Text = "Bạn chưa có project nào",
+            Text = Ui.T("YouHaveNoProjects"),
             Font = UITheme.FontAuthBodySemibold,
             ForeColor = UITheme.AuthTextPrimary,
             AutoSize = false,
@@ -147,7 +147,7 @@ public sealed class ProjectPickerControl : UserControl
         };
         var sub = new Label
         {
-            Text = "Tạo project đầu tiên hoặc kiểm tra lời mời từ nhóm.",
+            Text = Ui.T("CreateAProjectOrCheckTeamInvitations"),
             Font = UITheme.FontAuthBody,
             ForeColor = UITheme.AuthTextSecondary,
             AutoSize = false,
@@ -156,7 +156,7 @@ public sealed class ProjectPickerControl : UserControl
         };
         var createBtn = new AuthPrimaryButton
         {
-            Text = "Tạo project đầu tiên",
+            Text = Ui.T("CreateFirstProject"),
             Height = 44,
             TabIndex = 1
         };
@@ -189,7 +189,7 @@ public sealed class ProjectPickerControl : UserControl
         emptyPanel.Visible = false;
         listHeaderRow.Visible = true;
         scrollViewport.Visible = true;
-        sectionLabel.Text = "Project đang hoạt động";
+        sectionLabel.Text = Ui.T("ActiveProjects");
         focusableItems.Clear();
 
         var controls = new List<Control>();
@@ -226,8 +226,8 @@ public sealed class ProjectPickerControl : UserControl
             if (!IsDisposed && version == sequence && generation == projects.Context.Generation)
             {
                 if (cachedItems.Count == 0) RenderItems(cachedItems);
-                string suffix = cachedItems.Count > 0 ? " Danh sách hiển thị là lần tải trước." : "";
-                ShowSelectionError("Không thể tải danh sách Project. " + error.Message + suffix);
+                string suffix = cachedItems.Count > 0 ? Ui.T("ShowingPreviousResults") : "";
+                ShowSelectionError(Ui.T("CouldNotLoadProjects") + Ui.Error(error) + suffix);
             }
         }
         finally
@@ -256,7 +256,7 @@ public sealed class ProjectPickerControl : UserControl
         listHeaderRow.Visible = true;
         scrollViewport.Visible = true;
         createProjectButton.Visible = true;
-        sectionLabel.Text = $"Project đang hoạt động · {active.Count}";
+        sectionLabel.Text = string.Format(Ui.T("ProjectPickerControl_ActiveProjects"), active.Count);
 
         var rows = new List<Control>();
         int tabIdx = 1;
@@ -277,7 +277,7 @@ public sealed class ProjectPickerControl : UserControl
         {
             var archivedHeader = new Label
             {
-                Text = $"Project đã lưu trữ · {archived.Count}",
+                Text = string.Format(Ui.T("ProjectPickerControl_ArchivedProjects"), archived.Count),
                 Font = UITheme.FontAuthLabel,
                 ForeColor = UITheme.Neutral600,
                 AutoSize = false,
@@ -418,7 +418,7 @@ public sealed class ProjectPickerControl : UserControl
         catch (OperationCanceledException) when (IsDisposed || lifetime.IsCancellationRequested) { }
         catch (Exception error) when (error is ApiException or ApiBusinessException)
         {
-            if (!IsDisposed && !lifetime.IsCancellationRequested) ShowSelectionError("Không thể khôi phục Project. " + error.Message);
+            if (!IsDisposed && !lifetime.IsCancellationRequested) ShowSelectionError(Ui.T("CouldNotRestoreProject") + Ui.Error(error));
         }
         finally { restoreInProgress = false; }
     }
@@ -667,8 +667,8 @@ public sealed class ProjectPickerControl : UserControl
             Size = new Size(28, 28);
             Cursor = Cursors.Hand;
             BackColor = UITheme.White;
-            AccessibleName = "Làm mới";
-            _toolTip.SetToolTip(this, "Làm mới");
+            AccessibleName = Ui.T("Refresh");
+            _toolTip.SetToolTip(this, Ui.T("Refresh"));
             _spinTimer.Tick += (_, _) =>
             {
                 _angle = (_angle + 14f) % 360f;
@@ -812,7 +812,7 @@ public sealed class ProjectPickerControl : UserControl
             ProjectId = projectId;
             Tag = projectId;
             _name = name;
-            _role = role;
+            _role = Ui.Label(role);
             IsArchived = archived;
             CanRestore = canRestore;
 
@@ -821,7 +821,7 @@ public sealed class ProjectPickerControl : UserControl
             BackColor = UITheme.White;
             Cursor = (!archived || canRestore) ? Cursors.Hand : Cursors.Default;
             TabStop = !archived || canRestore;
-            AccessibleName = $"{name} ({role})";
+            AccessibleName = $"{name} ({_role})";
 
             _spinnerTimer = new System.Windows.Forms.Timer { Interval = 16 };
             _spinnerTimer.Tick += (_, _) =>
@@ -923,7 +923,7 @@ public sealed class ProjectPickerControl : UserControl
             int textW = Math.Max(40, rect.Right - textX - rightReserve);
 
             int nameH = TextRenderer.MeasureText(g, _name, UITheme.FontAuthBodySemibold, new Size(textW, 0), TextFormatFlags.SingleLine | TextFormatFlags.NoPadding).Height;
-            string pillText = IsArchived && CanRestore ? $"{_role} · Khôi phục" : _role;
+            string pillText = IsArchived && CanRestore ? string.Format(Ui.T("ProjectPickerControl_Restore"), _role) : _role;
             Size pillSize = TextRenderer.MeasureText(g, pillText, UITheme.FontAuthError, Size.Empty, TextFormatFlags.NoPadding);
             int pillH = pillSize.Height + S(4);
             int gapBetween = S(4);
@@ -989,7 +989,7 @@ public sealed class ProjectPickerControl : UserControl
             BackColor = UITheme.White;
             Cursor = Cursors.Hand;
             TabStop = true;
-            AccessibleName = "Tạo project mới";
+            AccessibleName = Ui.T("CreateProject2");
         }
 
         protected override void OnEnabledChanged(EventArgs e)
@@ -1043,7 +1043,7 @@ public sealed class ProjectPickerControl : UserControl
             }
 
             TextRenderer.DrawText(
-                g, "+ Tạo project mới", UITheme.FontAuthBody, rect,
+                g, Ui.T("CreateProject3"), UITheme.FontAuthBody, rect,
                 Enabled ? _textColor : UITheme.Neutral400,
                 TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
         }

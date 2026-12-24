@@ -92,14 +92,14 @@ partial class RegisterForm
         formTitle.Font = UITheme.FontAuthTitle;
         formTitle.ForeColor = UITheme.AuthTextPrimary;
         formTitle.Margin = new Padding(-3, 0, 0, 8);
-        formTitle.Text = "Tạo tài khoản";
+        formTitle.Text = Ui.T("CreateAccount");
 
         formSubtitle.AutoSize = true;
         formSubtitle.Dock = DockStyle.Top;
         formSubtitle.Font = UITheme.FontAuthBody;
         formSubtitle.ForeColor = UITheme.AuthTextSecondary;
         formSubtitle.Margin = new Padding(0, 0, 0, 32);
-        formSubtitle.Text = "Bắt đầu không gian sáng tạo của bạn";
+        formSubtitle.Text = Ui.T("StartYourCreativeWorkspace");
 
         messageLabel.AutoSize = true;
         messageLabel.Dock = DockStyle.Top;
@@ -108,18 +108,18 @@ partial class RegisterForm
         messageLabel.Name = "messageLabel";
         messageLabel.Visible = false;
 
-        BuildField(nameField, nameCaption, "Họ và tên", nameFieldBorder, nameTextBox, "Nguyễn Văn A", false, 0, nameError, 20);
+        BuildField(nameField, nameCaption, Ui.T("FullName"), nameFieldBorder, nameTextBox, Ui.T("AlexSmith"), false, 0, nameError, 20);
         BuildField(emailField, emailCaption, "Email", emailFieldBorder, emailTextBox, "ten@example.com", false, 1, emailError, 20);
-        BuildField(passwordField, passwordCaption, "Mật khẩu", passwordFieldBorder, passwordTextBox, "Ít nhất 8 ký tự", true, 2, passwordError, 20);
-        BuildField(confirmField, confirmCaption, "Xác nhận mật khẩu", confirmFieldBorder, confirmTextBox, "Nhập lại mật khẩu", true, 3, confirmError, 28);
+        BuildField(passwordField, passwordCaption, Ui.T("Password"), passwordFieldBorder, passwordTextBox, Ui.T("AtLeast8Characters"), true, 2, passwordError, 20);
+        BuildField(confirmField, confirmCaption, Ui.T("ConfirmPassword"), confirmFieldBorder, confirmTextBox, Ui.T("RepeatPassword"), true, 3, confirmError, 28);
 
-        registerButton.AccessibleName = "Tạo tài khoản";
+        registerButton.AccessibleName = Ui.T("CreateAccount");
         registerButton.Dock = DockStyle.Top;
         registerButton.Height = 44;
         registerButton.Margin = new Padding(0, 0, 0, 24);
         registerButton.Name = "registerButton";
         registerButton.TabIndex = 4;
-        registerButton.Text = "Tạo tài khoản";
+        registerButton.Text = Ui.T("CreateAccount");
 
         footerRow.AutoSize = true;
         footerRow.AutoSizeMode = AutoSizeMode.GrowAndShrink;
@@ -135,14 +135,14 @@ partial class RegisterForm
         loginPrompt.Font = UITheme.FontAuthBody;
         loginPrompt.ForeColor = UITheme.AuthTextSecondary;
         loginPrompt.Margin = new Padding(0, 0, 4, 0);
-        loginPrompt.Text = "Đã có tài khoản?";
+        loginPrompt.Text = Ui.T("AlreadyHaveAnAccount");
 
         loginLink.AutoSize = true;
         loginLink.Margin = Padding.Empty;
         loginLink.Name = "loginLink";
         loginLink.TabIndex = 5;
         loginLink.TabStop = true;
-        loginLink.Text = "Đăng nhập";
+        loginLink.Text = Ui.T("SignIn");
 
         footerFlow.Controls.Add(loginPrompt);
         footerFlow.Controls.Add(loginLink);
@@ -170,7 +170,7 @@ partial class RegisterForm
         Font = UITheme.FontAuthBody;
         Name = "RegisterForm";
         StartPosition = FormStartPosition.CenterScreen;
-        Text = "CreatorFlow — Đăng ký";
+        Text = Ui.T("CreatorFlowSignUp");
 
         columns.ResumeLayout(false);
         formArea.ResumeLayout(false);

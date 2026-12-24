@@ -105,7 +105,7 @@ public sealed class DashboardControl : UserControl
         _headerPanel = new DoubleBufferedPanel { BackColor = UITheme.Neutral50 };
         _titleLabel = new Label
         {
-            Text = "Tổng quan",
+            Text = Ui.T("Overview"),
             Font = UITheme.FontAuthTitle,
             ForeColor = UITheme.AuthTextPrimary,
             AutoSize = true,
@@ -115,7 +115,7 @@ public sealed class DashboardControl : UserControl
         };
         _subtitleLabel = new Label
         {
-            Text = "Số liệu nội dung của dự án đang mở theo từng giai đoạn.",
+            Text = Ui.T("ProjectContentByStage"),
             Font = UITheme.FontAuthBody,
             ForeColor = UITheme.AuthTextSecondary,
             AutoSize = true,
@@ -129,12 +129,12 @@ public sealed class DashboardControl : UserControl
         _headerPanel.Controls.Add(_completionPill);
 
         // Tầng 2: 6 thẻ KPI đơn sắc (icon chip nền #F5F5F5, icon #171717, không hover, nhãn 100% tiếng Việt)
-        _total = new StatCard("Tổng số", "Tất cả nội dung của dự án", false, UIIcons.List, _toolTip);
-        _inProgress = new StatCard("Đang thực hiện", "Đang sản xuất & chỉnh sửa", false, UIIcons.Chart, _toolTip);
-        _waitingReview = new StatCard("Chờ duyệt", "Đang chờ kiểm duyệt", false, UIIcons.ReviewQueue, _toolTip);
-        _ready = new StatCard("Sẵn sàng", "Sẵn sàng xuất bản", false, UIIcons.CheckCircle, _toolTip);
-        _published = new StatCard("Đã xuất bản", "Đã xuất bản lên nền tảng", false, UIIcons.Upload, _toolTip);
-        _overdue = new StatCard("Quá hạn", "Quá hạn, chưa đăng", true, UIIcons.Warning, _toolTip);
+        _total = new StatCard(Ui.T("Total"), Ui.T("AllProjectContent"), false, UIIcons.List, _toolTip);
+        _inProgress = new StatCard(Ui.T("InProgress"), Ui.T("ProductionAndEditing"), false, UIIcons.Chart, _toolTip);
+        _waitingReview = new StatCard(Ui.T("PendingReview"), Ui.T("WaitingForReview"), false, UIIcons.ReviewQueue, _toolTip);
+        _ready = new StatCard(Ui.T("Ready"), Ui.T("ReadyToPublish"), false, UIIcons.CheckCircle, _toolTip);
+        _published = new StatCard(Ui.T("Published2"), Ui.T("PublishedToPlatforms"), false, UIIcons.Upload, _toolTip);
+        _overdue = new StatCard(Ui.T("Overdue"), Ui.T("OverdueAndUnpublished"), true, UIIcons.Warning, _toolTip);
         _allKpis = [_total, _inProgress, _waitingReview, _ready, _published, _overdue];
 
         // Tầng 3: 2 khối đối xứng
@@ -208,13 +208,13 @@ public sealed class DashboardControl : UserControl
         }
         catch
         {
-            ShowState("Không tải được dữ liệu. Kiểm tra kết nối và thử lại.");
+            ShowState(Ui.T("CouldNotLoadDataCheckYourConnection"));
             return;
         }
 
         if (cards is null)
         {
-            ShowState("Chưa chọn project. Chọn một project để xem tổng quan.");
+            ShowState(Ui.T("SelectAProjectToSeeItsOverview"));
             return;
         }
 
@@ -480,12 +480,12 @@ public sealed class DashboardControl : UserControl
             .OrderByDescending(x => x.DaysOverdue)
             .ThenBy(x => x.Card.Title, StringComparer.CurrentCultureIgnoreCase))
         {
-            string title = string.IsNullOrWhiteSpace(item.Card.Title) ? "(Chưa đặt tiêu đề)" : item.Card.Title;
+            string title = string.IsNullOrWhiteSpace(item.Card.Title) ? Ui.T("Untitled") : item.Card.Title;
             combined.Add(new AttentionRow(
                 item.Card,
                 title,
                 StageDefs[MapStageIndex(item.Card.Status)].Label,
-                $"Quá hạn {item.DaysOverdue} ngày",
+                string.Format(Ui.T("DashboardControl_DaysOverdue"), item.DaysOverdue),
                 IsOverdue: true,
                 SortOrder: -item.DaysOverdue));
         }
@@ -494,8 +494,8 @@ public sealed class DashboardControl : UserControl
             .OrderBy(x => x.DaysLeft)
             .ThenBy(x => x.Card.Title, StringComparer.CurrentCultureIgnoreCase))
         {
-            string title = string.IsNullOrWhiteSpace(item.Card.Title) ? "(Chưa đặt tiêu đề)" : item.Card.Title;
-            string dueText = item.DaysLeft == 0 ? "Hôm nay" : $"Còn {item.DaysLeft} ngày";
+            string title = string.IsNullOrWhiteSpace(item.Card.Title) ? Ui.T("Untitled") : item.Card.Title;
+            string dueText = item.DaysLeft == 0 ? Ui.T("Today2") : string.Format(Ui.T("DashboardControl_DaysLeft"), item.DaysLeft);
             combined.Add(new AttentionRow(
                 item.Card,
                 title,
@@ -618,7 +618,7 @@ public sealed class DashboardControl : UserControl
         public void SetData(int published, int total, int percent)
         {
             Visible = total > 0;
-            _text = $"Hoàn thành: {published.ToString("N0", CultureInfo.CurrentCulture)}/{total.ToString("N0", CultureInfo.CurrentCulture)} · {percent}%";
+            _text = string.Format(Ui.T("DashboardControl_Completed"), published.ToString("N0", CultureInfo.CurrentCulture), total.ToString("N0", CultureInfo.CurrentCulture), percent);
             AccessibleName = _text;
             Invalidate();
         }
@@ -750,7 +750,7 @@ public sealed class DashboardControl : UserControl
             BackColor = UITheme.Neutral50;
             Cursor = Cursors.Default;
             TabStop = false;
-            AccessibleName = "Phân bổ theo giai đoạn";
+            AccessibleName = Ui.T("BreakdownByStage");
         }
 
         public void SetData(int total, StageSlice[] stages)
@@ -778,14 +778,14 @@ public sealed class DashboardControl : UserControl
             int y = pad;
 
             // Header khối
-            int titleH = TextRenderer.MeasureText(g, "Phân bổ theo giai đoạn", UITheme.FontAuthBodySemibold, new Size(innerW, 0), TextFormatFlags.SingleLine | TextFormatFlags.NoPadding).Height;
-            TextRenderer.DrawText(g, "Phân bổ theo giai đoạn", UITheme.FontAuthBodySemibold,
+            int titleH = TextRenderer.MeasureText(g, Ui.T("BreakdownByStage"), UITheme.FontAuthBodySemibold, new Size(innerW, 0), TextFormatFlags.SingleLine | TextFormatFlags.NoPadding).Height;
+            TextRenderer.DrawText(g, Ui.T("BreakdownByStage"), UITheme.FontAuthBodySemibold,
                 new Rectangle(pad, y, innerW, titleH), UITheme.AuthTextPrimary,
                 TextFormatFlags.Left | TextFormatFlags.SingleLine | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPadding);
             y += titleH + S(4);
 
-            int subH = TextRenderer.MeasureText(g, "Tỷ trọng content trên 7 bước quy trình.", UITheme.FontAuthError, new Size(innerW, 0), TextFormatFlags.SingleLine | TextFormatFlags.NoPadding).Height;
-            TextRenderer.DrawText(g, "Tỷ trọng content trên 7 bước quy trình.", UITheme.FontAuthError,
+            int subH = TextRenderer.MeasureText(g, Ui.T("ContentAcrossTheSevenStages"), UITheme.FontAuthError, new Size(innerW, 0), TextFormatFlags.SingleLine | TextFormatFlags.NoPadding).Height;
+            TextRenderer.DrawText(g, Ui.T("ContentAcrossTheSevenStages"), UITheme.FontAuthError,
                 new Rectangle(pad, y, innerW, subH), UITheme.AuthTextSecondary,
                 TextFormatFlags.Left | TextFormatFlags.SingleLine | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPadding);
             y += subH + S(16);
@@ -928,7 +928,7 @@ public sealed class DashboardControl : UserControl
             BackColor = UITheme.Neutral50;
             Cursor = Cursors.Default;
             TabStop = false;
-            AccessibleName = "Cần chú ý";
+            AccessibleName = Ui.T("NeedsAttention");
         }
 
         public void SetData(int totalCount, AttentionRow[] rows, int hiddenCount)
@@ -941,8 +941,8 @@ public sealed class DashboardControl : UserControl
             _ = hiddenCount;
             _scrollOffset = Math.Clamp(_scrollOffset, 0, Math.Max(0, _maxScroll));
             AccessibleDescription = totalCount == 0
-                ? "Tất cả nội dung đều đang đúng tiến độ."
-                : $"{totalCount} bài cần chú ý: " + string.Join("; ", rows.Take(5).Select(r => $"{r.Title} ({r.StageLabel}, {r.DueBadge})"));
+                ? Ui.T("AllContentIsOnSchedule")
+                : string.Format(Ui.T("DashboardControl_NeedsAttention"), totalCount) + string.Join("; ", rows.Take(5).Select(r => $"{r.Title} ({r.StageLabel}, {r.DueBadge})"));
             Invalidate();
         }
 
@@ -1124,9 +1124,9 @@ public sealed class DashboardControl : UserControl
             int y = pad;
 
             // Header + badge đếm tổng số bài cần chú ý (đứng yên khi cuộn)
-            int titleH = TextRenderer.MeasureText(g, "Cần chú ý", UITheme.FontAuthBodySemibold, Size.Empty, TextFormatFlags.SingleLine | TextFormatFlags.NoPadding).Height;
-            Size titleSize = TextRenderer.MeasureText(g, "Cần chú ý", UITheme.FontAuthBodySemibold, Size.Empty, TextFormatFlags.SingleLine | TextFormatFlags.NoPadding);
-            TextRenderer.DrawText(g, "Cần chú ý", UITheme.FontAuthBodySemibold,
+            int titleH = TextRenderer.MeasureText(g, Ui.T("NeedsAttention"), UITheme.FontAuthBodySemibold, Size.Empty, TextFormatFlags.SingleLine | TextFormatFlags.NoPadding).Height;
+            Size titleSize = TextRenderer.MeasureText(g, Ui.T("NeedsAttention"), UITheme.FontAuthBodySemibold, Size.Empty, TextFormatFlags.SingleLine | TextFormatFlags.NoPadding);
+            TextRenderer.DrawText(g, Ui.T("NeedsAttention"), UITheme.FontAuthBodySemibold,
                 new Rectangle(pad, y, titleSize.Width + S(4), titleH), UITheme.AuthTextPrimary,
                 TextFormatFlags.Left | TextFormatFlags.SingleLine | TextFormatFlags.NoPadding);
 
@@ -1142,8 +1142,8 @@ public sealed class DashboardControl : UserControl
                 TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
 
             y += titleH + S(4);
-            int subH = TextRenderer.MeasureText(g, "Bài quá hạn và sắp đến hạn trong 7 ngày tới.", UITheme.FontAuthError, new Size(innerW, 0), TextFormatFlags.SingleLine | TextFormatFlags.NoPadding).Height;
-            TextRenderer.DrawText(g, "Bài quá hạn và sắp đến hạn trong 7 ngày tới.", UITheme.FontAuthError,
+            int subH = TextRenderer.MeasureText(g, Ui.T("ItemsOverdueOrDueInTheNext"), UITheme.FontAuthError, new Size(innerW, 0), TextFormatFlags.SingleLine | TextFormatFlags.NoPadding).Height;
+            TextRenderer.DrawText(g, Ui.T("ItemsOverdueOrDueInTheNext"), UITheme.FontAuthError,
                 new Rectangle(pad, y, innerW, subH), UITheme.AuthTextSecondary,
                 TextFormatFlags.Left | TextFormatFlags.SingleLine | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPadding);
             y += subH + S(16);
@@ -1156,7 +1156,7 @@ public sealed class DashboardControl : UserControl
                 _maxScroll = 0;
                 _scrollOffset = 0;
                 _thumbRect = Rectangle.Empty;
-                TextRenderer.DrawText(g, "Tất cả nội dung đều đang đúng tiến độ.", UITheme.FontAuthBody,
+                TextRenderer.DrawText(g, Ui.T("AllContentIsOnSchedule"), UITheme.FontAuthBody,
                     _viewportRect, UITheme.AuthTextSecondary,
                     TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.WordBreak | TextFormatFlags.NoPadding);
                 return;

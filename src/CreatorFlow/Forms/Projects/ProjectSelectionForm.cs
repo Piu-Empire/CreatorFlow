@@ -29,7 +29,7 @@ public sealed class ProjectSelectionForm : Form
         this.auth = auth;
         this.projects = projects;
 
-        Text = "CreatorFlow — Chọn Project";
+        Text = Ui.T("CreatorFlowSelectProject");
         Name = nameof(ProjectSelectionForm);
         AutoScaleMode = AutoScaleMode.Dpi;
         StartPosition = FormStartPosition.CenterScreen;
@@ -64,7 +64,7 @@ public sealed class ProjectSelectionForm : Form
         // HEADER (đứng yên)
         var titleLabel = new Label
         {
-            Text = "Chọn Project",
+            Text = Ui.T("SelectProject2"),
             Font = UITheme.FontAuthTitle,
             ForeColor = UITheme.AuthTextPrimary,
             AutoSize = true,
@@ -75,8 +75,8 @@ public sealed class ProjectSelectionForm : Form
 
         string? userEmail = auth.Session.CurrentUser?.Email;
         string subtitleText = !string.IsNullOrWhiteSpace(userEmail)
-            ? $"Đang đăng nhập với {userEmail}"
-            : "Chọn không gian làm việc để tiếp tục.";
+            ? string.Format(Ui.T("ProjectSelectionForm_SignedInAs"), userEmail)
+            : Ui.T("ChooseAWorkspaceToContinue");
 
         var subtitleLabel = new Label
         {
@@ -124,7 +124,7 @@ public sealed class ProjectSelectionForm : Form
         {
             inboxLink = new LinkLabel
             {
-                Text = "Lời mời của tôi",
+                Text = Ui.T("MyInvitations"),
                 AutoSize = true,
                 Margin = Padding.Empty,
                 TabIndex = 100
@@ -162,7 +162,7 @@ public sealed class ProjectSelectionForm : Form
 
         logoutLink = new LinkLabel
         {
-            Text = "Đăng xuất",
+            Text = Ui.T("SignOut"),
             AutoSize = true,
             Margin = Padding.Empty,
             TabIndex = 101
@@ -231,7 +231,7 @@ public sealed class ProjectSelectionForm : Form
                 if (dialog.ShowProjectDialog(this) != DialogResult.OK || !Valid()) return;
                 var latest = await projects.AccessAsync(id, lifetime.Token);
                 if (!Valid()) return;
-                if (latest.Name != access.Name) { picker.ShowSelectionError("Tên Project đã thay đổi. Vui lòng chọn lại để xác nhận."); return; }
+                if (latest.Name != access.Name) { picker.ShowSelectionError(Ui.T("ProjectNameChangedSelectItAgainTo")); return; }
                 access = latest;
             }
             projects.Context.Apply(access);
@@ -242,7 +242,7 @@ public sealed class ProjectSelectionForm : Form
         {
             if (Valid())
             {
-                using var dialog = new ProjectModalForm("Không thể mở Project", error.Message, "Đóng", 64, true);
+                using var dialog = new ProjectModalForm(Ui.T("CannotOpenProject"), Ui.Error(error), Ui.T("Close"), 64, true);
                 dialog.ShowProjectDialog(this);
             }
         }

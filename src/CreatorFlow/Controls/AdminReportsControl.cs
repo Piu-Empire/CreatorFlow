@@ -15,6 +15,7 @@ public class AdminReportsControl : UserControl
     private readonly RoundedPanel _headerCard = new();
     private readonly RoundedPanel _searchBox = new();
     private readonly TextBox _txtSearch = new();
+    private static readonly string[] StatusCodes = ["OPEN", "IN_REVIEW", "RESOLVED", "REJECTED"];
     private readonly SegmentedControl _segStatus = new();
     private readonly RoundedButton _btnRefresh = new();
     private readonly RoundedPanel _gridCard = new();
@@ -47,9 +48,9 @@ public class AdminReportsControl : UserControl
         BuildHeader();
         BuildGrid();
         BuildPager();
+        Controls.Add(_gridCard);
         Controls.Add(_pager);
         Controls.Add(_headerCard);
-        Controls.Add(_gridCard);
     }
 
     private void BuildHeader()
@@ -63,31 +64,31 @@ public class AdminReportsControl : UserControl
 
         var title = new Label
         {
-            Text = "Báo cáo vi phạm",
+            Text = Ui.T("AbuseReports"),
             Font = UITheme.FontPageTitle,
             ForeColor = UITheme.Ink,
             AutoSize = true,
             Location = new Point(20, 12),
         };
         int titleWidth = TextRenderer.MeasureText(title.Text, title.Font).Width;
-        var badge = new BadgeLabel("System Admin", UITheme.Neutral800, UITheme.White)
+        var badge = new BadgeLabel(Ui.T("SystemAdmin"), UITheme.Neutral800, UITheme.White)
         {
             Location = new Point(20 + titleWidth + 12, 22),
         };
         var desc = new Label
         {
-            Text = "Xem xét tố cáo từ người dùng và ghi nhận kết quả xử lý.",
+            Text = Ui.T("ReviewUserReportsAndRecordDecisions"),
             Font = UITheme.FontBody,
             ForeColor = UITheme.Neutral600,
             AutoSize = true,
-            Location = new Point(20, 52),
+            Location = new Point(20, title.Bottom + 4),
         };
 
         _searchBox.FillColor = UITheme.White;
         _searchBox.BorderColor = UITheme.Neutral300;
         _searchBox.Radius = 8;
         _searchBox.Size = new Size(250, 36);
-        _txtSearch.PlaceholderText = "Tìm email người tố cáo/bị tố cáo...";
+        _txtSearch.PlaceholderText = Ui.T("FindReporterOrReportedUserByEmail");
         _txtSearch.Font = UITheme.FontBody;
         _txtSearch.BorderStyle = BorderStyle.None;
         _txtSearch.BackColor = UITheme.White;
@@ -100,11 +101,12 @@ public class AdminReportsControl : UserControl
         _searchBox.Controls.Add(_txtSearch);
 
         _segStatus.Items.Clear();
-        _segStatus.Items.AddRange(["Tất cả", "OPEN", "IN_REVIEW", "RESOLVED", "REJECTED"]);
+        _segStatus.Items.Add(Ui.T("All"));
+        _segStatus.Items.AddRange(StatusCodes.Select(Ui.AdminStatus));
         _segStatus.Width = _segStatus.MeasureTotalWidth();
         _segStatus.SelectedIndexChanged += (_, _) => { _page = 0; _ = LoadReportsAsync(); };
 
-        _btnRefresh.Text = "Làm mới";
+        _btnRefresh.Text = Ui.T("Refresh");
         _btnRefresh.Style = RoundButtonStyle.Primary;
         _btnRefresh.Size = new Size(110, 36);
         _btnRefresh.Click += (_, _) => _ = LoadReportsAsync();
@@ -112,10 +114,10 @@ public class AdminReportsControl : UserControl
         var toolbar = new FlowLayoutPanel
         {
             FlowDirection = FlowDirection.LeftToRight,
-            WrapContents = false,
+            WrapContents = true,
             AutoSize = true,
             AutoSizeMode = AutoSizeMode.GrowAndShrink,
-            Location = new Point(20, 84),
+            Location = new Point(20, desc.Bottom + 10),
             BackColor = UITheme.White,
         };
         _searchBox.Margin = new Padding(0, 0, 12, 0);
@@ -128,6 +130,7 @@ public class AdminReportsControl : UserControl
         _headerCard.Controls.Add(badge);
         _headerCard.Controls.Add(desc);
         _headerCard.Controls.Add(toolbar);
+        AdminHeader.Arrange(_headerCard, title, desc, toolbar);
     }
 
     private void BuildGrid()
@@ -166,12 +169,12 @@ public class AdminReportsControl : UserControl
         foreach (DataGridViewColumn column in new DataGridViewColumn[]
         {
             new DataGridViewTextBoxColumn { Name = "Id", HeaderText = "ID", FillWeight = 8 },
-            new DataGridViewTextBoxColumn { Name = "Reporter", HeaderText = "NGƯỜI TỐ CÁO", FillWeight = 22 },
-            new DataGridViewTextBoxColumn { Name = "Reported", HeaderText = "BỊ TỐ CÁO", FillWeight = 22 },
-            new DataGridViewTextBoxColumn { Name = "Reason", HeaderText = "LÝ DO", FillWeight = 30 },
-            new DataGridViewTextBoxColumn { Name = "Status", HeaderText = "TRẠNG THÁI", FillWeight = 16 },
-            new DataGridViewTextBoxColumn { Name = "Created", HeaderText = "NGÀY GỬI", FillWeight = 16 },
-            new DataGridViewTextBoxColumn { Name = "Action", HeaderText = "THAO TÁC", FillWeight = 12 },
+            new DataGridViewTextBoxColumn { Name = "Reporter", HeaderText = Ui.T("REPORTER"), FillWeight = 22 },
+            new DataGridViewTextBoxColumn { Name = "Reported", HeaderText = Ui.T("REPORTEDUSER"), FillWeight = 22 },
+            new DataGridViewTextBoxColumn { Name = "Reason", HeaderText = Ui.T("REASON"), FillWeight = 30 },
+            new DataGridViewTextBoxColumn { Name = "Status", HeaderText = Ui.T("StatusHeading"), FillWeight = 16 },
+            new DataGridViewTextBoxColumn { Name = "Created", HeaderText = Ui.T("SUBMITTED"), FillWeight = 16 },
+            new DataGridViewTextBoxColumn { Name = "Action", HeaderText = Ui.T("ActionsHeading"), FillWeight = 12 },
         })
         {
             column.SortMode = DataGridViewColumnSortMode.NotSortable;
@@ -295,7 +298,7 @@ public class AdminReportsControl : UserControl
             AutoSizeMode = AutoSizeMode.GrowAndShrink,
             Dock = DockStyle.Right,
         };
-        _btnPrev.Text = "Trước";
+        _btnPrev.Text = Ui.T("Previous");
         _btnPrev.Style = RoundButtonStyle.Secondary;
         _btnPrev.Size = new Size(90, 32);
         _btnPrev.Margin = new Padding(0, 6, 8, 0);
@@ -304,7 +307,7 @@ public class AdminReportsControl : UserControl
         _pageLabel.ForeColor = UITheme.Ink;
         _pageLabel.AutoSize = true;
         _pageLabel.Margin = new Padding(0, 12, 8, 0);
-        _btnNext.Text = "Sau";
+        _btnNext.Text = Ui.T("Next");
         _btnNext.Style = RoundButtonStyle.Secondary;
         _btnNext.Size = new Size(90, 32);
         _btnNext.Margin = new Padding(0, 6, 0, 0);
@@ -322,8 +325,8 @@ public class AdminReportsControl : UserControl
         int totalPages = Math.Max(1, (_totalCount + PageSize - 1) / PageSize);
         int from = _totalCount == 0 ? 0 : _page * PageSize + 1;
         int to = Math.Min(_totalCount, (_page + 1) * PageSize);
-        _summaryLabel.Text = $"Đang hiện {from}–{to} trong tổng {_totalCount} báo cáo";
-        _pageLabel.Text = $"Trang {_page + 1}/{totalPages}";
+        _summaryLabel.Text = string.Format(Ui.T("AdminReportsControl_ReportsOf"), from, to, _totalCount);
+        _pageLabel.Text = $"{Ui.T("Page")} {_page + 1}/{totalPages}";
         _btnPrev.Enabled = _page > 0;
         _btnNext.Enabled = (_page + 1) * PageSize < _totalCount;
     }
@@ -334,7 +337,7 @@ public class AdminReportsControl : UserControl
         if (_busy) return false;
         _busy = true;
         SetLoading(true);
-        ShowState("loading", "Đang tải dữ liệu…", "Vui lòng đợi trong giây lát.", null, string.Empty);
+        ShowState("loading", Ui.T("Loading"), Ui.T("PleaseWait"), null, string.Empty);
         try
         {
             AdminReportsResult result = await _auth.GetAdminReportsAsync(
@@ -343,7 +346,7 @@ public class AdminReportsControl : UserControl
             if (IsDisposed || _lifetime.IsCancellationRequested) return false;
             if (!result.Succeeded || result.Response is null)
             {
-                ShowState("error", "Không tải được dữ liệu", result.ErrorMessage ?? "Kiểm tra kết nối và thử lại.", "Thử lại", "retry");
+                ShowState("error", Ui.T("UnableToLoadData"), result.ErrorMessage ?? Ui.T("CheckYourConnectionAndTryAgain"), Ui.T("Retry"), "retry");
                 return false;
             }
 
@@ -351,7 +354,7 @@ public class AdminReportsControl : UserControl
             _totalCount = result.Response.TotalCount;
             if (_rows.Count == 0)
             {
-                ShowState("empty", "Chưa có báo cáo nào", "Thử đổi từ khóa tìm kiếm hoặc bộ lọc trạng thái.", "Xóa bộ lọc", "clear");
+                ShowState("empty", Ui.T("NoReports"), Ui.T("TryAnotherKeywordOrStatus"), Ui.T("ClearFilters2"), "clear");
                 RenderPager();
                 return true;
             }
@@ -366,7 +369,7 @@ public class AdminReportsControl : UserControl
     }
 
     private string? SelectedStatus() =>
-        _segStatus.SelectedIndex <= 0 ? null : _segStatus.SelectedValue;
+        _segStatus.SelectedIndex <= 0 ? null : StatusCodes[_segStatus.SelectedIndex - 1];
 
     private void SetLoading(bool loading)
     {
@@ -385,7 +388,7 @@ public class AdminReportsControl : UserControl
         {
             int index = _grid.Rows.Add(row.ReportId, row.ReporterEmail, row.ReportedEmail,
                 row.Reason, string.Empty,
-                row.CreatedAt.LocalDateTime.ToString("dd/MM/yyyy HH:mm"), string.Empty);
+                row.CreatedAt.LocalDateTime.ToString(Ui.DatePattern + " HH:mm"), string.Empty);
             _grid.Rows[index].Cells["Reason"].ToolTipText =
                 string.IsNullOrWhiteSpace(row.Details) ? row.Reason : $"{row.Reason}\n{row.Details}";
         }
@@ -402,12 +405,12 @@ public class AdminReportsControl : UserControl
         {
             "Status" => row.Status switch
             {
-                "OPEN" => ("Mới", UITheme.Neutral800, UITheme.White, false),
-                "IN_REVIEW" => ("Đang xem xét", UITheme.Warning, UITheme.Neutral900, false),
-                "RESOLVED" => ("Đã xử lý", ColorTranslator.FromHtml("#D1FAE5"), ColorTranslator.FromHtml("#065F46"), false),
-                _ => ("Đã bác bỏ", UITheme.Neutral200, UITheme.Neutral600, false),
+                "OPEN" => (Ui.AdminStatus(row.Status), UITheme.Neutral800, UITheme.White, false),
+                "IN_REVIEW" => (Ui.T("UnderReview"), UITheme.Warning, UITheme.Neutral900, false),
+                "RESOLVED" => (Ui.T("Resolved"), ColorTranslator.FromHtml("#D1FAE5"), ColorTranslator.FromHtml("#065F46"), false),
+                _ => (Ui.AdminStatus(row.Status), UITheme.Neutral200, UITheme.Neutral600, false),
             },
-            _ => ("Xử lý", UITheme.White, UITheme.Neutral800, true),
+            _ => (Ui.T("Review2"), UITheme.White, UITheme.Neutral800, true),
         };
         e.PaintBackground(e.ClipBounds, true);
         var rect = new Rectangle(e.CellBounds.X + 10, e.CellBounds.Y + 9, e.CellBounds.Width - 20, e.CellBounds.Height - 18);
@@ -440,13 +443,13 @@ public class AdminReportsControl : UserControl
             if (IsDisposed || _lifetime.IsCancellationRequested) return;
             if (!result.Succeeded)
             {
-                ShowState("error", "Không thực hiện được", result.ErrorMessage ?? "Kiểm tra kết nối và thử lại.", "Thử lại", "retry");
+                ShowState("error", Ui.T("ActionFailed"), result.ErrorMessage ?? Ui.T("CheckYourConnectionAndTryAgain"), Ui.T("Retry"), "retry");
                 return;
             }
 
             if (await LoadReportsAsync())
             {
-                _toast?.ShowToast(this, result.Response!.Message);
+                _toast?.ShowToast(this, Ui.T("Saved"));
             }
         }
         catch (OperationCanceledException) when (_lifetime.IsCancellationRequested) { }

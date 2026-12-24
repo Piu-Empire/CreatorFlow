@@ -25,4 +25,7 @@
           Link="appsettings.json"
           CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
+  <ItemGroup>
+    <None Include="../../src/CreatorFlow/Resources/Strings*.resx" Link="ResourceSources/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
 </Project>

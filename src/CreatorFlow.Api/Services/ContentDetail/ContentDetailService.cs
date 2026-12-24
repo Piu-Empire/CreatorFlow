@@ -417,7 +417,8 @@ public sealed class ContentDetailService(
     {
         ScriptAccessResult access = await EvaluateAccessAsync(script, role, userId, token);
         return new ScriptResponse(script.ContentId, script.ProjectId, NormalizeScript(script.Script),
-            ComputeVersion(script.Script), access.CanEdit, access.IsContentLocked, access.ReadOnlyReason);
+            ComputeVersion(script.Script), access.CanEdit, access.IsContentLocked, access.ReadOnlyReason,
+            script.OriginalText, script.CapturedAt);
     }
 
     /// <summary>Xuống dòng về "\n", bỏ NUL/BOM, cắt khoảng trắng hai đầu (cùng quy tắc ScriptTextAnalyzer.Normalize phía WinForms).</summary>

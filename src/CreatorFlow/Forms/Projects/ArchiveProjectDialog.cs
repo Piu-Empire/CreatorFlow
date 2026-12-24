@@ -9,13 +9,13 @@ public sealed class ArchiveProjectDialog : ProjectModalForm
     private const int CardTextWidth = 462;
 
     public ArchiveProjectDialog(string projectName)
-        : base("Lưu trữ Project", "Project sẽ ngừng hoạt động, dữ liệu vẫn được giữ lại.", "Lưu trữ", MeasureBodyHeight(), false, true)
+        : base(Ui.T("ArchiveProject"), Ui.T("TheProjectWillBecomeInactiveItsData"), Ui.T("Archive"), MeasureBodyHeight(), false, true)
     {
         Confirm.Style = RoundButtonStyle.Primary;
         Confirm.Click += (_, _) => DialogResult = DialogResult.OK;
 
-        string titleText = $"Lưu trữ Project “{projectName}”?";
-        string subText = "Bạn sẽ cần chọn Project khác để tiếp tục làm việc.";
+        string titleText = string.Format(Ui.T("ArchiveProjectDialog_ArchiveProject"), projectName);
+        string subText = Ui.T("SelectAnotherProjectToContinue");
 
         Size titleSize = TextRenderer.MeasureText(titleText, UITheme.FontAuthFeatureTitle,
             new Size(CardTextWidth, 0), TextFormatFlags.WordBreak | TextFormatFlags.NoPrefix);
@@ -98,8 +98,8 @@ public sealed class ArchiveProjectDialog : ProjectModalForm
 
     private static int MeasureBodyHeight()
     {
-        const string titleText = "Lưu trữ Project “Project”?";
-        const string subText = "Bạn sẽ cần chọn Project khác để tiếp tục làm việc.";
+        string titleText = Ui.T("ArchiveProject2");
+        string subText = Ui.T("SelectAnotherProjectToContinue");
         Size titleSize = TextRenderer.MeasureText(titleText, UITheme.FontAuthFeatureTitle,
             new Size(CardTextWidth, 0), TextFormatFlags.WordBreak | TextFormatFlags.NoPrefix);
         Size subSize = TextRenderer.MeasureText(subText, UITheme.FontAuthFeatureSub,

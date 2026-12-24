@@ -31,8 +31,8 @@ public sealed class ProjectSwitcherControl : UserControl
         Width = menuWidth; Padding = new(8); BackColor = UITheme.White; Font = UITheme.FontBody;
         viewport.Controls.Add(rows); Controls.Add(viewport); Controls.Add(actions);
         actions.Controls.Add(new Panel { Width = menuWidth - 16, Height = 1, BackColor = UITheme.Neutral200, Margin = new(4, 4, 4, 8) });
-        AddAction("Thêm Project", true).Click += (_, _) => CreateRequested?.Invoke(this, EventArgs.Empty);
-        AddAction("Quản lý dự án", false).Click += (_, _) => ManagementRequested?.Invoke(this, EventArgs.Empty);
+        AddAction(Ui.T("AddProject"), true).Click += (_, _) => CreateRequested?.Invoke(this, EventArgs.Empty);
+        AddAction(Ui.T("ManageProjects2"), false).Click += (_, _) => ManagementRequested?.Invoke(this, EventArgs.Empty);
     }
     public void ConstrainTo(Size available)
     {
@@ -51,7 +51,7 @@ public sealed class ProjectSwitcherControl : UserControl
     public async Task ReloadAsync()
     {
         int version = ++sequence; long generation = projects.Context.Generation;
-        ClearRows(); message.Text = "Đang tải Project…"; rows.Controls.Add(message); UpdateContentSize();
+        ClearRows(); message.Text = Ui.T("LoadingProject"); rows.Controls.Add(message); UpdateContentSize();
         try
         {
             var result = await projects.ListAsync(lifetime.Token);
@@ -62,12 +62,12 @@ public sealed class ProjectSwitcherControl : UserControl
                 .Concat(active.Where(item => !recent.Contains(item.ProjectId))).Take(5);
             foreach (var item in ordered)
             {
-                var row = new ProjectListRowControl { Text = item.Name, Subtitle = item.CurrentUserRole, Compact = true, Height = 56,
+                var row = new ProjectListRowControl { Text = item.Name, Subtitle = Ui.Label(item.CurrentUserRole), Compact = true, Height = 56,
                     Width = menuWidth - 16, IsCurrent = projects.Context.Current?.ProjectId == item.ProjectId, Tag = item.ProjectId,
-                    AccessibleName = item.Name + (projects.Context.Current?.ProjectId == item.ProjectId ? ", đang mở" : "") };
+                    AccessibleName = item.Name + (projects.Context.Current?.ProjectId == item.ProjectId ? Ui.T("Open2") : "") };
                 row.Click += (_, _) => SelectRequested?.Invoke(item.ProjectId); rows.Controls.Add(row);
             }
-            if (active.Count == 0) { message.Text = "Chưa có Project đang hoạt động."; rows.Controls.Add(message); }
+            if (active.Count == 0) { message.Text = Ui.T("NoActiveProjects"); rows.Controls.Add(message); }
             if (rows.Controls.OfType<ProjectListRowControl>().LastOrDefault() is { } last) last.ShowDivider = false;
             UpdateContentSize();
         }
@@ -75,8 +75,8 @@ public sealed class ProjectSwitcherControl : UserControl
         catch (Exception error) when (error is ApiException or ApiBusinessException)
         {
             if (IsDisposed || version != sequence || generation != projects.Context.Generation) return;
-            ClearRows(); message.Text = error.Message; rows.Controls.Add(message);
-            var retry = new ProjectActionButton { Text = "Thử lại", Style = RoundButtonStyle.Ghost, Width = menuWidth - 16, Height = 36 };
+            ClearRows(); message.Text = Ui.Error(error); rows.Controls.Add(message);
+            var retry = new ProjectActionButton { Text = Ui.T("Retry"), Style = RoundButtonStyle.Ghost, Width = menuWidth - 16, Height = 36 };
             retry.Click += async (_, _) => await ReloadAsync(); rows.Controls.Add(retry); UpdateContentSize();
         }
     }

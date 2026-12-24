@@ -25,7 +25,7 @@ public partial class IdeaBankControl : UserControl
 {
     private const string AllStatusLabel = "Tất cả trạng thái";
     private const string AllTagLabel = "Tất cả tag";
-    private const string NoIdeasMessage = "Chưa có ý tưởng phù hợp\r\nThử thay đổi bộ lọc hoặc thêm ý tưởng mới.";
+    private static string NoIdeasMessage => Ui.T("NoIdeasHint");
 
     // Null only in the parameterless constructor used by the Visual Studio Designer.
     private readonly IIdeaBackend? _ideaService;
@@ -50,12 +50,12 @@ public partial class IdeaBankControl : UserControl
     {
         InitializeComponent();
         _ideaService = ideaService;
-        lblSubtitle.Text = "Kho ý tưởng của Project: thêm, sửa, gắn tag, ghi chú, tìm kiếm và lọc theo trạng thái.";
+        lblSubtitle.Text = Ui.T("AddEditTagAnnotateAndFilterProject");
 
         _toast = new ToastNotification();
         Controls.Add(_toast);
 
-        cboStatus.Items.Add(AllStatusLabel);
+        cboStatus.Items.Add(Ui.Label(AllStatusLabel));
         foreach (IdeaStatus status in Enum.GetValues<IdeaStatus>())
             cboStatus.Items.Add(new StatusOption(status));
         cboStatus.SelectedIndex = 0;
@@ -145,7 +145,7 @@ public partial class IdeaBankControl : UserControl
         try
         {
             cboTag.Items.Clear();
-            cboTag.Items.Add(AllTagLabel);
+            cboTag.Items.Add(Ui.Label(AllTagLabel));
             foreach (string tag in SafeGetProjectTags())
                 cboTag.Items.Add(tag);
 
@@ -179,14 +179,14 @@ public partial class IdeaBankControl : UserControl
         catch (UnauthorizedWorkflowActionException ex)
         {
             _ideas = new List<Idea>();
-            loadError = ex.Message;
+            loadError = Ui.Error(ex);
         }
         catch (IdeaValidationException ex)
         {
             // Lỗi tải dữ liệu được hiển thị ngay trong trang. MessageBox modal ở đây làm
             // trang nền bị đổi kích thước khi form cha đang chuyển/đo lại layout.
             _ideas = new List<Idea>();
-            loadError = ex.Message;
+            loadError = Ui.Error(ex);
         }
 
         listViewIdeas.BeginUpdate();
@@ -197,10 +197,10 @@ public partial class IdeaBankControl : UserControl
             {
                 var item = new ListViewItem(idea.Code) { Tag = idea };
                 item.SubItems.Add(idea.Title);
-                item.SubItems.Add(IdeaRules.StatusLabel(idea.Status));
+                item.SubItems.Add(Ui.IdeaStatusLabel(idea.Status));
                 item.SubItems.Add(idea.Tags.Count == 0 ? "—" : string.Join(", ", idea.Tags));
                 item.SubItems.Add(idea.CreatedByName);
-                item.SubItems.Add(idea.UpdatedAt.ToString("dd/MM/yyyy"));
+                item.SubItems.Add(idea.UpdatedAt.ToString(Ui.DatePattern));
                 listViewIdeas.Items.Add(item);
                 if (idea.IdeaId == selectedId || idea.IdeaId == _pendingFocusIdeaId) item.Selected = true;
             }
@@ -214,9 +214,9 @@ public partial class IdeaBankControl : UserControl
         ApplyLoadError(loadError);
 
         lblCount.Text = loadError is not null
-            ? "Không tải được ý tưởng."
-            : _ideas.Count == 0 ? "Không có ý tưởng phù hợp." : $"{_ideas.Count} ý tưởng";
-        _table?.SetFooterSummary(loadError is null && _ideas.Count > 0 ? $"Hiển thị {_ideas.Count} ý tưởng" : lblCount.Text);
+            ? Ui.T("CouldNotLoadIdeas")
+            : _ideas.Count == 0 ? Ui.T("NoMatchingIdeas") : string.Format(Ui.T("IdeaBankControl_Ideas"), _ideas.Count);
+        _table?.SetFooterSummary(loadError is null && _ideas.Count > 0 ? string.Format(Ui.T("IdeaBankControl_IdeasShown"), _ideas.Count) : lblCount.Text);
         lblEmptyState.Text = loadError ?? NoIdeasMessage;
         lblEmptyState.ForeColor = loadError is null ? UITheme.Neutral600 : UITheme.Danger;
         lblEmptyState.Font = loadError is null ? UITheme.FontH2 : UITheme.FontBody;
@@ -252,10 +252,10 @@ public partial class IdeaBankControl : UserControl
         detailPlaceholder.Visible = false;
         txtDetail.Text =
             $"{idea.Code} — {idea.Title}" + Environment.NewLine +
-            "Mô tả: " + (idea.Description.Length == 0 ? "(chưa có)" : idea.Description) + Environment.NewLine +
-            "Ghi chú: " + (idea.Note.Length == 0 ? "(chưa có)" : idea.Note) +
+            Ui.T("Description2") + (idea.Description.Length == 0 ? Ui.T("None2") : idea.Description) + Environment.NewLine +
+            Ui.T("Notes2") + (idea.Note.Length == 0 ? Ui.T("None2") : idea.Note) +
             (idea.ConvertedContentId is long contentId
-                ? Environment.NewLine + $"Đã chuyển thành Content #{contentId}"
+                ? Environment.NewLine + string.Format(Ui.T("IdeaBankControl_ConvertedToContent"), contentId)
                 : string.Empty);
     }
 
@@ -363,7 +363,7 @@ public partial class IdeaBankControl : UserControl
             _ => (Color.FromArgb(241, 245, 249), Color.FromArgb(91, 111, 143)),
         };
 
-        string text = IdeaRules.StatusLabel(status);
+        string text = Ui.IdeaStatusLabel(status);
         int width = Math.Min(cellBounds.Width - 16, TextRenderer.MeasureText(text, UITheme.FontLabel).Width + 24);
         int height = 24;
         if (width < 8 || cellBounds.Height < height) return;
@@ -416,7 +416,7 @@ public partial class IdeaBankControl : UserControl
         using var dialog = new IdeaEditDialog(SafeGetProjectTags());
         if (dialog.ShowDialog(this) != DialogResult.OK) return;
 
-        Execute(() => service.Create(ProjectId, dialog.Draft, UserId), "Đã thêm ý tưởng mới");
+        Execute(() => service.Create(ProjectId, dialog.Draft, UserId), Ui.T("IdeaAdded"));
     }
 
     private void btnEdit_Click(object? sender, EventArgs e)
@@ -428,7 +428,7 @@ public partial class IdeaBankControl : UserControl
         using var dialog = new IdeaEditDialog(SafeGetProjectTags(), idea);
         if (dialog.ShowDialog(this) != DialogResult.OK) return;
 
-        Execute(() => service.Update(idea.IdeaId, dialog.Draft, UserId), "Đã cập nhật ý tưởng");
+        Execute(() => service.Update(idea.IdeaId, dialog.Draft, UserId), Ui.T("IdeaUpdated"));
     }
 
     private void btnConvert_Click(object? sender, EventArgs e)
@@ -438,12 +438,12 @@ public partial class IdeaBankControl : UserControl
         if (service is null || idea is null) return;
 
         var confirm = MessageBox.Show(this,
-            $"Chuyển ý tưởng \"{idea.Title}\" thành Content?{Environment.NewLine}{Environment.NewLine}" +
-            "Content mới nằm ở cột Idea của Production Board. Ý tưởng gốc được giữ lại và đánh dấu \"Đã chuyển Content\".",
-            "Chuyển thành Content", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+            string.Format(Ui.T("IdeaBankControl_ConvertToContent"), idea.Title, Environment.NewLine, Environment.NewLine) +
+            Ui.T("IdeaConversionHint"),
+            Ui.T("ConvertToContent"), MessageBoxButtons.YesNo, MessageBoxIcon.Question);
         if (confirm != DialogResult.Yes) return;
 
-        Execute(() => service.ConvertToContent(idea.IdeaId, UserId), "Đã chuyển thành Content");
+        Execute(() => service.ConvertToContent(idea.IdeaId, UserId), Ui.T("ConvertedToContent"));
     }
 
     private void btnDelete_Click(object? sender, EventArgs e)
@@ -452,11 +452,11 @@ public partial class IdeaBankControl : UserControl
         var idea = SelectedIdea;
         if (service is null || idea is null) return;
 
-        var confirm = MessageBox.Show(this, $"Xóa ý tưởng \"{idea.Title}\"? Thao tác này không hoàn tác được.",
-            "Xóa ý tưởng", MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2);
+        var confirm = MessageBox.Show(this, string.Format(Ui.T("IdeaBankControl_DeleteIdeaThisCannotBe"), idea.Title),
+            Ui.T("DeleteIdea"), MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2);
         if (confirm != DialogResult.Yes) return;
 
-        Execute(() => service.Delete(idea.IdeaId, UserId), "Đã xóa ý tưởng");
+        Execute(() => service.Delete(idea.IdeaId, UserId), Ui.T("IdeaDeleted"));
     }
 
     /// <summary>Chạy một thao tác ghi, hiện lỗi nghiệp vụ bằng hộp thoại, thành công thì tải lại danh sách và báo toast.</summary>
@@ -468,12 +468,12 @@ public partial class IdeaBankControl : UserControl
         }
         catch (IdeaValidationException ex)
         {
-            MessageBox.Show(this, ex.Message, "Dữ liệu chưa hợp lệ", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            MessageBox.Show(this, Ui.Error(ex), Ui.T("InvalidInput2"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
             return;
         }
         catch (UnauthorizedWorkflowActionException ex)
         {
-            MessageBox.Show(this, ex.Message, "Không đủ quyền", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            MessageBox.Show(this, Ui.Error(ex), Ui.T("PermissionDenied"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
             return;
         }
 
@@ -540,7 +540,7 @@ public partial class IdeaBankControl : UserControl
 
         // 1. Header đồng bộ 100% với trang "Kho nội dung": Tiêu đề AutoSize + 1 dòng mô tả gọn sạch, không pill/tên Project thừa
         MoveTo(lblPageTitle, _body);
-        lblPageTitle.Text = "Ngân hàng ý tưởng";
+        lblPageTitle.Text = Ui.T("IdeaBank");
         lblPageTitle.AutoSize = true;
         lblPageTitle.UseMnemonic = false;
         lblPageTitle.Font = UITheme.FontAuthTitle;
@@ -1028,7 +1028,7 @@ public partial class IdeaBankControl : UserControl
     /// </summary>
     private sealed class IdeaTable : Control
     {
-        private static readonly string[] HeaderTexts = { "Mã", "Tiêu đề", "Trạng thái", "Tag", "Người tạo", "Cập nhật" };
+        private readonly string[] HeaderTexts = { Ui.T("ID"), Ui.T("Title"), Ui.T("Status"), Ui.T("Tag"), Ui.T("CreatedBy"), Ui.T("Updated") };
         private static readonly double[] Props = { 0.10, 0.34, 0.16, 0.16, 0.14, 0.10 };
 
         private readonly ThinScrollBarControl _vBar = new();
@@ -1473,7 +1473,7 @@ public partial class IdeaBankControl : UserControl
             DrawStatus(g, idea, _colX[2], y, _colW[2], rowH);
             DrawTags(g, idea, _colX[3], y, _colW[3], rowH);
             DrawCreator(g, idea, _colX[4], y, _colW[4], rowH);
-            DrawTxt(g, idea.UpdatedAt.ToString("dd/MM/yyyy"), ContentLibraryControl.FontCellText, new Rectangle(_colX[5], y, _colW[5], rowH),
+            DrawTxt(g, idea.UpdatedAt.ToString(Ui.DatePattern), ContentLibraryControl.FontCellText, new Rectangle(_colX[5], y, _colW[5], rowH),
                 UITheme.Neutral600, TextFormatFlags.Right);
 
             if (selected && Focused && ShowFocusCues)
@@ -1486,7 +1486,7 @@ public partial class IdeaBankControl : UserControl
 
         private void DrawStatus(Graphics g, Idea idea, int x, int y, int cellW, int rowH)
         {
-            string text = IdeaRules.StatusLabel(idea.Status);
+            string text = Ui.IdeaStatusLabel(idea.Status);
             int pillH = S(28), padX = S(10), dot = S(8), dotGap = S(8);
             int textW = MeasureTextW(g, text, UITheme.FontAuthLabel);
             int pillW = Math.Min(cellW - S(2), padX + dot + dotGap + textW + padX);
@@ -1658,7 +1658,7 @@ public partial class IdeaBankControl : UserControl
                 get
                 {
                     Idea idea = _owner._ideas[_index];
-                    return $"{idea.Code}, {idea.Title}, {IdeaRules.StatusLabel(idea.Status)}, {idea.CreatedByName}";
+                    return $"{idea.Code}, {idea.Title}, {Ui.IdeaStatusLabel(idea.Status)}, {idea.CreatedByName}";
                 }
                 set { }
             }
@@ -1869,6 +1869,6 @@ public partial class IdeaBankControl : UserControl
     {
         public IdeaStatus Status { get; }
         public StatusOption(IdeaStatus status) => Status = status;
-        public override string ToString() => IdeaRules.StatusLabel(Status);
+        public override string ToString() => Ui.IdeaStatusLabel(Status);
     }
 }

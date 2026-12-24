@@ -41,7 +41,7 @@ partial class ContentReferencesControl
         this.SuspendLayout();
 
         // Tên tài liệu
-        this._txtName.PlaceholderText = "Tên tài liệu tham khảo";
+        this._txtName.PlaceholderText = Ui.T("ReferenceName");
         this._txtName.Dock = DockStyle.Fill;
         this._txtName.Font = UITheme.FontBody;
         this._txtName.BorderStyle = BorderStyle.FixedSingle;
@@ -54,7 +54,7 @@ partial class ContentReferencesControl
         this._txtUrl.BorderStyle = BorderStyle.FixedSingle;
 
         // Nút thêm
-        this._btnAdd.Text = "Thêm reference";
+        this._btnAdd.Text = Ui.T("AddReference");
         this._btnAdd.Style = RoundButtonStyle.Primary;
         this._btnAdd.Size = new Size(150, 32);
         this._btnAdd.Location = new Point(0, 0);
@@ -93,7 +93,7 @@ partial class ContentReferencesControl
         this._lblStatus.AutoEllipsis = true;
 
         // Danh sách reference
-        this._colName.Text = "Tên";
+        this._colName.Text = Ui.T("Name");
         this._colName.Width = 190;
         this._colUrl.Text = "URL";
         this._colUrl.Width = 450;
@@ -108,12 +108,12 @@ partial class ContentReferencesControl
         this._references.Columns.AddRange(new ColumnHeader[] { this._colName, this._colUrl });
 
         // Nút Xóa / Mở link
-        this._btnDelete.Text = "Xóa reference";
+        this._btnDelete.Text = Ui.T("RemoveReference");
         this._btnDelete.Style = RoundButtonStyle.Secondary;
         this._btnDelete.Size = new Size(145, 32);
         this._btnDelete.Enabled = false;
 
-        this._btnOpen.Text = "Mở link";
+        this._btnOpen.Text = Ui.T("OpenLink");
         this._btnOpen.Style = RoundButtonStyle.Secondary;
         this._btnOpen.Size = new Size(110, 32);
         this._btnOpen.Enabled = false;

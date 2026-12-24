@@ -137,14 +137,14 @@ public partial class ResetPasswordForm : Form
     private void UpdateCooldown()
     {
         long seconds = Math.Max(0, (_resendAt - Environment.TickCount64 + 999) / 1000);
-        resendLink.Text = seconds > 0 ? $"Gửi lại sau {seconds}s" : "Gửi lại mã";
+        resendLink.Text = seconds > 0 ? string.Format(Ui.T("ResetPasswordForm_ResendInS"), seconds) : "Gửi lại mã";
         resendLink.Enabled = seconds == 0 && _pending is null;
         if (seconds == 0) cooldownTimer.Stop();
     }
 
     private void SetBusy(bool busy)
     {
-        resetButton.SetLoading(busy, "Đang đặt lại…");
+        resetButton.SetLoading(busy, Ui.T("Resetting"));
         backLink.Enabled = !busy;
         codeTextBox.Enabled = passwordTextBox.Enabled = confirmTextBox.Enabled = !busy;
         UseWaitCursor = busy;

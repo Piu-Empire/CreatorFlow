@@ -66,7 +66,7 @@ partial class ReviewQueueForm
         btnOpenReview.Name = "btnOpenReview";
         btnOpenReview.Size = new Size(150, 36);
         btnOpenReview.TabIndex = 2;
-        btnOpenReview.Text = "Kiểm duyệt";
+        btnOpenReview.Text = Ui.T("Review");
         btnOpenReview.Style = RoundButtonStyle.Primary;
         btnOpenReview.Click += btnOpenReview_Click;
         // 
@@ -78,7 +78,7 @@ partial class ReviewQueueForm
         btnRefresh.Name = "btnRefresh";
         btnRefresh.Size = new Size(101, 36);
         btnRefresh.TabIndex = 1;
-        btnRefresh.Text = "⟳ Làm mới";
+        btnRefresh.Text = Ui.T("Refresh2");
         btnRefresh.Style = RoundButtonStyle.Secondary;
         btnRefresh.Click += btnRefresh_Click;
         // 
@@ -92,7 +92,7 @@ partial class ReviewQueueForm
         lblHeader.Name = "lblHeader";
         lblHeader.Size = new Size(147, 28);
         lblHeader.TabIndex = 0;
-        lblHeader.Text = "Review Queue — Danh sách chờ duyệt";
+        lblHeader.Text = Ui.T("ReviewQueue2");
         // 
         // listViewQueue
         // 
@@ -115,27 +115,27 @@ partial class ReviewQueueForm
         // 
         // columnCode
         // 
-        columnCode.Text = "Mã";
+        columnCode.Text = Ui.T("ID");
         columnCode.Width = 90;
         // 
         // columnTitle
         // 
-        columnTitle.Text = "Tiêu đề";
+        columnTitle.Text = Ui.T("Title");
         columnTitle.Width = 320;
         // 
         // columnSubmittedBy
         // 
-        columnSubmittedBy.Text = "Người gửi duyệt";
+        columnSubmittedBy.Text = Ui.T("SubmittedBy");
         columnSubmittedBy.Width = 160;
         // 
         // columnSubmittedAt
         // 
-        columnSubmittedAt.Text = "Thời gian gửi";
+        columnSubmittedAt.Text = Ui.T("SubmittedAt");
         columnSubmittedAt.Width = 150;
         // 
         // columnReviewNo
         // 
-        columnReviewNo.Text = "Lần duyệt";
+        columnReviewNo.Text = Ui.T("ReviewRound");
         columnReviewNo.Width = 90;
         // 
         // ReviewQueueForm

@@ -1,0 +1,1145 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <data name="WorkingCopy" xml:space="preserve"><value>Working copy</value></data>
+  <data name="Original" xml:space="preserve"><value>Original at production start</value></data>
+  <data name="NoOriginal" xml:space="preserve"><value>No original available.</value></data>
+  <data name="EmptyOriginal" xml:space="preserve"><value>The original script is empty.</value></data>
+  <data name="DraftHint" xml:space="preserve"><value>Select Suggest to generate a draft. You can edit it before inserting it.</value></data>
+  <data name="AiDraft" xml:space="preserve"><value>AI-generated draft</value></data>
+  <data name="SaveScriptFirst" xml:space="preserve"><value>Save the script before moving to production.</value></data>
+  <data name="NoReview" xml:space="preserve"><value>You cannot review this content.</value></data>
+  <data name="Created" xml:space="preserve"><value>Created content CNT-{0:000}.</value></data>
+  <data name="OpenIdeas" xml:space="preserve"><value>Open idea bank</value></data>
+  <data name="Refresh" xml:space="preserve"><value>Refresh</value></data>
+  <data name="CreatedRefreshError" xml:space="preserve"><value>Content created, but the list could not be refreshed.</value></data>
+  <data name="RefreshError" xml:space="preserve"><value>Could not refresh the list. Try again.</value></data>
+  <data name="Language" xml:space="preserve"><value>Display language</value></data>
+  <data name="SessionOnly" xml:space="preserve"><value>Unable to save your language. This choice applies to this session only.</value></data>
+  <data name="ReviewInfo" xml:space="preserve"><value>Rejected content returns to Editing.</value></data>
+  <data name="ReviewReason" xml:space="preserve"><value>Feedback (required for rejection)</value></data>
+  <data name="ReasonRequired" xml:space="preserve"><value>Enter a reason for rejecting this content.</value></data>
+  <data name="Approve" xml:space="preserve"><value>Approve</value></data>
+  <data name="Reject" xml:space="preserve"><value>Reject</value></data>
+  <data name="ReviewTitle" xml:space="preserve"><value>Review content</value></data>
+  <data name="AccountState" xml:space="preserve"><value>Account status</value></data>
+  <data name="GenericError" xml:space="preserve"><value>Could not complete this action. Please try again.</value></data>
+  <data name="Stats" xml:space="preserve"><value>{0:N0} words · {1:N0}/{2:N0} characters</value></data>
+  <data name="Seconds" xml:space="preserve"><value>~{0} seconds</value></data>
+  <data name="WelcomeBack" xml:space="preserve"><value>Welcome back</value></data>
+  <data name="SignInToYourWorkspace" xml:space="preserve"><value>Sign in to your workspace</value></data>
+  <data name="Password" xml:space="preserve"><value>Password</value></data>
+  <data name="EnterYourPassword" xml:space="preserve"><value>Enter your password</value></data>
+  <data name="ForgotYourPassword" xml:space="preserve"><value>Forgot your password?</value></data>
+  <data name="SignIn" xml:space="preserve"><value>Sign in</value></data>
+  <data name="DonTHaveAnAccount" xml:space="preserve"><value>Don't have an account?</value></data>
+  <data name="SignUp" xml:space="preserve"><value>Sign up</value></data>
+  <data name="CreatorFlowSignIn" xml:space="preserve"><value>CreatorFlow — Sign in</value></data>
+  <data name="NameExampleCom" xml:space="preserve"><value>name@example.com</value></data>
+  <data name="Profile" xml:space="preserve"><value>Profile</value></data>
+  <data name="ManageYourPersonalDetailsPhotoAndAccount" xml:space="preserve"><value>Manage your personal details, photo and account security.</value></data>
+  <data name="ChoosePhoto" xml:space="preserve"><value>Choose photo</value></data>
+  <data name="RemovePhoto" xml:space="preserve"><value>Remove photo</value></data>
+  <data name="SaveChanges" xml:space="preserve"><value>Save changes</value></data>
+  <data name="DiscardChanges" xml:space="preserve"><value>Discard changes</value></data>
+  <data name="ChangePasswordAndSignOut" xml:space="preserve"><value>Change password and sign out</value></data>
+  <data name="SignOut" xml:space="preserve"><value>Sign out</value></data>
+  <data name="ShowPassword" xml:space="preserve"><value>Show password</value></data>
+  <data name="HidePassword" xml:space="preserve"><value>Hide password</value></data>
+  <data name="OrUseAnImageURLOptional" xml:space="preserve"><value>Or use an image URL (optional)</value></data>
+  <data name="DisplayName" xml:space="preserve"><value>Display name</value></data>
+  <data name="EmailReadOnly" xml:space="preserve"><value>Email (read-only)</value></data>
+  <data name="CurrentPassword" xml:space="preserve"><value>Current password</value></data>
+  <data name="NewPassword" xml:space="preserve"><value>New password</value></data>
+  <data name="ConfirmNewPassword" xml:space="preserve"><value>Confirm new password</value></data>
+  <data name="PersonalInformation" xml:space="preserve"><value>Personal information</value></data>
+  <data name="Security" xml:space="preserve"><value>Security</value></data>
+  <data name="UpdateYourPhotoAndDisplayName" xml:space="preserve"><value>Update your photo and display name.</value></data>
+  <data name="JPEGOrPNGUpTo2MiB" xml:space="preserve"><value>JPEG or PNG, up to 2 MiB. Select Save changes to save your photo.</value></data>
+  <data name="UseAnHTTPOrHTTPSURLInitials" xml:space="preserve"><value>Use an HTTP or HTTPS URL. Initials appear if the photo is missing or unavailable.</value></data>
+  <data name="AfterChangingYourPasswordSignInAgain" xml:space="preserve"><value>After changing your password, sign in again.</value></data>
+  <data name="ChangePassword" xml:space="preserve"><value>Change password</value></data>
+  <data name="Session" xml:space="preserve"><value>Session</value></data>
+  <data name="SignOutOfCreatorFlowOnThisDevice" xml:space="preserve"><value>Sign out of CreatorFlow on this device.</value></data>
+  <data name="Account" xml:space="preserve"><value>Account</value></data>
+  <data name="PersonalAccount" xml:space="preserve"><value>Personal account</value></data>
+  <data name="SystemAdmin" xml:space="preserve"><value>System admin</value></data>
+  <data name="CurrentProjectHeading" xml:space="preserve"><value>CURRENT PROJECT</value></data>
+  <data name="ProjectHeading" xml:space="preserve"><value>PROJECT</value></data>
+  <data name="WORK" xml:space="preserve"><value>WORK</value></data>
+  <data name="AIAssistantHeading" xml:space="preserve"><value>AI ASSISTANT</value></data>
+  <data name="ADMIN" xml:space="preserve"><value>ADMIN</value></data>
+  <data name="Overview" xml:space="preserve"><value>Overview</value></data>
+  <data name="ProductionBoard" xml:space="preserve"><value>Production board</value></data>
+  <data name="ContentLibrary" xml:space="preserve"><value>Content library</value></data>
+  <data name="IdeaBank" xml:space="preserve"><value>Idea bank</value></data>
+  <data name="PublishingCalendar" xml:space="preserve"><value>Publishing calendar</value></data>
+  <data name="Reports" xml:space="preserve"><value>Reports</value></data>
+  <data name="MyTasks" xml:space="preserve"><value>My tasks</value></data>
+  <data name="ReviewQueue" xml:space="preserve"><value>Review queue</value></data>
+  <data name="AIAssistant" xml:space="preserve"><value>AI assistant</value></data>
+  <data name="ProjectSettings" xml:space="preserve"><value>Project settings</value></data>
+  <data name="Active" xml:space="preserve"><value>Active</value></data>
+  <data name="CreateContent" xml:space="preserve"><value>Create content</value></data>
+  <data name="SearchProjectsContentIdeasTasks" xml:space="preserve"><value>Search projects, content, ideas, tasks...</value></data>
+  <data name="SignInToSearch" xml:space="preserve"><value>Sign in to search</value></data>
+  <data name="NoProjectSelected" xml:space="preserve"><value>No project selected</value></data>
+  <data name="ManageProjects" xml:space="preserve"><value>Manage projects</value></data>
+  <data name="Members" xml:space="preserve"><value>Members</value></data>
+  <data name="Invitations" xml:space="preserve"><value>Invitations</value></data>
+  <data name="RolesAndPermissions" xml:space="preserve"><value>Roles and permissions</value></data>
+  <data name="Platforms" xml:space="preserve"><value>Platforms</value></data>
+  <data name="Tags" xml:space="preserve"><value>Tags</value></data>
+  <data name="Unavailable" xml:space="preserve"><value>Unavailable</value></data>
+  <data name="UserManagement" xml:space="preserve"><value>User management</value></data>
+  <data name="SystemStatistics" xml:space="preserve"><value>System statistics</value></data>
+  <data name="AbuseReports" xml:space="preserve"><value>Abuse reports</value></data>
+  <data name="Plans" xml:space="preserve"><value>Plans</value></data>
+  <data name="Subscriptions" xml:space="preserve"><value>Subscriptions</value></data>
+  <data name="Notifications" xml:space="preserve"><value>Notifications</value></data>
+  <data name="NoNotifications" xml:space="preserve"><value>No notifications.</value></data>
+  <data name="SelectAProjectToWorkOn" xml:space="preserve"><value>Select a project to work on.</value></data>
+  <data name="AddProject" xml:space="preserve"><value>Add project</value></data>
+  <data name="CreateProject" xml:space="preserve"><value>Create project</value></data>
+  <data name="CurrentProject" xml:space="preserve"><value>Current project</value></data>
+  <data name="ActiveProjects" xml:space="preserve"><value>Active projects</value></data>
+  <data name="ArchivedProjects" xml:space="preserve"><value>Archived projects</value></data>
+  <data name="LoadingProjects" xml:space="preserve"><value>Loading projects</value></data>
+  <data name="NoProjectsInThisGroup" xml:space="preserve"><value>No projects in this group.</value></data>
+  <data name="Open" xml:space="preserve"><value>Open</value></data>
+  <data name="DangerZone" xml:space="preserve"><value>Danger zone</value></data>
+  <data name="ArchiveProject" xml:space="preserve"><value>Archive project</value></data>
+  <data name="DeleteProject" xml:space="preserve"><value>Delete project</value></data>
+  <data name="StopWorkingOnThisProjectAndKeep" xml:space="preserve"><value>Stop working on this project and keep its data.</value></data>
+  <data name="PermanentlyDeleteThisProjectAndItsData" xml:space="preserve"><value>Permanently delete this project and its data. This cannot be undone.</value></data>
+  <data name="Owner" xml:space="preserve"><value>Owner</value></data>
+  <data name="Manager" xml:space="preserve"><value>Manager</value></data>
+  <data name="Creator" xml:space="preserve"><value>Creator</value></data>
+  <data name="ChangeRole" xml:space="preserve"><value>Change role</value></data>
+  <data name="RemoveMember" xml:space="preserve"><value>Remove member</value></data>
+  <data name="InviteMember" xml:space="preserve"><value>Invite member</value></data>
+  <data name="Role" xml:space="preserve"><value>Role</value></data>
+  <data name="Idea" xml:space="preserve"><value>Idea</value></data>
+  <data name="Script" xml:space="preserve"><value>Script</value></data>
+  <data name="Production" xml:space="preserve"><value>Production</value></data>
+  <data name="Editing" xml:space="preserve"><value>Editing</value></data>
+  <data name="Review" xml:space="preserve"><value>Review</value></data>
+  <data name="Ready" xml:space="preserve"><value>Ready</value></data>
+  <data name="Published" xml:space="preserve"><value>Published</value></data>
+  <data name="Archived" xml:space="preserve"><value>Archived</value></data>
+  <data name="ExploreAndOutlineTopics" xml:space="preserve"><value>Explore and outline topics</value></data>
+  <data name="OutlineHookAndDialogue" xml:space="preserve"><value>Outline, hook and dialogue</value></data>
+  <data name="FilmingAndRecording" xml:space="preserve"><value>Filming and recording</value></data>
+  <data name="CutsColorAndAudio" xml:space="preserve"><value>Cuts, color and audio</value></data>
+  <data name="CheckQualityAndApprove" xml:space="preserve"><value>Check quality and approve</value></data>
+  <data name="AwaitingPublication" xml:space="preserve"><value>Awaiting publication</value></data>
+  <data name="PublishedOnThePlatform" xml:space="preserve"><value>Published on the platform</value></data>
+  <data name="TrackContentFromTheFirstIdeaTo" xml:space="preserve"><value>Track content from the first idea to publication.</value></data>
+  <data name="All" xml:space="preserve"><value>All</value></data>
+  <data name="AllSprints" xml:space="preserve"><value>All sprints</value></data>
+  <data name="SearchTheBoard" xml:space="preserve"><value>Search the board...</value></data>
+  <data name="NoContentAtThisStage" xml:space="preserve"><value>No content at this stage</value></data>
+  <data name="NoDeadline" xml:space="preserve"><value>No deadline</value></data>
+  <data name="Unassigned" xml:space="preserve"><value>Unassigned</value></data>
+  <data name="NotSelected" xml:space="preserve"><value>Not selected</value></data>
+  <data name="Low" xml:space="preserve"><value>Low</value></data>
+  <data name="Medium" xml:space="preserve"><value>Medium</value></data>
+  <data name="High" xml:space="preserve"><value>High</value></data>
+  <data name="Urgent" xml:space="preserve"><value>Urgent</value></data>
+  <data name="ContentDetails" xml:space="preserve"><value>Content details</value></data>
+  <data name="ViewDetailsEditContentAndUpdateProgress" xml:space="preserve"><value>View details, edit content and update progress.</value></data>
+  <data name="Checklist" xml:space="preserve"><value>Checklist</value></data>
+  <data name="Activity" xml:space="preserve"><value>Activity</value></data>
+  <data name="References" xml:space="preserve"><value>References</value></data>
+  <data name="Metrics" xml:space="preserve"><value>Metrics</value></data>
+  <data name="CreateContent2" xml:space="preserve"><value>Create content</value></data>
+  <data name="CreatorFlowCreateContent" xml:space="preserve"><value>CreatorFlow — Create content</value></data>
+  <data name="EnterDetailsToStartProduction" xml:space="preserve"><value>Enter details to start production.</value></data>
+  <data name="ContentTitle" xml:space="preserve"><value>Content title *</value></data>
+  <data name="ContentTitle2" xml:space="preserve"><value>Content title</value></data>
+  <data name="OpeningIdea" xml:space="preserve"><value>Opening idea</value></data>
+  <data name="ShortDescriptionOrOpeningIdea" xml:space="preserve"><value>Short description or opening idea...</value></data>
+  <data name="PublishingPlatforms" xml:space="preserve"><value>Publishing platforms</value></data>
+  <data name="Priority" xml:space="preserve"><value>Priority</value></data>
+  <data name="Assignee" xml:space="preserve"><value>Assignee</value></data>
+  <data name="EstimatedDuration" xml:space="preserve"><value>Estimated duration</value></data>
+  <data name="DueDate" xml:space="preserve"><value>Due date</value></data>
+  <data name="ScheduledDate" xml:space="preserve"><value>Scheduled date</value></data>
+  <data name="ContentType" xml:space="preserve"><value>Content type *</value></data>
+  <data name="ContentType2" xml:space="preserve"><value>Content type</value></data>
+  <data name="Stage" xml:space="preserve"><value>Stage</value></data>
+  <data name="WorkflowActions" xml:space="preserve"><value>Workflow actions</value></data>
+  <data name="RepurposeAI" xml:space="preserve"><value>Repurpose (AI)</value></data>
+  <data name="AssignToCreator" xml:space="preserve"><value>Assign to creator</value></data>
+  <data name="UnsavedChanges" xml:space="preserve"><value>Unsaved changes</value></data>
+  <data name="ShortVideo" xml:space="preserve"><value>Short video</value></data>
+  <data name="LongVideo" xml:space="preserve"><value>Long video</value></data>
+  <data name="ShortVideo2" xml:space="preserve"><value>Short video</value></data>
+  <data name="LongVideo2" xml:space="preserve"><value>Long video</value></data>
+  <data name="Assignee2" xml:space="preserve"><value>Assignee</value></data>
+  <data name="Views" xml:space="preserve"><value>Views</value></data>
+  <data name="Likes" xml:space="preserve"><value>Likes</value></data>
+  <data name="Comments" xml:space="preserve"><value>Comments</value></data>
+  <data name="Shares" xml:space="preserve"><value>Shares</value></data>
+  <data name="Planned" xml:space="preserve"><value>Planned</value></data>
+  <data name="Published2" xml:space="preserve"><value>Published</value></data>
+  <data name="NoMetricsYet" xml:space="preserve"><value>No metrics yet.</value></data>
+  <data name="NoMetricsYetOnlyOwnersAndManagers" xml:space="preserve"><value>No metrics yet. Only owners and managers can enter metrics after publication.</value></data>
+  <data name="Generate" xml:space="preserve"><value>Generate:</value></data>
+  <data name="Outline" xml:space="preserve"><value>Outline</value></data>
+  <data name="ExtraInstructionsForAIOptional" xml:space="preserve"><value>Extra instructions for AI (optional)...</value></data>
+  <data name="Suggest" xml:space="preserve"><value>Suggest</value></data>
+  <data name="Append" xml:space="preserve"><value>Append</value></data>
+  <data name="ReplaceAll" xml:space="preserve"><value>Replace all</value></data>
+  <data name="SaveScript" xml:space="preserve"><value>Save script</value></data>
+  <data name="FindAndManageAllProjectContentIncluding" xml:space="preserve"><value>Find and manage all project content, including archived items.</value></data>
+  <data name="SearchByTitleOrContentID" xml:space="preserve"><value>Search by title or content ID</value></data>
+  <data name="RecentlyAdded" xml:space="preserve"><value>Recently added</value></data>
+  <data name="Ascending" xml:space="preserve"><value>Ascending ↑</value></data>
+  <data name="Descending" xml:space="preserve"><value>Descending ↓</value></data>
+  <data name="ClearFilters" xml:space="preserve"><value>Clear filters</value></data>
+  <data name="AllStatuses" xml:space="preserve"><value>All statuses</value></data>
+  <data name="AllPlatforms" xml:space="preserve"><value>All platforms</value></data>
+  <data name="AllCreators" xml:space="preserve"><value>All creators</value></data>
+  <data name="AllPriorities" xml:space="preserve"><value>All priorities</value></data>
+  <data name="AllDueDates" xml:space="preserve"><value>All due dates</value></data>
+  <data name="AllTags" xml:space="preserve"><value>All tags</value></data>
+  <data name="Status" xml:space="preserve"><value>Status</value></data>
+  <data name="Assignee3" xml:space="preserve"><value>Assignee</value></data>
+  <data name="Actions" xml:space="preserve"><value>Actions</value></data>
+  <data name="OpenDetails" xml:space="preserve"><value>Open details</value></data>
+  <data name="Content" xml:space="preserve"><value>Content</value></data>
+  <data name="Close" xml:space="preserve"><value>Close</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="Cancel2" xml:space="preserve"><value>Cancel</value></data>
+  <data name="Save" xml:space="preserve"><value>Save</value></data>
+  <data name="Confirm" xml:space="preserve"><value>Confirm</value></data>
+  <data name="Delete" xml:space="preserve"><value>Delete</value></data>
+  <data name="Edit" xml:space="preserve"><value>Edit</value></data>
+  <data name="Create" xml:space="preserve"><value>Create</value></data>
+  <data name="Back" xml:space="preserve"><value>Back</value></data>
+  <data name="Previous" xml:space="preserve"><value>Previous</value></data>
+  <data name="Next" xml:space="preserve"><value>Next</value></data>
+  <data name="Title" xml:space="preserve"><value>Title</value></data>
+  <data name="Description" xml:space="preserve"><value>Description</value></data>
+  <data name="Notes" xml:space="preserve"><value>Notes</value></data>
+  <data name="Retry" xml:space="preserve"><value>Retry</value></data>
+  <data name="Filter" xml:space="preserve"><value>Filter</value></data>
+  <data name="Search" xml:space="preserve"><value>Search</value></data>
+  <data name="ClearFilters2" xml:space="preserve"><value>Clear filters</value></data>
+  <data name="AddIdea" xml:space="preserve"><value>Add idea</value></data>
+  <data name="Expired" xml:space="preserve"><value>Expired</value></data>
+  <data name="Unlimited" xml:space="preserve"><value>Unlimited</value></data>
+  <data name="NeedsAttention" xml:space="preserve"><value>Needs attention</value></data>
+  <data name="Loading" xml:space="preserve"><value>Loading…</value></data>
+  <data name="PleaseWait" xml:space="preserve"><value>Please wait.</value></data>
+  <data name="UnableToLoadData" xml:space="preserve"><value>Unable to load data</value></data>
+  <data name="PermissionDenied" xml:space="preserve"><value>Permission denied</value></data>
+  <data name="CannotChangeStage" xml:space="preserve"><value>Cannot change stage</value></data>
+  <data name="InvalidInput" xml:space="preserve"><value>Invalid input</value></data>
+  <data name="PleaseSignInAgain" xml:space="preserve"><value>Please sign in again.</value></data>
+  <data name="YourSessionHasEnded" xml:space="preserve"><value>Your session has ended.</value></data>
+  <data name="CheckYourConnectionAndTryAgain" xml:space="preserve"><value>Check your connection and try again.</value></data>
+  <data name="TheRequestTimedOut" xml:space="preserve"><value>The request timed out.</value></data>
+  <data name="CannotConnectToTheServer" xml:space="preserve"><value>Cannot connect to the server.</value></data>
+  <data name="TheServerReturnedInvalidData" xml:space="preserve"><value>The server returned invalid data.</value></data>
+  <data name="CannotReachTheAIServicePleaseTry" xml:space="preserve"><value>Cannot reach the AI service. Please try again later.</value></data>
+  <data name="NoAIResultReceived" xml:space="preserve"><value>No AI result received.</value></data>
+  <data name="AIReturnedNoContent" xml:space="preserve"><value>AI returned no content.</value></data>
+  <data name="CreateAccount" xml:space="preserve"><value>Create account</value></data>
+  <data name="ResetPassword" xml:space="preserve"><value>Reset password</value></data>
+  <data name="VerifyEmail" xml:space="preserve"><value>Verify email</value></data>
+  <data name="ResendCode" xml:space="preserve"><value>Resend code</value></data>
+  <data name="BackToSignIn" xml:space="preserve"><value>← Back to sign in</value></data>
+  <data name="ConfirmPassword" xml:space="preserve"><value>Confirm password</value></data>
+  <data name="ForgotPassword" xml:space="preserve"><value>Forgot password</value></data>
+  <data name="SelectProject" xml:space="preserve"><value>Select project</value></data>
+  <data name="ChangeStatus" xml:space="preserve"><value>Change status</value></data>
+  <data name="Archive" xml:space="preserve"><value>Archive</value></data>
+  <data name="PublishingCalendar2" xml:space="preserve"><value>Publishing calendar</value></data>
+  <data name="StageUpdated" xml:space="preserve"><value>Stage updated.</value></data>
+  <data name="SubmitForReview" xml:space="preserve"><value>Submit for review</value></data>
+  <data name="Time" xml:space="preserve"><value>Time</value></data>
+  <data name="Event" xml:space="preserve"><value>Event</value></data>
+  <data name="Actor" xml:space="preserve"><value>Actor</value></data>
+  <data name="CreatePlan" xml:space="preserve"><value>Create plan</value></data>
+  <data name="EditPlan" xml:space="preserve"><value>Edit plan</value></data>
+  <data name="PlanCode" xml:space="preserve"><value>Plan code</value></data>
+  <data name="PlanName" xml:space="preserve"><value>Plan name</value></data>
+  <data name="MonthlyPrice" xml:space="preserve"><value>Monthly price (₫)</value></data>
+  <data name="EnabledForAssignment" xml:space="preserve"><value>Enabled for assignment</value></data>
+  <data name="EnterAPlanCode" xml:space="preserve"><value>Enter a plan code.</value></data>
+  <data name="EnterAPlanName" xml:space="preserve"><value>Enter a plan name.</value></data>
+  <data name="EnterAWholeNumberForTheProject" xml:space="preserve"><value>Enter a whole number for the project limit.</value></data>
+  <data name="EnterAWholeNumberForTheMember" xml:space="preserve"><value>Enter a whole number for the member limit.</value></data>
+  <data name="EnterAWholeNumberForTheAI" xml:space="preserve"><value>Enter a whole number for the AI usage limit.</value></data>
+  <data name="HasExpiryDate" xml:space="preserve"><value>Has expiry date</value></data>
+  <data name="AssignPlan" xml:space="preserve"><value>Assign plan</value></data>
+  <data name="FindAUserByEmail" xml:space="preserve"><value>Find a user by email</value></data>
+  <data name="Search2" xml:space="preserve"><value>Search</value></data>
+  <data name="SelectOneUserFromTheResults" xml:space="preserve"><value>Select one user from the results.</value></data>
+  <data name="AssignPlan2" xml:space="preserve"><value>Assign plan</value></data>
+  <data name="UserNotFound" xml:space="preserve"><value>User not found.</value></data>
+  <data name="NoMatchingUsers" xml:space="preserve"><value>No matching users.</value></data>
+  <data name="ExtendUntil" xml:space="preserve"><value>Extend until</value></data>
+  <data name="UpdateSubscription" xml:space="preserve"><value>Update subscription</value></data>
+  <data name="ManagePlansAndAssignThemToUsers" xml:space="preserve"><value>Manage plans and assign them to users.</value></data>
+  <data name="SearchByEmail" xml:space="preserve"><value>Search by email...</value></data>
+  <data name="CreatePlan2" xml:space="preserve"><value>Create plan</value></data>
+  <data name="EditPlan2" xml:space="preserve"><value>Edit plan</value></data>
+  <data name="Plans2" xml:space="preserve"><value>Plans</value></data>
+  <data name="PlanCodeHeading" xml:space="preserve"><value>PLAN CODE</value></data>
+  <data name="PlanNameHeading" xml:space="preserve"><value>PLAN NAME</value></data>
+  <data name="PRICEMONTH" xml:space="preserve"><value>PRICE/MONTH</value></data>
+  <data name="MembersHeading" xml:space="preserve"><value>MEMBERS</value></data>
+  <data name="AIREQUESTS" xml:space="preserve"><value>AI REQUESTS</value></data>
+  <data name="StatusHeading" xml:space="preserve"><value>STATUS</value></data>
+  <data name="USER" xml:space="preserve"><value>USER</value></data>
+  <data name="PLAN" xml:space="preserve"><value>PLAN</value></data>
+  <data name="START" xml:space="preserve"><value>START</value></data>
+  <data name="EXPIRES" xml:space="preserve"><value>EXPIRES</value></data>
+  <data name="NoSubscriptionsYet" xml:space="preserve"><value>No subscriptions yet.</value></data>
+  <data name="CouldNotLoadPlans" xml:space="preserve"><value>Could not load plans.</value></data>
+  <data name="Enabled" xml:space="preserve"><value>Enabled</value></data>
+  <data name="Disabled" xml:space="preserve"><value>Disabled</value></data>
+  <data name="CouldNotLoadSubscriptions" xml:space="preserve"><value>Could not load subscriptions.</value></data>
+  <data name="NeverExpires" xml:space="preserve"><value>Never expires</value></data>
+  <data name="LiveSystemData" xml:space="preserve"><value>Live system data.</value></data>
+  <data name="CouldNotCreatePlan" xml:space="preserve"><value>Could not create plan.</value></data>
+  <data name="CouldNotUpdatePlan" xml:space="preserve"><value>Could not update plan.</value></data>
+  <data name="NoPlansAvailable" xml:space="preserve"><value>No plans available.</value></data>
+  <data name="CouldNotAssignPlan" xml:space="preserve"><value>Could not assign plan.</value></data>
+  <data name="CouldNotUpdateSubscription" xml:space="preserve"><value>Could not update subscription.</value></data>
+  <data name="SubscriptionUpdated" xml:space="preserve"><value>Subscription updated.</value></data>
+  <data name="ReviewUserReportsAndRecordDecisions" xml:space="preserve"><value>Review user reports and record decisions.</value></data>
+  <data name="FindReporterOrReportedUserByEmail" xml:space="preserve"><value>Find reporter or reported user by email...</value></data>
+  <data name="REPORTER" xml:space="preserve"><value>REPORTER</value></data>
+  <data name="REPORTEDUSER" xml:space="preserve"><value>REPORTED USER</value></data>
+  <data name="REASON" xml:space="preserve"><value>REASON</value></data>
+  <data name="SUBMITTED" xml:space="preserve"><value>SUBMITTED</value></data>
+  <data name="ActionsHeading" xml:space="preserve"><value>ACTIONS</value></data>
+  <data name="NoReports" xml:space="preserve"><value>No reports</value></data>
+  <data name="TryAnotherKeywordOrStatus" xml:space="preserve"><value>Try another keyword or status.</value></data>
+  <data name="New" xml:space="preserve"><value>New</value></data>
+  <data name="UnderReview" xml:space="preserve"><value>Under review</value></data>
+  <data name="Resolved" xml:space="preserve"><value>Resolved</value></data>
+  <data name="Dismissed" xml:space="preserve"><value>Dismissed</value></data>
+  <data name="Review2" xml:space="preserve"><value>Review</value></data>
+  <data name="ActionFailed" xml:space="preserve"><value>Action failed</value></data>
+  <data name="TotalsFromTheSystemDatabase" xml:space="preserve"><value>Totals from the system database.</value></data>
+  <data name="Reload" xml:space="preserve"><value>Reload</value></data>
+  <data name="Users" xml:space="preserve"><value>Users</value></data>
+  <data name="CONTENTCOUNT" xml:space="preserve"><value>CONTENT COUNT</value></data>
+  <data name="TotalHeading" xml:space="preserve"><value>TOTAL</value></data>
+  <data name="ReportsHeading" xml:space="preserve"><value>REPORTS</value></data>
+  <data name="ContentByStatus" xml:space="preserve"><value>Content by status</value></data>
+  <data name="CurrentPlans" xml:space="preserve"><value>Current plans</value></data>
+  <data name="ReportsByStatus" xml:space="preserve"><value>Reports by status</value></data>
+  <data name="LoadingMetrics" xml:space="preserve"><value>Loading metrics...</value></data>
+  <data name="CouldNotLoadSystemStatistics" xml:space="preserve"><value>Could not load system statistics.</value></data>
+  <data name="NoContentYet" xml:space="preserve"><value>No content yet</value></data>
+  <data name="NoPlansYet" xml:space="preserve"><value>No plans yet</value></data>
+  <data name="FindLockAndUnlockUserAccounts" xml:space="preserve"><value>Find, lock and unlock user accounts.</value></data>
+  <data name="SearchByEmailOrName" xml:space="preserve"><value>Search by email or name...</value></data>
+  <data name="DisplayNameHeading" xml:space="preserve"><value>DISPLAY NAME</value></data>
+  <data name="RoleHeading" xml:space="preserve"><value>ROLE</value></data>
+  <data name="JOINED" xml:space="preserve"><value>JOINED</value></data>
+  <data name="LASTSIGNIN" xml:space="preserve"><value>LAST SIGN-IN</value></data>
+  <data name="NoAccountsYet" xml:space="preserve"><value>No accounts yet</value></data>
+  <data name="Unlock" xml:space="preserve"><value>Unlock</value></data>
+  <data name="Lock" xml:space="preserve"><value>Lock</value></data>
+  <data name="Locked" xml:space="preserve"><value>Locked</value></data>
+  <data name="Disabled2" xml:space="preserve"><value>Disabled</value></data>
+  <data name="CannotLockYourOwnAccount" xml:space="preserve"><value>Cannot lock your own account</value></data>
+  <data name="YouCannotChangeYourOwnAccountHere" xml:space="preserve"><value>You cannot change your own account here.</value></data>
+  <data name="ActionUnavailable" xml:space="preserve"><value>Action unavailable</value></data>
+  <data name="YouCannotChangeDisabledAccountsHere" xml:space="preserve"><value>You cannot change disabled accounts here.</value></data>
+  <data name="Lock2" xml:space="preserve"><value>lock</value></data>
+  <data name="Unlock2" xml:space="preserve"><value>unlock</value></data>
+  <data name="AllIdeasInOnePlace" xml:space="preserve"><value>All ideas in one place</value></data>
+  <data name="CollectIdeasOrganizeThemAndTurnThem" xml:space="preserve"><value>Collect ideas, organize them and turn them into scripts.</value></data>
+  <data name="AIScriptAssistant" xml:space="preserve"><value>AI script assistant</value></data>
+  <data name="DraftAnOutlineCreateAHookAnd" xml:space="preserve"><value>Draft an outline, create a hook and refine your script in the editor.</value></data>
+  <data name="SourcesAndReferences" xml:space="preserve"><value>Sources and references</value></data>
+  <data name="LinkReferencesAndTrackReusedMaterial" xml:space="preserve"><value>Link references and track reused material.</value></data>
+  <data name="VisualProductionWorkflow" xml:space="preserve"><value>Visual production workflow</value></data>
+  <data name="FollowIdeasScriptsProductionAndPublishingOn" xml:space="preserve"><value>Follow ideas, scripts, production and publishing on one board.</value></data>
+  <data name="AssignmentsAndSchedules" xml:space="preserve"><value>Assignments and schedules</value></data>
+  <data name="AssignTasksToTeamMembersAndTrack" xml:space="preserve"><value>Assign tasks to team members and track due dates.</value></data>
+  <data name="PlanAcrossPlatforms" xml:space="preserve"><value>Plan across platforms</value></data>
+  <data name="PrepareContentForYouTubeTikTokFacebookAnd" xml:space="preserve"><value>Prepare content for YouTube, TikTok, Facebook and Instagram.</value></data>
+  <data name="PostProduction" xml:space="preserve"><value>Post-production</value></data>
+  <data name="TrackCutsColorGradingAndFinalEdits" xml:space="preserve"><value>Track cuts, color grading and final edits.</value></data>
+  <data name="RevisionNotes" xml:space="preserve"><value>Revision notes</value></data>
+  <data name="KeepFeedbackAndRequestedChangesTogether" xml:space="preserve"><value>Keep feedback and requested changes together.</value></data>
+  <data name="ReuseContent" xml:space="preserve"><value>Reuse content</value></data>
+  <data name="CreateShortClipsWithoutAlteringTheOriginal" xml:space="preserve"><value>Create short clips without altering the original.</value></data>
+  <data name="ReviewAndPermissions" xml:space="preserve"><value>Review and permissions</value></data>
+  <data name="FollowFeedbackVersionsAndHistory" xml:space="preserve"><value>Follow feedback, versions and history.</value></data>
+  <data name="FeedbackAndRevisions" xml:space="preserve"><value>Feedback and revisions</value></data>
+  <data name="RequireFeedbackForRejectionAndKeepEvery" xml:space="preserve"><value>Require feedback for rejection and keep every review when resubmitting.</value></data>
+  <data name="PublishAndMeasure" xml:space="preserve"><value>Publish and measure</value></data>
+  <data name="ApproveContentAndTrackPerformanceOnEach" xml:space="preserve"><value>Approve content and track performance on each platform.</value></data>
+  <data name="FromIdeaTo" xml:space="preserve"><value>From idea to</value></data>
+  <data name="FinishedContent" xml:space="preserve"><value>finished content.</value></data>
+  <data name="Edit2" xml:space="preserve"><value>Edit</value></data>
+  <data name="Published3" xml:space="preserve"><value>Published</value></data>
+  <data name="Month" xml:space="preserve"><value>Month</value></data>
+  <data name="Week" xml:space="preserve"><value>Week</value></data>
+  <data name="Day" xml:space="preserve"><value>Day</value></data>
+  <data name="FindContentByNameOrID" xml:space="preserve"><value>Find content by name or ID...</value></data>
+  <data name="DataUnavailable" xml:space="preserve"><value>Data unavailable</value></data>
+  <data name="NoProjectSelected2" xml:space="preserve"><value>No project selected</value></data>
+  <data name="SelectAProjectToSeeTheSchedule" xml:space="preserve"><value>Select a project to see the schedule.</value></data>
+  <data name="ChangeFiltersOrAddContentWithA" xml:space="preserve"><value>Change filters or add content with a due date.</value></data>
+  <data name="Calendar" xml:space="preserve"><value>Calendar</value></data>
+  <data name="ViewDeadlinesAndPublicationDates" xml:space="preserve"><value>View deadlines and publication dates.</value></data>
+  <data name="Today" xml:space="preserve"><value>‹ Today ›</value></data>
+  <data name="Filters" xml:space="preserve"><value>Filters</value></data>
+  <data name="Details" xml:space="preserve"><value>Details</value></data>
+  <data name="Showing" xml:space="preserve"><value>Showing…</value></data>
+  <data name="Publish" xml:space="preserve"><value>[Publish] </value></data>
+  <data name="Due" xml:space="preserve"><value>[Due] </value></data>
+  <data name="AllProjects" xml:space="preserve"><value>All projects</value></data>
+  <data name="AllCreators2" xml:space="preserve"><value>All creators</value></data>
+  <data name="AllDay" xml:space="preserve"><value>All day</value></data>
+  <data name="NoContentForThisDate" xml:space="preserve"><value>No content for this date.</value></data>
+  <data name="ScrollForMore" xml:space="preserve"><value> · scroll for more</value></data>
+  <data name="NoDate" xml:space="preserve"><value> · no date</value></data>
+  <data name="EnterContentTitle" xml:space="preserve"><value>Enter content title...</value></data>
+  <data name="Unassigned2" xml:space="preserve"><value>Unassigned</value></data>
+  <data name="ChoosePlatform" xml:space="preserve"><value>Choose platform</value></data>
+  <data name="CouldNotLoadContentDetails" xml:space="preserve"><value>Could not load content details</value></data>
+  <data name="LoadingContentDetails" xml:space="preserve"><value>Loading content details...</value></data>
+  <data name="DiscardUnsavedChangesAndClose" xml:space="preserve"><value>Discard unsaved changes and close?</value></data>
+  <data name="CouldNotLoadTheScriptTypeOr" xml:space="preserve"><value>Could not load the script, type or scheduled date. Reopen this item before saving.</value></data>
+  <data name="CannotSave" xml:space="preserve"><value>Cannot save</value></data>
+  <data name="Saved" xml:space="preserve"><value>Saved</value></data>
+  <data name="CouldNotSaveContent" xml:space="preserve"><value>Could not save content</value></data>
+  <data name="CouldNotSaveChanges" xml:space="preserve"><value>Could not save changes</value></data>
+  <data name="ServerUnavailable" xml:space="preserve"><value>Server unavailable</value></data>
+  <data name="ConnectToTheServerToLoadMetrics" xml:space="preserve"><value>Connect to the server to load metrics.</value></data>
+  <data name="NoPlatformsLinked" xml:space="preserve"><value>No platforms linked.</value></data>
+  <data name="CouldNotLoadMetrics" xml:space="preserve"><value>Could not load metrics: </value></data>
+  <data name="CouldNotLoadMetrics2" xml:space="preserve"><value>Could not load metrics</value></data>
+  <data name="OnlyOwnersAndManagersCanEnterMetrics" xml:space="preserve"><value> Only owners and managers can enter metrics after publication.</value></data>
+  <data name="EnterAtLeastOneMetric" xml:space="preserve"><value>Enter at least one metric.</value></data>
+  <data name="CouldNotSaveMetrics" xml:space="preserve"><value>Could not save metrics</value></data>
+  <data name="InvalidMetrics" xml:space="preserve"><value>Invalid metrics</value></data>
+  <data name="SubmitForReview2" xml:space="preserve"><value>Submit for review</value></data>
+  <data name="WaitingForAnOwnerOrManager" xml:space="preserve"><value>Waiting for an owner or manager...</value></data>
+  <data name="CouldNotLoadPlatforms" xml:space="preserve"><value>Could not load platforms</value></data>
+  <data name="AssigningWillReloadThisItemAndDiscard" xml:space="preserve"><value>Assigning will reload this item and discard unsaved changes. Continue?</value></data>
+  <data name="Assign" xml:space="preserve"><value>Assign</value></data>
+  <data name="CouldNotLoadAssignments" xml:space="preserve"><value>Could not load assignments</value></data>
+  <data name="CouldNotSaveAssignment" xml:space="preserve"><value>Could not save assignment</value></data>
+  <data name="ConfirmStageChange" xml:space="preserve"><value>Confirm stage change</value></data>
+  <data name="ConfirmSubmission" xml:space="preserve"><value>Confirm submission</value></data>
+  <data name="SeeTheActivityTabForReviewDetails" xml:space="preserve"><value>See the Activity tab for review details.</value></data>
+  <data name="Label1OutlineTheScript" xml:space="preserve"><value>1. Outline the script</value></data>
+  <data name="Label2ApproveTheScript" xml:space="preserve"><value>2. Approve the script</value></data>
+  <data name="Label3PreparePropsAndEquipment" xml:space="preserve"><value>3. Prepare props and equipment</value></data>
+  <data name="Label4FilmMainScenes" xml:space="preserve"><value>4. Film main scenes</value></data>
+  <data name="Label5RecordVoiceover" xml:space="preserve"><value>5. Record voiceover</value></data>
+  <data name="Label6AssembleRoughCut" xml:space="preserve"><value>6. Assemble rough cut</value></data>
+  <data name="Label7GradeColorAndMixSound" xml:space="preserve"><value>7. Grade color and mix sound</value></data>
+  <data name="Label8CheckMusicAndStickerRights" xml:space="preserve"><value>8. Check music and sticker rights</value></data>
+  <data name="ReferencesHeading" xml:space="preserve"><value>REFERENCES</value></data>
+  <data name="LoadingReferences" xml:space="preserve"><value>Loading references...</value></data>
+  <data name="ConnectToLoadReferences" xml:space="preserve"><value>Connect to load references.</value></data>
+  <data name="NoReferencesYet" xml:space="preserve"><value>No references yet.</value></data>
+  <data name="ReferenceNamesMustBe1255Characters" xml:space="preserve"><value>Reference names must be 1–255 characters.</value></data>
+  <data name="StartTheURLWithHttpOrHttps" xml:space="preserve"><value>Start the URL with http:// or https://.</value></data>
+  <data name="InvalidURLYourReferenceAndContentAre" xml:space="preserve"><value>Invalid URL. Your reference and content are unchanged.</value></data>
+  <data name="OpenedInYourDefaultBrowser" xml:space="preserve"><value>Opened in your default browser.</value></data>
+  <data name="CouldNotOpenLinkNoChangesMade" xml:space="preserve"><value>Could not open link. No changes made.</value></data>
+  <data name="ReferenceName" xml:space="preserve"><value>Reference name</value></data>
+  <data name="AddReference" xml:space="preserve"><value>Add reference</value></data>
+  <data name="Name" xml:space="preserve"><value>Name</value></data>
+  <data name="RemoveReference" xml:space="preserve"><value>Remove reference</value></data>
+  <data name="OpenLink" xml:space="preserve"><value>Open link</value></data>
+  <data name="ProjectContentByStage" xml:space="preserve"><value>Project content by stage.</value></data>
+  <data name="Total" xml:space="preserve"><value>Total</value></data>
+  <data name="AllProjectContent" xml:space="preserve"><value>All project content</value></data>
+  <data name="InProgress" xml:space="preserve"><value>In progress</value></data>
+  <data name="ProductionAndEditing" xml:space="preserve"><value>Production and editing</value></data>
+  <data name="PendingReview" xml:space="preserve"><value>Pending review</value></data>
+  <data name="WaitingForReview" xml:space="preserve"><value>Waiting for review</value></data>
+  <data name="ReadyToPublish" xml:space="preserve"><value>Ready to publish</value></data>
+  <data name="PublishedToPlatforms" xml:space="preserve"><value>Published to platforms</value></data>
+  <data name="Overdue" xml:space="preserve"><value>Overdue</value></data>
+  <data name="OverdueAndUnpublished" xml:space="preserve"><value>Overdue and unpublished</value></data>
+  <data name="CouldNotLoadDataCheckYourConnection" xml:space="preserve"><value>Could not load data. Check your connection and retry.</value></data>
+  <data name="SelectAProjectToSeeItsOverview" xml:space="preserve"><value>Select a project to see its overview.</value></data>
+  <data name="Untitled" xml:space="preserve"><value>(Untitled)</value></data>
+  <data name="Today2" xml:space="preserve"><value>Today</value></data>
+  <data name="BreakdownByStage" xml:space="preserve"><value>Breakdown by stage</value></data>
+  <data name="ContentAcrossTheSevenStages" xml:space="preserve"><value>Content across the seven stages.</value></data>
+  <data name="AllContentIsOnSchedule" xml:space="preserve"><value>All content is on schedule.</value></data>
+  <data name="ItemsOverdueOrDueInTheNext" xml:space="preserve"><value>Items overdue or due in the next seven days.</value></data>
+  <data name="HandleReport" xml:space="preserve"><value>Handle report</value></data>
+  <data name="ResolutionStatus" xml:space="preserve"><value>Resolution status</value></data>
+  <data name="NotesUpTo1000Characters" xml:space="preserve"><value>Notes (up to 1,000 characters)</value></data>
+  <data name="Overdue2" xml:space="preserve"><value>Overdue · </value></data>
+  <data name="NoDataSourceConnected" xml:space="preserve"><value>No data source connected</value></data>
+  <data name="SearchBoard" xml:space="preserve"><value>Search board</value></data>
+  <data name="MarkAllAsRead" xml:space="preserve"><value>Mark all as read</value></data>
+  <data name="LoadingProfile" xml:space="preserve"><value>Loading profile…</value></data>
+  <data name="PhotoPreviewSelectSaveChangesToKeep" xml:space="preserve"><value>Photo preview. Select Save changes to keep it.</value></data>
+  <data name="CannotReadThisImage" xml:space="preserve"><value>Cannot read this image.</value></data>
+  <data name="SelectSaveChangesToRemoveYourPhoto" xml:space="preserve"><value>Select Save changes to remove your photo.</value></data>
+  <data name="Saving" xml:space="preserve"><value>Saving…</value></data>
+  <data name="ProfileSaved" xml:space="preserve"><value>Profile saved.</value></data>
+  <data name="ChangingPassword" xml:space="preserve"><value>Changing password…</value></data>
+  <data name="ActiveProjects0" xml:space="preserve"><value>Active projects · 0</value></data>
+  <data name="YouHaveNoProjects" xml:space="preserve"><value>You have no projects</value></data>
+  <data name="CreateAProjectOrCheckTeamInvitations" xml:space="preserve"><value>Create a project or check team invitations.</value></data>
+  <data name="CreateFirstProject" xml:space="preserve"><value>Create first project</value></data>
+  <data name="ShowingPreviousResults" xml:space="preserve"><value> Showing previous results.</value></data>
+  <data name="CouldNotLoadProjects" xml:space="preserve"><value>Could not load projects. </value></data>
+  <data name="CouldNotRestoreProject" xml:space="preserve"><value>Could not restore project. </value></data>
+  <data name="CreateProject2" xml:space="preserve"><value>Create project</value></data>
+  <data name="CreateProject3" xml:space="preserve"><value>+ Create project</value></data>
+  <data name="EntireProject" xml:space="preserve"><value>Entire project</value></data>
+  <data name="CompletedPublishedAndOverdueContentByCreator" xml:space="preserve"><value>Completed, published and overdue content by creator and project. </value></data>
+  <data name="ProjectReports" xml:space="preserve"><value>Project reports</value></data>
+  <data name="Performance" xml:space="preserve"><value>Performance</value></data>
+  <data name="Charts" xml:space="preserve"><value>Charts</value></data>
+  <data name="AIAnalysis" xml:space="preserve"><value>AI analysis</value></data>
+  <data name="AIPerformanceAnalysis" xml:space="preserve"><value>AI performance analysis</value></data>
+  <data name="Copy" xml:space="preserve"><value>Copy</value></data>
+  <data name="ConnectToTheServerToSeeCharts" xml:space="preserve"><value>Connect to the server to see charts.</value></data>
+  <data name="LoadingCharts" xml:space="preserve"><value>Loading charts...</value></data>
+  <data name="CouldNotLoadCharts" xml:space="preserve"><value>Could not load charts: </value></data>
+  <data name="ContentByStatus2" xml:space="preserve"><value>Content by status</value></data>
+  <data name="MonthlyPublishingPlan" xml:space="preserve"><value>Monthly publishing plan</value></data>
+  <data name="ContentAndPlatformPerformance" xml:space="preserve"><value>Content and platform performance</value></data>
+  <data name="ByPublicationDateOrDueDateIf" xml:space="preserve"><value>By publication date or due date if unscheduled.</value></data>
+  <data name="CouldNotLoadMetrics3" xml:space="preserve"><value>Could not load metrics: </value></data>
+  <data name="NoData" xml:space="preserve"><value>no data.</value></data>
+  <data name="NoSavedMetricsForThisProject" xml:space="preserve"><value>No saved metrics for this project.</value></data>
+  <data name="NoMetricsForThisProjectYet" xml:space="preserve"><value>No metrics for this project yet.</value></data>
+  <data name="ConnectToTheServerToSeeStatistics" xml:space="preserve"><value>Connect to the server to see statistics.</value></data>
+  <data name="CouldNotLoadStatistics" xml:space="preserve"><value>Could not load statistics: </value></data>
+  <data name="AllCreators3" xml:space="preserve"><value>All creators</value></data>
+  <data name="ThisCreatorHasNoContentInThis" xml:space="preserve"><value>This creator has no content in this project.</value></data>
+  <data name="NoCreatorsHaveContentInThisProject" xml:space="preserve"><value>No creators have content in this project.</value></data>
+  <data name="Scope" xml:space="preserve"><value>Scope: </value></data>
+  <data name="Analyzing" xml:space="preserve"><value>Analyzing...</value></data>
+  <data name="AICannotAccessSocialMediaPlatforms" xml:space="preserve"><value>AI cannot access social media platforms.</value></data>
+  <data name="OBSERVATIONS" xml:space="preserve"><value>OBSERVATIONS</value></data>
+  <data name="NoObservations" xml:space="preserve"><value>(No observations.)</value></data>
+  <data name="SUGGESTIONS" xml:space="preserve"><value>SUGGESTIONS</value></data>
+  <data name="UnexpectedAIResponseFormatCheckTheContent" xml:space="preserve"><value>Unexpected AI response format. Check the content.</value></data>
+  <data name="AnalysisCopied" xml:space="preserve"><value>Analysis copied.</value></data>
+  <data name="CouldNotCopyToTheClipboard" xml:space="preserve"><value>Could not copy to the clipboard.</value></data>
+  <data name="LoadingProjects2" xml:space="preserve"><value>Loading projects…</value></data>
+  <data name="NoProjectSelected3" xml:space="preserve"><value>No project selected.</value></data>
+  <data name="CurrentProject2" xml:space="preserve"><value>, current project</value></data>
+  <data name="Restore" xml:space="preserve"><value>Restore</value></data>
+  <data name="MembersOwnerOnly" xml:space="preserve"><value>Members · Owner only</value></data>
+  <data name="InvitationsOwnerOnly" xml:space="preserve"><value>Invitations · Owner only</value></data>
+  <data name="NoProjectsYet" xml:space="preserve"><value>No projects yet</value></data>
+  <data name="UnableToLoadDetailsSelectRefresh" xml:space="preserve"><value> · Unable to load details. Select Refresh.</value></data>
+  <data name="YouNoLongerHaveAccessToThis" xml:space="preserve"><value>You no longer have access to this project.</value></data>
+  <data name="ConfirmAgainToContinue" xml:space="preserve"><value> Confirm again to continue.</value></data>
+  <data name="CouldNotLoadProjects2" xml:space="preserve"><value>Could not load projects</value></data>
+  <data name="YouCanNoLongerChangeThisProject" xml:space="preserve"><value>You can no longer change this project.</value></data>
+  <data name="TheProjectStatusOrYourRestorePermission" xml:space="preserve"><value>The project status or your restore permission has changed.</value></data>
+  <data name="LoadingProject" xml:space="preserve"><value>Loading project…</value></data>
+  <data name="Open2" xml:space="preserve"><value>, open</value></data>
+  <data name="NoActiveProjects" xml:space="preserve"><value>No active projects.</value></data>
+  <data name="ScriptHook03sBodyCallTo" xml:space="preserve"><value>Script: [Hook 0–3s] ... [Body] ... [Call to action] ...</value></data>
+  <data name="Script2" xml:space="preserve"><value>Script</value></data>
+  <data name="ExtraInstructionsForAIOptional2" xml:space="preserve"><value>Extra instructions for AI (optional)…</value></data>
+  <data name="CouldNotLoadTheScriptCheckYour" xml:space="preserve"><value>Could not load the script. Check your connection and retry.</value></data>
+  <data name="ThisScriptIncludesAISuggestionsSaveIt" xml:space="preserve"><value>This script includes AI suggestions. Save it?</value></data>
+  <data name="ConfirmScriptSave" xml:space="preserve"><value>Confirm script save</value></data>
+  <data name="ScriptSaved" xml:space="preserve"><value>Script saved.</value></data>
+  <data name="ScriptConflict" xml:space="preserve"><value>Script conflict</value></data>
+  <data name="CannotSaveScript" xml:space="preserve"><value>Cannot save script</value></data>
+  <data name="CouldNotSaveScriptCheckYourConnection" xml:space="preserve"><value>Could not save script. Check your connection and retry.</value></data>
+  <data name="ConnectionError" xml:space="preserve"><value>Connection error</value></data>
+  <data name="SaveFirstAIUsesYourSavedScript" xml:space="preserve"><value>Save first. AI uses your saved script.</value></data>
+  <data name="GeneratingSuggestions" xml:space="preserve"><value>Generating suggestions…</value></data>
+  <data name="ReviewOrEditTheDraftBeforeAdding" xml:space="preserve"><value>Review or edit the draft before adding it to your script.</value></data>
+  <data name="NoAISuggestionsReceived" xml:space="preserve"><value>No AI suggestions received.</value></data>
+  <data name="NoAIContentToInsert" xml:space="preserve"><value>No AI content to insert.</value></data>
+  <data name="ReplaceTheEntireScriptWithThisDraft" xml:space="preserve"><value>Replace the entire script with this draft?</value></data>
+  <data name="ReplaceScript" xml:space="preserve"><value>Replace script</value></data>
+  <data name="ScriptReplacedWithAIDraftUnsaved" xml:space="preserve"><value>Script replaced with AI draft (unsaved).</value></data>
+  <data name="AIDraftInsertedUnsaved" xml:space="preserve"><value>AI draft inserted (unsaved).</value></data>
+  <data name="Unsaved" xml:space="preserve"><value> · unsaved</value></data>
+  <data name="SelectProject2" xml:space="preserve"><value>Select project</value></data>
+  <data name="SelectProject3" xml:space="preserve"><value>Select project: </value></data>
+  <data name="NewHeading" xml:space="preserve"><value>NEW</value></data>
+  <data name="ProjectOverview" xml:space="preserve"><value>Project overview</value></data>
+  <data name="GlobalSearch" xml:space="preserve"><value>Global search</value></data>
+  <data name="Searching" xml:space="preserve"><value>Searching…</value></data>
+  <data name="NoMatchesFound" xml:space="preserve"><value>No matches found.</value></data>
+  <data name="SearchUnavailableTryAgain" xml:space="preserve"><value>Search unavailable. Try again.</value></data>
+  <data name="AssignedTasks" xml:space="preserve"><value>Assigned tasks</value></data>
+  <data name="Processing" xml:space="preserve"><value>Processing…</value></data>
+  <data name="EnterYourAccountEmailToGetA" xml:space="preserve"><value>Enter your account email to get a code</value></data>
+  <data name="SendCode" xml:space="preserve"><value>Send code</value></data>
+  <data name="CreatorFlowForgotPassword" xml:space="preserve"><value>CreatorFlow — Forgot password</value></data>
+  <data name="SigningIn" xml:space="preserve"><value>Signing in…</value></data>
+  <data name="RegistrationRequiresEmailAndVerificationSetup" xml:space="preserve"><value>Registration requires email and verification setup.</value></data>
+  <data name="CreatingAccount" xml:space="preserve"><value>Creating account…</value></data>
+  <data name="StartYourCreativeWorkspace" xml:space="preserve"><value>Start your creative workspace</value></data>
+  <data name="FullName" xml:space="preserve"><value>Full name</value></data>
+  <data name="AlexSmith" xml:space="preserve"><value>Alex Smith</value></data>
+  <data name="AtLeast8Characters" xml:space="preserve"><value>At least 8 characters</value></data>
+  <data name="RepeatPassword" xml:space="preserve"><value>Repeat password</value></data>
+  <data name="AlreadyHaveAnAccount" xml:space="preserve"><value>Already have an account?</value></data>
+  <data name="CreatorFlowSignUp" xml:space="preserve"><value>CreatorFlow — Sign up</value></data>
+  <data name="Resetting" xml:space="preserve"><value>Resetting…</value></data>
+  <data name="EnterYourCodeAndNewPassword" xml:space="preserve"><value>Enter your code and new password</value></data>
+  <data name="VerificationCodeOTP" xml:space="preserve"><value>Verification code (OTP)</value></data>
+  <data name="RepeatNewPassword" xml:space="preserve"><value>Repeat new password</value></data>
+  <data name="CreatorFlowResetPassword" xml:space="preserve"><value>CreatorFlow — Reset password</value></data>
+  <data name="Verifying" xml:space="preserve"><value>Verifying…</value></data>
+  <data name="EnterTheCodeSentToYourEmail" xml:space="preserve"><value>Enter the code sent to your email</value></data>
+  <data name="CreatorFlowVerifyEmail" xml:space="preserve"><value>CreatorFlow — Verify email</value></data>
+  <data name="Topic" xml:space="preserve"><value>Topic *</value></data>
+  <data name="ExampleEnglishTipsForBeginners" xml:space="preserve"><value>Example: English tips for beginners</value></data>
+  <data name="Goal" xml:space="preserve"><value>Goal *</value></data>
+  <data name="ExampleGainFollowersIntroduceANewProduct" xml:space="preserve"><value>Example: gain followers, introduce a new product…</value></data>
+  <data name="AISuggestions" xml:space="preserve"><value>AI suggestions</value></data>
+  <data name="EditBeforeSaving" xml:space="preserve"><value>Edit before saving</value></data>
+  <data name="SaveAsIdea" xml:space="preserve"><value>Save as idea</value></data>
+  <data name="SaveAsContent" xml:space="preserve"><value>Save as content</value></data>
+  <data name="EnterATopic" xml:space="preserve"><value>Enter a topic.</value></data>
+  <data name="EnterAGoal" xml:space="preserve"><value>Enter a goal.</value></data>
+  <data name="Generating" xml:space="preserve"><value>Generating…</value></data>
+  <data name="AIRequestFailedPleaseRetry" xml:space="preserve"><value>AI request failed. Please retry.</value></data>
+  <data name="NoSuggestionsReceived" xml:space="preserve"><value>No suggestions received.</value></data>
+  <data name="NoDataSourceAvailable" xml:space="preserve"><value>No data source available.</value></data>
+  <data name="EnterATitleBeforeSaving" xml:space="preserve"><value>Enter a title before saving.</value></data>
+  <data name="SaveFailedPleaseRetry" xml:space="preserve"><value>Save failed. Please retry.</value></data>
+  <data name="IdeaSavedAndConvertedToContent" xml:space="preserve"><value>Idea saved and converted to content.</value></data>
+  <data name="IdeaSaved" xml:space="preserve"><value>Idea saved.</value></data>
+  <data name="NoDataYet" xml:space="preserve"><value>No data yet</value></data>
+  <data name="FilterByAssignee" xml:space="preserve"><value>Filter by assignee</value></data>
+  <data name="FilterByPriority" xml:space="preserve"><value>Filter by priority</value></data>
+  <data name="FilterByDueDate" xml:space="preserve"><value>Filter by due date</value></data>
+  <data name="DueFrom" xml:space="preserve"><value>Due from</value></data>
+  <data name="DueUntil" xml:space="preserve"><value>Due until</value></data>
+  <data name="FilterByTag" xml:space="preserve"><value>Filter by tag</value></data>
+  <data name="SortBy" xml:space="preserve"><value>Sort by</value></data>
+  <data name="ReverseSortOrder" xml:space="preserve"><value>Reverse sort order</value></data>
+  <data name="ClearFiltersAndSearch" xml:space="preserve"><value>Clear filters and search</value></data>
+  <data name="Ascending2" xml:space="preserve"><value>Ascending</value></data>
+  <data name="FilterByStatus" xml:space="preserve"><value>Filter by status</value></data>
+  <data name="FilterByPlatform" xml:space="preserve"><value>Filter by platform</value></data>
+  <data name="ClearFiltersAndSearch2" xml:space="preserve"><value>Clear filters and search</value></data>
+  <data name="Editing2" xml:space="preserve"><value>Editing</value></data>
+  <data name="HasDueDate" xml:space="preserve"><value>Has due date</value></data>
+  <data name="None" xml:space="preserve"><value>None</value></data>
+  <data name="Priority2" xml:space="preserve"><value>Priority</value></data>
+  <data name="CouldNotLoadProjectContent" xml:space="preserve"><value>Could not load project content.</value></data>
+  <data name="LoadingProjectContent" xml:space="preserve"><value>Loading project content…</value></data>
+  <data name="NoContentInThisProjectYet" xml:space="preserve"><value>No content in this project yet.</value></data>
+  <data name="NoMatchingContent" xml:space="preserve"><value>No matching content.</value></data>
+  <data name="Descending2" xml:space="preserve"><value>Descending</value></data>
+  <data name="Medium2" xml:space="preserve"><value>Medium</value></data>
+  <data name="InProduction" xml:space="preserve"><value>In production</value></data>
+  <data name="InReview" xml:space="preserve"><value>In review</value></data>
+  <data name="Status2" xml:space="preserve"><value>Status: </value></data>
+  <data name="Platform" xml:space="preserve"><value>Platform: </value></data>
+  <data name="Assignee4" xml:space="preserve"><value>Assignee: </value></data>
+  <data name="AllProjectContentIncludingArchivedItems" xml:space="preserve"><value>All project content, including archived items.</value></data>
+  <data name="SearchProjectContent" xml:space="preserve"><value>Search project content</value></data>
+  <data name="SearchByIDOrTitle" xml:space="preserve"><value>Search by ID or title</value></data>
+  <data name="AllStatuses2" xml:space="preserve"><value>All statuses</value></data>
+  <data name="AllTags2" xml:space="preserve"><value>All tags</value></data>
+  <data name="AddEditTagAnnotateAndFilterProject" xml:space="preserve"><value>Add, edit, tag, annotate and filter project ideas.</value></data>
+  <data name="CouldNotLoadIdeas" xml:space="preserve"><value>Could not load ideas.</value></data>
+  <data name="NoMatchingIdeas" xml:space="preserve"><value>No matching ideas.</value></data>
+  <data name="Description2" xml:space="preserve"><value>Description: </value></data>
+  <data name="None2" xml:space="preserve"><value>(none)</value></data>
+  <data name="Notes2" xml:space="preserve"><value>Notes: </value></data>
+  <data name="IdeaAdded" xml:space="preserve"><value>Idea added</value></data>
+  <data name="IdeaUpdated" xml:space="preserve"><value>Idea updated</value></data>
+  <data name="ConvertToContent" xml:space="preserve"><value>Convert to content</value></data>
+  <data name="ConvertedToContent" xml:space="preserve"><value>Converted to content</value></data>
+  <data name="DeleteIdea" xml:space="preserve"><value>Delete idea</value></data>
+  <data name="IdeaDeleted" xml:space="preserve"><value>Idea deleted</value></data>
+  <data name="InvalidInput2" xml:space="preserve"><value>Invalid input</value></data>
+  <data name="ID" xml:space="preserve"><value>ID</value></data>
+  <data name="CreatedBy" xml:space="preserve"><value>Created by</value></data>
+  <data name="Updated" xml:space="preserve"><value>Updated</value></data>
+  <data name="SearchIdeas" xml:space="preserve"><value>Search ideas</value></data>
+  <data name="SearchTitlesDescriptionsNotesTags" xml:space="preserve"><value>Search titles, descriptions, notes, tags...</value></data>
+  <data name="ProjectIdeas" xml:space="preserve"><value>Project ideas</value></data>
+  <data name="ID2" xml:space="preserve"><value>ID</value></data>
+  <data name="TitleHeading" xml:space="preserve"><value>TITLE</value></data>
+  <data name="CreatedByHeading" xml:space="preserve"><value>CREATED BY</value></data>
+  <data name="UpdatedHeading" xml:space="preserve"><value>UPDATED</value></data>
+  <data name="NotesAndIdeaDetailsAppearHere" xml:space="preserve"><value>Notes and idea details appear here</value></data>
+  <data name="Assigned" xml:space="preserve"><value>Assigned</value></data>
+  <data name="InProgress2" xml:space="preserve"><value>In progress</value></data>
+  <data name="Completed" xml:space="preserve"><value>Completed</value></data>
+  <data name="AllDueDates2" xml:space="preserve"><value>All due dates</value></data>
+  <data name="Next7Days" xml:space="preserve"><value>Next 7 days</value></data>
+  <data name="NoDueDate" xml:space="preserve"><value>No due date</value></data>
+  <data name="ProjectChanged" xml:space="preserve"><value>Project changed</value></data>
+  <data name="ReopenMyTasksToSeeTheCurrent" xml:space="preserve"><value>Reopen My tasks to see the current project.</value></data>
+  <data name="CouldNotLoadTasks" xml:space="preserve"><value>Could not load tasks</value></data>
+  <data name="SelectRefreshToTryAgain" xml:space="preserve"><value>Select Refresh to try again.</value></data>
+  <data name="DataUnavailable2" xml:space="preserve"><value>Data unavailable</value></data>
+  <data name="NoTasksYet" xml:space="preserve"><value>No tasks yet</value></data>
+  <data name="ContentAssignedToYouAppearsHere" xml:space="preserve"><value>Content assigned to you appears here.</value></data>
+  <data name="NoTasksMatchYourFilters" xml:space="preserve"><value>No tasks match your filters</value></data>
+  <data name="TryADifferentStatusOrDueDate" xml:space="preserve"><value>Try a different status or due date.</value></data>
+  <data name="DoubleClickARowOrSelectOpen" xml:space="preserve"><value>Double-click a row or select Open content to see details on the board.</value></data>
+  <data name="OnlyOwnersAndManagersCanChangeDue" xml:space="preserve"><value>Only owners and managers can change due dates. Double-click to open content.</value></data>
+  <data name="DueDateRemoved" xml:space="preserve"><value>Due date removed</value></data>
+  <data name="AssignedToMe" xml:space="preserve"><value>Assigned to me</value></data>
+  <data name="TrackTheStatusProgressAndDueDates" xml:space="preserve"><value>Track the status, progress and due dates of your tasks.</value></data>
+  <data name="AssignedHeading" xml:space="preserve"><value>ASSIGNED</value></data>
+  <data name="InProgressHeading" xml:space="preserve"><value>IN PROGRESS</value></data>
+  <data name="CompletedHeading" xml:space="preserve"><value>COMPLETED</value></data>
+  <data name="CancelledHeading" xml:space="preserve"><value>CANCELLED</value></data>
+  <data name="Progress" xml:space="preserve"><value>Progress</value></data>
+  <data name="Group" xml:space="preserve"><value>Group</value></data>
+  <data name="AssignedBy" xml:space="preserve"><value>Assigned by</value></data>
+  <data name="Progress2" xml:space="preserve"><value>Progress (%)</value></data>
+  <data name="UpdateProgress" xml:space="preserve"><value>Update progress</value></data>
+  <data name="ChangeDueDate" xml:space="preserve"><value>Change due date</value></data>
+  <data name="OpenContent" xml:space="preserve"><value>Open content</value></data>
+  <data name="NoCreatorsAvailableForAssignment" xml:space="preserve"><value>No creators available for assignment.</value></data>
+  <data name="CreatorFlowAssignContent" xml:space="preserve"><value>CreatorFlow — Assign content</value></data>
+  <data name="Completed2" xml:space="preserve"><value>  (completed)</value></data>
+  <data name="SelectAtLeastOneCreator" xml:space="preserve"><value>Select at least one creator.</value></data>
+  <data name="Assignee5" xml:space="preserve"><value>Assignee *</value></data>
+  <data name="ContentDetailsUnavailable" xml:space="preserve"><value>Content details unavailable.</value></data>
+  <data name="CouldNotLoadContent" xml:space="preserve"><value>Could not load content: </value></data>
+  <data name="CouldNotFilterContent" xml:space="preserve"><value>Could not filter content: </value></data>
+  <data name="ContentLibraryIsOffline" xml:space="preserve"><value>Content library is offline.</value></data>
+  <data name="ContentNotFoundInThisProject" xml:space="preserve"><value>Content not found in this project.</value></data>
+  <data name="CouldNotRefreshContentLibrary" xml:space="preserve"><value>Could not refresh content library: </value></data>
+  <data name="NoProjectSelectedOpenYourProfileTo" xml:space="preserve"><value>No project selected. Open your profile to manage your account or sign out.</value></data>
+  <data name="ContentDetailsUnavailable2" xml:space="preserve"><value>Content details unavailable</value></data>
+  <data name="CreatorFlowConfirmStageChange" xml:space="preserve"><value>CreatorFlow — Confirm stage change</value></data>
+  <data name="CannotMoveBackFromThisStage" xml:space="preserve"><value>Cannot move back from this stage</value></data>
+  <data name="StageChangesAreOffline" xml:space="preserve"><value>Stage changes are offline</value></data>
+  <data name="CreateContent3" xml:space="preserve"><value>Create content</value></data>
+  <data name="LoadPlatforms" xml:space="preserve"><value>load platforms</value></data>
+  <data name="CouldNotOpenTheCreationDialog" xml:space="preserve"><value>Could not open the creation dialog</value></data>
+  <data name="CouldNotCreateContent" xml:space="preserve"><value>Could not create content</value></data>
+  <data name="TheBoardAlsoReceivedHTTP404Check" xml:space="preserve"><value>The board also received HTTP 404. Check the server version. </value></data>
+  <data name="ServerVersionMismatch" xml:space="preserve"><value>Server version mismatch</value></data>
+  <data name="IdeaNoLongerFoundInThisProject" xml:space="preserve"><value>Idea no longer found in this project.</value></data>
+  <data name="CouldNotRefreshIdeaCount" xml:space="preserve"><value>Could not refresh idea count: </value></data>
+  <data name="ConnectToSeeInvitations" xml:space="preserve"><value>Connect to see invitations</value></data>
+  <data name="ConnectToSeeNotifications" xml:space="preserve"><value>Connect to see notifications.</value></data>
+  <data name="NotificationsRequireADatabaseUpdate" xml:space="preserve"><value>Notifications require a database update.</value></data>
+  <data name="Administration" xml:space="preserve"><value>Administration</value></data>
+  <data name="CalendarContentIsUnavailable" xml:space="preserve"><value>Calendar content is unavailable.</value></data>
+  <data name="ConnectToTheServerToViewMetrics" xml:space="preserve"><value>Connect to the server to view metrics.</value></data>
+  <data name="MetricsReport" xml:space="preserve"><value>Metrics report</value></data>
+  <data name="OverviewUnavailableForThisProject" xml:space="preserve"><value>Overview unavailable for this project.</value></data>
+  <data name="SessionEndedSignInAgain" xml:space="preserve"><value>Session ended. Sign in again.</value></data>
+  <data name="CannotOpenThisTypeOfResult" xml:space="preserve"><value>Cannot open this type of result.</value></data>
+  <data name="ContentServiceUnavailable" xml:space="preserve"><value>Content service unavailable.</value></data>
+  <data name="ThisContentIsUnavailableInTheCurrent" xml:space="preserve"><value>This content is unavailable in the current project.</value></data>
+  <data name="CannotOpenContent" xml:space="preserve"><value>Cannot open content: </value></data>
+  <data name="DiscardUnsavedProfileChanges" xml:space="preserve"><value>Discard unsaved profile changes?</value></data>
+  <data name="UnsavedChanges2" xml:space="preserve"><value>Unsaved changes</value></data>
+  <data name="DraftChangedSelectAProjectAgain" xml:space="preserve"><value>Draft changed. Select a project again.</value></data>
+  <data name="ProjectOrDraftChangedSelectAgain" xml:space="preserve"><value>Project or draft changed. Select again.</value></data>
+  <data name="CannotSelectProject" xml:space="preserve"><value>Cannot select project</value></data>
+  <data name="ProjectUnavailableSelectAnother" xml:space="preserve"><value>Project unavailable. Select another.</value></data>
+  <data name="LoadingBoard" xml:space="preserve"><value>Loading board…</value></data>
+  <data name="BoardUnavailableMyTasksAndInvitationsAre" xml:space="preserve"><value>Board unavailable. My tasks and invitations are still accessible.</value></data>
+  <data name="SelectOrCreateAProjectToBegin" xml:space="preserve"><value>Select or create a project to begin.</value></data>
+  <data name="CouldNotLoadBoard" xml:space="preserve"><value>Could not load board: </value></data>
+  <data name="CouldNotLoadData" xml:space="preserve"><value>Could not load data. </value></data>
+  <data name="NoPlatformsEnabledCheckThePlatformCatalog" xml:space="preserve"><value>No platforms enabled. Check the platform catalog.</value></data>
+  <data name="EnterDetailsToStartProduction2" xml:space="preserve"><value>Enter details to start production.</value></data>
+  <data name="EnterAnIdeaOrVideoTitle" xml:space="preserve"><value>Enter an idea or video title...</value></data>
+  <data name="CreatorFlowRepurposeWithAI" xml:space="preserve"><value>CreatorFlow — Repurpose with AI</value></data>
+  <data name="RepurposeContent" xml:space="preserve"><value>Repurpose content</value></data>
+  <data name="PlatformsHeading" xml:space="preserve"><value>PLATFORMS</value></data>
+  <data name="INSTRUCTIONS" xml:space="preserve"><value>INSTRUCTIONS</value></data>
+  <data name="GenerateDraft" xml:space="preserve"><value>Generate draft</value></data>
+  <data name="NoEnabledPlatforms" xml:space="preserve"><value>No enabled platforms.</value></data>
+  <data name="StyleDurationCallToAction" xml:space="preserve"><value>Style, duration, call to action...</value></data>
+  <data name="Under30s" xml:space="preserve"><value>Under 30s</value></data>
+  <data name="Under30Seconds" xml:space="preserve"><value>Under 30 seconds</value></data>
+  <data name="Humorous" xml:space="preserve"><value>Humorous</value></data>
+  <data name="HumorousTone" xml:space="preserve"><value>Humorous tone</value></data>
+  <data name="AddCTA" xml:space="preserve"><value>Add CTA</value></data>
+  <data name="IncludeACallToAction" xml:space="preserve"><value>Include a call to action</value></data>
+  <data name="SUGGESTEDDRAFT" xml:space="preserve"><value>SUGGESTED DRAFT</value></data>
+  <data name="AIResults" xml:space="preserve"><value>AI results</value></data>
+  <data name="NoDraftYet" xml:space="preserve"><value>●  No draft yet</value></data>
+  <data name="ContentHashtags" xml:space="preserve"><value>Content &amp;&amp; hashtags</value></data>
+  <data name="Regenerate" xml:space="preserve"><value>Regenerate</value></data>
+  <data name="CreateContent4" xml:space="preserve"><value>Create content</value></data>
+  <data name="NoOtherTargetPlatformIsEnabled" xml:space="preserve"><value>No other target platform is enabled.</value></data>
+  <data name="PlatformChangedGenerateANewDraft" xml:space="preserve"><value>Platform changed. Generate a new draft.</value></data>
+  <data name="RegeneratingWillDiscardYourEditsContinue" xml:space="preserve"><value>Regenerating will discard your edits. Continue?</value></data>
+  <data name="RegenerateDraft" xml:space="preserve"><value>Regenerate draft</value></data>
+  <data name="GeneratingDraft" xml:space="preserve"><value>Generating draft...</value></data>
+  <data name="Draft" xml:space="preserve"><value>●  Draft</value></data>
+  <data name="ReviewAndEditBeforeCreatingContent" xml:space="preserve"><value>Review and edit before creating content.</value></data>
+  <data name="CannotCopyNowPleaseRetry" xml:space="preserve"><value>Cannot copy now. Please retry.</value></data>
+  <data name="ConfirmContentCreation" xml:space="preserve"><value>Confirm content creation</value></data>
+  <data name="RequestTimedOutTryAgain" xml:space="preserve"><value>Request timed out. Try again.</value></data>
+  <data name="CNT000ContentTitle" xml:space="preserve"><value>CNT-000 — Content title</value></data>
+  <data name="FeedbackRequiredForRejection" xml:space="preserve"><value>Feedback (required for rejection)</value></data>
+  <data name="Approve2" xml:space="preserve"><value>Approve</value></data>
+  <data name="Reject2" xml:space="preserve"><value>Reject</value></data>
+  <data name="ReviewContentCreatorFlow" xml:space="preserve"><value>Review content — CreatorFlow</value></data>
+  <data name="NewTagsWillBeCreatedOnSave" xml:space="preserve"><value>New tags will be created on save.</value></data>
+  <data name="ExistingTags" xml:space="preserve"><value>Existing tags: </value></data>
+  <data name="CreatorFlowAddIdea" xml:space="preserve"><value>CreatorFlow — Add idea</value></data>
+  <data name="CreatorFlowEditIdea" xml:space="preserve"><value>CreatorFlow — Edit idea</value></data>
+  <data name="SaveTagOrConvertANewIdea" xml:space="preserve"><value>Save, tag or convert a new idea to content.</value></data>
+  <data name="EditTheIdeaTagsAndStatus" xml:space="preserve"><value>Edit the idea, tags and status.</value></data>
+  <data name="ExistingTags2" xml:space="preserve"><value>Existing tags:</value></data>
+  <data name="TitleOrTopic" xml:space="preserve"><value>Title or topic *</value></data>
+  <data name="TagsCommaSeparated" xml:space="preserve"><value>Tags (comma separated)</value></data>
+  <data name="LoadingInvitations" xml:space="preserve"><value>Loading invitations…</value></data>
+  <data name="NoInvitationsYet" xml:space="preserve"><value>No invitations yet</value></data>
+  <data name="ProjectInvitationsWillAppearHere" xml:space="preserve"><value>Project invitations will appear here.</value></data>
+  <data name="Pending" xml:space="preserve"><value>Pending</value></data>
+  <data name="Accepted" xml:space="preserve"><value>Accepted</value></data>
+  <data name="Declined" xml:space="preserve"><value>Declined</value></data>
+  <data name="Cancelled" xml:space="preserve"><value>Cancelled</value></data>
+  <data name="MyInvitations" xml:space="preserve"><value>My invitations</value></data>
+  <data name="InvitationsSentToYourAccountEmail" xml:space="preserve"><value>Invitations sent to your account email.</value></data>
+  <data name="Accept" xml:space="preserve"><value>Accept</value></data>
+  <data name="Invitations0Pending0" xml:space="preserve"><value>Invitations (0) · Pending: 0</value></data>
+  <data name="InvitedBy" xml:space="preserve"><value>Invited by</value></data>
+  <data name="CreatorFlowMyInvitations" xml:space="preserve"><value>CreatorFlow — My invitations</value></data>
+  <data name="TheProjectWillBecomeInactiveItsData" xml:space="preserve"><value>The project will become inactive. Its data will be kept.</value></data>
+  <data name="SelectAnotherProjectToContinue" xml:space="preserve"><value>Select another project to continue.</value></data>
+  <data name="ArchiveProject2" xml:space="preserve"><value>Archive project?</value></data>
+  <data name="ProjectName" xml:space="preserve"><value>Project name</value></data>
+  <data name="ExampleTechReviewChannel" xml:space="preserve"><value>Example: Tech Review channel</value></data>
+  <data name="BrieflyDescribeTheProjectTopicOrGoal" xml:space="preserve"><value>Briefly describe the project topic or goal…</value></data>
+  <data name="TheNewProjectWillOpenUnsavedDrafts" xml:space="preserve"><value>The new project will open. Unsaved drafts will be discarded.</value></data>
+  <data name="CreateAWorkspaceForYourContentAnd" xml:space="preserve"><value>Create a workspace for your content and team.</value></data>
+  <data name="DescriptionOptional" xml:space="preserve"><value>Description (optional)</value></data>
+  <data name="Creating" xml:space="preserve"><value>Creating…</value></data>
+  <data name="NewProjectName" xml:space="preserve"><value>New project name</value></data>
+  <data name="OwnerProjectPreview" xml:space="preserve"><value>Owner · Project preview</value></data>
+  <data name="TheProjectContentAssignmentsReviewsHistoryMetrics" xml:space="preserve"><value>The project, content, assignments, reviews, history, metrics and links will be permanently deleted.</value></data>
+  <data name="DeleteProjectPermanently" xml:space="preserve"><value>Delete project permanently</value></data>
+  <data name="ThisCannotBeUndone" xml:space="preserve"><value>This cannot be undone.</value></data>
+  <data name="DeletePermanently" xml:space="preserve"><value>Delete permanently</value></data>
+  <data name="TypeTheExactProjectNameToConfirm" xml:space="preserve"><value>Type the exact project name to confirm</value></data>
+  <data name="EnterTheExactProjectName" xml:space="preserve"><value>Enter the exact project name</value></data>
+  <data name="CreatorFlowSelectProject" xml:space="preserve"><value>CreatorFlow — Select project</value></data>
+  <data name="ChooseAWorkspaceToContinue" xml:space="preserve"><value>Choose a workspace to continue.</value></data>
+  <data name="ProjectNameChangedSelectItAgainTo" xml:space="preserve"><value>Project name changed. Select it again to confirm.</value></data>
+  <data name="CannotOpenProject" xml:space="preserve"><value>Cannot open project</value></data>
+  <data name="OpenProject" xml:space="preserve"><value>Open project</value></data>
+  <data name="SwitchProject" xml:space="preserve"><value>Switch project</value></data>
+  <data name="ConfirmYourWorkspace" xml:space="preserve"><value>Confirm your workspace.</value></data>
+  <data name="SwitchingDiscardsUnsavedProfileAndContentChanges" xml:space="preserve"><value>Switching discards unsaved profile and content changes.</value></data>
+  <data name="ThisWorkspaceIsOpen" xml:space="preserve"><value>This workspace is open.</value></data>
+  <data name="SwitchingToThisWorkspace" xml:space="preserve"><value>Switching to this workspace.</value></data>
+  <data name="RestoreProject" xml:space="preserve"><value>Restore project</value></data>
+  <data name="ReactivateAnArchivedProject" xml:space="preserve"><value>Reactivate an archived project.</value></data>
+  <data name="CreatorFlowInviteMember" xml:space="preserve"><value>CreatorFlow — Invite member</value></data>
+  <data name="LoadingInvitations2" xml:space="preserve"><value>Loading invitations...</value></data>
+  <data name="CouldNotLoadInvitations" xml:space="preserve"><value>Could not load invitations: </value></data>
+  <data name="EnterAnInvitationEmail" xml:space="preserve"><value>Enter an invitation email.</value></data>
+  <data name="InvalidEmailAddress" xml:space="preserve"><value>Invalid email address.</value></data>
+  <data name="CouldNotSendInvitation" xml:space="preserve"><value>Could not send invitation: </value></data>
+  <data name="InviteeEmail" xml:space="preserve"><value>Invitee email *</value></data>
+  <data name="ProjectRole" xml:space="preserve"><value>Project role *</value></data>
+  <data name="SendInvitation" xml:space="preserve"><value>Send invitation</value></data>
+  <data name="SentInvitations0" xml:space="preserve"><value>Sent invitations (0)</value></data>
+  <data name="CreatorFlowProjectMembers" xml:space="preserve"><value>CreatorFlow — Project members</value></data>
+  <data name="ProjectMembers" xml:space="preserve"><value>Project members</value></data>
+  <data name="LoadingMembers" xml:space="preserve"><value>Loading members…</value></data>
+  <data name="NoActiveMembers" xml:space="preserve"><value>No active members.</value></data>
+  <data name="OnlyTheOwnerCanManageProjectMembers" xml:space="preserve"><value>Only the owner can manage project members.</value></data>
+  <data name="Remove" xml:space="preserve"><value>Remove</value></data>
+  <data name="CannotChangeTheLastOwnerSRole" xml:space="preserve"><value>Cannot change the last owner's role.</value></data>
+  <data name="CannotRemoveTheLastOwner" xml:space="preserve"><value>Cannot remove the last owner.</value></data>
+  <data name="NoChanges" xml:space="preserve"><value>No changes.</value></data>
+  <data name="SavingChanges" xml:space="preserve"><value>Saving changes…</value></data>
+  <data name="ListRefreshed" xml:space="preserve"><value> List refreshed.</value></data>
+  <data name="OnlyOwnersCanChangeRolesAndRemove" xml:space="preserve"><value>Only owners can change roles and remove members. Each project must have at least one owner.</value></data>
+  <data name="Members0" xml:space="preserve"><value>Members (0)</value></data>
+  <data name="ReloadMembers" xml:space="preserve"><value>Reload members</value></data>
+  <data name="CouldNotLoadReviewQueue" xml:space="preserve"><value>Could not load review queue</value></data>
+  <data name="CannotProcessRequest" xml:space="preserve"><value>Cannot process request</value></data>
+  <data name="Refresh2" xml:space="preserve"><value>⟳ Refresh</value></data>
+  <data name="ReviewQueue2" xml:space="preserve"><value>Review queue</value></data>
+  <data name="SubmittedBy" xml:space="preserve"><value>Submitted by</value></data>
+  <data name="SubmittedAt" xml:space="preserve"><value>Submitted at</value></data>
+  <data name="ReviewRound" xml:space="preserve"><value>Review round</value></data>
+  <data name="UseAtLeast8CharactersWithUpper" xml:space="preserve"><value>Use at least 8 characters with upper and lower case letters, a number and a symbol. Maximum 72 UTF-8 bytes.</value></data>
+  <data name="CurrentProject3" xml:space="preserve"><value>Current project: </value></data>
+  <data name="Post" xml:space="preserve"><value>Post</value></data>
+  <data name="Active2" xml:space="preserve"><value>Active</value></data>
+  <data name="Locked2" xml:space="preserve"><value>Locked</value></data>
+  <data name="Disabled3" xml:space="preserve"><value>Disabled</value></data>
+  <data name="Post2" xml:space="preserve"><value>Post</value></data>
+  <data name="Image" xml:space="preserve"><value>Image</value></data>
+  <data name="LiveStream" xml:space="preserve"><value>Live stream</value></data>
+  <data name="Podcast" xml:space="preserve"><value>Podcast</value></data>
+  <data name="Loading2" xml:space="preserve"><value>Loading...</value></data>
+  <data name="NoData2" xml:space="preserve"><value>No data</value></data>
+  <data name="Profile2" xml:space="preserve"><value>Profile</value></data>
+  <data name="ManageProjects2" xml:space="preserve"><value>Manage projects</value></data>
+  <data name="EG24Min" xml:space="preserve"><value>e.g. 24 min</value></data>
+  <data name="EG60Sec24Min" xml:space="preserve"><value>e.g. 60 sec, 24 min</value></data>
+  <data name="AdminPlansControl_PlanCreated" xml:space="preserve"><value>Plan {0} created.</value></data>
+  <data name="AdminPlansControl_PlanUpdated" xml:space="preserve"><value>Plan {0} updated.</value></data>
+  <data name="AdminPlansControl_AssignedTo" xml:space="preserve"><value>Assigned {0} to {1}.</value></data>
+  <data name="AdminReportsControl_ReportsOf" xml:space="preserve"><value>Reports {0}–{1} of {2}</value></data>
+  <data name="AdminStatisticsControl_UpdatedAtG" xml:space="preserve"><value>Updated at {0:G}.</value></data>
+  <data name="AdminStatisticsControl_ProjectsWithPublicationsInThe" xml:space="preserve"><value>Projects with publications in the last 30 days: {0}</value></data>
+  <data name="AdminUserManagementControl_AccountsOf" xml:space="preserve"><value>Accounts {0}–{1} of {2}</value></data>
+  <data name="AdminUserManagementControl_ThisIsAnAdministratorAccount" xml:space="preserve"><value>This is an administrator account ({0}). This action will be logged. Proceed to {1} this account?</value></data>
+  <data name="AdminUserManagementControl_AreYouSureYouWant" xml:space="preserve"><value>Are you sure you want to {0} the account {1}?</value></data>
+  <data name="AiAssistantControl_SuggestionsReceivedSelectOneTo" xml:space="preserve"><value>Suggestions received: {0}. Select one to edit.</value></data>
+  <data name="CalendarControl_CalendarEntriesUnscheduled" xml:space="preserve"><value>Calendar entries: {0} · Unscheduled: {1}</value></data>
+  <data name="CalendarControl_Filters" xml:space="preserve"><value>Filters ({0})</value></data>
+  <data name="CalendarControl_Month" xml:space="preserve"><value>Month {0}/{1}</value></data>
+  <data name="CalendarControl_WeekMMMDMMMD" xml:space="preserve"><value>Week {0:MMM d}–{1:MMM d}</value></data>
+  <data name="CalendarGridView_Unscheduled" xml:space="preserve"><value>Unscheduled ({0})</value></data>
+  <data name="CalendarGridView_More" xml:space="preserve"><value>+{0} more</value></data>
+  <data name="ContentDetailPanel_SelectedUnsaved" xml:space="preserve"><value>{0} selected · Unsaved</value></data>
+  <data name="ContentDetailPanel_Checklist" xml:space="preserve"><value>Checklist ({0}/{1})</value></data>
+  <data name="ContentDetailPanel_AssigneesAllCompleted" xml:space="preserve"><value>Assignees · All completed ({0})</value></data>
+  <data name="ContentDetailPanel_AssigneesCompleted" xml:space="preserve"><value>Assignees · {0}/{1} completed</value></data>
+  <data name="ContentDetailPanel_MoveTo" xml:space="preserve"><value>Move to {0} →</value></data>
+  <data name="ContentDetailPanel_ReusedFromCNT" xml:space="preserve"><value>Reused from CNT-{0:000}</value></data>
+  <data name="ContentDetailPanel_MoveToDetails" xml:space="preserve"><value>Move “{0}” ({1}) to “{2}”?</value></data>
+  <data name="ContentDetailPanel_SubmitForReview" xml:space="preserve"><value>Submit “{0}” ({1}) for review?</value></data>
+  <data name="ContentLibraryControl_CheckToFilterByDate" xml:space="preserve"><value>{0} (check to filter by date)</value></data>
+  <data name="ContentLibraryControl_ItemsShown" xml:space="preserve"><value>Items shown: {0}</value></data>
+  <data name="ContentLibraryControl_ItemsShownOf" xml:space="preserve"><value>Items shown: {0} of {1}</value></data>
+  <data name="ContentLibraryControl_Title" xml:space="preserve"><value>Title: {0}</value></data>
+  <data name="ContentLibraryControl_OpenDetailsFor" xml:space="preserve"><value>Open details for {0}: {1}</value></data>
+  <data name="ContentReferencesControl_RemoveReference" xml:space="preserve"><value>Remove reference “{0}”?</value></data>
+  <data name="ContentReferencesControl_UnsavedReferencesAddedRemoved" xml:space="preserve"><value>Unsaved references ({0} added, {1} removed).</value></data>
+  <data name="DashboardControl_DaysOverdue" xml:space="preserve"><value>Days overdue: {0}</value></data>
+  <data name="DashboardControl_DaysLeft" xml:space="preserve"><value>Days left: {0}</value></data>
+  <data name="DashboardControl_Completed" xml:space="preserve"><value>Completed: {0}/{1} · {2}%</value></data>
+  <data name="DashboardControl_NeedsAttention" xml:space="preserve"><value>Needs attention ({0}): </value></data>
+  <data name="HandleReportDialog_ReportAbout" xml:space="preserve"><value>Report about: {0}</value></data>
+  <data name="IdeaBankControl_Ideas" xml:space="preserve"><value>Ideas: {0}</value></data>
+  <data name="IdeaBankControl_IdeasShown" xml:space="preserve"><value>Ideas shown: {0}</value></data>
+  <data name="IdeaBankControl_ConvertedToContent" xml:space="preserve"><value>Converted to content #{0}</value></data>
+  <data name="IdeaBankControl_ConvertToContent" xml:space="preserve"><value>Convert “{0}” to content?{1}{2}</value></data>
+  <data name="IdeaBankControl_DeleteIdeaThisCannotBe" xml:space="preserve"><value>Delete idea “{0}”? This cannot be undone.</value></data>
+  <data name="MyTasksControl_TasksShownOverdue" xml:space="preserve"><value>Tasks shown: {0}/{1} • Overdue: {2}</value></data>
+  <data name="MyTasksControl_CompletedLateDaysOverdue" xml:space="preserve"><value>Completed late · Days overdue: {0}</value></data>
+  <data name="MyTasksControl_ProgressUpdatedTo" xml:space="preserve"><value>Progress updated to {0}% — {1}</value></data>
+  <data name="MyTasksControl_DueDateChangedToD" xml:space="preserve"><value>Due date changed to {0:d}</value></data>
+  <data name="MyTasksControl_DaysOverdue" xml:space="preserve"><value>{0} (days overdue: {1})</value></data>
+  <data name="MyTasksControl_Today" xml:space="preserve"><value>{0} (today)</value></data>
+  <data name="ProfileControl_Status" xml:space="preserve"><value>Status: {0} · {1}</value></data>
+  <data name="ProjectPickerControl_ActiveProjects" xml:space="preserve"><value>Active projects · {0}</value></data>
+  <data name="ProjectPickerControl_ArchivedProjects" xml:space="preserve"><value>Archived projects · {0}</value></data>
+  <data name="ProjectPickerControl_Restore" xml:space="preserve"><value>{0} · Restore</value></data>
+  <data name="ProjectReportsControl_BoardItemsExcludingArchivedContent" xml:space="preserve"><value>Board items excluding archived content: {0:N0}.</value></data>
+  <data name="ProjectReportsControl_ItemsNWithoutAPlatform" xml:space="preserve"><value>Items: {0:N0}. Without a platform: {1:N0}. Items can have multiple platforms.</value></data>
+  <data name="ProjectReportsControl_ItemsNItemsCanHave" xml:space="preserve"><value>Items: {0:N0}. Items can have multiple platforms.</value></data>
+  <data name="ProjectReportsControl_ByPublicationDateOrDeadline" xml:space="preserve"><value>By publication date or deadline. Items without a date: {0:N0}.</value></data>
+  <data name="ProjectReportsControl_SavedMetricsTopNN" xml:space="preserve"><value>Saved metrics. Top {0:N0}/{1:N0} by views.</value></data>
+  <data name="ProjectReportsControl_BasedOnSavedMetricsLoaded" xml:space="preserve"><value>Based on saved metrics loaded at {0:g}. </value></data>
+  <data name="ProjectSettingsControl_TotalProjects" xml:space="preserve"><value>Total projects: {0}</value></data>
+  <data name="ProjectSettingsControl_RestoreStatus" xml:space="preserve"><value>Restore status: {0} · {1}.</value></data>
+  <data name="ProjectSettingsControl_VerifiedStatus" xml:space="preserve"><value>Verified status: {0} · {1}.</value></data>
+  <data name="ScriptEditorControl_WordsNCharactersNN" xml:space="preserve"><value>Words: {0:N0} · Characters: {1:N0}/{2:N0} · </value></data>
+  <data name="ScriptEditorControl_Sec" xml:space="preserve"><value>{0} sec</value></data>
+  <data name="ScriptEditorControl_MinSec" xml:space="preserve"><value>{0} min {1:00} sec</value></data>
+  <data name="TopHeaderControl_OpenProfileFor" xml:space="preserve"><value>Open profile for {0}</value></data>
+  <data name="TopHeaderControl_ResultsPressEnterToOpen" xml:space="preserve"><value>Results: {0} · Press Enter to open the first result</value></data>
+  <data name="TopHeaderControl_ContentOverdue" xml:space="preserve"><value>Content: {0} · Overdue: {1}</value></data>
+  <data name="TopHeaderControl_InProduction" xml:space="preserve"><value>In production: {0}</value></data>
+  <data name="BoardForm_IsOffline" xml:space="preserve"><value>{0} is offline</value></data>
+  <data name="BoardForm_IsUnavailableForThisProject" xml:space="preserve"><value>{0} is unavailable for this project.</value></data>
+  <data name="BoardForm_MoveFromTo" xml:space="preserve"><value>Move “{0} — {1}” from “{2}” to “{3}”?</value></data>
+  <data name="BoardForm_LoadAssigneesForProject" xml:space="preserve"><value>load assignees for project {0}</value></data>
+  <data name="BoardForm_CreateContentForProject" xml:space="preserve"><value>create content for project {0}</value></data>
+  <data name="BoardForm_CouldNotServerReturnedHTTP" xml:space="preserve"><value>Could not {0}. Server returned HTTP 404. </value></data>
+  <data name="RepurposeDialog_Source" xml:space="preserve"><value>{0} (Source)</value></data>
+  <data name="RepurposeDialog_Copy" xml:space="preserve"><value>Copy {0}</value></data>
+  <data name="RepurposeDialog_Copied" xml:space="preserve"><value>Copied {0}.</value></data>
+  <data name="RepurposeDialog_CreateContentFromFor" xml:space="preserve"><value>Create content from {0} for {1}?</value></data>
+  <data name="IdeaEditDialog_EditIdea" xml:space="preserve"><value>Edit idea — {0}</value></data>
+  <data name="MyInvitationsDialog_AcceptedInvitationTo" xml:space="preserve"><value>Accepted invitation to “{0}”.</value></data>
+  <data name="MyInvitationsDialog_DeclinedInvitationTo" xml:space="preserve"><value>Declined invitation to “{0}”.</value></data>
+  <data name="MyInvitationsDialog_InvitationsPending" xml:space="preserve"><value>Invitations ({0}) · Pending: {1}</value></data>
+  <data name="InviteMemberDialog_InviteMembersToAndTrack" xml:space="preserve"><value>Invite members to {0} and track invitations.</value></data>
+  <data name="InviteMemberDialog_InvitationSentToStatus" xml:space="preserve"><value>Invitation sent to {0} ({1}) — status: {2}.</value></data>
+  <data name="InviteMemberDialog_SentInvitations" xml:space="preserve"><value>Sent invitations ({0})</value></data>
+  <data name="ProjectMembersDialog_ManageMemberRolesIn" xml:space="preserve"><value>Manage member roles in {0}.</value></data>
+  <data name="ProjectMembersDialog_Members" xml:space="preserve"><value>Members ({0})</value></data>
+  <data name="ProjectMembersDialog_AvatarFor" xml:space="preserve"><value>Avatar for {0}</value></data>
+  <data name="ProjectMembersDialog_RoleOf" xml:space="preserve"><value>Role of {0}</value></data>
+  <data name="ProjectMembersDialog_ChangeRoleFor" xml:space="preserve"><value>Change role for {0}</value></data>
+  <data name="ProjectMembersDialog_RemoveFromProject" xml:space="preserve"><value>Remove {0} from project</value></data>
+  <data name="ProjectMembersDialog_ChangedRoleForTo" xml:space="preserve"><value>Changed role for {0} to {1}.</value></data>
+  <data name="ProjectMembersDialog_RemoveFromThisProjectThey" xml:space="preserve"><value>Remove {0} from this project? They will lose access.</value></data>
+  <data name="ProjectMembersDialog_RemovedFromProject" xml:space="preserve"><value>Removed {0} from project.</value></data>
+  <data name="ArchiveProjectDialog_ArchiveProject" xml:space="preserve"><value>Archive project “{0}”?</value></data>
+  <data name="ProjectSelectionForm_SignedInAs" xml:space="preserve"><value>Signed in as {0}</value></data>
+  <data name="RestoreProjectDialog_RestoreProjectMembersWillBe" xml:space="preserve"><value>Restore project “{0}”? Members will be able to work on it again.</value></data>
+  <data name="ResetPasswordForm_ResendInS" xml:space="preserve"><value>Resend in {0}s</value></data>
+  <data name="VerifyEmailForm_ResendInS" xml:space="preserve"><value>Resend in {0}s</value></data>
+  <data name="BrandIntro" xml:space="preserve"><value>Plan, collaborate and track your creative work in one place.</value></data>
+  <data name="OneWord" xml:space="preserve"><value>1 word · {0:N0}/{1:N0} characters · </value></data>
+  <data name="UnknownError" xml:space="preserve"><value>Something went wrong. Please try again.</value></data>
+  <data name="InvalidCredentials" xml:space="preserve"><value>Incorrect email or password.</value></data>
+  <data name="EmailInUse" xml:space="preserve"><value>This email is already in use.</value></data>
+  <data name="ExpiredSession" xml:space="preserve"><value>Session expired. Please sign in again.</value></data>
+  <data name="InvalidCode" xml:space="preserve"><value>The verification code is invalid or expired.</value></data>
+  <data name="Timeout" xml:space="preserve"><value>The request timed out. Try again.</value></data>
+  <data name="Offline" xml:space="preserve"><value>Cannot connect to the server.</value></data>
+  <data name="Limit" xml:space="preserve"><value>Usage limit reached. Try again later.</value></data>
+  <data name="NoAccess" xml:space="preserve"><value>You do not have permission to do this.</value></data>
+  <data name="MissingItem" xml:space="preserve"><value>The requested item was not found.</value></data>
+  <data name="CodeSent" xml:space="preserve"><value>Check your email for a code if the account is eligible.</value></data>
+  <data name="InvalidMetric" xml:space="preserve"><value>Enter a nonnegative whole number for {0}. Leave blank to keep the current value.</value></data>
+  <data name="Reel" xml:space="preserve"><value>Reel</value></data>
+  <data name="ImagePost" xml:space="preserve"><value>Image post</value></data>
+  <data name="Story" xml:space="preserve"><value>Story</value></data>
+  <data name="Article" xml:space="preserve"><value>Article</value></data>
+  <data name="Tag" xml:space="preserve"><value>Tag</value></data>
+  <data name="Project" xml:space="preserve"><value>Project</value></data>
+  <data name="Sprint" xml:space="preserve"><value>Sprint</value></data>
+  <data name="Page" xml:space="preserve"><value>Page</value></data>
+  <data name="DateLabel" xml:space="preserve"><value>Date</value></data>
+  <data name="NewEmail" xml:space="preserve"><value>Email delivery failed. Please try again later.</value></data>
+  <data name="NoPlansPrompt" xml:space="preserve"><value>No plans yet. Select Create plan to add one.</value></data>
+  <data name="ProjectLimit" xml:space="preserve"><value>Project limit (leave blank for unlimited)</value></data>
+  <data name="MemberLimit" xml:space="preserve"><value>Member limit (leave blank for unlimited)</value></data>
+  <data name="AiLimit" xml:space="preserve"><value>AI requests (leave blank for unlimited)</value></data>
+  <data name="NoSelection" xml:space="preserve"><value>Select a card to view details and change stages.</value></data>
+  <data name="NoIdeasHint" xml:space="preserve"><value>No matching ideas. Change filters or add an idea.</value></data>
+  <data name="NoReferencesHint" xml:space="preserve"><value>Could not load references. Reopen the content details.</value></data>
+  <data name="AdviceOnly" xml:space="preserve"><value>Based on the loaded metrics. This analysis does not change any data.</value></data>
+  <data name="CheckStatus" xml:space="preserve"><value>Checking the outcome. Please do not resubmit.</value></data>
+  <data name="ScriptUnavailable" xml:space="preserve"><value>Could not read the original script. AI will use the title and description.</value></data>
+  <data name="CheckDraft" xml:space="preserve"><value>Check the AI draft format and edit it before creating content.</value></data>
+  <data name="PhotoFilter" xml:space="preserve"><value>JPEG/PNG images</value></data>
+  <data name="ReloadScript" xml:space="preserve"><value>The script has changed. Load the latest version? Choose No to keep your draft.</value></data>
+  <data name="Engagement" xml:space="preserve"><value>Engagement = (Likes + Comments + Shares) / Views × 100.</value></data>
+  <data name="ContentByPlatform" xml:space="preserve"><value>Content by platform</value></data>
+  <data name="TopByViews" xml:space="preserve"><value>Top content by views</value></data>
+  <data name="PlatformViews" xml:space="preserve"><value>Views by platform</value></data>
+  <data name="AssistantIntro" xml:space="preserve"><value>Enter a topic, platforms and goal. Edit suggestions before saving them as ideas or content.</value></data>
+  <data name="AssistantTagsHint" xml:space="preserve"><value>Separate tags with commas or leave blank to use the selected platforms</value></data>
+  <data name="IdeaDraftLabel" xml:space="preserve"><value>Draft</value></data>
+  <data name="IdeaBacklogLabel" xml:space="preserve"><value>Backlog</value></data>
+  <data name="IdeaConvertedLabel" xml:space="preserve"><value>Converted to content</value></data>
+  <data name="IdeaTagsHint" xml:space="preserve"><value>e.g. TikTok, marketing</value></data>
+  <data name="TaskDeadlineLabel" xml:space="preserve"><value>Due date</value></data>
+  <data name="ReportByContent" xml:space="preserve"><value>By content</value></data>
+  <data name="ReportByCreator" xml:space="preserve"><value>By creator</value></data>
+  <data name="ReportByPlatform" xml:space="preserve"><value>By platform</value></data>
+  <data name="ReportCreatorsProject" xml:space="preserve"><value>Creators and project</value></data>
+  <data name="ReportEngagementRate" xml:space="preserve"><value>Engagement rate</value></data>
+  <data name="ReportRejectedLabel" xml:space="preserve"><value>Rejected</value></data>
+  <data name="AssignCreatorHint" xml:space="preserve"><value>Select one or more creators. Leave a date unchecked to keep that person’s current due date.</value></data>
+  <data name="AiUnavailableConfig" xml:space="preserve"><value>The AI service is not configured.</value></data>
+  <data name="IdeaConversionHint" xml:space="preserve"><value>The new item will appear in the Idea column on the production board. The original idea will be kept and marked as converted.</value></data>
+  <data name="MemberSinceLabel" xml:space="preserve"><value>Joined {0}</value></data>
+  <data name="InviteExpiryHeading" xml:space="preserve"><value>Expires</value></data>
+  <data name="AdminShortLabel" xml:space="preserve"><value>Admin</value></data>
+  <data name="AccountUserLabel" xml:space="preserve"><value>User</value></data>
+  <data name="AdminUserCounts" xml:space="preserve"><value>Active {0} · Locked {1} · Disabled {2} · Admin {3}</value></data>
+  <data name="AdminActiveHeading" xml:space="preserve"><value>ACTIVE</value></data>
+  <data name="AdminReportOpen" xml:space="preserve"><value>Open</value></data>
+  <data name="WorkspaceSelectAProject" xml:space="preserve"><value>Select a project</value></data>
+  <data name="WorkspaceSelectACreator" xml:space="preserve"><value>Select a creator</value></data>
+  <data name="WorkspaceSelectAStatus" xml:space="preserve"><value>Select a status</value></data>
+  <data name="WorkspaceReportView" xml:space="preserve"><value>Report view</value></data>
+  <data name="WorkspaceSwitchBetweenPerformanceCreatorsAndProjectAnd" xml:space="preserve"><value>Switch between performance, creators and project, and charts.</value></data>
+  <data name="WorkspaceAnalyzeTheDisplayedMetricsWithAI" xml:space="preserve"><value>Analyze the displayed metrics with AI.</value></data>
+  <data name="WorkspaceGroupBy" xml:space="preserve"><value>Group by</value></data>
+  <data name="WorkspacePerformanceGrouping" xml:space="preserve"><value>Performance grouping</value></data>
+  <data name="WorkspaceGroupPerformanceByContentCreatorPlatformOr" xml:space="preserve"><value>Group performance by content, creator, platform or the entire project.</value></data>
+  <data name="WorkspacePerformanceByGroup" xml:space="preserve"><value>Performance by group</value></data>
+  <data name="WorkspaceFilterByCreator" xml:space="preserve"><value>Filter by creator</value></data>
+  <data name="WorkspaceContentStatisticsByCreatorAndProject" xml:space="preserve"><value>Content statistics by creator and project</value></data>
+  <data name="WorkspaceAIAnalysisResults" xml:space="preserve"><value>AI analysis results</value></data>
+  <data name="WorkspaceAIPerformanceResults" xml:space="preserve"><value>AI performance results</value></data>
+  <data name="WorkspaceThisAnalysisIsForReferenceOnlyAnd" xml:space="preserve"><value>This analysis is for reference only and does not change your data.</value></data>
+  <data name="WorkspaceUseTheArrowKeysHomeEndPage" xml:space="preserve"><value>Use the arrow keys, Home, End, Page Up or Page Down to move between rows.</value></data>
+  <data name="WorkspaceTrackTheStatusProgressAndDueDates" xml:space="preserve"><value>Track the status, progress and due dates of your assigned content.</value></data>
+  <data name="WorkspaceSearchByCodeTitleOrAssigner" xml:space="preserve"><value>Search by code, title or assigner...</value></data>
+  <data name="WorkspaceLoading" xml:space="preserve"><value>Loading…</value></data>
+  <data name="WorkspaceSelectARowToUpdateProgressOr" xml:space="preserve"><value>Select a row to update progress or double-click to open details</value></data>
+  <data name="WorkspaceSelectATaskInTheTableAbove" xml:space="preserve"><value>Select a task in the table above to get started.</value></data>
+  <data name="WorkspaceSelectATaskDueDate" xml:space="preserve"><value>Select a task due date</value></data>
+  <data name="WorkspaceChangeDueDate" xml:space="preserve"><value>Change due date</value></data>
+  <data name="WorkspaceSearchMyTasks" xml:space="preserve"><value>Search my tasks</value></data>
+  <data name="WorkspaceSetProgressTo" xml:space="preserve"><value>Set progress to {0}</value></data>
+  <data name="WorkspaceNoDueDate" xml:space="preserve"><value>No due date</value></data>
+  <data name="WorkspaceAssignedTasks" xml:space="preserve"><value>Assigned tasks</value></data>
+  <data name="WorkspaceUntitled" xml:space="preserve"><value>(Untitled)</value></data>
+  <data name="WorkspaceDLate" xml:space="preserve"><value>{0} · {1}d late</value></data>
+  <data name="WorkspaceToday" xml:space="preserve"><value>{0} · Today</value></data>
+  <data name="WorkspaceReviewAndApprovePendingContentInThis" xml:space="preserve"><value>Review and approve pending content in this project.</value></data>
+  <data name="WorkspaceSearchByCodeTitleOrSubmitter" xml:space="preserve"><value>Search by code, title or submitter...</value></data>
+  <data name="WorkspaceSelectARowOrDoubleClickTo" xml:space="preserve"><value>Select a row or double-click to review</value></data>
+  <data name="WorkspaceSearchPendingReviews" xml:space="preserve"><value>Search pending reviews</value></data>
+  <data name="WorkspacePendingReviews" xml:space="preserve"><value>Pending reviews</value></data>
+  <data name="WorkspaceUnknown" xml:space="preserve"><value>Unknown</value></data>
+  <data name="WorkspaceRound" xml:space="preserve"><value>Round #{0}</value></data>
+  <data name="WorkspaceAllDueDates" xml:space="preserve"><value>All due dates</value></data>
+  <data name="WorkspaceNoDueDateWithTime" xml:space="preserve"><value>No due date</value></data>
+  <data name="WorkspaceReopenMyTasksFromTheSidebarTo" xml:space="preserve"><value>Reopen My tasks from the sidebar to see tasks in the current project.</value></data>
+  <data name="WorkspaceTheCurrentProjectHasChanged" xml:space="preserve"><value>The current project has changed.</value></data>
+  <data name="WorkspaceChooseRetryOrRefreshToReloadThe" xml:space="preserve"><value>Choose Retry or Refresh to reload the list.</value></data>
+  <data name="WorkspaceShowingTasksOverdue" xml:space="preserve"><value>Showing {0}/{1} tasks · {2} overdue</value></data>
+  <data name="WorkspaceShowingTasks" xml:space="preserve"><value>Showing {0}/{1} tasks</value></data>
+  <data name="WorkspaceTasksAppearHereWhenTheOwnerOr" xml:space="preserve"><value>Tasks appear here when the owner or a manager assigns you content.</value></data>
+  <data name="WorkspaceTryAnotherKeywordOrResetTheStatus" xml:space="preserve"><value>Try another keyword or reset the status and due date filters.</value></data>
+  <data name="WorkspaceSelectedTask" xml:space="preserve"><value>Selected task: {0} — {1}</value></data>
+  <data name="WorkspaceYouCanUpdateProgressAndChangeThe" xml:space="preserve"><value>You can update progress and change the due date.</value></data>
+  <data name="WorkspaceOnlyTheOwnerOrAManagerCan" xml:space="preserve"><value>Only the owner or a manager can change the due date.</value></data>
+  <data name="WorkspaceCompletedDaysLate" xml:space="preserve"><value>Completed {0} days late.</value></data>
+  <data name="WorkspaceProgressUpdatedTo" xml:space="preserve"><value>Progress updated to {0}% — {1}.</value></data>
+  <data name="WorkspaceDueDateChangedTo" xml:space="preserve"><value>Due date changed to {0}.</value></data>
+  <data name="WorkspaceDueDateCleared" xml:space="preserve"><value>Due date cleared.</value></data>
+  <data name="WorkspaceNoContentForThisDay" xml:space="preserve"><value>No content for this day.</value></data>
+  <data name="WorkspaceAvailableCreators" xml:space="preserve"><value>Available creators</value></data>
+  <data name="WorkspaceCompleted" xml:space="preserve"><value>Completed</value></data>
+  <data name="WorkspaceProgress" xml:space="preserve"><value>Progress {0}%</value></data>
+  <data name="WorkspaceSuggestionSettings" xml:space="preserve"><value>Suggestion settings</value></data>
+  <data name="WorkspaceSuggestionsAndEdits" xml:space="preserve"><value>Suggestions and edits</value></data>
+  <data name="WorkspaceCurrentProjectChanged" xml:space="preserve"><value>Current project changed</value></data>
+  <data name="WorkspaceReopenTheReviewQueueFromTheSidebar" xml:space="preserve"><value>Reopen the review queue from the sidebar to see the new project.</value></data>
+  <data name="WorkspaceAccessDenied" xml:space="preserve"><value>Access denied</value></data>
+  <data name="WorkspaceNoPendingReviews" xml:space="preserve"><value>No pending reviews</value></data>
+  <data name="WorkspaceNoContentAwaitingReview" xml:space="preserve"><value>No content awaiting review</value></data>
+  <data name="WorkspaceAllSubmissionsInThisProjectHaveBeen" xml:space="preserve"><value>All submissions in this project have been reviewed.</value></data>
+  <data name="WorkspaceShowingPendingReviews" xml:space="preserve"><value>Showing 0 / {0} pending reviews</value></data>
+  <data name="WorkspaceNoMatchingContent" xml:space="preserve"><value>No matching content</value></data>
+  <data name="WorkspaceTryAnotherKeywordOrClearTheSearch" xml:space="preserve"><value>Try another keyword or clear the search.</value></data>
+  <data name="WorkspaceClearSearch" xml:space="preserve"><value>Clear search</value></data>
+  <data name="WorkspaceShowingPendingReviewsWithTime" xml:space="preserve"><value>Showing {0} / {1} pending reviews</value></data>
+  <data name="WorkspacePendingReviewsWithTime" xml:space="preserve"><value>{0} pending reviews</value></data>
+  <data name="WorkspaceReviewSubmittedBy" xml:space="preserve"><value>Review #{0} · Submitted by {1}</value></data>
+  <data name="WorkspaceReviewSubmittedByAt" xml:space="preserve"><value>Review #{0} · Submitted by {1} at {2}</value></data>
+  <data name="WorkspaceApprovedContent" xml:space="preserve"><value>Approved content {0}.</value></data>
+  <data name="WorkspaceRejectedContent" xml:space="preserve"><value>Rejected content {0}.</value></data>
+  <data name="WorkspaceViewContentByProductionDeadlineAndPublishing" xml:space="preserve"><value>View content by production deadline and publishing schedule.</value></data>
+  <data name="WorkspaceCalendarView" xml:space="preserve"><value>Calendar view</value></data>
+  <data name="WorkspaceSearchContent" xml:space="preserve"><value>Search content</value></data>
+  <data name="WorkspaceCheckTheSubmissionAddFeedbackAndApprove" xml:space="preserve"><value>Check the submission, add feedback and approve or reject it.</value></data>
+  <data name="WorkspaceEnterFeedbackOrRequestChangesFromThe" xml:space="preserve"><value>Enter feedback or request changes from the creator...</value></data>
+  <data name="WorkspaceApprove" xml:space="preserve"><value>Approve “{0}”?</value></data>
+  <data name="WorkspaceConfirmApproval" xml:space="preserve"><value>Confirm approval</value></data>
+  <data name="WorkspaceRejectAndRequestChanges" xml:space="preserve"><value>Reject “{0}” and request changes?</value></data>
+  <data name="WorkspaceConfirmRejection" xml:space="preserve"><value>Confirm rejection</value></data>
+  <data name="WorkspaceCouldNotLoadStatistics" xml:space="preserve"><value>Could not load statistics</value></data>
+  <data name="WorkspaceThisCreatorHasNoContentInThis" xml:space="preserve"><value>This creator has no content in this project.</value></data>
+  <data name="WorkspaceSearchByTitleOrContentCode" xml:space="preserve"><value>Search by title or content code...</value></data>
+</root>

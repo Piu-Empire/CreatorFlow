@@ -67,7 +67,7 @@ partial class InviteMemberDialog
         this.lblHeader.Location = new System.Drawing.Point(28, 24);
         this.lblHeader.Name = "lblHeader";
         this.lblHeader.TabIndex = 0;
-        this.lblHeader.Text = "Mời thành viên";
+        this.lblHeader.Text = Ui.T("InviteMember");
         //
         // lblSub
         //
@@ -92,7 +92,7 @@ partial class InviteMemberDialog
         this.lblEmail.Location = new System.Drawing.Point(28, 125);
         this.lblEmail.Name = "lblEmail";
         this.lblEmail.TabIndex = 3;
-        this.lblEmail.Text = "Email người được mời *";
+        this.lblEmail.Text = Ui.T("InviteeEmail");
         //
         // txtEmail
         //
@@ -109,7 +109,7 @@ partial class InviteMemberDialog
         this.lblRole.Location = new System.Drawing.Point(28, 185);
         this.lblRole.Name = "lblRole";
         this.lblRole.TabIndex = 5;
-        this.lblRole.Text = "Vai trò trong Project *";
+        this.lblRole.Text = Ui.T("ProjectRole");
         //
         // cboRole
         //
@@ -122,13 +122,13 @@ partial class InviteMemberDialog
         //
         // btnInvite
         //
-        this.btnInvite.AccessibleName = "Gửi lời mời";
+        this.btnInvite.AccessibleName = Ui.T("SendInvitation");
         this.btnInvite.Location = new System.Drawing.Point(440, 205);
         this.btnInvite.Name = "btnInvite";
         this.btnInvite.Size = new System.Drawing.Size(132, 40);
         this.btnInvite.Style = RoundButtonStyle.Primary;
         this.btnInvite.TabIndex = 2;
-        this.btnInvite.Text = "Gửi lời mời";
+        this.btnInvite.Text = Ui.T("SendInvitation");
         this.btnInvite.UseVisualStyleBackColor = false;
         this.btnInvite.Click += new System.EventHandler(this.btnInvite_Click);
         //
@@ -155,7 +155,7 @@ partial class InviteMemberDialog
         this.lblList.Location = new System.Drawing.Point(28, 321);
         this.lblList.Name = "lblList";
         this.lblList.TabIndex = 9;
-        this.lblList.Text = "Lời mời đã gửi (0)";
+        this.lblList.Text = Ui.T("SentInvitations0");
         //
         // listHost
         //
@@ -192,11 +192,11 @@ partial class InviteMemberDialog
         //
         this.colEmail.Text = "Email";
         this.colEmail.Width = 200;
-        this.colRole.Text = "Vai trò";
+        this.colRole.Text = Ui.T("Role");
         this.colRole.Width = 76;
-        this.colStatus.Text = "Trạng thái";
+        this.colStatus.Text = Ui.T("Status");
         this.colStatus.Width = 104;
-        this.colExpires.Text = "Hết hạn";
+        this.colExpires.Text = Ui.T("InviteExpiryHeading");
         this.colExpires.Width = 140;
         //
         // pnlDivider3
@@ -209,14 +209,14 @@ partial class InviteMemberDialog
         //
         // btnClose
         //
-        this.btnClose.AccessibleName = "Đóng";
+        this.btnClose.AccessibleName = Ui.T("Close");
         this.btnClose.DialogResult = System.Windows.Forms.DialogResult.Cancel;
         this.btnClose.Location = new System.Drawing.Point(472, 560);
         this.btnClose.Name = "btnClose";
         this.btnClose.Size = new System.Drawing.Size(100, 40);
         this.btnClose.Style = RoundButtonStyle.Secondary;
         this.btnClose.TabIndex = 4;
-        this.btnClose.Text = "Đóng";
+        this.btnClose.Text = Ui.T("Close");
         this.btnClose.UseVisualStyleBackColor = false;
         //
         // InviteMemberDialog
@@ -246,7 +246,7 @@ partial class InviteMemberDialog
         this.Name = "InviteMemberDialog";
         this.ShowInTaskbar = false;
         this.StartPosition = System.Windows.Forms.FormStartPosition.CenterParent;
-        this.Text = "CreatorFlow - Mời thành viên";
+        this.Text = Ui.T("CreatorFlowInviteMember");
         this.listHost.ResumeLayout(false);
         this.ResumeLayout(false);
         this.PerformLayout();

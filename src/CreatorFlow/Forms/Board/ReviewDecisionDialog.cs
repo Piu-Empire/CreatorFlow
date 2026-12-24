@@ -30,7 +30,7 @@ public partial class ReviewDecisionDialog : Form
     {
         InitializeComponent();
         _contentSummaryText = string.IsNullOrWhiteSpace(contentCodeAndTitle)
-            ? "(Chưa có tiêu đề)"
+            ? Ui.T("WorkspaceUntitled")
             : contentCodeAndTitle.Trim();
         lblContentTitle.Text = _contentSummaryText;
         lblReviewInfo.Text = reviewInfo?.Trim() ?? string.Empty;
@@ -45,7 +45,11 @@ public partial class ReviewDecisionDialog : Form
     {
         SuspendLayout();
         DoubleBuffered = true;
-        Text = "CreatorFlow — Kiểm duyệt nội dung";
+        Text = "CreatorFlow — " + Ui.T("ReviewTitle");
+        btnApprove.Text = Ui.T("Approve");
+        btnReject.Text = Ui.T("Reject");
+        btnCancel.Text = Ui.T("Close");
+        lblFeedback.Text = Ui.T("ReviewReason");
         BackColor = UITheme.White;
         StartPosition = FormStartPosition.CenterParent;
         FormBorderStyle = FormBorderStyle.FixedDialog;
@@ -63,7 +67,7 @@ public partial class ReviewDecisionDialog : Form
         // 1. Header cố định chuẩn Monochrome Editorial (đo chiều cao động, không cắt dấu/chân chữ ở mọi mức DPI)
         var lblHeader = new Label
         {
-            Text = "Kiểm duyệt nội dung",
+            Text = Ui.T("ReviewTitle"),
             Font = UITheme.FontAuthTitle,
             ForeColor = UITheme.AuthTextPrimary,
             BackColor = UITheme.White,
@@ -75,7 +79,7 @@ public partial class ReviewDecisionDialog : Form
         lblHeader.SetBounds(padX - S(2), padTop, innerW + S(2), hdrH);
         Controls.Add(lblHeader);
 
-        const string subText = "Xem thông tin bản nộp, ghi nhận xét và chọn phê duyệt hoặc từ chối.";
+        string subText = Ui.T("WorkspaceCheckTheSubmissionAddFeedbackAndApprove");
         int subH = TextRenderer.MeasureText(subText, UITheme.FontAuthBody, new Size(innerW, 0),
             TextFormatFlags.WordBreak | TextFormatFlags.NoPrefix).Height + S(2);
         var lblSub = new Label
@@ -163,7 +167,7 @@ public partial class ReviewDecisionDialog : Form
         y += summaryCardH + rowGap;
 
         // 3. Nhãn & Ô nhập nhận xét phản hồi (bo 8px, chuyển sắc viền 120ms, ẩn thanh cuộn Win32 khi chưa tràn)
-        lblFeedback.Text = "Nhận xét phản hồi (bắt buộc khi từ chối)";
+        lblFeedback.Text = Ui.T("ReviewReason");
         lblFeedback.Font = UITheme.FontAuthLabel;
         lblFeedback.ForeColor = UITheme.Neutral600;
         lblFeedback.BackColor = UITheme.White;
@@ -192,7 +196,7 @@ public partial class ReviewDecisionDialog : Form
         txtFeedback.WordWrap = true;
         txtFeedback.AcceptsReturn = true;
         txtFeedback.ScrollBars = ScrollBars.None;
-        txtFeedback.PlaceholderText = "Nhập nhận xét hoặc yêu cầu chỉnh sửa cho Creator...";
+        txtFeedback.PlaceholderText = Ui.T("WorkspaceEnterFeedbackOrRequestChangesFromThe");
         txtFeedback.TabIndex = 0;
         txtFeedback.SetBounds(fx, fy, Math.Max(S(40), innerW - fx * 2), Math.Max(S(24), feedbackH - fy * 2));
         txtFeedback.TextChanged += (_, _) =>
@@ -232,17 +236,17 @@ public partial class ReviewDecisionDialog : Form
         int rejectW = S(116);
         int approveW = S(132);
 
-        btnCancel.Text = "Đóng";
+        btnCancel.Text = Ui.T("Close");
         btnCancel.Font = UITheme.FontAuthBodySemibold;
         btnCancel.Style = RoundButtonStyle.Secondary;
         btnCancel.SetBounds(padX, y, cancelW, btnH);
 
-        btnApprove.Text = "Phê duyệt";
+        btnApprove.Text = Ui.T("Approve");
         btnApprove.Font = UITheme.FontAuthBodySemibold;
         btnApprove.Style = RoundButtonStyle.Primary;
         btnApprove.SetBounds(padX + innerW - approveW, y, approveW, btnH);
 
-        btnReject.Text = "Từ chối";
+        btnReject.Text = Ui.T("Reject");
         btnReject.Font = UITheme.FontAuthBodySemibold;
         btnReject.Style = RoundButtonStyle.Danger;
         btnReject.SetBounds(btnApprove.Left - btnGap - rejectW, y, rejectW, btnH);
@@ -273,8 +277,8 @@ public partial class ReviewDecisionDialog : Form
     {
         DialogResult confirm = MessageBox.Show(
             this,
-            $"Bạn có chắc chắn muốn phê duyệt nội dung \"{_contentSummaryText}\" không?",
-            "Xác nhận phê duyệt",
+            string.Format(Ui.T("WorkspaceApprove"), _contentSummaryText),
+            Ui.T("WorkspaceConfirmApproval"),
             MessageBoxButtons.OKCancel,
             MessageBoxIcon.Question,
             MessageBoxDefaultButton.Button2);
@@ -289,16 +293,15 @@ public partial class ReviewDecisionDialog : Form
     {
         if (string.IsNullOrWhiteSpace(txtFeedback.Text))
         {
-            lblError.Text = "Vui lòng nhập nhận xét phản hồi trước khi từ chối nội dung.";
-            _feedbackBox?.SetError(true);
+            lblError.Text = Ui.T("ReasonRequired");
             txtFeedback.Focus();
             return;
         }
 
         DialogResult confirm = MessageBox.Show(
             this,
-            $"Bạn có chắc chắn muốn từ chối nội dung \"{_contentSummaryText}\" và yêu cầu chỉnh sửa lại không?",
-            "Xác nhận từ chối",
+            string.Format(Ui.T("WorkspaceRejectAndRequestChanges"), _contentSummaryText),
+            Ui.T("WorkspaceConfirmRejection"),
             MessageBoxButtons.OKCancel,
             MessageBoxIcon.Question,
             MessageBoxDefaultButton.Button2);

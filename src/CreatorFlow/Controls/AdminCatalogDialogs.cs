@@ -20,14 +20,14 @@ public sealed class PlanEditorDialog : Form
     public PlanEditorDialog(AdminPlanResponse? existing)
     {
         _existing = existing;
-        Text = existing is null ? "Tạo gói dịch vụ" : "Sửa gói dịch vụ";
+        Text = existing is null ? Ui.T("CreatePlan") : Ui.T("EditPlan");
         FormBorderStyle = FormBorderStyle.FixedDialog;
         StartPosition = FormStartPosition.CenterParent;
         MaximizeBox = false;
         MinimizeBox = false;
         BackColor = UITheme.White;
         Font = UITheme.FontBody;
-        ClientSize = new Size(440, existing is null ? 430 : 470);
+        ClientSize = new Size(440, existing is null ? 450 : 490);
         Padding = new Padding(20);
 
         _numPrice.DecimalPlaces = 0;
@@ -37,42 +37,42 @@ public sealed class PlanEditorDialog : Form
         _numPrice.Font = UITheme.FontBody;
 
         int y = 0;
-        AddLabel("Mã gói", ref y);
+        AddLabel(Ui.T("PlanCode"), ref y);
         _txtCode.Location = new Point(0, y);
         _txtCode.Width = 380;
         Controls.Add(_txtCode);
         y += 34;
 
-        AddLabel("Tên gói", ref y);
+        AddLabel(Ui.T("PlanName"), ref y);
         _txtName.Location = new Point(0, y);
         _txtName.Width = 380;
         Controls.Add(_txtName);
         y += 34;
 
-        AddLabel("Mô tả", ref y);
+        AddLabel(Ui.T("Description"), ref y);
         _txtDescription.Location = new Point(0, y);
         _txtDescription.Width = 380;
         Controls.Add(_txtDescription);
         y += 34;
 
-        AddLabel("Giá mỗi tháng (đ)", ref y);
+        AddLabel(Ui.T("MonthlyPrice"), ref y);
         _numPrice.Location = new Point(0, y);
         Controls.Add(_numPrice);
         y += 34;
 
-        AddLabel("Project tối đa (để trống = không giới hạn)", ref y);
+        AddLabel(Ui.T("ProjectLimit"), ref y);
         _txtMaxProjects.Location = new Point(0, y);
         _txtMaxProjects.Width = 120;
         Controls.Add(_txtMaxProjects);
         y += 34;
 
-        AddLabel("Thành viên tối đa (để trống = không giới hạn)", ref y);
+        AddLabel(Ui.T("MemberLimit"), ref y);
         _txtMaxMembers.Location = new Point(0, y);
         _txtMaxMembers.Width = 120;
         Controls.Add(_txtMaxMembers);
         y += 34;
 
-        AddLabel("Lượt gọi AI (để trống = không giới hạn)", ref y);
+        AddLabel(Ui.T("AiLimit"), ref y);
         _txtAiLimit.Location = new Point(0, y);
         _txtAiLimit.Width = 120;
         Controls.Add(_txtAiLimit);
@@ -80,7 +80,7 @@ public sealed class PlanEditorDialog : Form
 
         if (existing is not null)
         {
-            _chkActive.Text = "Đang bật (cho phép gán gói này)";
+            _chkActive.Text = Ui.T("EnabledForAssignment");
             _chkActive.Font = UITheme.FontBody;
             _chkActive.AutoSize = true;
             _chkActive.Location = new Point(0, y);
@@ -89,15 +89,15 @@ public sealed class PlanEditorDialog : Form
 
         var ok = new RoundedButton
         {
-            Text = "Lưu",
+            Text = Ui.T("Save"),
             Style = RoundButtonStyle.Primary,
             Size = new Size(110, 36),
-            Location = new Point(ClientSize.Width - 200, ClientSize.Height - 60),
+            Location = new Point(ClientSize.Width - 232, ClientSize.Height - 60),
         };
         ok.Click += (_, _) => Confirm();
         var cancel = new RoundedButton
         {
-            Text = "Hủy",
+            Text = Ui.T("Cancel2"),
             Style = RoundButtonStyle.Secondary,
             Size = new Size(90, 36),
             Location = new Point(ClientSize.Width - 110, ClientSize.Height - 60),
@@ -172,31 +172,31 @@ public sealed class PlanEditorDialog : Form
     {
         if (string.IsNullOrWhiteSpace(_txtCode.Text))
         {
-            Warn("Mã gói là bắt buộc.");
+            Warn(Ui.T("EnterAPlanCode"));
             return;
         }
 
         if (string.IsNullOrWhiteSpace(_txtName.Text))
         {
-            Warn("Tên gói là bắt buộc.");
+            Warn(Ui.T("EnterAPlanName"));
             return;
         }
 
         if (!string.IsNullOrWhiteSpace(_txtMaxProjects.Text) && MaxProjects is null)
         {
-            Warn("Số project tối đa phải là số nguyên.");
+            Warn(Ui.T("EnterAWholeNumberForTheProject"));
             return;
         }
 
         if (!string.IsNullOrWhiteSpace(_txtMaxMembers.Text) && MaxMembers is null)
         {
-            Warn("Số thành viên tối đa phải là số nguyên.");
+            Warn(Ui.T("EnterAWholeNumberForTheMember"));
             return;
         }
 
         if (!string.IsNullOrWhiteSpace(_txtAiLimit.Text) && AiRequestLimit is null)
         {
-            Warn("Giới hạn lượt AI phải là số nguyên.");
+            Warn(Ui.T("EnterAWholeNumberForTheAI"));
             return;
         }
 
@@ -205,7 +205,7 @@ public sealed class PlanEditorDialog : Form
     }
 
     private void Warn(string message) =>
-        MessageBox.Show(this, message, "Gói dịch vụ", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+        MessageBox.Show(this, message, Ui.T("Plans"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
 }
 
 /// <summary>Dialog gán gói cho một người dùng (SCRUM-23).</summary>
@@ -234,7 +234,7 @@ public sealed class SubscriptionDialog : Form
     };
     private readonly CheckBox _chkExpires = new()
     {
-        Text = "Có hạn dùng",
+        Text = Ui.T("HasExpiryDate"),
         Font = UITheme.FontBody,
         AutoSize = true,
     };
@@ -242,7 +242,7 @@ public sealed class SubscriptionDialog : Form
     {
         Font = UITheme.FontBody,
         Format = DateTimePickerFormat.Custom,
-        CustomFormat = "dd/MM/yyyy",
+        CustomFormat = Ui.DatePattern,
         Width = 160,
     };
     private readonly Label _hint = new()
@@ -260,7 +260,7 @@ public sealed class SubscriptionDialog : Form
     {
         _auth = auth;
         _token = token;
-        Text = "Gán gói dịch vụ";
+        Text = Ui.T("AssignPlan");
         FormBorderStyle = FormBorderStyle.FixedDialog;
         StartPosition = FormStartPosition.CenterParent;
         MaximizeBox = false;
@@ -271,13 +271,13 @@ public sealed class SubscriptionDialog : Form
         Padding = new Padding(20);
 
         int y = 0;
-        AddLabel("Tìm người dùng theo email", ref y);
+        AddLabel(Ui.T("FindAUserByEmail"), ref y);
         _txtEmail.Location = new Point(0, y);
         Controls.Add(_txtEmail);
 
         var btnFind = new RoundedButton
         {
-            Text = "Tìm",
+            Text = Ui.T("Search2"),
             Style = RoundButtonStyle.Secondary,
             Size = new Size(70, 26),
             Location = new Point(310, y - 3),
@@ -291,7 +291,7 @@ public sealed class SubscriptionDialog : Form
         Controls.Add(_lstUsers);
         y += 118;
 
-        AddLabel("Gói dịch vụ", ref y);
+        AddLabel(Ui.T("Plans"), ref y);
         _cboPlan.Location = new Point(0, y);
         _cboPlan.Items.AddRange([.. plans.Where(p => p.IsActive).Select(p => new PlanItem(p)).ToArray()]);
         _cboPlan.SelectedIndexChanged += (_, _) => UpdateState();
@@ -311,12 +311,12 @@ public sealed class SubscriptionDialog : Form
         y += 34;
 
         _hint.Location = new Point(0, y);
-        _hint.Text = "Chọn đúng một người dùng trong danh sách kết quả.";
+        _hint.Text = Ui.T("SelectOneUserFromTheResults");
         _hint.ForeColor = UITheme.Neutral600;
         Controls.Add(_hint);
 
         var ok = _okButton;
-        ok.Text = "Gán gói";
+        ok.Text = Ui.T("AssignPlan2");
         ok.Style = RoundButtonStyle.Primary;
         ok.Size = new Size(120, 36);
         ok.Location = new Point(ClientSize.Width - 210, ClientSize.Height - 60);
@@ -328,7 +328,7 @@ public sealed class SubscriptionDialog : Form
         };
         var cancel = new RoundedButton
         {
-            Text = "Hủy",
+            Text = Ui.T("Cancel2"),
             Style = RoundButtonStyle.Secondary,
             Size = new Size(80, 36),
             Location = new Point(ClientSize.Width - 90, ClientSize.Height - 60),
@@ -377,7 +377,7 @@ public sealed class SubscriptionDialog : Form
         _users = [];
         if (!result.Succeeded || result.Response is null)
         {
-            _hint.Text = result.ErrorMessage ?? "Không tìm được người dùng.";
+            _hint.Text = result.ErrorMessage ?? Ui.T("UserNotFound");
             UpdateState();
             return;
         }
@@ -389,8 +389,8 @@ public sealed class SubscriptionDialog : Form
         }
 
         _hint.Text = _users.Count == 0
-            ? "Không tìm thấy người dùng phù hợp."
-            : "Chọn đúng một người dùng trong danh sách kết quả.";
+            ? Ui.T("NoMatchingUsers")
+            : Ui.T("SelectOneUserFromTheResults");
         if (_users.Count > 0) _lstUsers.SelectedIndex = 0;
         UpdateState();
     }
@@ -417,7 +417,7 @@ public sealed class SubscriptionStatusDialog : Form
     };
     private readonly CheckBox _chkExpires = new()
     {
-        Text = "Gia hạn đến",
+        Text = Ui.T("ExtendUntil"),
         Font = UITheme.FontBody,
         AutoSize = true,
     };
@@ -425,14 +425,14 @@ public sealed class SubscriptionStatusDialog : Form
     {
         Font = UITheme.FontBody,
         Format = DateTimePickerFormat.Custom,
-        CustomFormat = "dd/MM/yyyy",
+        CustomFormat = Ui.DatePattern,
         Width = 160,
         Enabled = false,
     };
 
     public SubscriptionStatusDialog(AdminSubscriptionResponse subscription)
     {
-        Text = "Cập nhật đăng ký gói";
+        Text = Ui.T("UpdateSubscription");
         FormBorderStyle = FormBorderStyle.FixedDialog;
         StartPosition = FormStartPosition.CenterParent;
         MaximizeBox = false;
@@ -454,7 +454,7 @@ public sealed class SubscriptionStatusDialog : Form
 
         var statusLabel = new Label
         {
-            Text = "Trạng thái",
+            Text = Ui.T("Status"),
             Font = UITheme.FontLabel,
             ForeColor = UITheme.Neutral600,
             AutoSize = true,
@@ -462,8 +462,9 @@ public sealed class SubscriptionStatusDialog : Form
         };
 
         _cboStatus.Location = new Point(20, 92);
-        _cboStatus.Items.AddRange(["ACTIVE", "EXPIRED", "CANCELLED"]);
-        _cboStatus.SelectedItem = subscription.Status;
+        foreach (string code in new[] { "ACTIVE", "EXPIRED", "CANCELLED" })
+            _cboStatus.Items.Add(new Ui.Choice(code, Ui.AdminStatus(code)));
+        _cboStatus.SelectedItem = _cboStatus.Items.Cast<Ui.Choice>().FirstOrDefault(item => item.Code == subscription.Status);
         if (_cboStatus.SelectedIndex < 0) _cboStatus.SelectedIndex = 0;
 
         _chkExpires.Location = new Point(20, 136);
@@ -474,7 +475,7 @@ public sealed class SubscriptionStatusDialog : Form
 
         var ok = new RoundedButton
         {
-            Text = "Lưu",
+            Text = Ui.T("Save"),
             Style = RoundButtonStyle.Primary,
             Size = new Size(100, 36),
             Location = new Point(ClientSize.Width - 190, ClientSize.Height - 56),
@@ -486,7 +487,7 @@ public sealed class SubscriptionStatusDialog : Form
         };
         var cancel = new RoundedButton
         {
-            Text = "Hủy",
+            Text = Ui.T("Cancel2"),
             Style = RoundButtonStyle.Secondary,
             Size = new Size(80, 36),
             Location = new Point(ClientSize.Width - 86, ClientSize.Height - 56),
@@ -506,7 +507,7 @@ public sealed class SubscriptionStatusDialog : Form
         Controls.Add(cancel);
     }
 
-    public string Status => _cboStatus.SelectedItem?.ToString() ?? "ACTIVE";
+    public string Status => (_cboStatus.SelectedItem as Ui.Choice)?.Code ?? "ACTIVE";
 
     public DateTimeOffset? ExpiresAt => _chkExpires.Checked
         ? new DateTimeOffset(_dtExpires.Value.Date.AddDays(1).AddSeconds(-1))

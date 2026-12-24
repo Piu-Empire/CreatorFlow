@@ -53,7 +53,7 @@ partial class AiAssistantControl
 
         _titleLabel = new Label
         {
-            Text = "Trợ lý AI",
+            Text = Ui.T("AIAssistant"),
             AutoSize = false,
             Font = UITheme.FontAuthTitle,
             ForeColor = UITheme.AuthTextPrimary,
@@ -62,7 +62,7 @@ partial class AiAssistantControl
         };
         _subtitleLabel = new Label
         {
-            Text = "Nhập chủ đề, nền tảng và mục tiêu để nhận gợi ý ý tưởng; chỉnh sửa trước khi lưu thành Idea hoặc Content.",
+            Text = Ui.T("AssistantIntro"),
             AutoSize = false,
             Font = UITheme.FontAuthBody,
             ForeColor = UITheme.AuthTextSecondary,
@@ -72,8 +72,8 @@ partial class AiAssistantControl
         _closeButton = new SettingsActionButton
         {
             Name = "aiClose",
-            AccessibleName = "Đóng",
-            Text = "Đóng",
+            AccessibleName = Ui.T("Close"),
+            Text = Ui.T("Close"),
             Kind = SettingsButtonKind.Secondary,
             Height = 40,
             TabIndex = 0,
@@ -82,7 +82,7 @@ partial class AiAssistantControl
 
         _txtTopic.Name = "aiTopic";
         _txtTopic.Font = UITheme.FontAuthBody;
-        _txtTopic.PlaceholderText = "Ví dụ: mẹo học tiếng Anh cho người mới";
+        _txtTopic.PlaceholderText = Ui.T("ExampleEnglishTipsForBeginners");
         _txtTopic.BorderStyle = BorderStyle.None;
 
         _clbPlatforms.Name = "aiPlatforms";
@@ -101,7 +101,7 @@ partial class AiAssistantControl
         _txtGoal.Font = UITheme.FontAuthBody;
         _txtGoal.Multiline = true;
         _txtGoal.ScrollBars = ScrollBars.Vertical;
-        _txtGoal.PlaceholderText = "Ví dụ: tăng lượt theo dõi, giới thiệu sản phẩm mới…";
+        _txtGoal.PlaceholderText = Ui.T("ExampleGainFollowersIntroduceANewProduct");
         _txtGoal.BorderStyle = BorderStyle.None;
 
         _lblStatus.Name = "aiStatus";
@@ -122,28 +122,28 @@ partial class AiAssistantControl
 
         _txtTitle.Name = "aiTitle";
         _txtTitle.Font = UITheme.FontAuthBody;
-        _txtTitle.PlaceholderText = "Tiêu đề";
+        _txtTitle.PlaceholderText = Ui.T("Title");
         _txtTitle.BorderStyle = BorderStyle.None;
 
         _txtDescription.Name = "aiDescription";
         _txtDescription.Font = UITheme.FontAuthBody;
         _txtDescription.Multiline = true;
         _txtDescription.ScrollBars = ScrollBars.Vertical;
-        _txtDescription.PlaceholderText = "Mô tả";
+        _txtDescription.PlaceholderText = Ui.T("Description");
         _txtDescription.BorderStyle = BorderStyle.None;
 
         _txtTags.Name = "aiTags";
         _txtTags.Font = UITheme.FontAuthBody;
-        _txtTags.PlaceholderText = "Tags, cách nhau bởi dấu phẩy (bỏ trống = dùng nền tảng đã chọn)";
+        _txtTags.PlaceholderText = Ui.T("AssistantTagsHint");
         _txtTags.BorderStyle = BorderStyle.None;
 
-        _topicCaption = CreateCaption("Chủ đề *");
-        _platformCaption = CreateCaption("Nền tảng");
-        _goalCaption = CreateCaption("Mục tiêu *");
-        _suggestionCaption = CreateCaption("Gợi ý từ AI");
+        _topicCaption = CreateCaption(Ui.T("Topic"));
+        _platformCaption = CreateCaption(Ui.T("Platforms"));
+        _goalCaption = CreateCaption(Ui.T("Goal"));
+        _suggestionCaption = CreateCaption(Ui.T("AISuggestions"));
         _editCaption = new Label
         {
-            Text = "Chỉnh sửa trước khi lưu",
+            Text = Ui.T("EditBeforeSaving"),
             AutoSize = false,
             Font = UITheme.FontAuthBodySemibold,
             ForeColor = UITheme.AuthTextPrimary,
@@ -159,31 +159,31 @@ partial class AiAssistantControl
         _descriptionSurface = new InputSurface(_txtDescription);
         _tagsSurface = new InputSurface(_txtTags);
 
-        _btnSuggest.Text = "Gợi ý";
+        _btnSuggest.Text = Ui.T("Suggest");
         _btnSuggest.Kind = SettingsButtonKind.Primary;
         _btnSuggest.ShowPlusIcon = true;
         _btnSuggest.Height = 40;
         _btnSuggest.Click += async (_, _) => await RunSuggestAsync();
 
-        _btnRetry.Text = "Thử lại";
+        _btnRetry.Text = Ui.T("Retry");
         _btnRetry.Kind = SettingsButtonKind.Secondary;
         _btnRetry.Height = 40;
         _btnRetry.Visible = false;
         _btnRetry.Click += async (_, _) => await RunSuggestAsync();
 
-        _btnSaveIdea.Text = "Lưu thành Idea";
+        _btnSaveIdea.Text = Ui.T("SaveAsIdea");
         _btnSaveIdea.Kind = SettingsButtonKind.Primary;
         _btnSaveIdea.Height = 40;
         _btnSaveIdea.Click += (_, _) => SaveSuggestion(convertToContent: false);
 
-        _btnSaveContent.Text = "Lưu thành Content";
+        _btnSaveContent.Text = Ui.T("SaveAsContent");
         _btnSaveContent.Kind = SettingsButtonKind.Secondary;
         _btnSaveContent.Height = 40;
         _btnSaveContent.Click += (_, _) => SaveSuggestion(convertToContent: true);
 
         _actions = new ActionRow(_btnSaveIdea, _btnSaveContent, _btnRetry);
 
-        _inputCard = new AiCard("Thông tin gợi ý");
+        _inputCard = new AiCard(Ui.T("WorkspaceSuggestionSettings"));
         _inputCard.Controls.AddRange([
             _topicCaption, _topicSurface,
             _platformCaption, _platformSurface,
@@ -191,7 +191,7 @@ partial class AiAssistantControl
             _btnSuggest, _lblStatus,
         ]);
 
-        _resultCard = new AiCard("Gợi ý & chỉnh sửa");
+        _resultCard = new AiCard(Ui.T("WorkspaceSuggestionsAndEdits"));
         _resultCard.Controls.AddRange([
             _suggestionCaption, _suggestionSurface,
             _editCaption,
@@ -343,7 +343,7 @@ partial class AiAssistantControl
         }));
     }
 
-    private int CaptionHeight() => Math.Max(S(16), MeasureLine("Chủ đề *", UITheme.FontAuthLabel));
+    private int CaptionHeight() => Math.Max(S(16), MeasureLine(Ui.T("Topic"), UITheme.FontAuthLabel));
 
     private int InputCardNaturalHeight(int width, int platformHeight)
     {
@@ -364,7 +364,7 @@ partial class AiAssistantControl
     {
         int x = S(20);
         int innerW = Math.Max(1, width - x * 2);
-        int capH = Math.Max(S(16), MeasureLine("Gợi ý từ AI", UITheme.FontAuthLabel));
+        int capH = Math.Max(S(16), MeasureLine(Ui.T("AISuggestions"), UITheme.FontAuthLabel));
         int editH = Math.Max(S(18), MeasureLine(_editCaption.Text, _editCaption.Font));
         int actionsH = _actions.MeasureRow(innerW);
         return S(CardHeaderHeight) + S(14)
@@ -423,7 +423,7 @@ partial class AiAssistantControl
         int x = S(20);
         int innerW = Math.Max(1, width - x * 2);
         int y = S(CardHeaderHeight) + S(14);
-        int capH = Math.Max(S(16), MeasureLine("Gợi ý từ AI", UITheme.FontAuthLabel));
+        int capH = Math.Max(S(16), MeasureLine(Ui.T("AISuggestions"), UITheme.FontAuthLabel));
 
         _suggestionCaption.SetBounds(x, y, innerW, capH);
         y += capH + S(4);

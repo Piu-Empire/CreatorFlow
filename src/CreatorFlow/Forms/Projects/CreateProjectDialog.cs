@@ -15,8 +15,8 @@ public sealed class CreateProjectDialog : ProjectModalForm
     private readonly TextBox name = new()
     {
         MaxLength = 0,
-        AccessibleName = "Tên Project",
-        PlaceholderText = "Ví dụ: Kênh YouTube Tech Review"
+        AccessibleName = Ui.T("ProjectName"),
+        PlaceholderText = Ui.T("ExampleTechReviewChannel")
     };
     private readonly TextBox description = new()
     {
@@ -24,8 +24,8 @@ public sealed class CreateProjectDialog : ProjectModalForm
         Multiline = true,
         AcceptsReturn = true,
         ScrollBars = ScrollBars.None,
-        AccessibleName = "Mô tả",
-        PlaceholderText = "Mô tả ngắn về mục tiêu hoặc chủ đề của Project…"
+        AccessibleName = Ui.T("Description"),
+        PlaceholderText = Ui.T("BrieflyDescribeTheProjectTopicOrGoal")
     };
     private readonly Label message = new() { AutoSize = true, Visible = false };
     private readonly LiveProjectPreviewCard previewCard = new();
@@ -37,11 +37,11 @@ public sealed class CreateProjectDialog : ProjectModalForm
 
     public CreateProjectDialog(ProjectApiFacade projects, bool discardDraft = false)
         : base(
-            "Tạo Project",
+            Ui.T("CreateProject"),
             discardDraft
-                ? "Project mới sẽ được mở sau khi tạo. Bản nháp chưa lưu sẽ bị bỏ."
-                : "Tạo không gian làm việc mới cho nội dung và thành viên.",
-            "Tạo Project",
+                ? Ui.T("TheNewProjectWillOpenUnsavedDrafts")
+                : Ui.T("CreateAWorkspaceForYourContentAnd"),
+            Ui.T("CreateProject"),
             bodyHeight: 416)
     {
         this.projects = projects;
@@ -59,8 +59,8 @@ public sealed class CreateProjectDialog : ProjectModalForm
         UiTheme.AddRow(layout, message, 12);
 
         // 3. Trường Tên Project & Mô tả
-        nameField = UiTheme.AddField(layout, "Tên Project", name);
-        descriptionField = UiTheme.AddField(layout, "Mô tả (tùy chọn)", description);
+        nameField = UiTheme.AddField(layout, Ui.T("ProjectName"), name);
+        descriptionField = UiTheme.AddField(layout, Ui.T("DescriptionOptional"), description);
 
         if (descriptionField.Controls["fieldBorder"] is Panel descBorder)
         {
@@ -96,7 +96,7 @@ public sealed class CreateProjectDialog : ProjectModalForm
         UiTheme.SetFieldError(descriptionField, null);
         UiTheme.ShowBanner(message, null, AuthBannerKind.Info);
         Confirm.Enabled = false;
-        Confirm.Text = "Đang tạo…";
+        Confirm.Text = Ui.T("Creating");
 
         try
         {
@@ -113,18 +113,18 @@ public sealed class CreateProjectDialog : ProjectModalForm
             if (IsDisposed) return;
             if (error is ApiBusinessException business && business.ErrorField is "Name" or "Description")
             {
-                UiTheme.SetFieldError(business.ErrorField == "Name" ? nameField : descriptionField, business.Message);
+                UiTheme.SetFieldError(business.ErrorField == "Name" ? nameField : descriptionField, Ui.Error(business));
             }
             else
             {
-                UiTheme.ShowBanner(message, error.Message, AuthBannerKind.Error);
+                UiTheme.ShowBanner(message, Ui.Error(error), AuthBannerKind.Error);
             }
         }
         finally
         {
             if (!IsDisposed)
             {
-                Confirm.Text = "Tạo Project";
+                Confirm.Text = Ui.T("CreateProject");
                 Confirm.Enabled = true;
             }
         }
@@ -194,8 +194,8 @@ public sealed class CreateProjectDialog : ProjectModalForm
             int textX = avRect.Right + S(14);
             int textW = Math.Max(40, Width - textX - S(14));
 
-            string displayTitle = string.IsNullOrEmpty(_projectName) ? "Tên Project mới" : _projectName;
-            string displaySub = string.IsNullOrEmpty(_projectDesc) ? "OWNER · Xem trước thẻ Project của bạn" : $"OWNER · {_projectDesc}";
+            string displayTitle = string.IsNullOrEmpty(_projectName) ? Ui.T("NewProjectName") : _projectName;
+            string displaySub = string.IsNullOrEmpty(_projectDesc) ? Ui.T("OwnerProjectPreview") : $"{Ui.T("Owner")} · {_projectDesc}";
 
             int titleH = TextRenderer.MeasureText(g, displayTitle, UITheme.FontAuthBodySemibold, new Size(textW, 0), TextFormatFlags.SingleLine | TextFormatFlags.NoPadding).Height;
             int subH = TextRenderer.MeasureText(g, displaySub, UITheme.FontAuthError, new Size(textW, 0), TextFormatFlags.SingleLine | TextFormatFlags.NoPadding).Height;

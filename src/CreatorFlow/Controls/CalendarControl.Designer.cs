@@ -55,7 +55,7 @@ namespace CreatorFlow.Controls
             lblTitle = new Label
             {
                 Name = "lblTitle",
-                Text = "Lịch xuất bản",
+                Text = Ui.T("PublishingCalendar2"),
                 AutoSize = false,
                 Font = UITheme.FontAuthTitle,
                 ForeColor = UITheme.AuthTextPrimary,
@@ -66,7 +66,7 @@ namespace CreatorFlow.Controls
             lblDesc = new Label
             {
                 Name = "lblDesc",
-                Text = "Xem content theo hạn sản xuất và lịch đăng.",
+                Text = Ui.T("WorkspaceViewContentByProductionDeadlineAndPublishing"),
                 AutoSize = false,
                 Font = UITheme.FontAuthBody,
                 ForeColor = UITheme.AuthTextSecondary,
@@ -76,13 +76,13 @@ namespace CreatorFlow.Controls
             };
 
             _segView.Name = "segView";
-            _segView.AccessibleName = "Chế độ xem lịch";
+            _segView.AccessibleName = Ui.T("WorkspaceCalendarView");
             _segView.TabIndex = 2;
 
             btnToday = new SettingsActionButton
             {
                 Name = "btnToday",
-                Text = "‹ Hôm nay ›",
+                Text = Ui.T("Today"),
                 Kind = SettingsButtonKind.Secondary,
                 Height = 40,
                 TabIndex = 3,
@@ -95,7 +95,7 @@ namespace CreatorFlow.Controls
             btnFilter = new SettingsActionButton
             {
                 Name = "btnFilter",
-                Text = "Bộ lọc",
+                Text = Ui.T("Filters"),
                 Kind = SettingsButtonKind.Secondary,
                 Height = 40,
                 TabIndex = 5,
@@ -120,7 +120,7 @@ namespace CreatorFlow.Controls
             lblSummary = new Label
             {
                 Name = "lblSummary",
-                Text = "Đang hiện…",
+                Text = Ui.T("Showing"),
                 AutoSize = false,
                 AutoEllipsis = true,
                 Font = UITheme.FontAuthBody,
@@ -133,7 +133,7 @@ namespace CreatorFlow.Controls
             btnPrev = new SettingsActionButton
             {
                 Name = "btnPrev",
-                Text = "Trước",
+                Text = Ui.T("Previous"),
                 Kind = SettingsButtonKind.Secondary,
                 Height = 40,
                 TabIndex = 1,
@@ -141,7 +141,7 @@ namespace CreatorFlow.Controls
             lblPage = new Label
             {
                 Name = "lblPage",
-                Text = "Trang",
+                Text = Ui.T("Page"),
                 AutoSize = false,
                 AutoEllipsis = true,
                 Font = UITheme.FontAuthBodySemibold,
@@ -154,7 +154,7 @@ namespace CreatorFlow.Controls
             btnNext = new SettingsActionButton
             {
                 Name = "btnNext",
-                Text = "Sau",
+                Text = Ui.T("Next"),
                 Kind = SettingsButtonKind.Secondary,
                 Height = 40,
                 TabIndex = 3,
@@ -170,7 +170,7 @@ namespace CreatorFlow.Controls
             lblStateTitle = new Label
             {
                 Name = "lblStateTitle",
-                Text = "Trạng thái",
+                Text = Ui.T("Status"),
                 AutoSize = false,
                 Font = UITheme.FontAuthBodySemibold,
                 ForeColor = UITheme.AuthTextPrimary,
@@ -182,7 +182,7 @@ namespace CreatorFlow.Controls
             lblStateSub = new Label
             {
                 Name = "lblStateSub",
-                Text = "Chi tiết",
+                Text = Ui.T("Details"),
                 AutoSize = false,
                 Font = UITheme.FontAuthBody,
                 ForeColor = UITheme.Neutral600,
@@ -194,7 +194,7 @@ namespace CreatorFlow.Controls
             btnState = new SettingsActionButton
             {
                 Name = "btnState",
-                Text = "Thử lại",
+                Text = Ui.T("Retry"),
                 Kind = SettingsButtonKind.Secondary,
                 Height = 40,
                 TabIndex = 2,
@@ -542,7 +542,7 @@ namespace CreatorFlow.Controls
                 box.BackColor = UITheme.White;
                 box.ForeColor = UITheme.AuthTextPrimary;
                 box.Font = UITheme.FontAuthBody;
-                box.AccessibleName = "Tìm kiếm content";
+                box.AccessibleName = Ui.T("WorkspaceSearchContent");
                 box.TextChanged += (_, e) => TextChanged?.Invoke(this, e);
                 box.MouseEnter += (_, _) => SetHover(true);
                 box.MouseLeave += (_, _) => CheckHoverLeave();

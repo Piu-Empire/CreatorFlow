@@ -247,7 +247,7 @@ public sealed class BarChartPanel : UserControl
 
         if (layout.ContentHeight <= 0 || layout.BodyHeight <= 0)
         {
-            DrawCenteredMessage(g, "Chưa có dữ liệu", layout.Left, layout.BodyTop, layout.FullWidth, layout.BodyHeight);
+            DrawCenteredMessage(g, Ui.T("NoDataYet"), layout.Left, layout.BodyTop, layout.FullWidth, layout.BodyHeight);
             return;
         }
 

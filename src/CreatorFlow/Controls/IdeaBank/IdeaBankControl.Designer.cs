@@ -178,7 +178,7 @@ partial class IdeaBankControl
         lblSubtitle.ForeColor = Color.FromArgb(107, 114, 128);
         lblSubtitle.Margin = Padding.Empty;
         lblSubtitle.Name = "lblSubtitle";
-        lblSubtitle.Text = "Kho ý tưởng của Project: thêm, sửa, gắn tag, ghi chú, tìm kiếm và lọc theo trạng thái.";
+        lblSubtitle.Text = Ui.T("AddEditTagAnnotateAndFilterProject");
         lblSubtitle.TextAlign = ContentAlignment.MiddleLeft;
         //
         // btnNew
@@ -190,7 +190,7 @@ partial class IdeaBankControl
         btnNew.Size = new Size(170, 42);
         btnNew.Style = RoundButtonStyle.Primary;
         btnNew.TabIndex = 0;
-        btnNew.Text = "Thêm ý tưởng";
+        btnNew.Text = Ui.T("AddIdea");
         btnNew.Click += btnNew_Click;
         //
         // filterLayout
@@ -247,14 +247,14 @@ partial class IdeaBankControl
         //
         // txtSearch
         //
-        txtSearch.AccessibleName = "Tìm ý tưởng";
+        txtSearch.AccessibleName = Ui.T("SearchIdeas");
         txtSearch.BackColor = Color.White;
         txtSearch.BorderStyle = BorderStyle.None;
         txtSearch.Dock = DockStyle.Fill;
         txtSearch.Font = UITheme.FontBody;
         txtSearch.Margin = Padding.Empty;
         txtSearch.Name = "txtSearch";
-        txtSearch.PlaceholderText = "Tìm theo tiêu đề, mô tả, ghi chú, tag...";
+        txtSearch.PlaceholderText = Ui.T("SearchTitlesDescriptionsNotesTags");
         txtSearch.TabIndex = 1;
         //
         // statusSurface
@@ -271,7 +271,7 @@ partial class IdeaBankControl
         //
         // cboStatus
         //
-        cboStatus.AccessibleName = "Lọc theo trạng thái";
+        cboStatus.AccessibleName = Ui.T("FilterByStatus");
         cboStatus.BackColor = Color.White;
         cboStatus.Dock = DockStyle.Fill;
         cboStatus.DropDownStyle = ComboBoxStyle.DropDownList;
@@ -295,7 +295,7 @@ partial class IdeaBankControl
         //
         // cboTag
         //
-        cboTag.AccessibleName = "Lọc theo tag";
+        cboTag.AccessibleName = Ui.T("FilterByTag");
         cboTag.BackColor = Color.White;
         cboTag.Dock = DockStyle.Fill;
         cboTag.DropDownStyle = ComboBoxStyle.DropDownList;
@@ -312,7 +312,7 @@ partial class IdeaBankControl
         btnClearFilter.Name = "btnClearFilter";
         btnClearFilter.Style = RoundButtonStyle.Secondary;
         btnClearFilter.TabIndex = 4;
-        btnClearFilter.Text = "Xóa lọc";
+        btnClearFilter.Text = Ui.T("ClearFilters");
         btnClearFilter.Click += btnClearFilter_Click;
         //
         // listSurface
@@ -330,7 +330,7 @@ partial class IdeaBankControl
         //
         // listViewIdeas
         //
-        listViewIdeas.AccessibleName = "Danh sách ý tưởng trong Project";
+        listViewIdeas.AccessibleName = Ui.T("ProjectIdeas");
         listViewIdeas.BorderStyle = BorderStyle.None;
         listViewIdeas.Columns.AddRange(new ColumnHeader[] { colCode, colTitle, colStatus, colTags, colCreator, colUpdated });
         listViewIdeas.Dock = DockStyle.Fill;
@@ -355,12 +355,12 @@ partial class IdeaBankControl
         //
         // columns
         //
-        colCode.Text = "MÃ";
-        colTitle.Text = "TIÊU ĐỀ";
-        colStatus.Text = "TRẠNG THÁI";
+        colCode.Text = Ui.T("ID2");
+        colTitle.Text = Ui.T("TitleHeading");
+        colStatus.Text = Ui.T("StatusHeading");
         colTags.Text = "TAG";
-        colCreator.Text = "NGƯỜI TẠO";
-        colUpdated.Text = "CẬP NHẬT";
+        colCreator.Text = Ui.T("CreatedByHeading");
+        colUpdated.Text = Ui.T("UpdatedHeading");
         //
         // rowHeightImageList
         //
@@ -375,7 +375,7 @@ partial class IdeaBankControl
         lblEmptyState.Font = UITheme.FontH2;
         lblEmptyState.ForeColor = UITheme.Neutral600;
         lblEmptyState.Name = "lblEmptyState";
-        lblEmptyState.Text = "Chưa có ý tưởng phù hợp\r\nThử thay đổi bộ lọc hoặc thêm ý tưởng mới.";
+        lblEmptyState.Text = Ui.T("NoIdeasHint");
         lblEmptyState.TextAlign = ContentAlignment.MiddleCenter;
         lblEmptyState.Visible = false;
         //
@@ -417,7 +417,7 @@ partial class IdeaBankControl
         lblDetailEmpty.Font = UITheme.FontBodyBold;
         lblDetailEmpty.ForeColor = Color.FromArgb(173, 178, 188);
         lblDetailEmpty.Name = "lblDetailEmpty";
-        lblDetailEmpty.Text = "Ghi chú và nội dung chi tiết ý tưởng hiển thị tại đây";
+        lblDetailEmpty.Text = Ui.T("NotesAndIdeaDetailsAppearHere");
         lblDetailEmpty.TextAlign = ContentAlignment.MiddleCenter;
         //
         // txtDetail
@@ -475,7 +475,7 @@ partial class IdeaBankControl
         btnConvert.Size = new Size(180, 40);
         btnConvert.Style = RoundButtonStyle.Secondary;
         btnConvert.TabIndex = 10;
-        btnConvert.Text = "Chuyển thành Content";
+        btnConvert.Text = Ui.T("ConvertToContent");
         btnConvert.Click += btnConvert_Click;
         //
         // btnEdit
@@ -485,7 +485,7 @@ partial class IdeaBankControl
         btnEdit.Size = new Size(82, 40);
         btnEdit.Style = RoundButtonStyle.Secondary;
         btnEdit.TabIndex = 7;
-        btnEdit.Text = "Sửa";
+        btnEdit.Text = Ui.T("Edit");
         btnEdit.Click += btnEdit_Click;
         //
         // btnDelete
@@ -495,7 +495,7 @@ partial class IdeaBankControl
         btnDelete.Size = new Size(82, 40);
         btnDelete.Style = RoundButtonStyle.DangerGhost;
         btnDelete.TabIndex = 8;
-        btnDelete.Text = "Xóa";
+        btnDelete.Text = Ui.T("Delete");
         btnDelete.Click += btnDelete_Click;
         //
         // btnClose
@@ -505,7 +505,7 @@ partial class IdeaBankControl
         btnClose.Size = new Size(82, 40);
         btnClose.Style = RoundButtonStyle.Primary;
         btnClose.TabIndex = 9;
-        btnClose.Text = "Đóng";
+        btnClose.Text = Ui.T("Close");
         btnClose.Click += btnClose_Click;
         //
         // IdeaBankControl

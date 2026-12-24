@@ -47,7 +47,7 @@ partial class ReviewQueueControl
         lblTitle = new Label
         {
             Name = "lblTitle",
-            Text = "Hàng đợi duyệt",
+            Text = Ui.T("ReviewQueue"),
             AutoSize = false,
             Font = UITheme.FontAuthTitle,
             ForeColor = UITheme.AuthTextPrimary,
@@ -58,7 +58,7 @@ partial class ReviewQueueControl
         lblDesc = new Label
         {
             Name = "lblDesc",
-            Text = "Xem và phê duyệt các nội dung đang chờ kiểm duyệt trong dự án.",
+            Text = Ui.T("WorkspaceReviewAndApprovePendingContentInThis"),
             AutoSize = false,
             Font = UITheme.FontAuthBody,
             ForeColor = UITheme.AuthTextSecondary,
@@ -70,13 +70,13 @@ partial class ReviewQueueControl
         searchBox = new ReviewQueueSearchField
         {
             Name = "searchBox",
-            PlaceholderText = "Tìm theo mã, tiêu đề hoặc người gửi duyệt...",
+            PlaceholderText = Ui.T("WorkspaceSearchByCodeTitleOrSubmitter"),
             TabIndex = 2,
         };
         btnRefresh = new SettingsActionButton
         {
             Name = "btnRefresh",
-            Text = "Làm mới",
+            Text = Ui.T("Refresh"),
             Kind = SettingsButtonKind.Secondary,
             Height = 40,
             TabIndex = 3,
@@ -84,7 +84,7 @@ partial class ReviewQueueControl
         btnOpenReview = new SettingsActionButton
         {
             Name = "btnOpenReview",
-            Text = "Kiểm duyệt",
+            Text = Ui.T("Review"),
             Kind = SettingsButtonKind.Primary,
             Height = 40,
             Enabled = false,
@@ -109,7 +109,7 @@ partial class ReviewQueueControl
         lblSummary = new Label
         {
             Name = "lblSummary",
-            Text = "Đang tải…",
+            Text = Ui.T("WorkspaceLoading"),
             AutoSize = false,
             AutoEllipsis = true,
             Font = UITheme.FontAuthBody,
@@ -122,7 +122,7 @@ partial class ReviewQueueControl
         lblHint = new Label
         {
             Name = "lblHint",
-            Text = "Chọn một dòng hoặc nhấp đúp để kiểm duyệt",
+            Text = Ui.T("WorkspaceSelectARowOrDoubleClickTo"),
             AutoSize = false,
             AutoEllipsis = true,
             Font = UITheme.FontAuthError,
@@ -143,7 +143,7 @@ partial class ReviewQueueControl
         lblStateTitle = new Label
         {
             Name = "lblStateTitle",
-            Text = "Trạng thái",
+            Text = Ui.T("Status"),
             AutoSize = false,
             Font = UITheme.FontAuthBodySemibold,
             ForeColor = UITheme.AuthTextPrimary,
@@ -155,7 +155,7 @@ partial class ReviewQueueControl
         lblStateSub = new Label
         {
             Name = "lblStateSub",
-            Text = "Chi tiết",
+            Text = Ui.T("Details"),
             AutoSize = false,
             Font = UITheme.FontAuthBody,
             ForeColor = UITheme.Neutral600,
@@ -167,7 +167,7 @@ partial class ReviewQueueControl
         btnState = new SettingsActionButton
         {
             Name = "btnState",
-            Text = "Thử lại",
+            Text = Ui.T("Retry"),
             Kind = SettingsButtonKind.Secondary,
             Height = 40,
             TabIndex = 2,
@@ -530,7 +530,7 @@ partial class ReviewQueueControl
             _box.BackColor = UITheme.White;
             _box.ForeColor = UITheme.AuthTextPrimary;
             _box.Font = UITheme.FontAuthBody;
-            _box.AccessibleName = "Tìm kiếm nội dung chờ duyệt";
+            _box.AccessibleName = Ui.T("WorkspaceSearchPendingReviews");
             _box.TextChanged += (_, e) =>
             {
                 LayoutInput();
@@ -753,7 +753,7 @@ partial class ReviewQueueControl
             BackColor = UITheme.White;
             Font = UITheme.FontAuthBody;
             AccessibleRole = AccessibleRole.Table;
-            AccessibleName = "Danh sách nội dung chờ kiểm duyệt";
+            AccessibleName = Ui.T("WorkspacePendingReviews");
             DpiChangedAfterParent += (_, _) => { ClampScroll(); Invalidate(); };
         }
 
@@ -1081,18 +1081,18 @@ partial class ReviewQueueControl
                                                 TextFormatFlags.SingleLine | TextFormatFlags.NoPadding | TextFormatFlags.NoPrefix;
 
             int hx = padX;
-            TextRenderer.DrawText(g, "Mã", UITheme.FontAuthLabel, new Rectangle(hx, 0, codeW - S(8), headerH), UITheme.Neutral600, headerLeft);
+            TextRenderer.DrawText(g, Ui.T("ID"), UITheme.FontAuthLabel, new Rectangle(hx, 0, codeW - S(8), headerH), UITheme.Neutral600, headerLeft);
             hx += codeW;
-            TextRenderer.DrawText(g, "Tiêu đề nội dung", UITheme.FontAuthLabel, new Rectangle(hx, 0, titleW - S(12), headerH), UITheme.Neutral600, headerLeft);
+            TextRenderer.DrawText(g, Ui.T("ContentTitle2"), UITheme.FontAuthLabel, new Rectangle(hx, 0, titleW - S(12), headerH), UITheme.Neutral600, headerLeft);
             hx += titleW;
-            TextRenderer.DrawText(g, "Người gửi duyệt", UITheme.FontAuthLabel, new Rectangle(hx, 0, submitterW - S(12), headerH), UITheme.Neutral600, headerLeft);
+            TextRenderer.DrawText(g, Ui.T("SubmittedBy"), UITheme.FontAuthLabel, new Rectangle(hx, 0, submitterW - S(12), headerH), UITheme.Neutral600, headerLeft);
             hx += submitterW;
             if (timeW > 0)
             {
-                TextRenderer.DrawText(g, "Thời gian gửi", UITheme.FontAuthLabel, new Rectangle(hx, 0, timeW - S(12), headerH), UITheme.Neutral600, headerLeft);
+                TextRenderer.DrawText(g, Ui.T("SubmittedAt"), UITheme.FontAuthLabel, new Rectangle(hx, 0, timeW - S(12), headerH), UITheme.Neutral600, headerLeft);
                 hx += timeW;
             }
-            TextRenderer.DrawText(g, "Lần duyệt", UITheme.FontAuthLabel, new Rectangle(hx, 0, roundW, headerH), UITheme.Neutral600, headerRight);
+            TextRenderer.DrawText(g, Ui.T("ReviewRound"), UITheme.FontAuthLabel, new Rectangle(hx, 0, roundW, headerH), UITheme.Neutral600, headerRight);
 
             if (_rows.Count == 0 || ViewportHeight <= 0) return;
 
@@ -1155,14 +1155,14 @@ partial class ReviewQueueControl
                 cx += codeW;
 
                 // Cột 2: Tiêu đề nội dung
-                string titleText = string.IsNullOrWhiteSpace(item.ContentTitle) ? "(Chưa có tiêu đề)" : item.ContentTitle;
+                string titleText = string.IsNullOrWhiteSpace(item.ContentTitle) ? Ui.T("WorkspaceUntitled") : item.ContentTitle;
                 TextRenderer.DrawText(g, titleText, UITheme.FontAuthBodySemibold,
                     new Rectangle(cx, ry, Math.Max(S(40), titleW - S(16)), rowH),
                     UITheme.AuthTextPrimary, cellFlags);
                 cx += titleW;
 
                 // Cột 3: Người gửi duyệt (Avatar tròn chữ viết tắt + tên)
-                string submitter = string.IsNullOrWhiteSpace(item.SubmittedByName) ? "Không rõ" : item.SubmittedByName;
+                string submitter = string.IsNullOrWhiteSpace(item.SubmittedByName) ? Ui.T("WorkspaceUnknown") : item.SubmittedByName;
                 int avatarSz = S(26);
                 var avatarRect = new Rectangle(cx, ry + (rowH - avatarSz) / 2, avatarSz, avatarSz);
                 UITheme.DrawAvatar(g, ExtractInitials(submitter), avatarRect, UITheme.Neutral800, UITheme.White, UITheme.FontMicro);
@@ -1178,7 +1178,7 @@ partial class ReviewQueueControl
                 {
                     string timeText = item.SubmittedAt == default
                         ? "—"
-                        : item.SubmittedAt.ToString("dd/MM/yyyy HH:mm");
+                        : item.SubmittedAt.ToString(Ui.DatePattern + " HH:mm");
                     TextRenderer.DrawText(g, timeText, UITheme.FontAuthBody,
                         new Rectangle(cx, ry, Math.Max(S(40), timeW - S(12)), rowH),
                         UITheme.Neutral600, cellFlags);
@@ -1186,7 +1186,7 @@ partial class ReviewQueueControl
                 }
 
                 // Cột 5: Lần duyệt (pill đơn sắc căn phải)
-                string roundText = $"Lần #{Math.Max(1, item.ReviewNo)}";
+                string roundText = string.Format(Ui.T("WorkspaceRound"), Math.Max(1, item.ReviewNo));
                 int roundTextW = MeasureTextWidth(roundText, UITheme.FontAuthLabel);
                 int roundPillW = Math.Min(roundW, Math.Max(S(58), roundTextW + S(18)));
                 int roundPillH = S(24);

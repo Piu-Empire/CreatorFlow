@@ -89,7 +89,7 @@ partial class ProjectReportsControl
         lblTitle = new Label
         {
             Name = "lblTitle",
-            Text = "Báo cáo",
+            Text = Ui.T("Reports"),
             AutoSize = false,
             Font = UITheme.FontAuthTitle,
             ForeColor = UITheme.AuthTextPrimary,
@@ -99,8 +99,7 @@ partial class ProjectReportsControl
         lblDesc = new Label
         {
             Name = "lblDesc",
-            Text = "Tổng hợp số Content hoàn thành, hiệu suất và tình trạng Published/Overdue theo Creator và toàn Project. "
-                 + "Engagement = (Likes + Comments + Shares) / Views × 100%.",
+            Text = Ui.T("CompletedPublishedAndOverdueContentByCreator") + Ui.T("Engagement"),
             AutoSize = false,
             Font = UITheme.FontAuthBody,
             ForeColor = UITheme.AuthTextSecondary,
@@ -115,28 +114,28 @@ partial class ProjectReportsControl
             Font = UITheme.FontAuthBody,
             Height = 40,
             TabStop = true,
-            AccessibleName = "Chế độ xem báo cáo",
-            AccessibleDescription = "Chuyển giữa Hiệu suất, Creator & Project và Biểu đồ.",
+            AccessibleName = Ui.T("WorkspaceReportView"),
+            AccessibleDescription = Ui.T("WorkspaceSwitchBetweenPerformanceCreatorsAndProjectAnd"),
         };
         segViews.Items.Clear();
-        segViews.Items.AddRange(["Hiệu suất", "Creator / Project", "Biểu đồ"]);
+        segViews.Items.AddRange([Ui.T("Performance"), Ui.T("ReportCreatorsProject"), Ui.T("Charts")]);
         segViews.Width = segViews.MeasureTotalWidth();
 
         btnAnalyze = new SettingsActionButton
         {
             Name = "btnAnalyze",
-            Text = "AI phân tích",
+            Text = Ui.T("AIAnalysis"),
             Kind = SettingsButtonKind.Secondary,
             Height = 40,
             TabIndex = 1,
-            AccessibleDescription = "Phân tích số liệu đang xem bằng AI.",
+            AccessibleDescription = Ui.T("WorkspaceAnalyzeTheDisplayedMetricsWithAI"),
         };
 
         // 3. View Hiệu suất
         lblDimension = new Label
         {
             Name = "lblDimension",
-            Text = "Nhóm số liệu",
+            Text = Ui.T("WorkspaceGroupBy"),
             AutoSize = false,
             Font = UITheme.FontAuthLabel,
             ForeColor = UITheme.Neutral600,
@@ -155,8 +154,8 @@ partial class ProjectReportsControl
             IntegralHeight = false,
             TabStop = false,
             Enabled = true,
-            AccessibleName = "Nhóm số liệu hiệu suất",
-            AccessibleDescription = "Lọc bảng hiệu suất theo Content, Creator, Platform hoặc Toàn Project.",
+            AccessibleName = Ui.T("WorkspacePerformanceGrouping"),
+            AccessibleDescription = Ui.T("WorkspaceGroupPerformanceByContentCreatorPlatformOr"),
         };
         _dimensionFilter.Items.Clear();
         _dimensionFilter.Items.AddRange(Dimensions.Select(d => d.Label).ToArray());
@@ -171,15 +170,15 @@ partial class ProjectReportsControl
         };
         surfaceDimension.AttachSprintStyleCombo(dimensionClipHost, _dimensionFilter);
 
-        gridMetrics = new ReportTableView("Bảng hiệu suất theo nhóm số liệu");
+        gridMetrics = new ReportTableView(Ui.T("WorkspacePerformanceByGroup"));
         gridMetrics.SetColumns(
         [
-            new ReportTableColumn("Tên", 42, false),
-            new ReportTableColumn("Views", 12, true),
-            new ReportTableColumn("Likes", 11, true),
-            new ReportTableColumn("Comments", 12, true),
-            new ReportTableColumn("Shares", 11, true),
-            new ReportTableColumn("Engagement", 12, true),
+            new ReportTableColumn(Ui.T("Name"), 42, false),
+            new ReportTableColumn(Ui.T("Views"), 12, true),
+            new ReportTableColumn(Ui.T("Likes"), 11, true),
+            new ReportTableColumn(Ui.T("Comments"), 12, true),
+            new ReportTableColumn(Ui.T("Shares"), 11, true),
+            new ReportTableColumn(Ui.T("ReportEngagementRate"), 12, true),
         ]);
 
         pnlMetricsState = new ReportStatePanel();
@@ -208,7 +207,7 @@ partial class ProjectReportsControl
             IntegralHeight = false,
             TabStop = false,
             Enabled = false,
-            AccessibleName = "Lọc theo Creator",
+            AccessibleName = Ui.T("WorkspaceFilterByCreator"),
         };
         creatorClipHost = new Panel();
         surfaceCreator = new RoundedSurfacePanel
@@ -224,7 +223,7 @@ partial class ProjectReportsControl
         lblCreator = new Label
         {
             Name = "lblCreator",
-            Text = "Creator",
+            Text = Ui.T("Creator"),
             AutoSize = false,
             Font = UITheme.FontAuthLabel,
             ForeColor = UITheme.Neutral600,
@@ -234,19 +233,19 @@ partial class ProjectReportsControl
             Visible = false,
         };
 
-        gridStats = new ReportTableView("Bảng thống kê Content theo Creator và Project");
+        gridStats = new ReportTableView(Ui.T("WorkspaceContentStatisticsByCreatorAndProject"));
         gridStats.SetColumns(
         [
-            new ReportTableColumn("Creator", 20, false),
-            new ReportTableColumn("Total", 8, true),
-            new ReportTableColumn("In Progress", 10, true),
-            new ReportTableColumn("Published", 9, true),
-            new ReportTableColumn("Overdue", 9, true),
-            new ReportTableColumn("Views", 9, true),
-            new ReportTableColumn("Likes", 8, true),
-            new ReportTableColumn("Comments", 10, true),
-            new ReportTableColumn("Shares", 8, true),
-            new ReportTableColumn("Engagement", 9, true),
+            new ReportTableColumn(Ui.T("Creator"), 20, false),
+            new ReportTableColumn(Ui.T("Total"), 8, true),
+            new ReportTableColumn(Ui.T("InProgress"), 10, true),
+            new ReportTableColumn(Ui.T("Published"), 9, true),
+            new ReportTableColumn(Ui.T("Overdue"), 9, true),
+            new ReportTableColumn(Ui.T("Views"), 9, true),
+            new ReportTableColumn(Ui.T("Likes"), 8, true),
+            new ReportTableColumn(Ui.T("Comments"), 10, true),
+            new ReportTableColumn(Ui.T("Shares"), 8, true),
+            new ReportTableColumn(Ui.T("ReportEngagementRate"), 9, true),
         ]);
 
         pnlStatsState = new ReportStatePanel();
@@ -299,7 +298,7 @@ partial class ProjectReportsControl
         lblAiTitle = new Label
         {
             Name = "lblAiTitle",
-            Text = "AI phân tích hiệu suất",
+            Text = Ui.T("AIPerformanceAnalysis"),
             AutoSize = false,
             Font = UITheme.FontAuthBodySemibold,
             ForeColor = UITheme.Neutral900,
@@ -355,14 +354,14 @@ partial class ProjectReportsControl
             ScrollBars = RichTextBoxScrollBars.Vertical,
             DetectUrls = false,
             TabStop = true,
-            AccessibleName = "Kết quả phân tích của AI",
+            AccessibleName = Ui.T("WorkspaceAIAnalysisResults"),
         };
         aiTextHost.Controls.Add(_aiText);
 
         _aiCopyButton = new SettingsActionButton
         {
             Name = "aiCopyButton",
-            Text = "Sao chép",
+            Text = Ui.T("Copy"),
             Kind = SettingsButtonKind.Secondary,
             Height = 40,
             Enabled = false,
@@ -371,7 +370,7 @@ partial class ProjectReportsControl
         _aiCloseButton = new SettingsActionButton
         {
             Name = "aiCloseButton",
-            Text = "Đóng",
+            Text = Ui.T("Close"),
             Kind = SettingsButtonKind.Secondary,
             Height = 40,
             TabIndex = 1,
@@ -381,8 +380,8 @@ partial class ProjectReportsControl
         pnlAiCard = new ReportCardPanel
         {
             Name = "aiPanel",
-            AccessibleName = "Kết quả AI phân tích hiệu suất",
-            AccessibleDescription = "Nội dung phân tích chỉ để tham khảo, không thay đổi dữ liệu.",
+            AccessibleName = Ui.T("WorkspaceAIPerformanceResults"),
+            AccessibleDescription = Ui.T("WorkspaceThisAnalysisIsForReferenceOnlyAnd"),
             Visible = false,
         };
         pnlAiCard.Controls.Add(lblAiTitle);
@@ -1271,7 +1270,7 @@ partial class ProjectReportsControl
             Font = UITheme.FontAuthBody;
             AccessibleRole = AccessibleRole.Table;
             AccessibleName = accessibleName;
-            AccessibleDescription = "Dùng phím mũi tên, Home, End, PageUp, PageDown để di chuyển giữa các dòng.";
+            AccessibleDescription = Ui.T("WorkspaceUseTheArrowKeysHomeEndPage");
             DpiChangedAfterParent += (_, _) => { ClampScroll(); Invalidate(); };
         }
 

@@ -59,7 +59,7 @@ public class SegmentedControl : Control
         return w - Gap;
     }
 
-    private static string DisplayText(string text) => text == "All" ? "Tất cả" : text;
+    private static string DisplayText(string text) => text == "All" ? Ui.T("All") : text;
 
     private int CellWidth(string text) =>
         TextRenderer.MeasureText(DisplayText(text), Font, new Size(int.MaxValue, 24), TextFormatFlags.NoPadding).Width + CellPadX * 2;

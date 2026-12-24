@@ -47,7 +47,7 @@ public partial class BoardForm
     }
     private bool CanLeaveProjectPage()
     {
-        if (_profile?.HasUnsavedChanges == true && MessageBox.Show(this, "Bỏ thay đổi hồ sơ chưa lưu?", "Thay đổi chưa lưu", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return false;
+        if (_profile?.HasUnsavedChanges == true && MessageBox.Show(this, Ui.T("DiscardUnsavedProfileChanges"), Ui.T("UnsavedChanges2"), MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return false;
         return !_contentDetailPanel.HasUnsavedChanges || _contentDetailPanel.Clear();
     }
     private void CloseProjectPage()
@@ -174,7 +174,7 @@ public partial class BoardForm
             { _recentProjects.Remove(target); _projects.Context.Clear(); }
         };
         ShowProjectPage(settings, "Cài đặt dự án");
-        _sidebarControl.SetActiveMenu("Project Settings");
+        if (ReferenceEquals(_projectPage, settings)) _sidebarControl.SetActiveMenu("Project Settings");
         await settings.LoadProjectAsync();
     }
 
@@ -217,7 +217,7 @@ public partial class BoardForm
             if (!Valid()) return;
             bool dirty = _profile?.HasUnsavedChanges == true || _contentDetailPanel.HasUnsavedChanges;
             if (profileDraft != DraftSnapshot(_profile) || contentDraft != DraftSnapshot(_contentDetailPanel))
-            { _toast.ShowToast(this, "Bản nháp đã thay đổi. Vui lòng chọn lại Project."); return; }
+            { _toast.ShowToast(this, Ui.T("DraftChangedSelectAProjectAgain")); return; }
             if (confirmSelection)
             {
                 using var confirm = new CreatorFlow.Forms.Projects.ProjectSwitchDialog(access.Name, _projects.Context.Current is null, dirty);
@@ -225,7 +225,7 @@ public partial class BoardForm
                 var latest = await _projects.AccessAsync(id, token);
                 if (!Valid()) return;
                 if (latest.Name != access.Name || profileDraft != DraftSnapshot(_profile) || contentDraft != DraftSnapshot(_contentDetailPanel))
-                { _toast.ShowToast(this, "Thông tin Project hoặc bản nháp đã thay đổi. Vui lòng chọn lại."); return; }
+                { _toast.ShowToast(this, Ui.T("ProjectOrDraftChangedSelectAgain")); return; }
                 access = latest;
             }
             if (!Valid()) return;
@@ -242,7 +242,7 @@ public partial class BoardForm
         {
             if (Valid())
             {
-                using var notice = new CreatorFlow.Forms.Projects.ProjectModalForm("Không thể chọn Project", error.Message, "Đóng", 96, true);
+                using var notice = new CreatorFlow.Forms.Projects.ProjectModalForm(Ui.T("CannotSelectProject"), Ui.Error(error), Ui.T("Close"), 96, true);
                 notice.ShowProjectDialog(this);
             }
         }
@@ -322,7 +322,7 @@ public partial class BoardForm
         {
             bool valid = await _projects.RevalidateAsync(_authLifetime.Token);
             if (!valid && !IsDisposed)
-                _toast.ShowToast(this, "Project không còn khả dụng. Vui lòng chọn lại.");
+                _toast.ShowToast(this, Ui.T("ProjectUnavailableSelectAnother"));
             return valid && !IsDisposed && sequence == _switchSequence && authGeneration == _auth?.Session.Generation &&
                 _projects.Context.Current?.ProjectId == current.ProjectId;
         }
@@ -334,7 +334,7 @@ public partial class BoardForm
         }
         catch (Exception error) when (error is ApiException or ApiBusinessException)
         {
-            if (!IsDisposed) _toast.ShowToast(this, error.Message);
+            if (!IsDisposed) _toast.ShowToast(this, Ui.Error(error));
         }
         finally { _validatingProject = false; }
         return false;
@@ -390,9 +390,9 @@ public partial class BoardForm
         state.Visible = true;
         state.Text = current
             ? (_boardBackend is not null
-                ? "Đang tải Board…"
-                : "Board chưa kết nối nguồn nội dung cho Project này. Bạn vẫn có thể mở My Tasks và Lời mời.")
-            : "Chưa chọn Project. Hãy tạo hoặc chọn Project để bắt đầu.";
+                ? Ui.T("LoadingBoard")
+                : Ui.T("BoardUnavailableMyTasksAndInvitationsAre"))
+            : Ui.T("SelectOrCreateAProjectToBegin");
         _topHeaderControl.SetAuthenticatedPage(TopHeaderControl.BoardPageTitle);
         if (current && _boardBackend is not null) _ = LoadServerBoardAsync();
     }
@@ -417,17 +417,17 @@ public partial class BoardForm
         try { cards = await _boardBackend.GetBoardCardsAsync(project.ProjectId, _authLifetime.Token); }
         catch (OperationCanceledException) { return; }
         catch (Exception ex) when (ex is CreatorFlow.Services.Exceptions.ContentValidationException or CreatorFlow.Services.Exceptions.UnauthorizedWorkflowActionException or InvalidOperationException)
-        { error = ex.Message; }
+        { error = Ui.Error(ex); }
         if (!Valid()) return;
 
         var state = _pnlBoardArea.Controls["serverProjectState"] as Label;
         if (cards is null)
         {
-            if (state is not null) state.Text = "Không tải được Board: " + error;
-            _dashboard?.ShowMessage("Không tải được dữ liệu. " + (error ?? "Kiểm tra kết nối và thử lại."));
+            if (state is not null) state.Text = Ui.T("CouldNotLoadBoard") + error;
+            _dashboard?.ShowMessage(Ui.T("CouldNotLoadData") + (error ?? Ui.T("CheckYourConnectionAndTryAgain")));
             if (_calendar is not null)
             {
-                _calendar.UnavailableReason = "Không tải được dữ liệu. " + error;
+                _calendar.UnavailableReason = Ui.T("CouldNotLoadData") + error;
                 _calendar.RefreshData();
             }
             return;
@@ -448,7 +448,7 @@ public partial class BoardForm
             catch (Exception backlogError) when (backlogError is CreatorFlow.Services.Exceptions.IdeaValidationException or
                 CreatorFlow.Services.Exceptions.ContentValidationException or CreatorFlow.Services.Exceptions.UnauthorizedWorkflowActionException or InvalidOperationException)
             {
-                if (Valid()) _toast.ShowToast(this, "Không làm mới được số ý tưởng: " + backlogError.Message);
+                if (Valid()) _toast.ShowToast(this, Ui.T("CouldNotRefreshIdeaCount") + Ui.Error(backlogError));
             }
         }
         if (!Valid()) return;
@@ -474,10 +474,10 @@ public partial class BoardForm
         if (_projects?.Context.Current is null || !CanLeaveProjectPage()) return;
         if (!await ValidateProjectAsync() || IsDisposed || _projects.Context.Current is null) return;
         // Board đã có dữ liệu qua API: giữ nguyên Board và chỉ báo module này chưa nối API.
-        if (_boardBackend is not null) { _toast.ShowToast(this, $"{module} chưa kết nối API"); return; }
+        if (_boardBackend is not null) { _toast.ShowToast(this, string.Format(Ui.T("BoardForm_IsOffline"), module)); return; }
         CloseProjectPage(); CloseProfile(); RenderServerWorkspace();
         _topHeaderControl.SetAuthenticatedPage(module);
         if (_pnlBoardArea.Controls["serverProjectState"] is Label state)
-            state.Text = $"{module} chưa được kết nối nguồn dữ liệu cho Project hiện tại.";
+            state.Text = string.Format(Ui.T("BoardForm_IsUnavailableForThisProject"), module);
     }
 }

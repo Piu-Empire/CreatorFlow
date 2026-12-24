@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Net;
 using System.Net.Http.Json;
 using System.Reflection;
@@ -33,13 +34,17 @@ namespace CreatorFlow.IntegrationTests.ApiClients;
 public sealed class ProjectShellTests
 {
     [TestMethod]
-    [DataRow(0, 0)]
-    [DataRow(1, 0)]
-    [DataRow(0, 1)]
-    [DataRow(1, 1)]
-    public void Picker_ShowsOnlyGroupsWithProjects_AndOneEmptyHint(int activeCount, int archivedCount)
+    [DataRow("vi-VN", 0, 0)]
+    [DataRow("en-US", 0, 0)]
+    [DataRow("vi-VN", 1, 0)]
+    [DataRow("en-US", 1, 0)]
+    [DataRow("vi-VN", 0, 1)]
+    [DataRow("en-US", 0, 1)]
+    [DataRow("vi-VN", 1, 1)]
+    [DataRow("en-US", 1, 1)]
+    public void Picker_ShowsOnlyGroupsWithProjects_AndOneEmptyHint(string culture, int activeCount, int archivedCount)
     {
-        RunSta(() =>
+        RunLocalizedSta(culture, vi =>
         {
             using var fixture = new UxFixture(); using var picker = new ProjectPickerControl(fixture.Projects);
             var items = new List<ProjectListItem>();
@@ -48,8 +53,8 @@ public sealed class ProjectShellTests
             fixture.ListResponse = () => Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK)
                 { Content = JsonContent.Create(new ProjectListResponse(items.ToArray())) });
             picker.CreateControl(); Complete(picker.ReloadAsync());
-            var activeLabel = Descendants(picker).OfType<Label>().FirstOrDefault(label => label.Text.StartsWith("Project đang hoạt động", StringComparison.Ordinal));
-            var archivedLabel = Descendants(picker).OfType<Label>().FirstOrDefault(label => label.Text.StartsWith("Project đã lưu trữ", StringComparison.Ordinal));
+            var activeLabel = Descendants(picker).OfType<Label>().FirstOrDefault(label => label.Text.StartsWith(vi ? "Dự án đang hoạt động" : "Active projects", StringComparison.Ordinal));
+            var archivedLabel = Descendants(picker).OfType<Label>().FirstOrDefault(label => label.Text.StartsWith(vi ? "Dự án đã lưu trữ" : "Archived projects", StringComparison.Ordinal));
             Assert.AreEqual(activeCount > 0 || archivedCount > 0, activeLabel is { Visible: true });
             Assert.AreEqual(archivedCount > 0, archivedLabel is { Visible: true });
             Assert.AreEqual(activeCount + archivedCount, Descendants(picker).Count(c => c.Tag is long));
@@ -59,9 +64,11 @@ public sealed class ProjectShellTests
         });
     }
     [TestMethod]
-    public void Picker_FirstLoadPendingAndFailure_HasNoEmptyCards_RetryShowsProjects()
+    [DataRow("vi-VN")]
+    [DataRow("en-US")]
+    public void Picker_FirstLoadPendingAndFailure_HasNoEmptyCards_RetryShowsProjects(string culture)
     {
-        RunSta(() =>
+        RunLocalizedSta(culture, vi =>
         {
             using var fixture = new UxFixture(); using var picker = new ProjectPickerControl(fixture.Projects);
             var pending = new TaskCompletionSource<HttpResponseMessage>(); fixture.ListResponse = () => pending.Task;
@@ -71,20 +78,22 @@ public sealed class ProjectShellTests
             pending.SetResult(Error(404)); Complete(loading);
             Assert.AreEqual(0, Descendants(picker).Count(c => c.Tag is long));
             var errorBanner = Field<Label>(picker, "errorBanner");
-            StringAssert.Contains(errorBanner.Text, "Không thể tải danh sách Project.");
+            StringAssert.Contains(errorBanner.Text, vi ? "Không thể tải danh sách dự án." : "Could not load projects.");
             Assert.IsTrue(errorBanner.Visible);
             CapturePicker(picker, "picker-first-load-error");
             fixture.ListResponse = null; Complete(picker.ReloadAsync());
-            Assert.IsTrue(Descendants(picker).OfType<Label>().Any(label => label.Text.StartsWith("Project đang hoạt động", StringComparison.Ordinal) && label.Visible));
-            Assert.IsTrue(Descendants(picker).OfType<Label>().Any(label => label.Text.StartsWith("Project đã lưu trữ", StringComparison.Ordinal) && label.Visible));
+            Assert.IsTrue(Descendants(picker).OfType<Label>().Any(label => label.Text.StartsWith(vi ? "Dự án đang hoạt động" : "Active projects", StringComparison.Ordinal) && label.Visible));
+            Assert.IsTrue(Descendants(picker).OfType<Label>().Any(label => label.Text.StartsWith(vi ? "Dự án đã lưu trữ" : "Archived projects", StringComparison.Ordinal) && label.Visible));
             Assert.IsFalse(errorBanner.Visible);
             CapturePicker(picker, "picker-retry-success");
         });
     }
     [TestMethod]
-    public void Picker_RefreshFailureKeepsPreviousRowsAndCurrent_WithStaleListNotice()
+    [DataRow("vi-VN")]
+    [DataRow("en-US")]
+    public void Picker_RefreshFailureKeepsPreviousRowsAndCurrent_WithStaleListNotice(string culture)
     {
-        RunSta(() =>
+        RunLocalizedSta(culture, vi =>
         {
             using var fixture = new UxFixture(); fixture.Projects.Context.Apply(new(81, "A", "OWNER", "ACTIVE"));
             using var picker = new ProjectPickerControl(fixture.Projects); picker.CreateControl(); Complete(picker.ReloadAsync());
@@ -92,16 +101,18 @@ public sealed class ProjectShellTests
             fixture.ListResponse = () => Task.FromResult(Error(503)); Complete(picker.ReloadAsync());
             CollectionAssert.AreEqual(oldRows, Descendants(picker).Where(c => c.Tag is long).ToArray());
             var errorBanner = Field<Label>(picker, "errorBanner");
-            StringAssert.Contains(errorBanner.Text, "lần tải trước");
+            StringAssert.Contains(errorBanner.Text, vi ? "Danh sách hiển thị là lần tải trước." : "Showing previous results.");
             Assert.IsTrue(errorBanner.Visible);
             Assert.AreEqual(81L, fixture.Projects.Context.Current!.ProjectId); Assert.IsTrue(fixture.Session.IsAuthenticated);
             CapturePicker(picker, "picker-refresh-error");
         });
     }
     [TestMethod]
-    public void Picker_LateEmptyResponseCannotHideNewerSuccessfulList()
+    [DataRow("vi-VN")]
+    [DataRow("en-US")]
+    public void Picker_LateEmptyResponseCannotHideNewerSuccessfulList(string culture)
     {
-        RunSta(() =>
+        RunLocalizedSta(culture, vi =>
         {
             using var fixture = new UxFixture(); using var picker = new ProjectPickerControl(fixture.Projects);
             var pending = new TaskCompletionSource<HttpResponseMessage>(); fixture.ListResponse = () => pending.Task;
@@ -110,7 +121,7 @@ public sealed class ProjectShellTests
             pending.SetResult(new HttpResponseMessage(HttpStatusCode.OK) { Content = JsonContent.Create(new ProjectListResponse([])) });
             Complete(oldLoading);
             Assert.AreEqual(3, Descendants(picker).Count(c => c.Tag is long));
-            Assert.IsTrue(Descendants(picker).OfType<Label>().Any(label => label.Text.StartsWith("Project đang hoạt động", StringComparison.Ordinal) && label.Visible));
+            Assert.IsTrue(Descendants(picker).OfType<Label>().Any(label => label.Text.StartsWith(vi ? "Dự án đang hoạt động" : "Active projects", StringComparison.Ordinal) && label.Visible));
             Assert.IsFalse(Field<Label>(picker, "errorBanner").Visible);
         });
     }
@@ -137,9 +148,11 @@ public sealed class ProjectShellTests
         });
     }
     [TestMethod]
-    public void Switcher_OnlyActiveRecentProjects_LimitsFive_AndRequestsSelection()
+    [DataRow("vi-VN")]
+    [DataRow("en-US")]
+    public void Switcher_OnlyActiveRecentProjects_LimitsFive_AndRequestsSelection(string culture)
     {
-        RunSta(() =>
+        RunLocalizedSta(culture, vi =>
         {
             using var fixture = new UxFixture();
             fixture.ListResponse = () => Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK) { Content = JsonContent.Create(new ProjectListResponse(
@@ -152,7 +165,8 @@ public sealed class ProjectShellTests
             var buttons = Descendants(switcher).OfType<Button>().ToArray();
             Assert.AreEqual(7, buttons.Length); StringAssert.Contains(buttons[0].Text, "Project 7"); StringAssert.Contains(buttons[1].Text, "Project 3");
             Assert.IsFalse(buttons.Any(button => button.Text.Contains("Archived")));
-            Assert.AreEqual("Thêm Project", buttons[5].Text); Assert.AreEqual("Quản lý dự án", buttons[6].Text);
+            Assert.AreEqual(vi ? "Thêm dự án" : "Add project", buttons[5].Text);
+            Assert.AreEqual(vi ? "Quản lý dự án" : "Manage projects", buttons[6].Text);
             Assert.IsTrue(host.Height > 120, "Host must grow to fit all five Projects and both actions");
             Assert.IsTrue(buttons[6].Parent!.Top + buttons[6].Bottom <= switcher.ClientSize.Height - switcher.Padding.Bottom, "Management action must fit in the hosted viewport");
             long? selected = null; switcher.SelectRequested += id => selected = id; buttons[1].PerformClick(); Assert.AreEqual(3L, selected);
@@ -191,12 +205,15 @@ public sealed class ProjectShellTests
         });
     }
     [TestMethod]
-    [DataRow("OWNER", true)]
-    [DataRow("MANAGER", false)]
-    [DataRow("CREATOR", false)]
-    public void Management_DangerZoneOnlyCurrentOwner_ArchivedRowsCannotSwitch(string role, bool owner)
+    [DataRow("vi-VN", "OWNER", true)]
+    [DataRow("en-US", "OWNER", true)]
+    [DataRow("vi-VN", "MANAGER", false)]
+    [DataRow("en-US", "MANAGER", false)]
+    [DataRow("vi-VN", "CREATOR", false)]
+    [DataRow("en-US", "CREATOR", false)]
+    public void Management_DangerZoneOnlyCurrentOwner_ArchivedRowsCannotSwitch(string culture, string role, bool owner)
     {
-        RunSta(() =>
+        RunLocalizedSta(culture, vi =>
         {
             using var fixture = new UxFixture(); fixture.CurrentRole = role;
             fixture.Projects.Context.Apply(new(81, "A", role, "ACTIVE"));
@@ -206,8 +223,8 @@ public sealed class ProjectShellTests
             var archived = Field<TableLayoutPanel>(settings, "archivedRows");
             Assert.IsFalse(Descendants(archived).OfType<ProjectListRowControl>().Single().SelectableProject);
             Assert.AreEqual(81L, fixture.Projects.Context.Current!.ProjectId);
-            Assert.AreEqual(4, Descendants(settings).OfType<Label>().Count(label => label.Text == "Chưa khả dụng"));
-            var members = Descendants(settings).OfType<Label>().Single(label => label.Text.StartsWith("Thành viên", StringComparison.Ordinal));
+            Assert.AreEqual(4, Descendants(settings).OfType<Label>().Count(label => label.Text == (vi ? "Chưa khả dụng" : "Unavailable")));
+            var members = Descendants(settings).OfType<Label>().Single(label => label.Text.StartsWith(vi ? "Thành viên" : "Members", StringComparison.Ordinal));
             Assert.AreEqual(owner, members.Enabled);
         });
     }
@@ -291,16 +308,18 @@ public sealed class ProjectShellTests
         });
     }
     [TestMethod]
-    public void UnknownMutationOutcome_ReconcilesReadOnly_NoDeleteOrArchiveResend()
+    [DataRow("vi-VN")]
+    [DataRow("en-US")]
+    public void UnknownMutationOutcome_ReconcilesReadOnly_NoDeleteOrArchiveResend(string culture)
     {
-        RunSta(() =>
+        RunLocalizedSta(culture, vi =>
         {
             using var fixture = new UxFixture(); fixture.Projects.Context.Apply(new(81, "A", "OWNER", "ACTIVE"));
             using var settings = new ProjectSettingsControl(fixture.Projects); Complete(settings.LoadProjectAsync());
             typeof(ProjectSettingsControl).GetField("uncertainTarget", BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(settings, (long?)81);
             Complete(settings.LoadProjectAsync()); Assert.AreEqual(81L, fixture.Projects.Context.Current!.ProjectId);
             Assert.IsTrue(fixture.Methods.All(method => method == HttpMethod.Get));
-            StringAssert.Contains(Field<Label>(settings, "message").Text, "xác nhận lại");
+            StringAssert.Contains(Field<Label>(settings, "message").Text, vi ? "Nếu cần thao tác mới, hãy xác nhận lại." : "Confirm again to continue.");
         });
     }
     [TestMethod]
@@ -482,9 +501,11 @@ public sealed class ProjectShellTests
         });
     }
     [TestMethod]
-    public void MyTasksPage_ReadErrorAndRetry_DoNotClaimEmptyOrClearAuth()
+    [DataRow("vi-VN")]
+    [DataRow("en-US")]
+    public void MyTasksPage_ReadErrorAndRetry_DoNotClaimEmptyOrClearAuth(string culture)
     {
-        RunSta(() =>
+        RunLocalizedSta(culture, vi =>
         {
             using var fixture = new UxFixture(); fixture.Projects.Context.Apply(new(81, "A", "OWNER", "ACTIVE"));
             fixture.TaskResponse = () => Task.FromResult(Error(503));
@@ -492,7 +513,7 @@ public sealed class ProjectShellTests
             using var host = new Form { ClientSize = new System.Drawing.Size(1120, 700) };
             host.Controls.Add(page);
             host.Show(); Application.DoEvents();
-            Assert.AreEqual("Không tải được công việc", Field<string>(page, "_emptyTitle"));
+            Assert.AreEqual(vi ? "Không tải được công việc" : "Could not load tasks", Field<string>(page, "_emptyTitle"));
             Assert.IsTrue(fixture.Session.IsAuthenticated); Assert.AreEqual(81L, fixture.Projects.Context.Current!.ProjectId);
             fixture.TaskResponse = null;
             Field<Button>(page, "btnRefresh").PerformClick(); Application.DoEvents();
@@ -501,9 +522,11 @@ public sealed class ProjectShellTests
         });
     }
     [TestMethod]
-    public void MyTasksPage_ContextChangeClearsOldProjectBeforeAnotherRequest()
+    [DataRow("vi-VN")]
+    [DataRow("en-US")]
+    public void MyTasksPage_ContextChangeClearsOldProjectBeforeAnotherRequest(string culture)
     {
-        RunSta(() =>
+        RunLocalizedSta(culture, vi =>
         {
             using var fixture = new UxFixture(); fixture.Projects.Context.Apply(new(81, "A", "OWNER", "ACTIVE"));
             long generation = fixture.Projects.Context.Generation;
@@ -515,7 +538,7 @@ public sealed class ProjectShellTests
             fixture.Projects.Context.Apply(new(83, "C", "CREATOR", "ACTIVE"));
             typeof(MyTasksControl).GetMethod("ReloadTasks", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(page, null);
             Assert.IsFalse(page.IsDisposed);
-            Assert.AreEqual("Project đã thay đổi", Field<string>(page, "_emptyTitle"));
+            Assert.AreEqual(vi ? "Dự án đã thay đổi" : "Project changed", Field<string>(page, "_emptyTitle"));
             Assert.AreEqual(requests, fixture.Paths.Count);
             host.Close();
         });
@@ -535,14 +558,16 @@ public sealed class ProjectShellTests
         });
     }
     [TestMethod]
-    public void Gate_HasAccountInvitationEntryBeforeSelectingCurrentProject()
+    [DataRow("vi-VN")]
+    [DataRow("en-US")]
+    public void Gate_HasAccountInvitationEntryBeforeSelectingCurrentProject(string culture)
     {
-        RunSta(() =>
+        RunLocalizedSta(culture, vi =>
         {
             using var fixture = new UxFixture();
             using var gate = new ProjectSelectionForm(new AuthApiFacade(fixture.Api, fixture.Session), fixture.Projects, new InvitationInboxService(fixture.Api, fixture.Session));
             Assert.IsNull(fixture.Projects.Context.Current);
-            Assert.IsTrue(Descendants(gate).Any(control => control is Button or LinkLabel && control.Text == "Lời mời của tôi"));
+            Assert.IsTrue(Descendants(gate).Any(control => control is Button or LinkLabel && control.Text == (vi ? "Lời mời của tôi" : "My invitations")));
             Assert.IsFalse(Descendants(gate).Any(control => control is SidebarControl or TopHeaderControl));
         });
     }
@@ -738,6 +763,14 @@ public sealed class ProjectShellTests
         while (!task.IsCompleted && DateTime.UtcNow < deadline) Application.DoEvents();
         Assert.IsTrue(task.IsCompleted, "Fixture task did not finish"); task.GetAwaiter().GetResult();
     }
+    private static void RunLocalizedSta(string culture, Action<bool> action) =>
+        RunSta(() =>
+        {
+            var locale = CultureInfo.GetCultureInfo(culture);
+            CultureInfo.CurrentCulture = CultureInfo.CurrentUICulture = locale;
+            action(culture == "vi-VN");
+        });
+
     private static void RunSta(Action action)
     {
         Exception? failure = null;

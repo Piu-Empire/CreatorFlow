@@ -19,18 +19,18 @@ public sealed class CalendarFilterPanel : UserControl
     private const int DesignLabelGap = 6;
     private const int DesignRowGap = 14;
 
-    private readonly ComboBox _cboProject = NewCombo("Project");
-    private readonly ComboBox _cboCreator = NewCombo("Creator");
-    private readonly ComboBox _cboPlatform = NewCombo("Platform");
-    private readonly ComboBox _cboStatus = NewCombo("Status");
+    private readonly ComboBox _cboProject = NewCombo(Ui.T("Project"));
+    private readonly ComboBox _cboCreator = NewCombo(Ui.T("Creator"));
+    private readonly ComboBox _cboPlatform = NewCombo(Ui.T("Platforms"));
+    private readonly ComboBox _cboStatus = NewCombo(Ui.T("Status"));
     private readonly FilterFieldSurface _projectSurface;
     private readonly FilterFieldSurface _creatorSurface;
     private readonly FilterFieldSurface _platformSurface;
     private readonly FilterFieldSurface _statusSurface;
-    private readonly Label _lblProject = NewLabel("Project");
-    private readonly Label _lblCreator = NewLabel("Creator");
-    private readonly Label _lblPlatform = NewLabel("Platform");
-    private readonly Label _lblStatus = NewLabel("Status");
+    private readonly Label _lblProject = NewLabel(Ui.T("Project"));
+    private readonly Label _lblCreator = NewLabel(Ui.T("Creator"));
+    private readonly Label _lblPlatform = NewLabel(Ui.T("Platforms"));
+    private readonly Label _lblStatus = NewLabel(Ui.T("Status"));
     private readonly SettingsActionButton _btnClear;
     private readonly Panel _comboHost = new();
 
@@ -47,15 +47,15 @@ public sealed class CalendarFilterPanel : UserControl
     {
         BackColor = UITheme.White;
 
-        _projectSurface = new FilterFieldSurface(_cboProject, "Chọn project");
-        _creatorSurface = new FilterFieldSurface(_cboCreator, "Chọn creator");
-        _platformSurface = new FilterFieldSurface(_cboPlatform, "Chọn nền tảng");
-        _statusSurface = new FilterFieldSurface(_cboStatus, "Chọn trạng thái");
+        _projectSurface = new FilterFieldSurface(_cboProject, Ui.T("WorkspaceSelectAProject"));
+        _creatorSurface = new FilterFieldSurface(_cboCreator, Ui.T("WorkspaceSelectACreator"));
+        _platformSurface = new FilterFieldSurface(_cboPlatform, Ui.T("ChoosePlatform"));
+        _statusSurface = new FilterFieldSurface(_cboStatus, Ui.T("WorkspaceSelectAStatus"));
 
         _btnClear = new SettingsActionButton
         {
             Name = "btnClearFilters",
-            Text = "Xóa bộ lọc",
+            Text = Ui.T("ClearFilters2"),
             Kind = SettingsButtonKind.Secondary,
             Height = DesignFieldHeight,
             TabIndex = 8,
@@ -203,7 +203,7 @@ public sealed class CalendarFilterPanel : UserControl
             _projectIds.Clear();
             _projectIds.Add(null);
             _cboProject.Items.Clear();
-            _cboProject.Items.Add("Tất cả project");
+            _cboProject.Items.Add(Ui.T("AllProjects"));
             foreach ((long id, string name) in projects)
             {
                 _projectIds.Add(id);
@@ -228,7 +228,7 @@ public sealed class CalendarFilterPanel : UserControl
             _creatorIds.Clear();
             _creatorIds.Add(null);
             _cboCreator.Items.Clear();
-            _cboCreator.Items.Add("Tất cả creator");
+            _cboCreator.Items.Add(Ui.T("AllCreators2"));
             foreach ((long id, string name) in creators)
             {
                 _creatorIds.Add(id);

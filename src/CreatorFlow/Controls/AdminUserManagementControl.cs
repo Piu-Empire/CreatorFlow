@@ -15,6 +15,7 @@ public class AdminUserManagementControl : UserControl
     private readonly RoundedPanel _headerCard = new();
     private readonly RoundedPanel _searchBox = new();
     private readonly TextBox _txtSearch = new();
+    private static readonly string[] StatusCodes = ["ACTIVE", "LOCKED", "DISABLED"];
     private readonly SegmentedControl _segStatus = new();
     private readonly RoundedButton _btnRefresh = new();
     private readonly RoundedPanel _gridCard = new();
@@ -47,9 +48,9 @@ public class AdminUserManagementControl : UserControl
         BuildHeader();
         BuildGrid();
         BuildPager();
+        Controls.Add(_gridCard);
         Controls.Add(_pager);
         Controls.Add(_headerCard);
-        Controls.Add(_gridCard);
     }
 
     // ---------- Header card (mục 26 style guide) ----------
@@ -65,31 +66,31 @@ public class AdminUserManagementControl : UserControl
 
         var title = new Label
         {
-            Text = "Quản trị người dùng",
+            Text = Ui.T("UserManagement"),
             Font = UITheme.FontPageTitle,
             ForeColor = UITheme.Ink,
             AutoSize = true,
             Location = new Point(20, 12),
         };
         int titleWidth = TextRenderer.MeasureText(title.Text, title.Font).Width;
-        var badge = new BadgeLabel("System Admin", UITheme.Neutral800, UITheme.White)
+        var badge = new BadgeLabel(Ui.T("SystemAdmin"), UITheme.Neutral800, UITheme.White)
         {
             Location = new Point(20 + titleWidth + 12, 22),
         };
         var desc = new Label
         {
-            Text = "Xem, tìm kiếm và khóa/mở khóa tài khoản trong hệ thống.",
+            Text = Ui.T("FindLockAndUnlockUserAccounts"),
             Font = UITheme.FontBody,
             ForeColor = UITheme.Neutral600,
             AutoSize = true,
-            Location = new Point(20, 52),
+            Location = new Point(20, title.Bottom + 4),
         };
 
         _searchBox.FillColor = UITheme.White;
         _searchBox.BorderColor = UITheme.Neutral300;
         _searchBox.Radius = 8;
         _searchBox.Size = new Size(250, 36);
-        _txtSearch.PlaceholderText = "Tìm email hoặc tên...";
+        _txtSearch.PlaceholderText = Ui.T("SearchByEmailOrName");
         _txtSearch.Font = UITheme.FontBody;
         _txtSearch.BorderStyle = BorderStyle.None;
         _txtSearch.BackColor = UITheme.White;
@@ -102,11 +103,12 @@ public class AdminUserManagementControl : UserControl
         _searchBox.Controls.Add(_txtSearch);
 
         _segStatus.Items.Clear();
-        _segStatus.Items.AddRange(["Tất cả", "ACTIVE", "LOCKED", "DISABLED"]);
+        _segStatus.Items.Add(Ui.T("All"));
+        _segStatus.Items.AddRange(StatusCodes.Select(Ui.AdminStatus));
         _segStatus.Width = _segStatus.MeasureTotalWidth();
         _segStatus.SelectedIndexChanged += (_, _) => { _page = 0; _ = LoadUsersAsync(); };
 
-        _btnRefresh.Text = "Làm mới";
+        _btnRefresh.Text = Ui.T("Refresh");
         _btnRefresh.Style = RoundButtonStyle.Primary;
         _btnRefresh.Size = new Size(110, 36);
         _btnRefresh.Click += (_, _) => _ = LoadUsersAsync();
@@ -114,10 +116,10 @@ public class AdminUserManagementControl : UserControl
         var toolbar = new FlowLayoutPanel
         {
             FlowDirection = FlowDirection.LeftToRight,
-            WrapContents = false,
+            WrapContents = true,
             AutoSize = true,
             AutoSizeMode = AutoSizeMode.GrowAndShrink,
-            Location = new Point(20, 84),
+            Location = new Point(20, desc.Bottom + 10),
             BackColor = UITheme.White,
         };
         _searchBox.Margin = new Padding(0, 0, 12, 0);
@@ -130,6 +132,7 @@ public class AdminUserManagementControl : UserControl
         _headerCard.Controls.Add(badge);
         _headerCard.Controls.Add(desc);
         _headerCard.Controls.Add(toolbar);
+        AdminHeader.Arrange(_headerCard, title, desc, toolbar);
     }
 
     // ---------- Grid card (mục 11) + states (mục 13) ----------
@@ -170,13 +173,13 @@ public class AdminUserManagementControl : UserControl
         foreach (DataGridViewColumn column in new DataGridViewColumn[]
         {
             new DataGridViewTextBoxColumn { Name = "Id", HeaderText = "ID", FillWeight = 10 },
-            new DataGridViewTextBoxColumn { Name = "Name", HeaderText = "TÊN HIỂN THỊ", FillWeight = 22 },
+            new DataGridViewTextBoxColumn { Name = "Name", HeaderText = Ui.T("DisplayNameHeading"), FillWeight = 22 },
             new DataGridViewTextBoxColumn { Name = "Email", HeaderText = "EMAIL", FillWeight = 28 },
-            new DataGridViewTextBoxColumn { Name = "Role", HeaderText = "QUYỀN", FillWeight = 14 },
-            new DataGridViewTextBoxColumn { Name = "Status", HeaderText = "TRẠNG THÁI", FillWeight = 18 },
-            new DataGridViewTextBoxColumn { Name = "Created", HeaderText = "NGÀY ĐĂNG KÝ", FillWeight = 18 },
-            new DataGridViewTextBoxColumn { Name = "LastLogin", HeaderText = "ĐĂNG NHẬP CUỐI", FillWeight = 18 },
-            new DataGridViewTextBoxColumn { Name = "Action", HeaderText = "THAO TÁC", FillWeight = 14 },
+            new DataGridViewTextBoxColumn { Name = "Role", HeaderText = Ui.T("RoleHeading"), FillWeight = 14 },
+            new DataGridViewTextBoxColumn { Name = "Status", HeaderText = Ui.T("StatusHeading"), FillWeight = 18 },
+            new DataGridViewTextBoxColumn { Name = "Created", HeaderText = Ui.T("JOINED"), FillWeight = 18 },
+            new DataGridViewTextBoxColumn { Name = "LastLogin", HeaderText = Ui.T("LASTSIGNIN"), FillWeight = 18 },
+            new DataGridViewTextBoxColumn { Name = "Action", HeaderText = Ui.T("ActionsHeading"), FillWeight = 14 },
         })
         {
             // Khóa sắp xếp: _rows tra theo RowIndex nên thứ tự grid không được đổi.
@@ -304,7 +307,7 @@ public class AdminUserManagementControl : UserControl
             AutoSizeMode = AutoSizeMode.GrowAndShrink,
             Dock = DockStyle.Right,
         };
-        _btnPrev.Text = "Trước";
+        _btnPrev.Text = Ui.T("Previous");
         _btnPrev.Style = RoundButtonStyle.Secondary;
         _btnPrev.Size = new Size(90, 32);
         _btnPrev.Margin = new Padding(0, 6, 8, 0);
@@ -313,7 +316,7 @@ public class AdminUserManagementControl : UserControl
         _pageLabel.ForeColor = UITheme.Ink;
         _pageLabel.AutoSize = true;
         _pageLabel.Margin = new Padding(0, 12, 8, 0);
-        _btnNext.Text = "Sau";
+        _btnNext.Text = Ui.T("Next");
         _btnNext.Style = RoundButtonStyle.Secondary;
         _btnNext.Size = new Size(90, 32);
         _btnNext.Margin = new Padding(0, 6, 0, 0);
@@ -331,8 +334,8 @@ public class AdminUserManagementControl : UserControl
         int totalPages = Math.Max(1, (_totalCount + PageSize - 1) / PageSize);
         int from = _totalCount == 0 ? 0 : _page * PageSize + 1;
         int to = Math.Min(_totalCount, (_page + 1) * PageSize);
-        _summaryLabel.Text = $"Đang hiện {from}–{to} trong tổng {_totalCount} tài khoản";
-        _pageLabel.Text = $"Trang {_page + 1}/{totalPages}";
+        _summaryLabel.Text = string.Format(Ui.T("AdminUserManagementControl_AccountsOf"), from, to, _totalCount);
+        _pageLabel.Text = $"{Ui.T("Page")} {_page + 1}/{totalPages}";
         _btnPrev.Enabled = _page > 0;
         _btnNext.Enabled = (_page + 1) * PageSize < _totalCount;
     }
@@ -345,7 +348,7 @@ public class AdminUserManagementControl : UserControl
         if (_busy) return false;
         _busy = true;
         SetLoading(true);
-        ShowState("loading", "Đang tải dữ liệu…", "Vui lòng đợi trong giây lát.", null, string.Empty);
+        ShowState("loading", Ui.T("Loading"), Ui.T("PleaseWait"), null, string.Empty);
         try
         {
             AdminUsersResult result = await _auth.GetAdminUsersAsync(
@@ -354,7 +357,7 @@ public class AdminUserManagementControl : UserControl
             if (IsDisposed || _lifetime.IsCancellationRequested) return false;
             if (!result.Succeeded || result.Response is null)
             {
-                ShowState("error", "Không tải được dữ liệu", result.ErrorMessage ?? "Kiểm tra kết nối và thử lại.", "Thử lại", "retry");
+                ShowState("error", Ui.T("UnableToLoadData"), result.ErrorMessage ?? Ui.T("CheckYourConnectionAndTryAgain"), Ui.T("Retry"), "retry");
                 return false;
             }
 
@@ -362,7 +365,7 @@ public class AdminUserManagementControl : UserControl
             _totalCount = result.Response.TotalCount;
             if (_rows.Count == 0)
             {
-                ShowState("empty", "Chưa có tài khoản nào", "Thử đổi từ khóa tìm kiếm hoặc bộ lọc trạng thái.", "Xóa bộ lọc", "clear");
+                ShowState("empty", Ui.T("NoAccountsYet"), Ui.T("TryAnotherKeywordOrStatus"), Ui.T("ClearFilters2"), "clear");
                 RenderPager();
                 return true;
             }
@@ -377,7 +380,7 @@ public class AdminUserManagementControl : UserControl
     }
 
     private string? SelectedStatus() =>
-        _segStatus.SelectedIndex <= 0 ? null : _segStatus.SelectedValue;
+        _segStatus.SelectedIndex <= 0 ? null : StatusCodes[_segStatus.SelectedIndex - 1];
 
     private void SetLoading(bool loading)
     {
@@ -395,8 +398,8 @@ public class AdminUserManagementControl : UserControl
         foreach (AdminUserSummaryResponse row in _rows)
         {
             _grid.Rows.Add(row.UserId, row.DisplayName, row.Email, string.Empty, string.Empty,
-                row.CreatedAt.LocalDateTime.ToString("dd/MM/yyyy HH:mm"),
-                row.LastLoginAt is null ? "—" : row.LastLoginAt.Value.LocalDateTime.ToString("dd/MM/yyyy HH:mm"),
+                row.CreatedAt.LocalDateTime.ToString(Ui.DatePattern + " HH:mm"),
+                row.LastLoginAt is null ? "—" : row.LastLoginAt.Value.LocalDateTime.ToString(Ui.DatePattern + " HH:mm"),
                 string.Empty);
         }
     }
@@ -405,7 +408,7 @@ public class AdminUserManagementControl : UserControl
     {
         // Tài khoản của chính mình và DISABLED không thao tác ở màn hình này (xem AC2/AC3).
         if (row.UserId == _auth.Session.CurrentUser?.UserId || row.AccountStatus == "DISABLED") return "—";
-        return row.AccountStatus == "LOCKED" ? "Mở khóa" : "Khóa";
+        return row.AccountStatus == "LOCKED" ? Ui.T("Unlock") : Ui.T("Lock");
     }
 
     private bool IsActionable(AdminUserSummaryResponse row) => ActionText(row) != "—";
@@ -432,13 +435,13 @@ public class AdminUserManagementControl : UserControl
         {
             "Status" => row.AccountStatus switch
             {
-                "ACTIVE" => ("Đang hoạt động", ColorTranslator.FromHtml("#D1FAE5"), ColorTranslator.FromHtml("#065F46"), false),
-                "LOCKED" => ("Bị khóa", UITheme.DangerBg, UITheme.PriorityHighText, false),
-                _ => ("Vô hiệu hóa", UITheme.Neutral200, UITheme.Neutral600, false),
+                "ACTIVE" => (Ui.T("Active2"), ColorTranslator.FromHtml("#D1FAE5"), ColorTranslator.FromHtml("#065F46"), false),
+                "LOCKED" => (Ui.T("Locked2"), UITheme.DangerBg, UITheme.PriorityHighText, false),
+                _ => (Ui.T("Disabled3"), UITheme.Neutral200, UITheme.Neutral600, false),
             },
             "Role" => row.IsSystemAdmin
-                ? ("Admin", UITheme.Black, UITheme.White, false)
-                : ("User", UITheme.Neutral100, UITheme.Neutral600, false),
+                ? (Ui.T("AdminShortLabel"), UITheme.Black, UITheme.White, false)
+                : (Ui.T("AccountUserLabel"), UITheme.Neutral100, UITheme.Neutral600, false),
             _ => (ActionText(row), UITheme.White, UITheme.Neutral800, true),
         };
         e.PaintBackground(e.ClipBounds, true);
@@ -461,22 +464,22 @@ public class AdminUserManagementControl : UserControl
         AdminUserSummaryResponse row = _rows[e.RowIndex];
         if (row.UserId == _auth.Session.CurrentUser?.UserId)
         {
-            ShowState("error", "Không thể tự khóa", "Tài khoản của chính mình không thao tác được ở màn hình này.", "Thử lại", "retry");
+            ShowState("error", Ui.T("CannotLockYourOwnAccount"), Ui.T("YouCannotChangeYourOwnAccountHere"), Ui.T("Retry"), "retry");
             return;
         }
 
         if (!IsActionable(row))
         {
-            ShowState("error", "Không thao tác được", "Tài khoản vô hiệu hóa (DISABLED) không thao tác được ở màn hình này.", "Thử lại", "retry");
+            ShowState("error", Ui.T("ActionUnavailable"), Ui.T("YouCannotChangeDisabledAccountsHere"), Ui.T("Retry"), "retry");
             return;
         }
 
         bool locking = row.AccountStatus != "LOCKED";
-        string action = locking ? "khóa" : "mở khóa";
+        string action = locking ? Ui.T("Lock2") : Ui.T("Unlock2");
         string prompt = row.IsSystemAdmin
-            ? $"Đây là tài khoản quản trị viên ({row.Email}). Hành động sẽ được ghi audit.\nBạn chắc chắn muốn {action} tài khoản này?"
-            : $"Bạn chắc chắn muốn {action} tài khoản {row.Email}?";
-        if (MessageBox.Show(this, prompt, "Xác nhận", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) != DialogResult.Yes)
+            ? string.Format(Ui.T("AdminUserManagementControl_ThisIsAnAdministratorAccount"), row.Email, action)
+            : string.Format(Ui.T("AdminUserManagementControl_AreYouSureYouWant"), action, row.Email);
+        if (MessageBox.Show(this, prompt, Ui.T("Confirm"), MessageBoxButtons.YesNo, MessageBoxIcon.Warning) != DialogResult.Yes)
             return;
 
         _busy = true;
@@ -488,14 +491,14 @@ public class AdminUserManagementControl : UserControl
             if (IsDisposed || _lifetime.IsCancellationRequested) return;
             if (!result.Succeeded)
             {
-                ShowState("error", "Không thực hiện được", result.ErrorMessage ?? "Kiểm tra kết nối và thử lại.", "Thử lại", "retry");
+                ShowState("error", Ui.T("ActionFailed"), result.ErrorMessage ?? Ui.T("CheckYourConnectionAndTryAgain"), Ui.T("Retry"), "retry");
                 return;
             }
 
             // Chỉ báo thành công khi tải lại cũng thành công, tránh grid cũ + tin vui giả.
             if (await LoadUsersAsync())
             {
-                _toast?.ShowToast(this, result.Response!.Message);
+                _toast?.ShowToast(this, Ui.T("Saved"));
             }
         }
         catch (OperationCanceledException) when (_lifetime.IsCancellationRequested) { }

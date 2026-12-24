@@ -141,7 +141,7 @@ public sealed class ProjectListRowControl : Button
         }
         if (badgeW > 0)
         {
-            bool open = badge == "Đang mở";
+            bool open = badge == Ui.Label("Đang mở");
             var rect = new Rectangle(Width - pad - badgeW, (Height - badgeH) / 2, badgeW, badgeH);
             using var path = UITheme.CreateRoundedRectanglePath(rect, S(6));
             using var badgeFill = new SolidBrush(open ? UITheme.Black : UITheme.Neutral100);

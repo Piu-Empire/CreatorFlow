@@ -29,18 +29,18 @@ public sealed partial class ContentLibraryControl : UserControl
     private bool loading = true;
     private bool updatingFilters;
 
-    private readonly ComboBox creatorFilter = CreateFilterCombo("creatorFilter", "Lọc theo Creator được giao");
-    private readonly ComboBox priorityFilter = CreateFilterCombo("priorityFilter", "Lọc theo độ ưu tiên");
-    private readonly ComboBox deadlineModeFilter = CreateFilterCombo("deadlineModeFilter", "Lọc theo deadline");
-    private readonly DateTimePicker deadlineFromFilter = CreateDateFilter("deadlineFromFilter", "Deadline từ ngày");
-    private readonly DateTimePicker deadlineToFilter = CreateDateFilter("deadlineToFilter", "Deadline đến ngày");
-    private readonly ComboBox tagFilter = CreateFilterCombo("tagFilter", "Lọc theo tag");
-    private readonly ComboBox sortFilter = CreateFilterCombo("sortFilter", "Sắp xếp theo trường");
+    private readonly ComboBox creatorFilter = CreateFilterCombo("creatorFilter", Ui.T("FilterByAssignee"));
+    private readonly ComboBox priorityFilter = CreateFilterCombo("priorityFilter", Ui.T("FilterByPriority"));
+    private readonly ComboBox deadlineModeFilter = CreateFilterCombo("deadlineModeFilter", Ui.T("FilterByDueDate"));
+    private readonly DateTimePicker deadlineFromFilter = CreateDateFilter("deadlineFromFilter", Ui.T("DueFrom"));
+    private readonly DateTimePicker deadlineToFilter = CreateDateFilter("deadlineToFilter", Ui.T("DueUntil"));
+    private readonly ComboBox tagFilter = CreateFilterCombo("tagFilter", Ui.T("FilterByTag"));
+    private readonly ComboBox sortFilter = CreateFilterCombo("sortFilter", Ui.T("SortBy"));
     private readonly Button sortDirection = new SecondaryActionButton
     {
         Name = "sortDirection",
-        Text = "Tăng dần ↑",
-        AccessibleName = "Đổi thứ tự sắp xếp",
+        Text = Ui.T("Ascending"),
+        AccessibleName = Ui.T("ReverseSortOrder"),
         ButtonFont = UITheme.FontAuthBodySemibold,
         Margin = Padding.Empty,
         Cursor = Cursors.Hand,
@@ -48,8 +48,8 @@ public sealed partial class ContentLibraryControl : UserControl
     private readonly Button clearFilters = new SecondaryActionButton
     {
         Name = "clearFilters",
-        Text = "Xóa lọc",
-        AccessibleName = "Xóa tất cả bộ lọc và tìm kiếm",
+        Text = Ui.T("ClearFilters"),
+        AccessibleName = Ui.T("ClearFiltersAndSearch"),
         ButtonFont = UITheme.FontAuthBodySemibold,
         Margin = Padding.Empty,
         Cursor = Cursors.Hand,
@@ -93,6 +93,15 @@ public sealed partial class ContentLibraryControl : UserControl
 
     public event Action<long>? OpenContentRequested;
     public event Action<ContentLibraryQuery>? QueryRequested;
+    public event Action<bool>? RefreshRequested;
+
+    public void RefreshQuery(bool afterCreate = false)
+    {
+        queryDebounceTimer.Stop();
+        RefreshRequested?.Invoke(afterCreate);
+    }
+
+    public void RequestCurrentFilter() => QueryRequested?.Invoke(BuildQuery());
 
     public int TotalContentCount => contents.Count;
 
@@ -156,7 +165,7 @@ public sealed partial class ContentLibraryControl : UserControl
         }
         sortDirection.Click += (_, _) =>
         {
-            sortDirection.Text = sortDirection.Text.StartsWith("Tăng", StringComparison.Ordinal) ? "Giảm dần ↓" : "Tăng dần ↑";
+            sortDirection.Text = sortDirection.Text.StartsWith(Ui.T("Ascending2"), StringComparison.Ordinal) ? Ui.T("Descending") : Ui.T("Ascending");
             Filter_Changed(this, EventArgs.Empty);
         };
         clearFilters.Click += (_, _) => ClearFilters();
@@ -212,14 +221,14 @@ public sealed partial class ContentLibraryControl : UserControl
         headerPanel.BackColor = UITheme.Neutral50;
         headerPanel.TabIndex = 0;
 
-        titleLabel.Text = "Kho nội dung";
+        titleLabel.Text = Ui.T("ContentLibrary");
         titleLabel.AutoSize = true;
         titleLabel.UseMnemonic = false;
         titleLabel.BackColor = Color.Transparent;
         titleLabel.Margin = Padding.Empty;
         titleLabel.Padding = Padding.Empty;
 
-        descriptionLabel.Text = "Quản lý và tra cứu toàn bộ nội dung của dự án, bao gồm cả mục đã lưu trữ.";
+        descriptionLabel.Text = Ui.T("FindAndManageAllProjectContentIncluding");
         descriptionLabel.AutoSize = true;
         descriptionLabel.UseMnemonic = false;
         descriptionLabel.BackColor = Color.Transparent;
@@ -231,6 +240,10 @@ public sealed partial class ContentLibraryControl : UserControl
         dotLabel.Visible = false;
         countSurface.Visible = false;
 
+        var refresh = new ProjectActionButton { Text = Ui.T("Refresh"), Style = RoundButtonStyle.Secondary };
+        refresh.Click += (_, _) => RefreshQuery();
+        headerPanel.SizeChanged += (_, _) => refresh.SetBounds(headerPanel.Width - S(112), 0, S(112), S(36));
+        headerPanel.Controls.Add(refresh);
         headerPanel.Controls.Add(titleLabel);
         headerPanel.Controls.Add(descriptionLabel);
         headerPanel.Controls.Add(workspaceBadge);
@@ -267,35 +280,35 @@ public sealed partial class ContentLibraryControl : UserControl
         search.BackColor = UITheme.White;
         search.ForeColor = UITheme.AuthTextPrimary;
         search.Margin = Padding.Empty;
-        search.PlaceholderText = "Tìm theo tiêu đề hoặc mã Content";
+        search.PlaceholderText = Ui.T("SearchByTitleOrContentID");
 
         searchSurface.Controls.Add(searchGlyph);
         searchSurface.Controls.Add(search);
         WireFilterSurface(searchSurface, search, () => !string.IsNullOrWhiteSpace(search.Text));
 
-        PrepareComboSurface(statusSurface, statusClipHost, statusFilter, "Lọc theo trạng thái", IsComboFiltering);
-        PrepareComboSurface(platformSurface, platformClipHost, platformFilter, "Lọc theo nền tảng", IsComboFiltering);
+        PrepareComboSurface(statusSurface, statusClipHost, statusFilter, Ui.T("FilterByStatus"), IsComboFiltering);
+        PrepareComboSurface(platformSurface, platformClipHost, platformFilter, Ui.T("FilterByPlatform"), IsComboFiltering);
 
-        creatorSurface = CreateDynamicSurface("creatorSurface", "Lọc theo Creator được giao");
-        PrepareComboSurface(creatorSurface, creatorClipHost, creatorFilter, "Lọc theo Creator được giao", IsComboFiltering);
+        creatorSurface = CreateDynamicSurface("creatorSurface", Ui.T("FilterByAssignee"));
+        PrepareComboSurface(creatorSurface, creatorClipHost, creatorFilter, Ui.T("FilterByAssignee"), IsComboFiltering);
 
-        prioritySurface = CreateDynamicSurface("prioritySurface", "Lọc theo độ ưu tiên");
-        PrepareComboSurface(prioritySurface, priorityClipHost, priorityFilter, "Lọc theo độ ưu tiên", IsComboFiltering);
+        prioritySurface = CreateDynamicSurface("prioritySurface", Ui.T("FilterByPriority"));
+        PrepareComboSurface(prioritySurface, priorityClipHost, priorityFilter, Ui.T("FilterByPriority"), IsComboFiltering);
 
-        deadlineModeSurface = CreateDynamicSurface("deadlineModeSurface", "Lọc theo deadline");
-        PrepareComboSurface(deadlineModeSurface, deadlineModeClipHost, deadlineModeFilter, "Lọc theo deadline", IsComboFiltering);
+        deadlineModeSurface = CreateDynamicSurface("deadlineModeSurface", Ui.T("FilterByDueDate"));
+        PrepareComboSurface(deadlineModeSurface, deadlineModeClipHost, deadlineModeFilter, Ui.T("FilterByDueDate"), IsComboFiltering);
 
-        deadlineFromSurface = new DateFilterSurfacePanel(deadlineFromFilter, "deadlineFromSurface", "Deadline từ ngày", () => IsDateFiltering(deadlineFromFilter), () => Filter_Changed(deadlineFromFilter, EventArgs.Empty));
+        deadlineFromSurface = new DateFilterSurfacePanel(deadlineFromFilter, "deadlineFromSurface", Ui.T("DueFrom"), () => IsDateFiltering(deadlineFromFilter), () => Filter_Changed(deadlineFromFilter, EventArgs.Empty));
         WireDateFilterSurface(deadlineFromSurface, deadlineFromFilter);
 
-        deadlineToSurface = new DateFilterSurfacePanel(deadlineToFilter, "deadlineToSurface", "Deadline đến ngày", () => IsDateFiltering(deadlineToFilter), () => Filter_Changed(deadlineToFilter, EventArgs.Empty));
+        deadlineToSurface = new DateFilterSurfacePanel(deadlineToFilter, "deadlineToSurface", Ui.T("DueUntil"), () => IsDateFiltering(deadlineToFilter), () => Filter_Changed(deadlineToFilter, EventArgs.Empty));
         WireDateFilterSurface(deadlineToSurface, deadlineToFilter);
 
-        tagSurface = CreateDynamicSurface("tagSurface", "Lọc theo tag");
-        PrepareComboSurface(tagSurface, tagClipHost, tagFilter, "Lọc theo tag", IsComboFiltering);
+        tagSurface = CreateDynamicSurface("tagSurface", Ui.T("FilterByTag"));
+        PrepareComboSurface(tagSurface, tagClipHost, tagFilter, Ui.T("FilterByTag"), IsComboFiltering);
 
-        sortSurface = CreateDynamicSurface("sortSurface", "Sắp xếp theo trường");
-        PrepareComboSurface(sortSurface, sortClipHost, sortFilter, "Sắp xếp theo trường", IsComboFiltering);
+        sortSurface = CreateDynamicSurface("sortSurface", Ui.T("SortBy"));
+        PrepareComboSurface(sortSurface, sortClipHost, sortFilter, Ui.T("SortBy"), IsComboFiltering);
 
         sortDirection.Dock = DockStyle.None;
         clearFilters.Dock = DockStyle.None;
@@ -656,10 +669,10 @@ public sealed partial class ContentLibraryControl : UserControl
             SetControlTooltip(surface, combo, text);
         }
 
-        SetDateTooltip(deadlineFromSurface, deadlineFromFilter, "Deadline từ ngày");
-        SetDateTooltip(deadlineToSurface, deadlineToFilter, "Deadline đến ngày");
+        SetDateTooltip(deadlineFromSurface, deadlineFromFilter, Ui.T("DueFrom"));
+        SetDateTooltip(deadlineToSurface, deadlineToFilter, Ui.T("DueUntil"));
         filterToolTip.SetToolTip(sortDirection, $"{sortDirection.AccessibleName}: {sortDirection.Text}");
-        filterToolTip.SetToolTip(clearFilters, "Xóa tất cả bộ lọc và từ khóa tìm kiếm");
+        filterToolTip.SetToolTip(clearFilters, Ui.T("ClearFiltersAndSearch2"));
     }
 
     private void ClearFilters()
@@ -688,7 +701,7 @@ public sealed partial class ContentLibraryControl : UserControl
 
     private void SetDateTooltip(Control surface, DateTimePicker picker, string label)
     {
-        string tip = picker.Checked ? $"{label}: {picker.Value:dd/MM/yyyy}" : $"{label} (bấm ô vuông để bật lọc ngày)";
+        string tip = picker.Checked ? $"{label}: {picker.Value.ToString(Ui.DatePattern)}" : string.Format(Ui.T("ContentLibraryControl_CheckToFilterByDate"), label);
         SetControlTooltip(surface, picker, tip);
     }
 
@@ -842,7 +855,8 @@ public sealed partial class ContentLibraryControl : UserControl
         int rowH = GetScaledRowHeight();
         totalRowsHeight = rows.Controls.Count * rowH;
 
-        if (rows.Visible && rows.Controls.Count > 0)
+        // Visible also reflects hidden parents when data arrives before the form is shown.
+        if (rows.Controls.Count > 0)
         {
             rows.SuspendLayout();
             while (rows.RowStyles.Count < rows.Controls.Count)
@@ -898,7 +912,7 @@ public sealed partial class ContentLibraryControl : UserControl
         int colGap = SLocal(12);
 
         // Đo động theo chữ dài nhất của pill Trạng thái ("Đang chỉnh sửa") và chip Nền tảng không icon (như trang Board)
-        int statusLongestW = TextRenderer.MeasureText("Đang chỉnh sửa", FontChip, Size.Empty, TextFormatFlags.SingleLine | TextFormatFlags.NoPadding | TextFormatFlags.NoPrefix).Width + SLocal(40);
+        int statusLongestW = TextRenderer.MeasureText(Ui.T("Editing2"), FontChip, Size.Empty, TextFormatFlags.SingleLine | TextFormatFlags.NoPadding | TextFormatFlags.NoPrefix).Width + SLocal(40);
         int platformChipPlusW = TextRenderer.MeasureText("Instagram", FontSubtle, Size.Empty, TextFormatFlags.SingleLine | TextFormatFlags.NoPadding | TextFormatFlags.NoPrefix).Width + SLocal(58);
 
         int minContentW = SLocal(160);
@@ -988,7 +1002,7 @@ public sealed partial class ContentLibraryControl : UserControl
 
         // Đo nhãn dài nhất ("Mọi mức ưu tiên") + đệm thoáng để tuyệt đối KHÔNG bao giờ cắt chữ thành "Mọi mức ưu..."
         int widestDefaultTextW = TextRenderer.MeasureText(
-            "Mọi mức ưu tiên",
+            Ui.T("AllPriorities"),
             UITheme.FontAuthBodySemibold,
             Size.Empty,
             TextFormatFlags.NoPadding | TextFormatFlags.NoPrefix | TextFormatFlags.SingleLine).Width;
@@ -1158,7 +1172,7 @@ public sealed partial class ContentLibraryControl : UserControl
         Name = name,
         AccessibleName = accessibleName,
         Format = DateTimePickerFormat.Custom,
-        CustomFormat = "dd/MM/yyyy",
+        CustomFormat = Ui.DatePattern,
         ShowCheckBox = true,
         Checked = false,
         Value = DateTime.Today,
@@ -1171,22 +1185,22 @@ public sealed partial class ContentLibraryControl : UserControl
         updatingFilters = true;
         try
         {
-            Populate(statusFilter, new object[] { new TextFilterOption(null, AllStatuses) });
-            Populate(platformFilter, new object[] { new TextFilterOption(null, AllPlatforms) });
-            Populate(creatorFilter, new object[] { new CreatorFilterOption(null, "Mọi Creator") });
-            Populate(priorityFilter, new object[] { new TextFilterOption(null, "Mọi mức ưu tiên") });
-            Populate(deadlineModeFilter, new object[] { new DeadlineFilterOption(null, "Mọi deadline"), new DeadlineFilterOption(true, "Có deadline"), new DeadlineFilterOption(false, "Chưa có") });
-            Populate(tagFilter, new object[] { new TextFilterOption(null, "Mọi tag") });
+            Populate(statusFilter, new object[] { new TextFilterOption(null, Ui.Label(AllStatuses)) });
+            Populate(platformFilter, new object[] { new TextFilterOption(null, Ui.Label(AllPlatforms)) });
+            Populate(creatorFilter, new object[] { new CreatorFilterOption(null, Ui.T("AllCreators")) });
+            Populate(priorityFilter, new object[] { new TextFilterOption(null, Ui.T("AllPriorities")) });
+            Populate(deadlineModeFilter, new object[] { new DeadlineFilterOption(null, Ui.T("AllDueDates")), new DeadlineFilterOption(true, Ui.T("HasDueDate")), new DeadlineFilterOption(false, Ui.T("None")) });
+            Populate(tagFilter, new object[] { new TextFilterOption(null, Ui.T("AllTags")) });
             Populate(sortFilter, new object[]
             {
-                new TextFilterOption(null, "Mới thêm"),
-                new TextFilterOption("title", "Tiêu đề"),
-                new TextFilterOption("platform", "Nền tảng"),
-                new TextFilterOption("status", "Trạng thái"),
-                new TextFilterOption("creator", "Creator"),
-                new TextFilterOption("priority", "Ưu tiên"),
-                new TextFilterOption("deadline", "Deadline"),
-                new TextFilterOption("tag", "Tag"),
+                new TextFilterOption(null, Ui.T("RecentlyAdded")),
+                new TextFilterOption("title", Ui.T("Title")),
+                new TextFilterOption("platform", Ui.T("Platforms")),
+                new TextFilterOption("status", Ui.T("Status")),
+                new TextFilterOption("creator", Ui.T("Creator")),
+                new TextFilterOption("priority", Ui.T("Priority2")),
+                new TextFilterOption("deadline", Ui.T("DueDate")),
+                new TextFilterOption("tag", Ui.T("Tag")),
             });
         }
         finally { updatingFilters = false; }
@@ -1355,7 +1369,7 @@ public sealed partial class ContentLibraryControl : UserControl
     public void SetLoadError(string message)
     {
         loading = false;
-        loadError = string.IsNullOrWhiteSpace(message) ? "Không tải được Content của Project." : message;
+        loadError = string.IsNullOrWhiteSpace(message) ? Ui.T("CouldNotLoadProjectContent") : message;
         contents = [];
         serverFilteredContents = null;
         errorBannerHost.Visible = true;
@@ -1473,25 +1487,25 @@ public sealed partial class ContentLibraryControl : UserControl
         updatingFilters = true;
         try
         {
-            Populate(statusFilter, new object[] { new TextFilterOption(null, AllStatuses) }
+            Populate(statusFilter, new object[] { new TextFilterOption(null, Ui.Label(AllStatuses)) }
                 .Concat(contents.Select(card => card.Status).Distinct()
                     .OrderBy(StatusLabel, StringComparer.CurrentCultureIgnoreCase)
                     .Select(status => (object)new TextFilterOption(status.ToString(), StatusLabel(status)))));
-            Populate(platformFilter, new object[] { new TextFilterOption(null, AllPlatforms) }
+            Populate(platformFilter, new object[] { new TextFilterOption(null, Ui.Label(AllPlatforms)) }
                 .Concat(contents.SelectMany(card => card.Platforms)
                     .Where(value => !string.IsNullOrWhiteSpace(value)).Distinct(StringComparer.OrdinalIgnoreCase)
                     .OrderBy(value => value, StringComparer.OrdinalIgnoreCase)
                     .Select(value => (object)new TextFilterOption(value, value))));
-            Populate(priorityFilter, new object[] { new TextFilterOption(null, "Mọi mức ưu tiên") }
+            Populate(priorityFilter, new object[] { new TextFilterOption(null, Ui.T("AllPriorities")) }
                 .Concat(contents.Select(card => card.Priority).Distinct().OrderBy(value => value)
                     .Select(value => (object)new TextFilterOption(value.ToString(), PriorityLabel(value)))));
-            Populate(creatorFilter, new object[] { new CreatorFilterOption(null, "Mọi Creator") }
+            Populate(creatorFilter, new object[] { new CreatorFilterOption(null, Ui.T("AllCreators")) }
                 .Concat(contents.SelectMany(card => card.Assignees)
                     .Where(creator => creator.UserId > 0 && !string.IsNullOrWhiteSpace(creator.Name))
                     .GroupBy(creator => creator.UserId).Select(group => group.First())
                     .OrderBy(creator => creator.Name, StringComparer.OrdinalIgnoreCase)
                     .Select(creator => (object)new CreatorFilterOption(creator.UserId, creator.Name))));
-            Populate(tagFilter, new object[] { new TextFilterOption(null, "Mọi tag") }
+            Populate(tagFilter, new object[] { new TextFilterOption(null, Ui.T("AllTags")) }
                 .Concat(contents.SelectMany(card => card.Tags)
                     .Where(value => !string.IsNullOrWhiteSpace(value)).Distinct(StringComparer.OrdinalIgnoreCase)
                     .OrderBy(value => value, StringComparer.OrdinalIgnoreCase)
@@ -1533,7 +1547,7 @@ public sealed partial class ContentLibraryControl : UserControl
 
         if (loading || loadError is not null)
         {
-            ShowState(loading ? "Đang tải Content của Project…" : loadError!);
+            ShowState(loading ? Ui.T("LoadingProjectContent") : loadError!);
             countLabel.Text = "—";
             summaryLabel.Text = string.Empty;
             rows.ResumeLayout(false);
@@ -1566,11 +1580,11 @@ public sealed partial class ContentLibraryControl : UserControl
         List<ContentBoardCard> visible = SortCards(filtered, query).ToList();
         countLabel.Text = $"{visible.Count} / {contents.Count}";
         summaryLabel.Text = visible.Count == contents.Count
-            ? $"Hiển thị {visible.Count} mục dữ liệu"
-            : $"Hiển thị {visible.Count} / {contents.Count} mục dữ liệu";
+            ? string.Format(Ui.T("ContentLibraryControl_ItemsShown"), visible.Count)
+            : string.Format(Ui.T("ContentLibraryControl_ItemsShownOf"), visible.Count, contents.Count);
         if (visible.Count == 0)
         {
-            ShowState(contents.Count == 0 ? "Project này chưa có Content." : "Không tìm thấy Content phù hợp.");
+            ShowState(contents.Count == 0 ? Ui.T("NoContentInThisProjectYet") : Ui.T("NoMatchingContent"));
             rows.ResumeLayout(false);
             PerformResponsiveLayout();
             return;
@@ -1634,7 +1648,7 @@ public sealed partial class ContentLibraryControl : UserControl
             DeadlineTo = hasDeadline == false || !deadlineToFilter.Checked ? null : DateOnly.FromDateTime(deadlineToFilter.Value.Date),
             Tag = tag?.Value,
             SortBy = sort?.Value,
-            SortDescending = sortDirection.Text.StartsWith("Giảm", StringComparison.Ordinal),
+            SortDescending = sortDirection.Text.StartsWith(Ui.T("Descending2"), StringComparison.Ordinal),
         };
     }
 
@@ -1686,10 +1700,10 @@ public sealed partial class ContentLibraryControl : UserControl
 
     private static string PriorityLabel(Priority priority) => priority switch
     {
-        Priority.Urgent => "Khẩn cấp",
-        Priority.High => "Cao",
-        Priority.Medium => "Trung bình",
-        Priority.Low => "Thấp",
+        Priority.Urgent => Ui.T("Urgent"),
+        Priority.High => Ui.T("High"),
+        Priority.Medium => Ui.T("Medium2"),
+        Priority.Low => Ui.T("Low"),
         _ => priority.ToString(),
     };
 
@@ -1728,14 +1742,14 @@ public sealed partial class ContentLibraryControl : UserControl
 
     internal static string StatusLabel(ContentStatus status) => status switch
     {
-        ContentStatus.Archived => "Đã lưu trữ",
-        ContentStatus.Idea => "Ý tưởng",
-        ContentStatus.Script => "Kịch bản",
-        ContentStatus.Production => "Đang sản xuất",
-        ContentStatus.Editing => "Đang chỉnh sửa",
-        ContentStatus.Review => "Đang duyệt",
-        ContentStatus.Ready => "Sẵn sàng",
-        ContentStatus.Published => "Đã xuất bản",
+        ContentStatus.Archived => Ui.T("Archived"),
+        ContentStatus.Idea => Ui.T("Idea"),
+        ContentStatus.Script => Ui.T("Script"),
+        ContentStatus.Production => Ui.T("InProduction"),
+        ContentStatus.Editing => Ui.T("Editing2"),
+        ContentStatus.Review => Ui.T("InReview"),
+        ContentStatus.Ready => Ui.T("Ready"),
+        ContentStatus.Published => Ui.T("Published2"),
         _ => status.ToString(),
     };
 }
@@ -1789,8 +1803,8 @@ public sealed class ContentLibraryRowControl : UserControl
         if (assigneeNames.Length == 0 && !string.IsNullOrWhiteSpace(content.AssigneeName))
             assigneeNames = [content.AssigneeName];
 
-        string assigneeDisplay = assigneeNames.Length == 0 ? "Chưa giao" : string.Join(", ", assigneeNames);
-        string platformDisplay = platformNames.Length == 0 ? "Chưa chọn" : string.Join(" · ", platformNames);
+        string assigneeDisplay = assigneeNames.Length == 0 ? Ui.T("Unassigned") : string.Join(", ", assigneeNames);
+        string platformDisplay = platformNames.Length == 0 ? Ui.T("NotSelected") : string.Join(" · ", platformNames);
         bool isArchived = content.Status == ContentStatus.Archived;
 
         AccessibleName = $"{content.Title}, {statusText}, {assigneeDisplay}";
@@ -1803,7 +1817,7 @@ public sealed class ContentLibraryRowControl : UserControl
             Font = ContentLibraryControl.FontRowTitle,
             ForeColor = isArchived ? UITheme.AuthTextSecondary : UITheme.AuthTextPrimary,
             BackColor = UITheme.White,
-            AccessibleName = $"Tiêu đề: {content.Title}",
+            AccessibleName = string.Format(Ui.T("ContentLibraryControl_Title"), content.Title),
         };
 
         // Giữ Label mã Content ẩn trong cây control để tương thích 100% với bộ test hiện có
@@ -1823,7 +1837,7 @@ public sealed class ContentLibraryRowControl : UserControl
             Font = ContentLibraryControl.FontChip,
             ForeColor = UITheme.Neutral800,
             BackColor = UITheme.White,
-            AccessibleName = "Trạng thái: " + statusText,
+            AccessibleName = Ui.T("Status2") + statusText,
         };
 
         // 3. Ô Nền tảng: chip đơn sắc dùng UIIcons.PlatformGlyph 16px #525252 + tên 10pt #0A0A0A, tự gom "+N" trên 1 dòng
@@ -1834,7 +1848,7 @@ public sealed class ContentLibraryRowControl : UserControl
             Font = ContentLibraryControl.FontCellText,
             ForeColor = platformNames.Length == 0 ? UITheme.AuthTextSecondary : UITheme.AuthTextPrimary,
             BackColor = UITheme.White,
-            AccessibleName = "Nền tảng: " + (platformNames.Length == 0 ? "Chưa chọn" : string.Join(", ", platformNames)),
+            AccessibleName = Ui.T("Platform") + (platformNames.Length == 0 ? Ui.T("NotSelected") : string.Join(", ", platformNames)),
         };
 
         // 4. Ô Người được giao: avatar tròn 32×32 (#171717 chữ trắng khi đã giao; #F5F5F5 viền #E5E5E5 chữ "--" khi chưa giao)
@@ -1846,17 +1860,17 @@ public sealed class ContentLibraryRowControl : UserControl
             Font = ContentLibraryControl.FontCellText,
             ForeColor = assigneeNames.Length == 0 ? UITheme.AuthTextSecondary : UITheme.AuthTextPrimary,
             BackColor = UITheme.White,
-            AccessibleName = "Người được giao: " + assigneeDisplay,
+            AccessibleName = Ui.T("Assignee4") + assigneeDisplay,
         };
 
         // 5. Ô Thao tác: nút phụ "Mở chi tiết" cao 36px, bo 8px, chữ 10pt Semibold rõ nét, viền #D4D4D4, hover #F5F5F5/#171717
         OpenButton = new SecondaryActionButton
         {
             Name = "openContentDetail",
-            Text = "Mở chi tiết",
+            Text = Ui.T("OpenDetails"),
             ButtonFont = ContentLibraryControl.FontCellStrong,
             TabIndex = 0,
-            AccessibleName = $"Mở chi tiết {content.Code}: {content.Title}",
+            AccessibleName = string.Format(Ui.T("ContentLibraryControl_OpenDetailsFor"), content.Code, content.Title),
         };
         OpenButton.Click += (_, _) => OpenRequested?.Invoke(content.ContentId);
 
@@ -1896,26 +1910,25 @@ public sealed class ContentLibraryRowControl : UserControl
 
         int[] lefts = geom.ColumnLefts;
         int[] widths = geom.ColumnWidths;
-        int effectiveH = Height > 4 ? Height : rowHeight;
 
-        // Mọi ô căn giữa dọc tuyệt đối trên cùng 1 trục ngang (effectiveH / 2)
-        titleLabel.SetBounds(lefts[0], 0, widths[0], effectiveH);
-        statusLabel.SetBounds(lefts[1], 0, widths[1], effectiveH);
-        platformsLabel.SetBounds(lefts[2], 0, widths[2], effectiveH);
+        // Khi lọc, Height còn phản ánh bố cục cũ cho đến khi bảng hoàn tất Resize.
+        titleLabel.SetBounds(lefts[0], 0, widths[0], rowHeight);
+        statusLabel.SetBounds(lefts[1], 0, widths[1], rowHeight);
+        platformsLabel.SetBounds(lefts[2], 0, widths[2], rowHeight);
 
         int avatarSz = S(28); // Đồng bộ đúng avatarSize = S(28) của thẻ Kanban trên trang Bảng sản xuất
         int avatarGap = S(10);
-        int avatarY = (effectiveH - avatarSz) / 2;
+        int avatarY = (rowHeight - avatarSz) / 2;
         assigneeAvatar.SetBounds(lefts[3], avatarY, avatarSz, avatarSz);
 
         int nameLeft = lefts[3] + avatarSz + avatarGap;
         int nameW = Math.Max(S(36), widths[3] - avatarSz - avatarGap);
-        assigneeLabel.SetBounds(nameLeft, 0, nameW, effectiveH);
+        assigneeLabel.SetBounds(nameLeft, 0, nameW, rowHeight);
 
         int btnH = S(36);
         int btnW = Math.Min(widths[4], Math.Max(S(110), TextRenderer.MeasureText(OpenButton.Text, ContentLibraryControl.FontCellStrong, Size.Empty, TextFormatFlags.NoPadding | TextFormatFlags.NoPrefix).Width + S(28)));
-        int btnX = lefts[4] + widths[4] - btnW;
-        int btnY = (effectiveH - btnH) / 2;
+        int btnX = lefts[4] + (widths[4] - btnW) / 2;
+        int btnY = (rowHeight - btnH) / 2;
         OpenButton.SetBounds(btnX, btnY, btnW, btnH);
     }
 
@@ -2359,7 +2372,7 @@ internal sealed class DateFilterSurfacePanel : RoundedSurfacePanel
         int chevronReserve = S(28);
         var textRect = new Rectangle(textLeft, 0, Math.Max(S(20), Width - textLeft - chevronReserve), Height);
 
-        string dateText = picker.Value.ToString("dd/MM/yyyy");
+        string dateText = picker.Value.ToString(Ui.DatePattern);
         Font font = UITheme.FontAuthBody;
         Color fg = active ? UITheme.AuthTextPrimary : UITheme.AuthTextSecondary;
 
@@ -2440,7 +2453,7 @@ internal sealed class TableHeaderBarControl : Panel
                     0,
                     currentGeometry.ColumnWidths[i],
                     Height - 1);
-                TextFormatFlags align = i == 4 ? TextFormatFlags.Right : TextFormatFlags.Left;
+                TextFormatFlags align = i == 4 ? TextFormatFlags.HorizontalCenter : TextFormatFlags.Left;
                 TextRenderer.DrawText(
                     g,
                     headers[i].Text,

@@ -69,14 +69,14 @@ partial class ForgotPasswordForm
         formTitle.Font = UITheme.FontAuthTitle;
         formTitle.ForeColor = UITheme.AuthTextPrimary;
         formTitle.Margin = new Padding(-3, 0, 0, 8);
-        formTitle.Text = "Quên mật khẩu";
+        formTitle.Text = Ui.T("ForgotPassword");
 
         formSubtitle.AutoSize = true;
         formSubtitle.Dock = DockStyle.Top;
         formSubtitle.Font = UITheme.FontAuthBody;
         formSubtitle.ForeColor = UITheme.AuthTextSecondary;
         formSubtitle.Margin = new Padding(0, 0, 0, 32);
-        formSubtitle.Text = "Nhập email tài khoản để nhận mã xác nhận";
+        formSubtitle.Text = Ui.T("EnterYourAccountEmailToGetA");
 
         messageLabel.AutoSize = true;
         messageLabel.Dock = DockStyle.Top;
@@ -126,13 +126,13 @@ partial class ForgotPasswordForm
         emailField.Controls.Add(emailFieldBorder, 0, 1);
         emailField.Controls.Add(emailError, 0, 2);
 
-        sendButton.AccessibleName = "Gửi mã xác nhận";
+        sendButton.AccessibleName = Ui.T("SendCode");
         sendButton.Dock = DockStyle.Top;
         sendButton.Height = 44;
         sendButton.Margin = new Padding(0, 0, 0, 24);
         sendButton.Name = "sendButton";
         sendButton.TabIndex = 1;
-        sendButton.Text = "Gửi mã xác nhận";
+        sendButton.Text = Ui.T("SendCode");
 
         footerRow.AutoSize = true;
         footerRow.AutoSizeMode = AutoSizeMode.GrowAndShrink;
@@ -143,7 +143,7 @@ partial class ForgotPasswordForm
         backLink.Name = "backLink";
         backLink.TabIndex = 2;
         backLink.TabStop = true;
-        backLink.Text = "← Quay lại đăng nhập";
+        backLink.Text = Ui.T("BackToSignIn");
         footerRow.Controls.Add(backLink);
         footerRow.SizeChanged += (_, _) =>
         {
@@ -165,7 +165,7 @@ partial class ForgotPasswordForm
         Font = UITheme.FontAuthBody;
         Name = "ForgotPasswordForm";
         StartPosition = FormStartPosition.CenterScreen;
-        Text = "CreatorFlow — Quên mật khẩu";
+        Text = Ui.T("CreatorFlowForgotPassword");
 
         columns.ResumeLayout(false);
         formArea.ResumeLayout(false);

@@ -50,8 +50,8 @@ partial class AssignContentDialog
         this.lblHeader.Location = new System.Drawing.Point(28, 24);
         this.lblHeader.Name = "lblHeader";
         this.lblHeader.TabIndex = 0;
-        this.lblHeader.Text = "Giao việc cho Creator";
-        //
+        this.lblHeader.Text = Ui.T("AssignToCreator");
+        // 
         // lblSub  (mã + tiêu đề Content, gán trong code-behind)
         //
         this.lblSub.AutoEllipsis = true;
@@ -79,8 +79,8 @@ partial class AssignContentDialog
         this.lblCreator.Location = new System.Drawing.Point(28, 102);
         this.lblCreator.Name = "lblCreator";
         this.lblCreator.TabIndex = 3;
-        this.lblCreator.Text = "Creator nhận việc *";
-        //
+        this.lblCreator.Text = Ui.T("Assignee5");
+        // 
         // lblCreatorNote
         //
         this.lblCreatorNote.Font = UITheme.FontLabel;
@@ -89,7 +89,7 @@ partial class AssignContentDialog
         this.lblCreatorNote.Name = "lblCreatorNote";
         this.lblCreatorNote.Size = new System.Drawing.Size(464, 36);
         this.lblCreatorNote.TabIndex = 4;
-        this.lblCreatorNote.Text = "Tick một hoặc nhiều Creator thuộc Project này. Mỗi người có deadline riêng; bỏ tick ô ngày = giữ deadline hiện tại (hoặc chưa đặt).";
+        this.lblCreatorNote.Text = Ui.T("AssignCreatorHint");
         this.lblCreatorNote.UseMnemonic = false;
         //
         // pnlCreators  (danh sách Creator: mỗi dòng gồm tick chọn + deadline riêng, được dựng trong code-behind)
@@ -126,7 +126,7 @@ partial class AssignContentDialog
         this.btnCancel.Size = new System.Drawing.Size(90, 36);
         this.btnCancel.Style = RoundButtonStyle.Primary;
         this.btnCancel.TabIndex = 9;
-        this.btnCancel.Text = "Huỷ";
+        this.btnCancel.Text = Ui.T("Cancel2");
         this.btnCancel.UseVisualStyleBackColor = false;
         //
         // btnSubmit
@@ -136,7 +136,7 @@ partial class AssignContentDialog
         this.btnSubmit.Size = new System.Drawing.Size(120, 36);
         this.btnSubmit.Style = RoundButtonStyle.Primary;
         this.btnSubmit.TabIndex = 8;
-        this.btnSubmit.Text = "Giao việc";
+        this.btnSubmit.Text = Ui.T("Assign");
         this.btnSubmit.UseVisualStyleBackColor = false;
         this.btnSubmit.Click += new System.EventHandler(this.btnSubmit_Click);
         //
@@ -162,7 +162,7 @@ partial class AssignContentDialog
         this.Name = "AssignContentDialog";
         this.ShowInTaskbar = false;
         this.StartPosition = System.Windows.Forms.FormStartPosition.CenterParent;
-        this.Text = "Giao việc cho Creator";
+        this.Text = Ui.T("AssignToCreator");
         this.ResumeLayout(false);
         this.PerformLayout();
     }

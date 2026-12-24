@@ -18,12 +18,12 @@ namespace CreatorFlow.Controls;
 /// </summary>
 public sealed partial class ProjectReportsControl : UserControl
 {
-    private static readonly (string Key, string Label)[] Dimensions =
+    private static (string Key, string Label)[] Dimensions =>
     [
-        ("content", "Theo Content"),
-        ("creator", "Theo Creator"),
-        ("platform", "Theo Platform"),
-        ("project", "Toàn Project"),
+        ("content", Ui.T("ReportByContent")),
+        ("creator", Ui.T("ReportByCreator")),
+        ("platform", Ui.T("ReportByPlatform")),
+        ("project", Ui.T("EntireProject")),
     ];
 
     private readonly IMetricBackend _backend;
@@ -107,11 +107,11 @@ public sealed partial class ProjectReportsControl : UserControl
     {
         if (_boardBackend is null)
         {
-            SetChartsUnavailable("Biểu đồ cần chạy ở chế độ máy chủ (đã kết nối database).", UITheme.Neutral600);
+            SetChartsUnavailable(Ui.T("ConnectToTheServerToSeeCharts"), UITheme.Neutral600);
             return;
         }
 
-        _chartsStatus.Text = "Đang tải biểu đồ...";
+        _chartsStatus.Text = Ui.T("LoadingCharts");
         _chartsStatus.ForeColor = UITheme.Neutral600;
         _chartsStatus.Visible = true;
         RequestLayout();
@@ -136,7 +136,7 @@ public sealed partial class ProjectReportsControl : UserControl
                 }
                 catch (Exception ex)
                 {
-                    metricsError = ex.Message;
+                    metricsError = Ui.Error(ex);
                 }
 
                 try
@@ -145,7 +145,7 @@ public sealed partial class ProjectReportsControl : UserControl
                 }
                 catch (Exception ex)
                 {
-                    metricsError ??= ex.Message;
+                    metricsError ??= Ui.Error(ex);
                 }
             }, token);
 
@@ -162,16 +162,16 @@ public sealed partial class ProjectReportsControl : UserControl
         }
         catch (Exception ex)
         {
-            if (CanUpdate) SetChartsUnavailable("Không tải được dữ liệu biểu đồ: " + ex.Message, UITheme.Danger);
+            if (CanUpdate) SetChartsUnavailable(Ui.T("CouldNotLoadCharts") + Ui.Error(ex), UITheme.Danger);
         }
     }
 
     private void SetChartsUnavailable(string message, Color color)
     {
-        _statusChart.SetEmpty("Phân bố trạng thái Content", message);
-        _platformChart.SetEmpty("Content theo Platform", message);
-        _timelineChart.SetEmpty("Kế hoạch publish theo tháng", message);
-        _performanceChart.SetEmpty("Hiệu suất Content & Platform", message);
+        _statusChart.SetEmpty(Ui.T("ContentByStatus2"), message);
+        _platformChart.SetEmpty(Ui.T("ContentByPlatform"), message);
+        _timelineChart.SetEmpty(Ui.T("MonthlyPublishingPlan"), message);
+        _performanceChart.SetEmpty(Ui.T("ContentAndPlatformPerformance"), message);
         _chartsStatus.Text = message;
         _chartsStatus.ForeColor = color;
         _chartsStatus.Visible = true;
@@ -186,8 +186,8 @@ public sealed partial class ProjectReportsControl : UserControl
     {
         StatusChartData status = ChartDataBuilder.BuildStatus(cards);
         _statusChart.SetBars(
-            "Phân bố trạng thái Content",
-            $"Tổng {status.Total:N0} Content trên Board (không gồm Archived).",
+            Ui.T("ContentByStatus2"),
+            string.Format(Ui.T("ProjectReportsControl_BoardItemsExcludingArchivedContent"), status.Total),
             status.Buckets.Select(bucket => new ChartBar(
                 UITheme.GetStageDisplayName(bucket.Status),
                 bucket.Count,
@@ -197,10 +197,10 @@ public sealed partial class ProjectReportsControl : UserControl
 
         PlatformChartData platforms = ChartDataBuilder.BuildPlatforms(cards);
         string platformCaption = platforms.Untagged > 0
-            ? $"{platforms.Total:N0} Content; {platforms.Untagged:N0} chưa gắn Platform. Một Content có thể thuộc nhiều Platform."
-            : $"{platforms.Total:N0} Content. Một Content có thể thuộc nhiều Platform.";
+            ? string.Format(Ui.T("ProjectReportsControl_ItemsNWithoutAPlatform"), platforms.Total, platforms.Untagged)
+            : string.Format(Ui.T("ProjectReportsControl_ItemsNItemsCanHave"), platforms.Total);
         _platformChart.SetBars(
-            "Content theo Platform",
+            Ui.T("ContentByPlatform"),
             platformCaption,
             platforms.Buckets.Select((bucket, index) => new ChartBar(
                 bucket.Name,
@@ -211,10 +211,10 @@ public sealed partial class ProjectReportsControl : UserControl
 
         TimelineChartData timeline = ChartDataBuilder.BuildTimeline(cards);
         string timelineCaption = timeline.NoDate > 0
-            ? $"Theo PlannedPublishAt (thiếu thì Deadline); {timeline.NoDate:N0} Content chưa có mốc thời gian."
-            : "Theo PlannedPublishAt của Content (thiếu thì Deadline).";
+            ? string.Format(Ui.T("ProjectReportsControl_ByPublicationDateOrDeadline"), timeline.NoDate)
+            : Ui.T("ByPublicationDateOrDueDateIf");
         _timelineChart.SetBars(
-            "Kế hoạch publish theo tháng",
+            Ui.T("MonthlyPublishingPlan"),
             timelineCaption,
             timeline.Buckets.Select(bucket => new ChartBar(
                 bucket.Month.ToString("MM/yyyy"),
@@ -226,27 +226,27 @@ public sealed partial class ProjectReportsControl : UserControl
         if (contentSummary is null || platformSummary is null)
         {
             _performanceChart.SetEmpty(
-                "Hiệu suất Content & Platform",
-                "Không tải được Metrics: " + (metricsError ?? "không có dữ liệu."));
+                Ui.T("ContentAndPlatformPerformance"),
+                Ui.T("CouldNotLoadMetrics3") + (metricsError ?? Ui.T("NoData")));
             return;
         }
 
         PerformanceChartData performance = ChartDataBuilder.BuildPerformance(contentSummary, platformSummary);
         if (performance.TopContents.Count == 0 && performance.Platforms.Count == 0)
         {
-            _performanceChart.SetEmpty("Hiệu suất Content & Platform", "Chưa có Metrics đã lưu cho Project.");
+            _performanceChart.SetEmpty(Ui.T("ContentAndPlatformPerformance"), Ui.T("NoSavedMetricsForThisProject"));
             return;
         }
 
         string performanceCaption = performance.ContentTotal == 0
-            ? "Chưa có Metrics đã lưu cho Project."
-            : $"Metrics đã lưu. Top {performance.TopContents.Count:N0}/{performance.ContentTotal:N0} Content theo Views.";
+            ? Ui.T("NoSavedMetricsForThisProject")
+            : string.Format(Ui.T("ProjectReportsControl_SavedMetricsTopNN"), performance.TopContents.Count, performance.ContentTotal);
         _performanceChart.SetData(
-            "Hiệu suất Content & Platform",
+            Ui.T("ContentAndPlatformPerformance"),
             performanceCaption,
             new[]
             {
-                new ChartSection("Top Content theo Views",
+                new ChartSection(Ui.T("TopByViews"),
                     performance.TopContents.Select(row => new ChartBar(
                         row.Name,
                         row.Views,
@@ -297,7 +297,7 @@ public sealed partial class ProjectReportsControl : UserControl
         }
         catch (Exception ex)
         {
-            ShowMetricsState("Không tải được số liệu", ex.Message, "Thử lại", danger: true);
+            ShowMetricsState(Ui.T("CouldNotLoadMetrics2"), Ui.Error(ex), Ui.T("Retry"), danger: true);
             return;
         }
 
@@ -351,7 +351,7 @@ public sealed partial class ProjectReportsControl : UserControl
 
         if (response.Rows.Count == 0)
         {
-            ShowMetricsState("Chưa có số liệu nào cho Project này.", string.Empty, null, danger: false);
+            ShowMetricsState(Ui.T("NoMetricsForThisProjectYet"), string.Empty, null, danger: false);
             return;
         }
 
@@ -365,7 +365,7 @@ public sealed partial class ProjectReportsControl : UserControl
     {
         if (_statisticsBackend is null)
         {
-            ShowStatsState("Thống kê cần chạy ở chế độ máy chủ (đã kết nối database).", string.Empty, null, danger: false);
+            ShowStatsState(Ui.T("ConnectToTheServerToSeeStatistics"), string.Empty, null, danger: false);
             return;
         }
 
@@ -377,7 +377,7 @@ public sealed partial class ProjectReportsControl : UserControl
         }
         catch (Exception ex)
         {
-            ShowStatsState("Không tải được thống kê", ex.Message, "Thử lại", danger: true);
+            ShowStatsState(Ui.T("WorkspaceCouldNotLoadStatistics"), Ui.Error(ex), Ui.T("Retry"), danger: true);
             return;
         }
 
@@ -392,7 +392,7 @@ public sealed partial class ProjectReportsControl : UserControl
         try
         {
             _creatorOptions.Clear();
-            _creatorOptions.Add(new CreatorFilterOption(null, "Tất cả Creator"));
+            _creatorOptions.Add(new CreatorFilterOption(null, Ui.T("AllCreators3")));
             _creatorOptions.AddRange(creators.Select(c => new CreatorFilterOption(c.CreatorId, c.Name)));
 
             _creatorFilter.Items.Clear();
@@ -427,8 +427,8 @@ public sealed partial class ProjectReportsControl : UserControl
         if (response.Creators.Count == 0)
         {
             ShowStatsState(filteredByCreator
-                ? "Creator này chưa có Content nào trong Project."
-                : "Project chưa có Creator nào có Content.", string.Empty, null, danger: false);
+                ? Ui.T("WorkspaceThisCreatorHasNoContentInThis")
+                : Ui.T("NoCreatorsHaveContentInThisProject"), string.Empty, null, danger: false);
             return;
         }
 
@@ -477,16 +477,16 @@ public sealed partial class ProjectReportsControl : UserControl
             _aiSourceLabel.Text = string.Empty;
             _aiText.Clear();
             _aiCopyButton.Enabled = false;
-            ShowAiStatus("Không tải được số liệu: " + ex.Message, UITheme.Danger);
+            ShowAiStatus(Ui.T("CouldNotLoadMetrics3") + Ui.Error(ex), UITheme.Danger);
             return;
         }
 
         pnlAiCard.Visible = true;
-        _aiScopeLabel.Text = "Phạm vi: " + request.ScopeLabel;
+        _aiScopeLabel.Text = Ui.T("Scope") + request.ScopeLabel;
         _aiSourceLabel.Text = SourceText(request.LoadedAt);
         _aiText.Clear();
         _aiCopyButton.Enabled = false;
-        ShowAiStatus("Đang phân tích...", UITheme.Neutral600);
+        ShowAiStatus(Ui.T("Analyzing"), UITheme.Neutral600);
         SetAiBusy(true);
 
         // Chỉ hủy token cũ; không Dispose ngay để không cắt ngang lời gọi đang dở.
@@ -497,7 +497,7 @@ public sealed partial class ProjectReportsControl : UserControl
             PerformanceAiResponse response = await ai.AnalyzeAsync(request, _aiCts.Token);
             if (!response.Succeeded)
             {
-                ShowAiStatus(response.ErrorMessage ?? "Không nhận được kết quả từ AI.", UITheme.Danger);
+                ShowAiStatus(response.ErrorMessage ?? Ui.T("NoAIResultReceived"), UITheme.Danger);
                 return;
             }
 
@@ -509,7 +509,7 @@ public sealed partial class ProjectReportsControl : UserControl
         }
         catch (Exception)
         {
-            ShowAiStatus("Không thể kết nối dịch vụ AI lúc này. Vui lòng thử lại sau.", UITheme.Danger);
+            ShowAiStatus(Ui.T("CannotReachTheAIServicePleaseTry"), UITheme.Danger);
         }
         finally
         {
@@ -545,15 +545,15 @@ public sealed partial class ProjectReportsControl : UserControl
     private PerformanceAiRequest BuildCreatorAiRequest()
     {
         if (_statisticsBackend is null)
-            throw new InvalidOperationException("Thống kê cần chạy ở chế độ máy chủ (đã kết nối database).");
+            throw new InvalidOperationException(Ui.T("ConnectToTheServerToSeeStatistics"));
 
         long? creatorId = SelectedCreatorId;
         CreatorStatisticsResponse response = _statisticsBackend.GetCreatorStatistics(_projectId, creatorId);
         List<PerformanceCreatorLine> lines = response.Creators.Select(ToPerformanceLine).ToList();
 
         string scopeLabel = creatorId is null
-            ? "Toàn Project"
-            : "Creator: " + (_creatorOptions.FirstOrDefault(o => o.CreatorId == creatorId)?.Label ?? $"#{creatorId}");
+            ? Ui.T("EntireProject")
+            : Ui.T("Creator") + ": " + (_creatorOptions.FirstOrDefault(o => o.CreatorId == creatorId)?.Label ?? $"#{creatorId}");
 
         return new PerformanceAiRequest
         {
@@ -581,27 +581,27 @@ public sealed partial class ProjectReportsControl : UserControl
             : CurrentSession.CurrentProjectName;
 
     private static string SourceText(DateTime loadedAt) =>
-        $"Dựa trên Metrics đã lưu trong hệ thống (tải lúc {loadedAt:HH:mm dd/MM/yyyy}). "
-        + "AI không truy cập nền tảng mạng xã hội.";
+        string.Format(Ui.T("ProjectReportsControl_BasedOnSavedMetricsLoaded"), loadedAt)
+        + Ui.T("AICannotAccessSocialMediaPlatforms");
 
     private void RenderAi(PerformanceAiResponse response)
     {
         _aiText.Clear();
-        AppendAiHeading("NHẬN XÉT");
-        AppendAiBody(string.IsNullOrWhiteSpace(response.Remarks) ? "(Không có nhận xét.)" : response.Remarks);
+        AppendAiHeading(Ui.T("OBSERVATIONS"));
+        AppendAiBody(string.IsNullOrWhiteSpace(response.Remarks) ? Ui.T("NoObservations") : response.Remarks);
 
         if (response.Suggestions.Count > 0)
         {
-            AppendAiHeading("GỢI Ý CẢI THIỆN");
+            AppendAiHeading(Ui.T("SUGGESTIONS"));
             foreach (string suggestion in response.Suggestions)
                 AppendAiBody("• " + suggestion);
         }
 
         _aiCopyButton.Enabled = true;
         if (response.IsStructured)
-            ShowAiStatus("Dựa trên số liệu đã tải; nội dung chỉ để tham khảo, không thay đổi dữ liệu.", UITheme.Neutral600);
+            ShowAiStatus(Ui.T("AdviceOnly"), UITheme.Neutral600);
         else
-            ShowAiStatus("AI trả về không đúng định dạng, vui lòng kiểm tra lại nội dung.", UITheme.Danger);
+            ShowAiStatus(Ui.T("UnexpectedAIResponseFormatCheckTheContent"), UITheme.Danger);
     }
 
     private void AppendAiHeading(string text)
@@ -645,11 +645,11 @@ public sealed partial class ProjectReportsControl : UserControl
         {
             if (_aiText.TextLength == 0) return;
             Clipboard.SetText(_aiText.Text);
-            ShowAiStatus("Đã sao chép nội dung phân tích.", UITheme.Neutral600);
+            ShowAiStatus(Ui.T("AnalysisCopied"), UITheme.Neutral600);
         }
         catch (Exception)
         {
-            ShowAiStatus("Không sao chép được vào clipboard.", UITheme.Danger);
+            ShowAiStatus(Ui.T("CouldNotCopyToTheClipboard"), UITheme.Danger);
         }
     }
 

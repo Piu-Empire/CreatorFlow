@@ -42,9 +42,9 @@ public partial class InviteMemberDialog : Form
         _projectId = projectId;
 
         string displayName = string.IsNullOrWhiteSpace(projectName) ? $"#{projectId}" : projectName;
-        lblSub.Text = $"Mời thành viên vào Project {displayName} và theo dõi trạng thái lời mời.";
-        cboRole.Items.Add("Creator");
-        cboRole.Items.Add("Manager");
+        lblSub.Text = string.Format(Ui.T("InviteMemberDialog_InviteMembersToAndTrack"), displayName);
+        cboRole.Items.Add(new Ui.Choice("Creator", RoleText("Creator")));
+        cboRole.Items.Add(new Ui.Choice("Manager", RoleText("Manager")));
         cboRole.SelectedIndex = 0;
 
         AcceptButton = btnInvite;
@@ -63,7 +63,7 @@ public partial class InviteMemberDialog : Form
         if (IsDisposed) return;
         SuspendLayout();
         DoubleBuffered = true;
-        Text = "CreatorFlow - Mời thành viên";
+        Text = Ui.T("CreatorFlowInviteMember");
         BackColor = UITheme.White;
         StartPosition = FormStartPosition.CenterParent;
         FormBorderStyle = FormBorderStyle.FixedDialog;
@@ -83,7 +83,7 @@ public partial class InviteMemberDialog : Form
         lblHeader.ForeColor = UITheme.AuthTextPrimary;
         lblHeader.AutoSize = true;
         lblHeader.UseMnemonic = false;
-        lblHeader.Text = "Mời thành viên";
+        lblHeader.Text = Ui.T("InviteMember");
         lblHeader.Location = new Point(padX - S(2), padTop);
         Size hdrSz = TextRenderer.MeasureText(lblHeader.Text, lblHeader.Font, Size.Empty,
             TextFormatFlags.SingleLine | TextFormatFlags.NoPadding);
@@ -167,8 +167,8 @@ public partial class InviteMemberDialog : Form
 
         int usableW = Math.Max(S(260), lvInvitations.Width - S(22));
         double ratio = usableW / 520.0;
-        colEmail.Width = (int)Math.Round(200 * ratio);
-        colRole.Width = (int)Math.Round(76 * ratio);
+        colEmail.Width = (int)Math.Round(154 * ratio);
+        colRole.Width = (int)Math.Round(122 * ratio);
         colStatus.Width = (int)Math.Round(104 * ratio);
         colExpires.Width = Math.Max(S(80), usableW - colEmail.Width - colRole.Width - colStatus.Width);
 
@@ -319,7 +319,7 @@ public partial class InviteMemberDialog : Form
     private async Task LoadInvitationsAsync()
     {
         SetBusy(true);
-        ShowMessage("Đang tải danh sách lời mời...", MessageKind.Info);
+        ShowMessage(Ui.T("LoadingInvitations2"), MessageKind.Info);
         try
         {
             var invitations = await Task.Run(() => _service.GetInvitations(_projectId));
@@ -335,23 +335,23 @@ public partial class InviteMemberDialog : Form
         {
             if (IsDisposed) return;
             _canInvite = false; // không phải Owner / không thuộc Project / hết phiên: khoá việc gửi lời mời
-            ShowMessage(ex.Message, MessageKind.Error);
+            ShowMessage(Ui.Error(ex), MessageKind.Error);
         }
         catch (ContentValidationException ex)
         {
             if (IsDisposed) return;
-            ShowMessage(ex.Message, MessageKind.Error); // vd mất mạng: vẫn cho thử gửi, API sẽ kiểm tra lại
+            ShowMessage(Ui.Error(ex), MessageKind.Error); // vd mất mạng: vẫn cho thử gửi, API sẽ kiểm tra lại
         }
         catch (InvalidOperationException ex) // API trả 404 (vd API chưa có chức năng mời, Project không tồn tại)
         {
             if (IsDisposed) return;
-            ShowMessage(ex.Message, MessageKind.Error);
+            ShowMessage(Ui.Error(ex), MessageKind.Error);
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
             // Lỗi ngoài dự kiến: hiện thông báo thay vì làm sập ứng dụng (handler chạy async void).
             if (IsDisposed) return;
-            ShowMessage("Không tải được danh sách lời mời: " + ex.Message, MessageKind.Error);
+            ShowMessage(Ui.T("CouldNotLoadInvitations") + Ui.Error(ex), MessageKind.Error);
         }
         finally
         {
@@ -369,19 +369,19 @@ public partial class InviteMemberDialog : Form
         if (email.Length == 0)
         {
             _emailBox?.SetError(true);
-            ShowMessage("Vui lòng nhập email người được mời.", MessageKind.Error);
+            ShowMessage(Ui.T("EnterAnInvitationEmail"), MessageKind.Error);
             txtEmail.Focus();
             return;
         }
         if (!MailAddress.TryCreate(email, out MailAddress? parsed) || !string.Equals(parsed.Address, email, StringComparison.OrdinalIgnoreCase))
         {
             _emailBox?.SetError(true);
-            ShowMessage("Email không hợp lệ.", MessageKind.Error);
+            ShowMessage(Ui.T("InvalidEmailAddress"), MessageKind.Error);
             txtEmail.Focus();
             return;
         }
 
-        string role = (string)cboRole.SelectedItem!;
+        string role = ((Ui.Choice)cboRole.SelectedItem!).Code;
         SetBusy(true);
         try
         {
@@ -391,29 +391,29 @@ public partial class InviteMemberDialog : Form
             lvInvitations.Items.Insert(0, ToItem(created));
             UpdateListTitle();
             txtEmail.Clear();
-            ShowMessage($"Đã gửi lời mời tới {created.InvitedEmail} ({RoleText(created.Role)}) — trạng thái: {StatusText(created.Status)}.", MessageKind.Success);
+            ShowMessage(string.Format(Ui.T("InviteMemberDialog_InvitationSentToStatus"), created.InvitedEmail, RoleText(created.Role), StatusText(created.Status)), MessageKind.Success);
         }
         catch (UnauthorizedWorkflowActionException ex)
         {
             if (IsDisposed) return;
             _canInvite = false;
-            ShowMessage(ex.Message, MessageKind.Error);
+            ShowMessage(Ui.Error(ex), MessageKind.Error);
         }
         catch (ContentValidationException ex)
         {
             if (IsDisposed) return;
-            ShowMessage(ex.Message, MessageKind.Error); // vd: đã là thành viên, đã có lời mời đang chờ, role không hợp lệ
+            ShowMessage(Ui.Error(ex), MessageKind.Error); // vd: đã là thành viên, đã có lời mời đang chờ, role không hợp lệ
             txtEmail.Focus();
         }
         catch (InvalidOperationException ex) // API trả 404 (vd API chưa có chức năng mời, Project không tồn tại)
         {
             if (IsDisposed) return;
-            ShowMessage(ex.Message, MessageKind.Error);
+            ShowMessage(Ui.Error(ex), MessageKind.Error);
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
             if (IsDisposed) return;
-            ShowMessage("Không gửi được lời mời: " + ex.Message, MessageKind.Error);
+            ShowMessage(Ui.T("CouldNotSendInvitation") + Ui.Error(ex), MessageKind.Error);
         }
         finally
         {
@@ -428,28 +428,28 @@ public partial class InviteMemberDialog : Form
         var item = new ListViewItem(invitation.InvitedEmail);
         item.SubItems.Add(RoleText(invitation.Role));
         item.SubItems.Add(StatusText(invitation.Status));
-        item.SubItems.Add(invitation.ExpiresAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm"));
+        item.SubItems.Add(invitation.ExpiresAt.ToLocalTime().ToString(Ui.DatePattern + " HH:mm"));
         return item;
     }
 
     private static string RoleText(string role) => role switch
     {
-        "Manager" => "Manager",
-        "Creator" => "Creator",
+        "Manager" => Ui.T("Manager"),
+        "Creator" => Ui.T("Creator"),
         _ => role,
     };
 
     private static string StatusText(string status) => status switch
     {
-        "Pending" => "Đang chờ",
-        "Accepted" => "Đã chấp nhận",
-        "Rejected" => "Đã từ chối",
-        "Expired" => "Hết hạn",
-        "Cancelled" => "Đã huỷ",
+        "Pending" => Ui.T("Pending"),
+        "Accepted" => Ui.T("Accepted"),
+        "Rejected" => Ui.T("Declined"),
+        "Expired" => Ui.T("Expired"),
+        "Cancelled" => Ui.T("Cancelled"),
         _ => status,
     };
 
-    private void UpdateListTitle() => lblList.Text = $"Lời mời đã gửi ({lvInvitations.Items.Count})";
+    private void UpdateListTitle() => lblList.Text = string.Format(Ui.T("InviteMemberDialog_SentInvitations"), lvInvitations.Items.Count);
 
     private void SetBusy(bool busy)
     {

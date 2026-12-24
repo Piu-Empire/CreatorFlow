@@ -99,14 +99,14 @@ partial class MyTasksControl
         cboDeadline = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Name = "cboDeadline" };
         cardList = new RoundedPanel { Visible = false, Name = "cardList" };
         listViewTasks = new BufferedListView { Visible = false, Name = "listViewTasks" };
-        columnCode = new ColumnHeader { Text = "Mã", Width = 90 };
-        columnTitle = new ColumnHeader { Text = "Tiêu đề", Width = 300 };
-        columnStatus = new ColumnHeader { Text = "Trạng thái", Width = 120 };
-        columnPriority = new ColumnHeader { Text = "Ưu tiên", Width = 100 };
-        columnDeadline = new ColumnHeader { Text = "Hạn chót", Width = 170 };
-        columnProgress = new ColumnHeader { Text = "Tiến độ", Width = 170 };
-        columnTeam = new ColumnHeader { Text = "Nhóm", Width = 80 };
-        columnAssignedBy = new ColumnHeader { Text = "Giao bởi", Width = 110 };
+        columnCode = new ColumnHeader { Text = Ui.T("ID"), Width = 90 };
+        columnTitle = new ColumnHeader { Text = Ui.T("Title"), Width = 300 };
+        columnStatus = new ColumnHeader { Text = Ui.T("Status"), Width = 120 };
+        columnPriority = new ColumnHeader { Text = Ui.T("Priority2"), Width = 100 };
+        columnDeadline = new ColumnHeader { Text = Ui.T("TaskDeadlineLabel"), Width = 170 };
+        columnProgress = new ColumnHeader { Text = Ui.T("Progress"), Width = 170 };
+        columnTeam = new ColumnHeader { Text = Ui.T("Group"), Width = 80 };
+        columnAssignedBy = new ColumnHeader { Text = Ui.T("AssignedBy"), Width = 110 };
         imageListRow = new ImageList(components) { ColorDepth = ColorDepth.Depth32Bit, ImageSize = new Size(1, 46) };
         pnlEmpty = new Panel { Visible = false, Name = "pnlEmpty" };
         panelBottomHost = new Panel { Visible = false, Name = "panelBottomHost" };
@@ -159,7 +159,7 @@ partial class MyTasksControl
         lblTitle = new Label
         {
             Name = "lblTitle",
-            Text = "Việc của tôi",
+            Text = Ui.T("MyTasks"),
             AutoSize = false,
             Font = UITheme.FontAuthTitle,
             ForeColor = UITheme.AuthTextPrimary,
@@ -170,7 +170,7 @@ partial class MyTasksControl
         lblDesc = new Label
         {
             Name = "lblDesc",
-            Text = "Theo dõi trạng thái, cập nhật tiến độ và hạn hoàn thành các nội dung được giao cho bạn.",
+            Text = Ui.T("WorkspaceTrackTheStatusProgressAndDueDates"),
             AutoSize = false,
             Font = UITheme.FontAuthBody,
             ForeColor = UITheme.AuthTextSecondary,
@@ -183,7 +183,7 @@ partial class MyTasksControl
         searchBox = new MyTasksSearchField
         {
             Name = "searchBox",
-            PlaceholderText = "Tìm theo mã, tiêu đề hoặc người giao...",
+            PlaceholderText = Ui.T("WorkspaceSearchByCodeTitleOrAssigner"),
             TabIndex = 2,
         };
         statusBar = new MyTasksSegmentBar
@@ -196,7 +196,7 @@ partial class MyTasksControl
         deadlineFilterSurface = new RoundedSurfacePanel
         {
             Name = "deadlineFilterSurface",
-            AccessibleName = "Lọc theo hạn hoàn thành",
+            AccessibleName = Ui.T("FilterByDueDate"),
             FillColor = UITheme.White,
             BackColor = UITheme.White,
             BorderColor = UITheme.Neutral300,
@@ -210,7 +210,7 @@ partial class MyTasksControl
         btnRefresh = new SettingsActionButton
         {
             Name = "btnRefresh",
-            Text = "Làm mới",
+            Text = Ui.T("Refresh"),
             Kind = SettingsButtonKind.Secondary,
             Height = 40,
             TabIndex = 5,
@@ -236,7 +236,7 @@ partial class MyTasksControl
         lblSummary = new Label
         {
             Name = "lblSummary",
-            Text = "Đang tải…",
+            Text = Ui.T("WorkspaceLoading"),
             AutoSize = false,
             AutoEllipsis = true,
             Font = UITheme.FontAuthBody,
@@ -249,7 +249,7 @@ partial class MyTasksControl
         lblFooterHint = new Label
         {
             Name = "lblFooterHint",
-            Text = "Chọn một dòng để cập nhật tiến độ hoặc nhấp đúp để mở chi tiết",
+            Text = Ui.T("WorkspaceSelectARowToUpdateProgressOr"),
             AutoSize = false,
             AutoEllipsis = true,
             Font = UITheme.FontAuthError,
@@ -270,7 +270,7 @@ partial class MyTasksControl
         lblStateTitle = new Label
         {
             Name = "lblStateTitle",
-            Text = "Trạng thái",
+            Text = Ui.T("Status"),
             AutoSize = false,
             Font = UITheme.FontAuthBodySemibold,
             ForeColor = UITheme.AuthTextPrimary,
@@ -282,7 +282,7 @@ partial class MyTasksControl
         lblStateSub = new Label
         {
             Name = "lblStateSub",
-            Text = "Chi tiết",
+            Text = Ui.T("Details"),
             AutoSize = false,
             Font = UITheme.FontAuthBody,
             ForeColor = UITheme.Neutral600,
@@ -294,7 +294,7 @@ partial class MyTasksControl
         btnState = new SettingsActionButton
         {
             Name = "btnState",
-            Text = "Thử lại",
+            Text = Ui.T("Retry"),
             Kind = SettingsButtonKind.Secondary,
             Height = 40,
             TabIndex = 2,
@@ -320,7 +320,7 @@ partial class MyTasksControl
         lblSelectedTaskInfo = new Label
         {
             Name = "lblSelectedTaskInfo",
-            Text = "Chưa chọn công việc — hãy chọn một dòng ở bảng trên để thao tác.",
+            Text = Ui.T("WorkspaceSelectATaskInTheTableAbove"),
             AutoSize = false,
             AutoEllipsis = true,
             Font = UITheme.FontAuthBodySemibold,
@@ -347,7 +347,7 @@ partial class MyTasksControl
         lblProgressEdit = new Label
         {
             Name = "lblProgressEdit",
-            Text = "Tiến độ (%)",
+            Text = Ui.T("Progress2"),
             AutoSize = false,
             Font = UITheme.FontAuthLabel,
             ForeColor = UITheme.Neutral600,
@@ -384,7 +384,7 @@ partial class MyTasksControl
         btnSaveProgress = new SettingsActionButton
         {
             Name = "btnSaveProgress",
-            Text = "Cập nhật tiến độ",
+            Text = Ui.T("UpdateProgress"),
             Kind = SettingsButtonKind.Primary,
             Height = 40,
             Enabled = false,
@@ -395,7 +395,7 @@ partial class MyTasksControl
         lblDeadlineEdit = new Label
         {
             Name = "lblDeadlineEdit",
-            Text = "Hạn chót",
+            Text = Ui.T("TaskDeadlineLabel"),
             AutoSize = false,
             Font = UITheme.FontAuthLabel,
             ForeColor = UITheme.Neutral600,
@@ -407,13 +407,13 @@ partial class MyTasksControl
         deadlineDateSurface = new MyTasksDateSurface(dtpDeadline)
         {
             Name = "deadlineDateSurface",
-            AccessibleName = "Chọn hạn hoàn thành công việc",
+            AccessibleName = Ui.T("WorkspaceSelectATaskDueDate"),
             TabIndex = 7,
         };
         btnSaveDeadline = new SettingsActionButton
         {
             Name = "btnSaveDeadline",
-            Text = "Đổi deadline",
+            Text = Ui.T("WorkspaceChangeDueDate"),
             Kind = SettingsButtonKind.Secondary,
             Height = 40,
             Enabled = false,
@@ -424,7 +424,7 @@ partial class MyTasksControl
         btnOpenContent = new SettingsActionButton
         {
             Name = "btnOpenContent",
-            Text = "Mở Content",
+            Text = Ui.T("OpenContent"),
             Kind = SettingsButtonKind.Secondary,
             Height = 40,
             Enabled = false,
@@ -1250,7 +1250,7 @@ partial class MyTasksControl
             _box.BackColor = UITheme.White;
             _box.ForeColor = UITheme.AuthTextPrimary;
             _box.Font = UITheme.FontAuthBody;
-            _box.AccessibleName = "Tìm kiếm công việc của tôi";
+            _box.AccessibleName = Ui.T("WorkspaceSearchMyTasks");
             _box.TextChanged += (_, e) =>
             {
                 LayoutInput();
@@ -1666,7 +1666,7 @@ partial class MyTasksControl
                      ControlStyles.Selectable, true);
             DoubleBuffered = true;
             TabStop = true;
-            AccessibleName = $"Đặt tiến độ {text}";
+            AccessibleName = string.Format(Ui.T("WorkspaceSetProgressTo"), text);
         }
 
         private int S(int value) => (int)Math.Round(value * DeviceDpi / 96f);
@@ -1925,7 +1925,7 @@ partial class MyTasksControl
             int padR = S(10);
             var textRect = new Rectangle(textLeft, 0, Math.Max(S(20), Width - textLeft - chevronSz - padR - S(4)), Height);
 
-            string display = isChecked ? _picker.Value.ToString("dd/MM/yyyy") : "Chưa đặt hạn";
+            string display = isChecked ? _picker.Value.ToString(Ui.DatePattern) : Ui.T("WorkspaceNoDueDate");
             Color fg = !en ? UITheme.Neutral400 : (isChecked ? UITheme.AuthTextPrimary : UITheme.AuthTextSecondary);
             TextRenderer.DrawText(g, display, UITheme.FontAuthBody, textRect, fg,
                 TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine |
@@ -1971,7 +1971,7 @@ partial class MyTasksControl
             BackColor = UITheme.White;
             Font = UITheme.FontAuthBody;
             AccessibleRole = AccessibleRole.Table;
-            AccessibleName = "Danh sách công việc được giao";
+            AccessibleName = Ui.T("WorkspaceAssignedTasks");
             DpiChangedAfterParent += (_, _) => { ClampScroll(); Invalidate(); };
         }
 
@@ -2302,18 +2302,18 @@ partial class MyTasksControl
 
         private static (Color Dot, string Label) GetMonochromeStatus(AssignmentStatus status) => status switch
         {
-            AssignmentStatus.Assigned => (UITheme.Neutral400, "Được giao"),
-            AssignmentStatus.InProgress => (UITheme.Neutral700, "Đang làm"),
-            AssignmentStatus.Completed => (UITheme.Black, "Hoàn thành"),
-            _ => (UITheme.Neutral300, "Đã huỷ"),
+            AssignmentStatus.Assigned => (UITheme.Neutral400, Ui.T("Assigned")),
+            AssignmentStatus.InProgress => (UITheme.Neutral700, Ui.T("InProgress2")),
+            AssignmentStatus.Completed => (UITheme.Black, Ui.T("Completed")),
+            _ => (UITheme.Neutral300, Ui.T("Cancelled")),
         };
 
         private static (Color Bg, Color Border, Color Fg, string Label) GetMonochromePriority(Priority priority) => priority switch
         {
-            Priority.Urgent => (UITheme.Black, UITheme.Black, UITheme.White, "Khẩn cấp"),
-            Priority.High => (UITheme.Neutral800, UITheme.Neutral800, UITheme.White, "Cao"),
-            Priority.Medium => (UITheme.Neutral200, UITheme.Neutral200, UITheme.Neutral800, "Vừa"),
-            _ => (UITheme.Neutral100, UITheme.Neutral200, UITheme.Neutral600, "Thấp"),
+            Priority.Urgent => (UITheme.Black, UITheme.Black, UITheme.White, Ui.T("Urgent")),
+            Priority.High => (UITheme.Neutral800, UITheme.Neutral800, UITheme.White, Ui.T("High")),
+            Priority.Medium => (UITheme.Neutral200, UITheme.Neutral200, UITheme.Neutral800, Ui.T("Medium")),
+            _ => (UITheme.Neutral100, UITheme.Neutral200, UITheme.Neutral600, Ui.T("Low")),
         };
 
         protected override void OnPaint(PaintEventArgs e)
@@ -2339,29 +2339,29 @@ partial class MyTasksControl
                                              TextFormatFlags.SingleLine | TextFormatFlags.NoPadding |
                                              TextFormatFlags.NoPrefix | TextFormatFlags.EndEllipsis;
             int hx = padX;
-            TextRenderer.DrawText(g, "Mã", UITheme.FontAuthLabel, new Rectangle(hx, 0, codeW, headerH), UITheme.Neutral600, hdrFlags);
+            TextRenderer.DrawText(g, Ui.T("ID"), UITheme.FontAuthLabel, new Rectangle(hx, 0, codeW, headerH), UITheme.Neutral600, hdrFlags);
             hx += codeW;
-            TextRenderer.DrawText(g, "Tiêu đề", UITheme.FontAuthLabel, new Rectangle(hx, 0, titleW, headerH), UITheme.Neutral600, hdrFlags);
+            TextRenderer.DrawText(g, Ui.T("Title"), UITheme.FontAuthLabel, new Rectangle(hx, 0, titleW, headerH), UITheme.Neutral600, hdrFlags);
             hx += titleW;
-            TextRenderer.DrawText(g, "Trạng thái", UITheme.FontAuthLabel, new Rectangle(hx, 0, statusW, headerH), UITheme.Neutral600, hdrFlags);
+            TextRenderer.DrawText(g, Ui.T("Status"), UITheme.FontAuthLabel, new Rectangle(hx, 0, statusW, headerH), UITheme.Neutral600, hdrFlags);
             hx += statusW;
             if (priorityW > 0)
             {
-                TextRenderer.DrawText(g, "Ưu tiên", UITheme.FontAuthLabel, new Rectangle(hx, 0, priorityW, headerH), UITheme.Neutral600, hdrFlags);
+                TextRenderer.DrawText(g, Ui.T("Priority2"), UITheme.FontAuthLabel, new Rectangle(hx, 0, priorityW, headerH), UITheme.Neutral600, hdrFlags);
                 hx += priorityW;
             }
-            TextRenderer.DrawText(g, "Hạn chót", UITheme.FontAuthLabel, new Rectangle(hx, 0, deadlineW, headerH), UITheme.Neutral600, hdrFlags);
+            TextRenderer.DrawText(g, Ui.T("TaskDeadlineLabel"), UITheme.FontAuthLabel, new Rectangle(hx, 0, deadlineW, headerH), UITheme.Neutral600, hdrFlags);
             hx += deadlineW;
-            TextRenderer.DrawText(g, "Tiến độ", UITheme.FontAuthLabel, new Rectangle(hx, 0, progressW, headerH), UITheme.Neutral600, hdrFlags);
+            TextRenderer.DrawText(g, Ui.T("Progress"), UITheme.FontAuthLabel, new Rectangle(hx, 0, progressW, headerH), UITheme.Neutral600, hdrFlags);
             hx += progressW;
             if (teamW > 0)
             {
-                TextRenderer.DrawText(g, "Nhóm", UITheme.FontAuthLabel, new Rectangle(hx, 0, teamW, headerH), UITheme.Neutral600, hdrFlags);
+                TextRenderer.DrawText(g, Ui.T("Group"), UITheme.FontAuthLabel, new Rectangle(hx, 0, teamW, headerH), UITheme.Neutral600, hdrFlags);
                 hx += teamW;
             }
             if (assignedByW > 0)
             {
-                TextRenderer.DrawText(g, "Giao bởi", UITheme.FontAuthLabel, new Rectangle(hx, 0, assignedByW, headerH), UITheme.Neutral600, hdrFlags);
+                TextRenderer.DrawText(g, Ui.T("AssignedBy"), UITheme.FontAuthLabel, new Rectangle(hx, 0, assignedByW, headerH), UITheme.Neutral600, hdrFlags);
             }
 
             if (_rows.Count == 0 || ViewportHeight <= 0) return;
@@ -2431,7 +2431,7 @@ partial class MyTasksControl
                 cx += codeW;
 
                 // Cột 2: Tiêu đề
-                string titleText = string.IsNullOrWhiteSpace(task.ContentTitle) ? "(Chưa có tiêu đề)" : task.ContentTitle;
+                string titleText = string.IsNullOrWhiteSpace(task.ContentTitle) ? Ui.T("WorkspaceUntitled") : task.ContentTitle;
                 TextRenderer.DrawText(g, titleText, UITheme.FontAuthBodySemibold,
                     new Rectangle(cx, ry, Math.Max(S(40), titleW - S(16)), rowH),
                     done ? UITheme.Neutral600 : UITheme.AuthTextPrimary, cellFlags);
@@ -2484,7 +2484,7 @@ partial class MyTasksControl
                 else if (task.IsOverdue)
                 {
                     int lateDays = Math.Max(1, TaskRules.DaysLate(task.Deadline, DateTime.Today));
-                    string overdueText = $"{task.Deadline.Value:dd/MM/yyyy} · Trễ {lateDays}N";
+                    string overdueText = string.Format(Ui.T("WorkspaceDLate"), task.Deadline.Value.ToString(Ui.DatePattern), lateDays);
                     int oTextW = MeasureTextWidth(overdueText, UITheme.FontAuthLabel);
                     int oPillW = Math.Min(deadlineW - S(8), oTextW + S(16));
                     var oRect = new Rectangle(cx, ry + (rowH - chipH) / 2, oPillW, chipH);
@@ -2501,8 +2501,8 @@ partial class MyTasksControl
                 {
                     bool isToday = task.Deadline.Value.Date == DateTime.Today && !done;
                     string dText = isToday
-                        ? $"{task.Deadline.Value:dd/MM/yyyy} · Hôm nay"
-                        : task.Deadline.Value.ToString("dd/MM/yyyy");
+                        ? string.Format(Ui.T("WorkspaceToday"), task.Deadline.Value.ToString(Ui.DatePattern))
+                        : task.Deadline.Value.ToString(Ui.DatePattern);
                     TextRenderer.DrawText(g, dText, isToday ? UITheme.FontAuthBodySemibold : UITheme.FontAuthBody,
                         new Rectangle(cx, ry, Math.Max(S(30), deadlineW - S(10)), rowH),
                         isToday ? UITheme.AuthTextPrimary : UITheme.Neutral600, cellFlags);

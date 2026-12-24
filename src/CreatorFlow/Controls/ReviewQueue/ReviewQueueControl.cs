@@ -115,11 +115,11 @@ public sealed partial class ReviewQueueControl : UserControl
             searchBox.Enabled = false;
             btnRefresh.Enabled = false;
             btnOpenReview.Enabled = false;
-            lblSummary.Text = "Dự án đã thay đổi";
+            lblSummary.Text = Ui.T("ProjectChanged");
             ShowState(
                 "context",
-                "Dự án hiện tại đã thay đổi",
-                "Mở lại Hàng đợi duyệt từ thanh điều hướng để xem danh sách của dự án mới.",
+                Ui.T("WorkspaceCurrentProjectChanged"),
+                Ui.T("WorkspaceReopenTheReviewQueueFromTheSidebar"),
                 null,
                 string.Empty);
         }
@@ -142,13 +142,13 @@ public sealed partial class ReviewQueueControl : UserControl
         catch (UnauthorizedWorkflowActionException ex)
         {
             if (!CheckContext()) return;
-            ShowLoadFailure("Không đủ quyền truy cập", ex.Message);
+            ShowLoadFailure(Ui.T("WorkspaceAccessDenied"), Ui.Error(ex));
             return;
         }
         catch (Exception ex) when (ex is ContentValidationException or InvalidOperationException)
         {
             if (!CheckContext()) return;
-            ShowLoadFailure("Không tải được Hàng đợi duyệt", ex.Message);
+            ShowLoadFailure(Ui.T("CouldNotLoadReviewQueue"), Ui.Error(ex));
             return;
         }
 
@@ -168,13 +168,13 @@ public sealed partial class ReviewQueueControl : UserControl
         _allItems.Clear();
         _filteredItems.Clear();
         tableView.SetItems(_filteredItems, null);
-        lblSummary.Text = "Không tải được dữ liệu";
+        lblSummary.Text = Ui.T("UnableToLoadData");
         UpdateActionState();
         ShowState(
             "error",
             title,
-            string.IsNullOrWhiteSpace(detail) ? "Kiểm tra kết nối và thử lại." : detail,
-            "Thử lại",
+            string.IsNullOrWhiteSpace(detail) ? Ui.T("CheckYourConnectionAndTryAgain") : detail,
+            Ui.T("Retry"),
             "retry");
         RequestLayout();
     }
@@ -204,29 +204,29 @@ public sealed partial class ReviewQueueControl : UserControl
 
         if (_allItems.Count == 0)
         {
-            lblSummary.Text = "0 nội dung đang chờ duyệt";
+            lblSummary.Text = Ui.T("WorkspaceNoPendingReviews");
             ShowState(
                 "empty",
-                "Không có nội dung chờ duyệt",
-                "Tất cả nội dung gửi kiểm duyệt trong dự án đã được xử lý.",
-                "Làm mới",
+                Ui.T("WorkspaceNoContentAwaitingReview"),
+                Ui.T("WorkspaceAllSubmissionsInThisProjectHaveBeen"),
+                Ui.T("Refresh"),
                 "retry");
         }
         else if (_filteredItems.Count == 0)
         {
-            lblSummary.Text = $"Hiển thị 0 / {_allItems.Count} nội dung đang chờ duyệt";
+            lblSummary.Text = string.Format(Ui.T("WorkspaceShowingPendingReviews"), _allItems.Count);
             ShowState(
                 "empty_search",
-                "Không tìm thấy nội dung phù hợp",
-                "Thử từ khóa khác hoặc xóa bộ lọc tìm kiếm.",
-                "Xóa tìm kiếm",
+                Ui.T("WorkspaceNoMatchingContent"),
+                Ui.T("WorkspaceTryAnotherKeywordOrClearTheSearch"),
+                Ui.T("WorkspaceClearSearch"),
                 "clear_search");
         }
         else
         {
             lblSummary.Text = query.Length > 0
-                ? $"Hiển thị {_filteredItems.Count} / {_allItems.Count} nội dung đang chờ duyệt"
-                : $"{_allItems.Count} nội dung đang chờ duyệt";
+                ? string.Format(Ui.T("WorkspaceShowingPendingReviewsWithTime"), _filteredItems.Count, _allItems.Count)
+                : string.Format(Ui.T("WorkspacePendingReviewsWithTime"), _allItems.Count);
             ShowState(null, string.Empty, string.Empty, null, string.Empty);
         }
 
@@ -259,8 +259,8 @@ public sealed partial class ReviewQueueControl : UserControl
 
         string codeLabel = string.IsNullOrWhiteSpace(item.ContentCode) ? $"#{item.ContentId}" : item.ContentCode;
         string reviewMeta = item.SubmittedAt == default
-            ? $"Lần duyệt #{Math.Max(1, item.ReviewNo)} · Gửi bởi {item.SubmittedByName}"
-            : $"Lần duyệt #{Math.Max(1, item.ReviewNo)} · Gửi bởi {item.SubmittedByName} lúc {item.SubmittedAt:dd/MM/yyyy HH:mm}";
+            ? string.Format(Ui.T("WorkspaceReviewSubmittedBy"), Math.Max(1, item.ReviewNo), item.SubmittedByName)
+            : string.Format(Ui.T("WorkspaceReviewSubmittedByAt"), Math.Max(1, item.ReviewNo), item.SubmittedByName, item.SubmittedAt.ToString(Ui.DatePattern + " HH:mm"));
 
         using var dialog = new Forms.Board.ReviewDecisionDialog(
             $"{codeLabel} — {item.ContentTitle}",
@@ -284,22 +284,22 @@ public sealed partial class ReviewQueueControl : UserControl
             if (!IsDisposed && _toast is not null)
             {
                 string outcome = dialog.Approved
-                    ? $"Đã phê duyệt nội dung {codeLabel}."
-                    : $"Đã từ chối nội dung {codeLabel}.";
+                    ? string.Format(Ui.T("WorkspaceApprovedContent"), codeLabel)
+                    : string.Format(Ui.T("WorkspaceRejectedContent"), codeLabel);
                 _toast.ShowToast(this, outcome);
             }
         }
         catch (UnauthorizedWorkflowActionException ex)
         {
-            MessageBox.Show(this, ex.Message, "Không đủ quyền", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            MessageBox.Show(this, Ui.Error(ex), Ui.T("PermissionDenied"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
         }
         catch (InvalidWorkflowTransitionException ex)
         {
-            MessageBox.Show(this, ex.Message, "Không thể xử lý", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            MessageBox.Show(this, Ui.Error(ex), Ui.T("CannotProcessRequest"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
         }
         catch (Exception ex) when (ex is ContentValidationException or InvalidOperationException)
         {
-            MessageBox.Show(this, ex.Message, "Không thể xử lý", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            MessageBox.Show(this, Ui.Error(ex), Ui.T("CannotProcessRequest"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
         }
     }
 }
