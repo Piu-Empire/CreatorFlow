@@ -194,3 +194,34 @@ Khoảng cách đo theo khung điều khiển. Cảnh báo ước lượng ở 1
 
 1. **Thành viên dự án, tiếng Anh.** Sau khi tải ba thành viên ở 125%, cả ba nút Remove chỉ hiện “Remov”. ProjectMembersDialog.cs:251,341–342 cố định cả cột và nút ở S(48). Chiều rộng chữ chưa có đệm là 63 px, nút chỉ rộng 60 px. Hai mức mô phỏng lần lượt cho kết quả 50/48 và 76/72 px. Đề xuất đo theo font và nhãn đã dịch, cộng đệm, cho cột và nút dùng chung kích thước. Kiểm tra phần tên, email, vai trò không bị thu hẹp quá mức, giữ khóa thao tác với chủ dự án cuối cùng.
 2. **Gói dịch vụ, cả hai ngôn ngữ.** Mở màn hình với một đăng ký ở 1320 × 840, nhãn Trang 1/1 hoặc Page 1/1 chồng lên nút trước và một phần nút sau. Phóng to cửa sổ tiếng Anh thì hết chồng. AdminPlansControl.cs:253–256,285–290,453 đặt vị trí nhãn tự giãn theo sự kiện Resize của đầu bảng, trong khi RenderPager đổi chữ sau khi dữ liệu về. Đề xuất bố trí lại khi nhãn đổi kích thước hoặc dùng hàng tự sắp xếp. Test ngay lần nạp đầu, chuyển trang và thay đổi kích thước với tổng số dài. Đảm bảo không che tiêu đề và không đổi logic phân trang.
+
+## PR #58 — Kiểm thử giao diện dự án sau khi ghép develop
+
+[CI lần 42](https://github.com/Piu-Empire/CreatorFlow/actions/runs/51630198355/job/159587313353) tại commit b8e459b đã build Release và chạy thành công test API. Trong 537 ca phía ứng dụng, 523 đạt và 14 lỗi đều ở `tests/CreatorFlow.IntegrationTests/ApiClients/ProjectShellTests.cs`. Nhóm 189 ca chạy riêng trước khi push chưa bao gồm lớp này.
+
+### Tái hiện
+
+Trên Windows, build Release rồi chạy lệnh của CI từ thư mục gốc.
+
+```powershell
+dotnet test tests/CreatorFlow.IntegrationTests --configuration Release --no-build --no-restore --filter "FullyQualifiedName!~CreatorFlow.IntegrationTests.Database&TestCategory!=ApiLive"
+```
+
+### Nguyên nhân và bằng chứng
+
+Hàm RunSta ở dòng 741 tạo luồng STA mà không thiết lập văn hóa. Ui.T chọn tài nguyên theo CurrentUICulture. Các phép so sánh cố định bằng tiếng Việt phụ thuộc ngôn ngữ máy và một số nhãn cũ vẫn còn từ “Project”.
+
+- Sáu ca chọn dự án tại các dòng 53, 73, 94 và 113 tìm nhãn nhóm hoặc thông báo tiếng Việt. CI trả về “Could not load projects” và “Showing previous results”.
+- Dòng 155 chờ “Thêm Project” trong khi CI hiển thị “Add project” và bản Việt hiện dùng “Thêm dự án”.
+- Ba ca phân quyền tại dòng 209 đếm nhãn “Chưa khả dụng” trong khi ProjectSettingsControl dùng Ui.T("Unavailable").
+- Dòng 303 kiểm tra thông báo xác minh lại theo tiếng Việt, CI trả về “Confirm again to continue”.
+- Dòng 495 và 518 so sánh tiêu đề công việc, CI trả về “Could not load tasks” và “Project changed”.
+- Dòng 545 tìm nút lời mời bằng tên tiếng Việt.
+
+### Đề xuất và rủi ro
+
+Chạy các tình huống trên với vi-VN và en-US riêng trên từng luồng STA. Dùng kỳ vọng độc lập theo ngôn ngữ, giữ kiểm tra hiển thị, quyền, tải lại và số lần gửi yêu cầu. Không ép toàn bộ CI dùng tiếng Việt vì có thể bỏ sót lỗi dịch. Các phép so sánh thất bại sớm có thể che lỗi ở các bước sau. Chạy lại toàn bộ nhóm Release của CI trước khi cập nhật PR.
+
+### Kết quả kiểm tra lại
+
+Đã tái hiện đủ 14 lỗi trên máy trước khi sửa. Sau khi tách ngôn ngữ trên từng luồng STA, 15 tình huống chạy ở cả hai ngôn ngữ, gồm cả trường hợp danh sách trống. Build Release thành công. Cả 552 test ứng dụng và 526 test API trong phạm vi CI đều đạt. Ngoài phạm vi CI, 77 test API dùng PostgreSQL và 4 test ứng dụng dùng PostgreSQL hoặc API cục bộ cũng đạt. Không có ca bị bỏ qua.
