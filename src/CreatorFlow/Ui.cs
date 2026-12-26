@@ -103,6 +103,8 @@ internal static class Ui
         ApiClients.ApiException { Kind: ApiClients.ApiErrorKind.Timeout } or TimeoutException => T("Timeout"),
         ApiClients.ApiException { Kind: ApiClients.ApiErrorKind.Network } => T("Offline"),
         Services.Exceptions.UnauthorizedWorkflowActionException => T("NoAccess"),
+        Services.Exceptions.ContentValidationException { Code: "published_schedule_locked" } => T("PublishedScheduleLocked"),
+        Services.Exceptions.ContentValidationException { Code: "publish_conflict" } => T("PublishConflict"),
         Services.Exceptions.ContentValidationException => T("InvalidInput"),
         _ => T("GenericError")
     };

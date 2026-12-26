@@ -93,7 +93,7 @@ public sealed class ContentServiceDeadlineTests
             Deadline = OldDeadline,
         };
 
-        public void UpdateStatus(long contentId, ContentStatus newStatus) { }
+        public void UpdateStatus(long contentId, ContentStatus newStatus, DateTime? publishDate = null) { }
     }
 
     private sealed class FakeDetailsRepository : IContentDetailsRepository

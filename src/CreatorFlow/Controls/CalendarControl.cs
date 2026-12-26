@@ -131,7 +131,9 @@ namespace CreatorFlow.Controls
         }
 
         /// <summary>Tải lại từ provider (BoardForm gọi khi mở màn hình và khi Drawer đóng).</summary>
-        public void RefreshData()
+        public void RefreshData() => RefreshData(preserveScroll: false);
+
+        internal void RefreshData(bool preserveScroll)
         {
             if (UnavailableReason is { } unavailable)
             {
@@ -161,10 +163,10 @@ namespace CreatorFlow.Controls
             _grid.View = _view;
             _grid.CursorDate = _cursor;
             _grid.ChipsByDate = CalendarDateLogic.GroupByDate(chips);
-            _grid.Unscheduled = CalendarDateLogic.Unscheduled(filtered);
+            _grid.SetGroups(CalendarDateLogic.Unscheduled(filtered), CalendarDateLogic.DueSoon(filtered, DateTime.Today), preserveScroll);
             _grid.Invalidate();
             RenderPeriod();
-            lblSummary.Text = string.Format(Ui.T("CalendarControl_CalendarEntriesUnscheduled"), chips.Count, _grid.Unscheduled.Count);
+            lblSummary.Text = string.Format(Ui.T("CalendarControl_CalendarEntriesUnscheduled"), chips.Count, _grid.Unscheduled.Count, _grid.DueSoon.Count);
             UpdateFilterBadge();
             ShowState(null, string.Empty, string.Empty, null, string.Empty);
             if (chips.Count == 0 && _grid.Unscheduled.Count == 0)

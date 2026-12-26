@@ -29,6 +29,22 @@ namespace CreatorFlow.Api.Tests.Api;
 public sealed class ProjectAuthorizationTests
 {
     [TestMethod]
+    public async Task Publish_ExistingSchedule_IsPreservedWithoutExtraConfirmation()
+    {
+        await using var f = await Fixture.StartAsync("OWNER");
+        var planned = new DateTime(2026, 12, 25, 0, 0, 0, DateTimeKind.Utc);
+        f.Workflow.Contents[10] = f.Workflow.Contents[10] with
+        {
+            Status = CreatorFlow.Api.Models.Workflow.WorkflowContentStatus.Ready,
+            PlannedPublishAt = planned
+        };
+        using var result = await f.Client.PutAsJsonAsync("/api/contents/10/status", new ChangeContentStatusRequest("Published"));
+        Assert.AreEqual(HttpStatusCode.OK, result.StatusCode);
+        Assert.AreEqual(planned, f.Workflow.Contents[10].PlannedPublishAt);
+        Assert.AreEqual(1, f.Workflow.Writes.Count);
+    }
+
+    [TestMethod]
     public async Task ProjectAndWorkflowEndpoints_ShareStateAcrossSubmitRejectResubmitApproveAndPublish()
     {
         await using var f = await Fixture.StartAsync("OWNER");
@@ -45,9 +61,19 @@ public sealed class ProjectAuthorizationTests
         Assert.AreEqual(HttpStatusCode.OK, resubmit.StatusCode);
         using var approve = await f.Client.PutAsJsonAsync("/api/contents/10/review/decision", new ReviewDecisionRequest(true));
         Assert.AreEqual(HttpStatusCode.OK, approve.StatusCode);
-        using var publish = await f.Client.PutAsJsonAsync("/api/contents/10/status", new ChangeContentStatusRequest("Published"));
+        using var unconfirmed = await f.Client.PutAsJsonAsync("/api/contents/10/status", new ChangeContentStatusRequest("Published"));
+        Assert.AreEqual(HttpStatusCode.Conflict, unconfirmed.StatusCode);
+        Assert.AreEqual(4, f.Workflow.Writes.Count);
+        using var invalidOffset = await f.Client.PutAsJsonAsync("/api/contents/10/status",
+            new ChangeContentStatusRequest("Published", PublishedConfirmed: true, UtcOffsetMinutes: 1440));
+        Assert.AreEqual(HttpStatusCode.BadRequest, invalidOffset.StatusCode);
+        Assert.AreEqual(4, f.Workflow.Writes.Count);
+        var today = DateTime.UtcNow.AddHours(7).Date;
+        using var publish = await f.Client.PutAsJsonAsync("/api/contents/10/status", new ChangeContentStatusRequest("Published", PublishedConfirmed: true, UtcOffsetMinutes: 420));
         Assert.AreEqual(HttpStatusCode.OK, publish.StatusCode);
         Assert.AreEqual(CreatorFlow.Api.Models.Workflow.WorkflowContentStatus.Published, f.Workflow.Contents[10].Status);
+        var planned = f.Workflow.Contents[10].PlannedPublishAt;
+        Assert.IsTrue(planned == today || planned == DateTime.UtcNow.AddHours(7).Date);
         Assert.AreEqual(5, f.Workflow.Writes.Count);
         Assert.IsTrue(f.Workflow.Writes.All(write => write.Actor == 42));
     }

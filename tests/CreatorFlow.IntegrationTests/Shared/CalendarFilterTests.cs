@@ -29,6 +29,27 @@ public sealed class CalendarFilterTests
         return card;
     }
 
+    [TestMethod]
+    public void CalendarGroups_IgnoreFinishedCards_AndSeparateScheduleFromDeadline()
+    {
+        var today = new DateTime(2026, 12, 31);
+        var cards = Enumerable.Range(1, 7).Select(id => Card(id, 1, ContentStatus.Ready, "TikTok")).ToList();
+        cards[0].Deadline = today.AddDays(2).AddHours(15);
+        cards[1].Deadline = today;
+        cards[1].PlannedPublishAt = today.AddDays(3);
+        cards[2].Deadline = today.AddDays(-1);
+        cards[3].Deadline = today.AddDays(3);
+        cards[4].Status = ContentStatus.Published;
+        cards[5].Status = ContentStatus.Archived;
+        cards[5].Deadline = today;
+        cards.Add(cards[0]);
+
+        CollectionAssert.AreEqual(new long[] { 1, 3, 4, 7 },
+            CalendarDateLogic.Unscheduled(cards).Select(c => c.ContentId).ToArray());
+        CollectionAssert.AreEqual(new long[] { 2, 1 },
+            CalendarDateLogic.DueSoon(cards, today).Select(c => c.ContentId).ToArray());
+    }
+
     private static readonly List<ContentBoardCard> Cards =
     [
         Card(1, 1, ContentStatus.Idea, "TikTok", 10),

@@ -169,6 +169,8 @@ public partial class BoardForm : Form, IMessageFilter
         _topHeaderControl.BellClicked += async (_, _) => await OnBellClickedAsync();
         _topHeaderControl.SetNotificationsEnabled(_notificationBackend is not null);
         InitializeProjects(projects);
+        if (auth is null && HasProjectContext)
+            _topHeaderControl.SetAuthenticatedAccount(CurrentSession.CurrentUserName, null);
         if (auth is not null)
         {
             _topHeaderControl.SetAuthenticatedAccount(auth.Session.CurrentUser?.DisplayName ?? string.Empty, null);
@@ -179,7 +181,6 @@ public partial class BoardForm : Form, IMessageFilter
             _sidebarControl.AdminReportsRequested += async (_, _) => await OpenReportsAsync();
             _sidebarControl.AdminPlansRequested += async (_, _) => await OpenAdminPlansAsync();
             _sidebarControl.AdminStatisticsRequested += async (_, _) => await OpenAdminStatisticsAsync();
-            _sidebarControl.CalendarRequested += (_, _) => OpenCalendar();
             _sidebarControl.SummaryRequested += (_, _) => OpenDashboard();
             _sidebarControl.AiAssistantRequested += (_, _) => OpenAiAssistant();
             _sidebarControl.ReportsRequested += (_, _) => OpenProjectReports();
@@ -204,6 +205,7 @@ public partial class BoardForm : Form, IMessageFilter
         _modulePageHeader.PlatformFilterChanged += (_, _) => ApplyFilters();
         _modulePageHeader.SprintFilterChanged += (_, _) => ApplyFilters();
 
+        _sidebarControl.CalendarRequested += (_, _) => OpenCalendar();
         _sidebarControl.ReviewQueueRequested += (_, _) => OpenReviewQueue();
         _sidebarControl.ContentLibraryRequested += async (_, _) => await OpenContentLibraryAsync();
         _sidebarControl.BoardRequested += async (_, _) =>
@@ -234,6 +236,24 @@ public partial class BoardForm : Form, IMessageFilter
             Application.AddMessageFilter(this);
             ReloadBoard();
         };
+    }
+
+    protected override void OnLoad(EventArgs e)
+    {
+        Rectangle area = Screen.FromControl(this).WorkingArea;
+        if (WindowState == FormWindowState.Normal && (Width > area.Width || Height > area.Height))
+        {
+            // Keep the restored window inside the work area, including its title bar.
+            MinimumSize = new Size(Math.Min(MinimumSize.Width, area.Width), Math.Min(MinimumSize.Height, area.Height));
+            int width = Math.Min(Width, area.Width);
+            int height = Math.Min(Height, area.Height);
+            Bounds = new Rectangle(area.X + (area.Width - width) / 2, area.Y + (area.Height - height) / 2, width, height);
+
+            if (DeviceDpi >= 120) // 125% of 96 DPI
+                WindowState = FormWindowState.Maximized;
+        }
+
+        base.OnLoad(e);
     }
 
     /// <summary>SCRUM-59: Content mới được tạo từ AI Repurpose → tải lại Board và báo cho người dùng.</summary>
@@ -543,7 +563,7 @@ public partial class BoardForm : Form, IMessageFilter
 
         _selectedCardControl = null;
         _selectedContentId = null;
-        _calendar?.RefreshData(); // Vẽ lại chip (deadline có thể vừa đổi trong Drawer).
+        _calendar?.RefreshData(preserveScroll: true);
 
         if (!_pnlDrawerHost.Visible)
         {
@@ -577,7 +597,12 @@ public partial class BoardForm : Form, IMessageFilter
                 return;
             }
             if (card.Status == ContentStatus.Script && !_contentDetailPanel.CanLeaveScript(card.ContentId)) return;
-            if (card.Status < ContentStatus.Published)
+            bool confirmPublish = card.Status == ContentStatus.Ready && card.PlannedPublishAt is null;
+            if (confirmPublish)
+            {
+                if (!PublishConfirmation.Show(this, card.Title)) return;
+            }
+            else if (card.Status < ContentStatus.Published)
             {
                 string fromStage = UITheme.GetStageDisplayName(card.Status);
                 string toStage = UITheme.GetStageDisplayName(card.Status + 1);
@@ -590,7 +615,7 @@ public partial class BoardForm : Form, IMessageFilter
                     MessageBoxDefaultButton.Button2);
                 if (confirm != DialogResult.OK) return;
             }
-            TryMoveNext(card);
+            TryMoveNext(card, confirmPublish);
         }));
     }
 
@@ -674,7 +699,7 @@ public partial class BoardForm : Form, IMessageFilter
         }
     }
 
-    private void TryMoveNext(ContentBoardCard card)
+    private void TryMoveNext(ContentBoardCard card, bool confirmPublish)
     {
         if (!HasProjectContext) return;
         try
@@ -698,7 +723,7 @@ public partial class BoardForm : Form, IMessageFilter
                     default:
                         var apiNext = ContentWorkflowPolicy.GetNextSimpleStatus(card.Status);
                         if (!apiNext.HasValue) return;
-                        _detailBackend.ChangeStatus(card.ContentId, apiNext.Value);
+                        _detailBackend.ChangeStatus(card.ContentId, apiNext.Value, confirmPublish);
                         break;
                 }
 
@@ -717,7 +742,7 @@ public partial class BoardForm : Form, IMessageFilter
                 default:
                     var next = ContentWorkflowPolicy.GetNextSimpleStatus(card.Status);
                     if (!next.HasValue) return;
-                    _workflowService.ChangeStatus(card.ContentId, next.Value, CurrentSession.CurrentUserId);
+                    _workflowService.ChangeStatus(card.ContentId, next.Value, CurrentSession.CurrentUserId, publishedConfirmed: confirmPublish);
                     break;
             }
 
@@ -1027,15 +1052,9 @@ public partial class BoardForm : Form, IMessageFilter
     }
 
     /// <summary>Mở drawer chi tiết cho Content theo Id (kể cả khi thẻ đang bị ẩn bởi bộ lọc tìm kiếm/platform).</summary>
-    private async void OpenContentById(long contentId)
+    private void OpenContentById(long contentId)
     {
         if (!HasProjectContext) return;
-        if (_projects is not null)
-        {
-            if (!CanLeaveProjectPage()) return;
-            await OpenGlobalContentAsync(contentId, CurrentSession.CurrentProjectId, _auth?.Session.Generation ?? 0);
-            return;
-        }
         var card = _allCards.FirstOrDefault(c => c.ContentId == contentId);
         if (card is null)
         {
@@ -1362,7 +1381,13 @@ public partial class BoardForm : Form, IMessageFilter
         // Server mode: Lịch chỉ chạy khi có nguồn card từ server; unavailable thì không cấp provider.
         calendar.CardProvider = () => HasProjectContext && (_projects is null || _boardBackend is not null) ? _allCards : null;
         if (_projects is not null && _boardBackend is null) calendar.UnavailableReason = Ui.T("CalendarContentIsUnavailable");
-        calendar.ContentOpened += OpenContentById;
+        calendar.ContentOpened += contentId =>
+        {
+            if (_calendar != calendar || !HasProjectContext) return;
+            if (_projects is null) OpenContentById(contentId);
+            else if (_detailBackend is null) _toast.ShowToast(this, Ui.T("ContentServiceUnavailable"));
+            else if (CanLeaveProjectPage()) _ = LoadServerBoardAsync(openCalendarContentId: contentId);
+        };
         _calendar = calendar;
         HideDetailDrawerImmediately();
         _pnlBoardArea.Visible = false;

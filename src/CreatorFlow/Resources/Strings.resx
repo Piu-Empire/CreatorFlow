@@ -904,7 +904,7 @@
 Bạn chắc chắn muốn {1} tài khoản này?</value></data>
   <data name="AdminUserManagementControl_AreYouSureYouWant" xml:space="preserve"><value>Bạn chắc chắn muốn {0} tài khoản {1}?</value></data>
   <data name="AiAssistantControl_SuggestionsReceivedSelectOneTo" xml:space="preserve"><value>Đã nhận {0} gợi ý. Chọn một gợi ý để chỉnh sửa.</value></data>
-  <data name="CalendarControl_CalendarEntriesUnscheduled" xml:space="preserve"><value>{0} mốc trên lịch · {1} chưa xếp lịch</value></data>
+  <data name="CalendarControl_CalendarEntriesUnscheduled" xml:space="preserve"><value>{0} mốc trên lịch · {1} chưa xếp lịch · {2} sắp đến hạn</value></data>
   <data name="CalendarControl_Filters" xml:space="preserve"><value>Bộ lọc ({0})</value></data>
   <data name="CalendarControl_Month" xml:space="preserve"><value>Tháng {0}/{1}</value></data>
   <data name="CalendarControl_WeekMMMDMMMD" xml:space="preserve"><value>Tuần {0:dd/MM}–{1:dd/MM}</value></data>
@@ -1147,4 +1147,11 @@ Các thành viên có thể tiếp tục làm việc trong dự án sau khi khô
   <data name="WorkspaceCouldNotLoadStatistics" xml:space="preserve"><value>Không tải được thống kê</value></data>
   <data name="WorkspaceThisCreatorHasNoContentInThis" xml:space="preserve"><value>Người sáng tạo này chưa có nội dung nào trong dự án.</value></data>
   <data name="WorkspaceSearchByTitleOrContentCode" xml:space="preserve"><value>Tìm theo tên hoặc mã nội dung...</value></data>
+  <data name="PublishQuestion" xml:space="preserve"><value>Bạn đã đăng nội dung này chưa?</value></data>
+  <data name="NotPostedYet" xml:space="preserve"><value>Chưa</value></data>
+  <data name="AlreadyPosted" xml:space="preserve"><value>Đã đăng</value></data>
+  <data name="PublishedScheduleLocked" xml:space="preserve"><value>Nội dung đã xuất bản nên không thể thay đổi lịch đăng.</value></data>
+  <data name="PublishConflict" xml:space="preserve"><value>Vui lòng tải lại để kiểm tra lịch và trạng thái trước khi xuất bản.</value></data>
+  <data name="CalendarDueSoon" xml:space="preserve"><value>Sắp đến hạn ({0})</value></data>
+  <data name="PageRange" xml:space="preserve"><value>{0}–{1} trong {2} mục</value></data>
 </root>

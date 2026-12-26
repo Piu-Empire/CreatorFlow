@@ -435,6 +435,8 @@ public sealed partial class ContentLibraryControl : UserControl
             Name = "tableFooterBar",
         };
 
+        pager.Attach(footerHost, () => footerHost.Height);
+        pager.PageChanged += () => { scrollY = 0; RenderRows(); };
         tableSurface.Tag = (headerHost, footerHost);
         tableSurface.Controls.Add(headerHost);
         tableSurface.Controls.Add(viewport);
@@ -1255,6 +1257,8 @@ public sealed partial class ContentLibraryControl : UserControl
     private void Filter_Changed(object? sender, EventArgs e)
     {
         if (updatingFilters) return;
+        pager.Reset();
+        scrollY = 0;
         RefreshFilterVisualsAndTooltips();
         serverFilteredContents = null;
         RenderRows();
@@ -1532,6 +1536,8 @@ public sealed partial class ContentLibraryControl : UserControl
             if (combo.Items.Count > 0) combo.SelectedIndex = 0;
     }
 
+    private readonly TablePager pager = new();
+
     private void RenderRows()
     {
         int savedScrollY = scrollY;
@@ -1549,6 +1555,7 @@ public sealed partial class ContentLibraryControl : UserControl
         {
             ShowState(loading ? Ui.T("LoadingProjectContent") : loadError!);
             countLabel.Text = "—";
+            pager.Visible = false;
             summaryLabel.Text = string.Empty;
             rows.ResumeLayout(false);
             PerformResponsiveLayout();
@@ -1579,9 +1586,9 @@ public sealed partial class ContentLibraryControl : UserControl
 
         List<ContentBoardCard> visible = SortCards(filtered, query).ToList();
         countLabel.Text = $"{visible.Count} / {contents.Count}";
-        summaryLabel.Text = visible.Count == contents.Count
-            ? string.Format(Ui.T("ContentLibraryControl_ItemsShown"), visible.Count)
-            : string.Format(Ui.T("ContentLibraryControl_ItemsShownOf"), visible.Count, contents.Count);
+        pager.Visible = true;
+        visible = pager.Slice(visible);
+        summaryLabel.Text = pager.Summary;
         if (visible.Count == 0)
         {
             ShowState(contents.Count == 0 ? Ui.T("NoContentInThisProjectYet") : Ui.T("NoMatchingContent"));
@@ -2523,7 +2530,7 @@ internal sealed class TableFooterBarControl : Panel
             g.FillPath(fill, fullPath);
         }
 
-        int innerW = Math.Max(40, Width - horizontalPad * 2);
+        int innerW = Math.Max(1, Width - horizontalPad * 2 - Height * 7);
         var leftRect = new Rectangle(horizontalPad, 1, innerW, Math.Max(1, Height - 2));
 
         TextRenderer.DrawText(

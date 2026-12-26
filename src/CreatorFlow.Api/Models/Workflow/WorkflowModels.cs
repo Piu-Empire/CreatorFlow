@@ -8,7 +8,7 @@ public sealed record WorkflowContent(
     long ProjectId,
     WorkflowContentStatus Status,
     long CreatedBy,
-    DateTime UpdatedAt);
+    DateTime UpdatedAt, DateTime? PlannedPublishAt = null);
 
 /// <summary>Một dòng lịch sử đổi trạng thái.</summary>
 public sealed record StatusHistoryEntry(

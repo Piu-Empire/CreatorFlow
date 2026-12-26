@@ -107,6 +107,7 @@ public partial class IdeaBankControl : UserControl
     private void FocusPendingIdea()
     {
         if (_pendingFocusIdeaId is not long ideaId) return;
+        if (_table?.SelectedIdea?.IdeaId != ideaId) ShowIdeaPage();
         ListViewItem? item = listViewIdeas.Items.Cast<ListViewItem>()
             .FirstOrDefault(row => (row.Tag as Idea)?.IdeaId == ideaId);
         if (item is null) return;
@@ -166,10 +167,45 @@ public partial class IdeaBankControl : UserControl
         catch (Exception ex) when (ex is UnauthorizedWorkflowActionException or IdeaValidationException) { return new List<string>(); }
     }
 
+    private readonly TablePager _pager = new();
+    private (long Project, string Search, int Status, string Tag)? _lastFilter;
+
+    private void ShowIdeaPage(long? selectedId = null)
+    {
+        int focusIndex = _ideas.FindIndex(i => i.IdeaId == _pendingFocusIdeaId);
+        var page = _pager.Slice(_ideas, focusIndex);
+        _table?.SetIdeas(page, _pendingFocusIdeaId, selectedId);
+        listViewIdeas.BeginUpdate();
+        try
+        {
+            listViewIdeas.Items.Clear();
+            foreach (var idea in page)
+            {
+                var item = new ListViewItem(idea.Code) { Tag = idea };
+                item.SubItems.Add(idea.Title);
+                item.SubItems.Add(Ui.IdeaStatusLabel(idea.Status));
+                item.SubItems.Add(idea.Tags.Count == 0 ? "—" : string.Join(", ", idea.Tags));
+                item.SubItems.Add(idea.CreatedByName);
+                item.SubItems.Add(idea.UpdatedAt.ToString(Ui.DatePattern));
+                listViewIdeas.Items.Add(item);
+                if (idea.IdeaId == selectedId || idea.IdeaId == _pendingFocusIdeaId) item.Selected = true;
+            }
+        }
+        finally
+        {
+            listViewIdeas.EndUpdate();
+        }
+        _table?.SetFooterSummary(_pager.Summary);
+        UpdateDetailAndButtons();
+    }
+
     private void ReloadIdeas()
     {
         if (_loading || _ideaService is null) return;
 
+        var filter = (ProjectId, txtSearch.Text, cboStatus.SelectedIndex, cboTag.Text);
+        if (_lastFilter != filter) _pager.Reset();
+        _lastFilter = filter;
         long? selectedId = SelectedIdea?.IdeaId;
         string? loadError = null;
         try
@@ -189,34 +225,14 @@ public partial class IdeaBankControl : UserControl
             loadError = Ui.Error(ex);
         }
 
-        listViewIdeas.BeginUpdate();
-        try
-        {
-            listViewIdeas.Items.Clear();
-            foreach (var idea in _ideas)
-            {
-                var item = new ListViewItem(idea.Code) { Tag = idea };
-                item.SubItems.Add(idea.Title);
-                item.SubItems.Add(Ui.IdeaStatusLabel(idea.Status));
-                item.SubItems.Add(idea.Tags.Count == 0 ? "—" : string.Join(", ", idea.Tags));
-                item.SubItems.Add(idea.CreatedByName);
-                item.SubItems.Add(idea.UpdatedAt.ToString(Ui.DatePattern));
-                listViewIdeas.Items.Add(item);
-                if (idea.IdeaId == selectedId || idea.IdeaId == _pendingFocusIdeaId) item.Selected = true;
-            }
-        }
-        finally
-        {
-            listViewIdeas.EndUpdate();
-        }
 
-        _table?.SetIdeas(_ideas, _pendingFocusIdeaId, selectedId);
+        ShowIdeaPage(selectedId);
         ApplyLoadError(loadError);
 
         lblCount.Text = loadError is not null
             ? Ui.T("CouldNotLoadIdeas")
             : _ideas.Count == 0 ? Ui.T("NoMatchingIdeas") : string.Format(Ui.T("IdeaBankControl_Ideas"), _ideas.Count);
-        _table?.SetFooterSummary(loadError is null && _ideas.Count > 0 ? string.Format(Ui.T("IdeaBankControl_IdeasShown"), _ideas.Count) : lblCount.Text);
+        if (loadError is not null) _table?.SetFooterSummary(lblCount.Text);
         lblEmptyState.Text = loadError ?? NoIdeasMessage;
         lblEmptyState.ForeColor = loadError is null ? UITheme.Neutral600 : UITheme.Danger;
         lblEmptyState.Font = loadError is null ? UITheme.FontH2 : UITheme.FontBody;
@@ -617,6 +633,8 @@ public partial class IdeaBankControl : UserControl
         // 4. Khối bảng đơn sắc cố định Header trên + Footer dưới, chính giữa kéo trượt lên xuống y hệt "Kho nội dung"
         listSurface.Visible = false;
         _table = new IdeaTable { Name = "ideaTable", TabIndex = 5, AccessibleName = listViewIdeas.AccessibleName };
+        _pager.Attach(_table, () => S(46));
+        _pager.PageChanged += () => ShowIdeaPage();
         _table.EmptyMessage = () => lblEmptyState.Text;
         _table.SelectionChanged += (_, _) => UpdateDetailAndButtons();
         _table.ItemActivated += (_, _) => { if (btnEdit.Enabled) btnEdit_Click(this, EventArgs.Empty); };
@@ -1094,6 +1112,7 @@ public partial class IdeaBankControl : UserControl
         {
             long? previous = SelectedIdea?.IdeaId;
             _ideas = new List<Idea>(ideas);
+            _scrollY = 0;
             int index = -1;
             if (preferId is long p) index = _ideas.FindIndex(i => i.IdeaId == p);
             if (index < 0 && fallbackId is long f) index = _ideas.FindIndex(i => i.IdeaId == f);
@@ -1404,7 +1423,7 @@ public partial class IdeaBankControl : UserControl
 
             if (!string.IsNullOrEmpty(_footerSummary))
             {
-                var textRect = new Rectangle(1 + PadLeft, fy + 1, Math.Max(S(40), Width - 2 - PadLeft * 2), FooterH - 2);
+                var textRect = new Rectangle(1 + PadLeft, fy + 1, Math.Max(1, Width - 2 - PadLeft * 2 - FooterH * 7), FooterH - 2);
                 DrawTxt(g, _footerSummary, ContentLibraryControl.FontSubtle, textRect, UITheme.AuthTextSecondary);
             }
         }

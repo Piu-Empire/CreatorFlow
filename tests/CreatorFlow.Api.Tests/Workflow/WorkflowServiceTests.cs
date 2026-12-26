@@ -228,7 +228,7 @@ public sealed class WorkflowServiceTests
             Task.FromResult<ProjectRole?>(Roles.TryGetValue((projectId, userId), out var role) ? role : null);
 
         public Task<WorkflowContent?> ChangeStatusAsync(long contentId, WorkflowContentStatus from, WorkflowContentStatus to,
-            long changedBy, string? note, CancellationToken ct = default)
+            long changedBy, string? note, CancellationToken ct = default, DateTime? expectedPlan = null, DateTime? publishDate = null)
         {
             if (!Contents.TryGetValue(contentId, out var content) || content.Status != from)
                 return Task.FromResult<WorkflowContent?>(null);

@@ -403,14 +403,18 @@ public partial class BoardForm
     /// Tải các thẻ Content của Project hiện hành qua API rồi vẽ lên Board. Bỏ kết quả nếu trong lúc chờ người dùng đã
     /// đổi Project / đăng xuất / mở trang khác (so sánh generation), để không vẽ nhầm dữ liệu của Project cũ.
     /// </summary>
-    private async Task LoadServerBoardAsync()
+    private async Task LoadServerBoardAsync(long? openCalendarContentId = null)
     {
         if (_projects?.Context.Current is not { } project || _boardBackend is null) return;
         int version = ++_boardLoadSequence;
+        var calendar = _calendar;
+        long? selectedBeforeLoad = _selectedContentId;
         long generation = _projects.Context.Generation;
         long? authGeneration = _auth?.Session.Generation;
         bool Valid() => !IsDisposed && version == _boardLoadSequence && generation == _projects.Context.Generation &&
-            authGeneration == _auth?.Session.Generation && _projectPage is null && _profile is null && _admin is null && _reports is null && _adminPlans is null && _adminStatistics is null && _calendar is null;
+            authGeneration == _auth?.Session.Generation && _projectPage is null && _profile is null && _admin is null && _reports is null && _adminPlans is null && _adminStatistics is null &&
+            _calendar == calendar && (calendar is null || (!calendar.IsDisposed && _auth?.Session.IsAuthenticated == true &&
+                _projects.Context.Current?.ProjectId == project.ProjectId));
 
         List<CreatorFlow.Models.ContentBoardCard>? cards = null;
         string? error = null;
@@ -420,16 +424,30 @@ public partial class BoardForm
         { error = Ui.Error(ex); }
         if (!Valid()) return;
 
+        // Lịch giữ nguyên trang và bộ lọc. Không dựng lại các cột Board đang ẩn.
+        if (calendar is not null)
+        {
+            if (cards is not null) _allCards = cards;
+            calendar.UnavailableReason = cards is null ? Ui.T("CouldNotLoadData") + error : null;
+            calendar.RefreshData(preserveScroll: true);
+            if (cards is null || !Valid() || selectedBeforeLoad != _selectedContentId) return;
+
+            if (openCalendarContentId is long contentId)
+                OpenContentById(contentId);
+            else if (_pnlDrawerHost.Visible && _selectedContentId is long selectedId && !_contentDetailPanel.HasUnsavedChanges)
+            {
+                var current = cards.FirstOrDefault(card => card.ContentId == selectedId);
+                if (current is null) CloseDrawer();
+                else _contentDetailPanel.LoadContent(current);
+            }
+            return;
+        }
+
         var state = _pnlBoardArea.Controls["serverProjectState"] as Label;
         if (cards is null)
         {
             if (state is not null) state.Text = Ui.T("CouldNotLoadBoard") + error;
             _dashboard?.ShowMessage(Ui.T("CouldNotLoadData") + (error ?? Ui.T("CheckYourConnectionAndTryAgain")));
-            if (_calendar is not null)
-            {
-                _calendar.UnavailableReason = Ui.T("CouldNotLoadData") + error;
-                _calendar.RefreshData();
-            }
             return;
         }
 
@@ -463,11 +481,6 @@ public partial class BoardForm
 
         // Dashboard đang mở: cập nhật 6 chỉ số theo dữ liệu vừa tải.
         _dashboard?.RefreshData();
-        if (_calendar is not null)
-        {
-            _calendar.UnavailableReason = null;
-            _calendar.RefreshData();
-        }
     }
     private async void ShowUnavailableModule(string module)
     {

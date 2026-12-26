@@ -18,6 +18,33 @@ public sealed class ContentLibraryTests
     [TestMethod]
     [DataRow("vi-VN")]
     [DataRow("en-US")]
+    public void Library_PagesAfterFiltering_AndResetsOnSearch(string culture)
+    {
+        RunSta(culture, () =>
+        {
+            using var library = new ContentLibraryControl("Project Alpha") { Size = new System.Drawing.Size(1200, 800) };
+            library.SetContents(Enumerable.Range(1, 21).Select(id => new ContentBoardCard
+                { ContentId = id, Code = $"CNT-{id:000}", Title = $"Video {id}" }));
+            long[] Ids() => Descendants(library).OfType<ContentLibraryRowControl>().Select(r => r.Content.ContentId).ToArray();
+            var next = Descendants(library).OfType<Button>().Single(b => b.Name == "nextPage");
+            var first = Ids();
+            Assert.AreEqual(10, first.Length);
+            next.PerformClick();
+            var second = Ids();
+            Assert.AreEqual(10, second.Length);
+            next.PerformClick();
+            var last = Ids();
+            Assert.AreEqual(1, last.Length);
+            Assert.AreEqual(21, first.Concat(second).Concat(last).Distinct().Count());
+            Assert.IsFalse(next.Enabled);
+            Descendants(library).OfType<TextBox>().Single(c => c.Name == "search").Text = $"CNT-{first[0]:000}";
+            Assert.AreEqual(first[0], Ids().Single());
+        });
+    }
+
+    [TestMethod]
+    [DataRow("vi-VN")]
+    [DataRow("en-US")]
     public void Library_ShowsArchivedStatusPlatformAndAssignee_AndRaisesDetailRequest(string culture)
     {
         RunSta(culture, () =>

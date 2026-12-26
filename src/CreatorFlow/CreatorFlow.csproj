@@ -50,4 +50,7 @@
 		</None>
 	</ItemGroup>
 
+  <ItemGroup>
+    <Compile Include="../Demo/DemoProject.cs" Link="Demo/DemoProject.cs" />
+  </ItemGroup>
 </Project>

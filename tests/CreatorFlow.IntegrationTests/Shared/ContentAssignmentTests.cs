@@ -452,7 +452,7 @@ public sealed class ContentAssignmentTests
             CreatedByUserId = OwnerId,
         };
 
-        public void UpdateStatus(long contentId, ContentStatus newStatus) { }
+        public void UpdateStatus(long contentId, ContentStatus newStatus, DateTime? publishDate = null) { }
     }
 
     private sealed class FakeTaskRepository(List<MyTaskItem> existing, bool throwOnWrite) : IMyTaskRepository

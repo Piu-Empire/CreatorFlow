@@ -14,7 +14,7 @@ namespace CreatorFlow.Api.Repositories.Workflow;
 public sealed class WorkflowRepository(IDbConnectionFactory connectionFactory) : IWorkflowRepository
 {
     private const string ContentSelect = """
-        SELECT content_id, project_id, status::text, created_by, updated_at
+        SELECT content_id, project_id, status::text, created_by, updated_at, planned_publish_at
         FROM contents
         WHERE content_id = @content_id;
         """;
@@ -32,7 +32,7 @@ public sealed class WorkflowRepository(IDbConnectionFactory connectionFactory) :
             reader.GetInt64(1),
             ParseEnum<WorkflowContentStatus>(ToPascal(reader.GetString(2))),
             reader.GetInt64(3),
-            reader.GetDateTime(4));
+            reader.GetDateTime(4), reader.IsDBNull(5) ? null : reader.GetDateTime(5));
     }
 
     public async Task<ProjectRole?> GetRoleAsync(long projectId, long userId, CancellationToken cancellationToken = default)
@@ -54,7 +54,7 @@ public sealed class WorkflowRepository(IDbConnectionFactory connectionFactory) :
 
     public async Task<WorkflowContent?> ChangeStatusAsync(
         long contentId, WorkflowContentStatus from, WorkflowContentStatus to,
-        long changedBy, string? note, CancellationToken cancellationToken = default)
+        long changedBy, string? note, CancellationToken cancellationToken = default, DateTime? expectedPlan = null, DateTime? publishDate = null)
     {
         await using NpgsqlConnection connection = await connectionFactory.OpenConnectionAsync(cancellationToken);
         await using NpgsqlTransaction transaction = await connection.BeginTransactionAsync(cancellationToken);
@@ -62,14 +62,18 @@ public sealed class WorkflowRepository(IDbConnectionFactory connectionFactory) :
         string? snapshot = null;
         await using (var update = new NpgsqlCommand("""
             UPDATE contents
-            SET status = @to::content_status, updated_at = CURRENT_TIMESTAMP
+            SET status = @to::content_status, updated_at = CURRENT_TIMESTAMP,
+                planned_publish_at = COALESCE(planned_publish_at, @publish_date)
             WHERE content_id = @content_id AND status = @from::content_status
+              AND (@to <> 'PUBLISHED' OR planned_publish_at IS NOT DISTINCT FROM @expected_plan)
             RETURNING COALESCE(script, '');
             """, connection, transaction))
         {
             update.Parameters.AddWithValue("to", NpgsqlDbType.Text, ToDbEnum(to));
             update.Parameters.AddWithValue("from", NpgsqlDbType.Text, ToDbEnum(from));
             update.Parameters.AddWithValue("content_id", NpgsqlDbType.Bigint, contentId);
+            update.Parameters.AddWithValue("expected_plan", NpgsqlDbType.TimestampTz, (object?)expectedPlan ?? DBNull.Value);
+            update.Parameters.AddWithValue("publish_date", NpgsqlDbType.TimestampTz, (object?)publishDate ?? DBNull.Value);
             object? savedScript = await update.ExecuteScalarAsync(cancellationToken);
             if (from == WorkflowContentStatus.Script && to == WorkflowContentStatus.Production)
                 snapshot = savedScript as string;

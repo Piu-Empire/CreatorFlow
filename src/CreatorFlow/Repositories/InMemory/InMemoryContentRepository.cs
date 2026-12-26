@@ -21,14 +21,16 @@ public class InMemoryContentRepository : IContentRepository
             Status = r.Status,
             CreatedByUserId = r.CreatedByUserId,
             Deadline = r.Deadline,
+            PlannedPublishAt = r.PlannedPublishAt,
             UpdatedAt = r.UpdatedAt,
         };
     }
 
-    public void UpdateStatus(long contentId, ContentStatus newStatus)
+    public void UpdateStatus(long contentId, ContentStatus newStatus, DateTime? publishDate = null)
     {
         var r = InMemoryDataStore.Contents.First(c => c.Id == contentId);
         r.Status = newStatus;
+        r.PlannedPublishAt ??= publishDate;
         r.UpdatedAt = DateTime.Now;
     }
 }

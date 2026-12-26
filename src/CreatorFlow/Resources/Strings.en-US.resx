@@ -903,7 +903,7 @@
   <data name="AdminUserManagementControl_ThisIsAnAdministratorAccount" xml:space="preserve"><value>This is an administrator account ({0}). This action will be logged. Proceed to {1} this account?</value></data>
   <data name="AdminUserManagementControl_AreYouSureYouWant" xml:space="preserve"><value>Are you sure you want to {0} the account {1}?</value></data>
   <data name="AiAssistantControl_SuggestionsReceivedSelectOneTo" xml:space="preserve"><value>Suggestions received: {0}. Select one to edit.</value></data>
-  <data name="CalendarControl_CalendarEntriesUnscheduled" xml:space="preserve"><value>Calendar entries: {0} · Unscheduled: {1}</value></data>
+  <data name="CalendarControl_CalendarEntriesUnscheduled" xml:space="preserve"><value>Calendar entries: {0} · Unscheduled: {1} · Due soon: {2}</value></data>
   <data name="CalendarControl_Filters" xml:space="preserve"><value>Filters ({0})</value></data>
   <data name="CalendarControl_Month" xml:space="preserve"><value>Month {0}/{1}</value></data>
   <data name="CalendarControl_WeekMMMDMMMD" xml:space="preserve"><value>Week {0:MMM d}–{1:MMM d}</value></data>
@@ -1142,4 +1142,11 @@
   <data name="WorkspaceCouldNotLoadStatistics" xml:space="preserve"><value>Could not load statistics</value></data>
   <data name="WorkspaceThisCreatorHasNoContentInThis" xml:space="preserve"><value>This creator has no content in this project.</value></data>
   <data name="WorkspaceSearchByTitleOrContentCode" xml:space="preserve"><value>Search by title or content code...</value></data>
+  <data name="PublishQuestion" xml:space="preserve"><value>Have you posted this content?</value></data>
+  <data name="NotPostedYet" xml:space="preserve"><value>Not yet</value></data>
+  <data name="AlreadyPosted" xml:space="preserve"><value>Already posted</value></data>
+  <data name="PublishedScheduleLocked" xml:space="preserve"><value>This content has already been published. Its publication schedule cannot be changed.</value></data>
+  <data name="PublishConflict" xml:space="preserve"><value>Reload to check the schedule and status before publishing.</value></data>
+  <data name="CalendarDueSoon" xml:space="preserve"><value>Due soon ({0})</value></data>
+  <data name="PageRange" xml:space="preserve"><value>{0}–{1} of {2} items</value></data>
 </root>

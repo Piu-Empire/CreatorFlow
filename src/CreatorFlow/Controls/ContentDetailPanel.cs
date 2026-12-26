@@ -995,7 +995,7 @@ public partial class ContentDetailPanel : UserControl
         }
         catch (ContentValidationException ex)
         {
-            MessageBox.Show(this, Ui.Error(ex), Ui.T("InvalidInput"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            MessageBox.Show(this, Ui.Error(ex), Ui.T(ex.Code == "published_schedule_locked" ? "Published2" : "InvalidInput"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
         }
         catch (UnauthorizedWorkflowActionException ex)
         {
@@ -1613,21 +1613,26 @@ public partial class ContentDetailPanel : UserControl
         var next = ContentWorkflowPolicy.GetNextSimpleStatus(_current.Status);
         if (!next.HasValue || (next == ContentStatus.Production && !CanLeaveScript(_current.ContentId))) return;
 
+        bool confirmPublish = next == ContentStatus.Published &&
+            (_currentDetail is null ? _current.PlannedPublishAt : _currentDetail.PlannedPublishAt) is null;
         string targetName = UITheme.GetStageDisplayName(next.Value);
-        DialogResult confirm = MessageBox.Show(
+        if (confirmPublish)
+        {
+            if (!PublishConfirmation.Show(this, _current.Title)) return;
+        }
+        else if (MessageBox.Show(
             this,
             string.Format(Ui.T("ContentDetailPanel_MoveToDetails"), _current.Title, _current.Code, targetName),
             Ui.T("ConfirmStageChange"),
             MessageBoxButtons.OKCancel,
             MessageBoxIcon.Question,
-            MessageBoxDefaultButton.Button2);
-        if (confirm != DialogResult.OK) return;
+            MessageBoxDefaultButton.Button2) != DialogResult.OK) return;
 
         var contentId = _current.ContentId;
         RunWorkflowAction(() =>
         {
-            if (_detailBackend != null) _detailBackend.ChangeStatus(contentId, next.Value);
-            else _workflowService!.ChangeStatus(contentId, next.Value, CurrentSession.CurrentUserId);
+            if (_detailBackend != null) _detailBackend.ChangeStatus(contentId, next.Value, confirmPublish);
+            else _workflowService!.ChangeStatus(contentId, next.Value, CurrentSession.CurrentUserId, publishedConfirmed: confirmPublish);
         });
     }
 

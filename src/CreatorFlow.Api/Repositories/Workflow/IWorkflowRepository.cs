@@ -11,7 +11,7 @@ public interface IWorkflowRepository
     /// <summary>Chuyển bước đi thẳng; trả về null nếu Content không còn ở trạng thái gốc (race).</summary>
     Task<WorkflowContent?> ChangeStatusAsync(
         long contentId, WorkflowContentStatus from, WorkflowContentStatus to,
-        long changedBy, string? note, CancellationToken cancellationToken = default);
+        long changedBy, string? note, CancellationToken cancellationToken = default, DateTime? expectedPlan = null, DateTime? publishDate = null);
 
     /// <summary>EDITING→REVIEW: tạo Review mới (không ghi đè) + đổi trạng thái + ghi lịch sử, trong 1 transaction.</summary>
     Task<WorkflowContent?> SubmitReviewAsync(

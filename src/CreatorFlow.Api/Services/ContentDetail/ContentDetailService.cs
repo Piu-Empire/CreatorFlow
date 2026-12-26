@@ -77,6 +77,8 @@ public sealed class ContentDetailService(
         ProjectRole? role = await taskRepository.GetRoleAsync(content.ProjectId, user.UserId, token);
         if (role is null) return NotMember<ContentDetailResponse>();
 
+        if (content.Status == "Published" && request.PlannedPublishAt != content.PlannedPublishAt)
+            return Fail<ContentDetailResponse>("published_schedule_locked", "Nội dung đã xuất bản nên không thể thay đổi lịch đăng.", 409);
         if (content.Status == "Published")
             return Fail<ContentDetailResponse>("content_locked", "Nội dung đã Published nên không thể chỉnh sửa.", 409);
 
