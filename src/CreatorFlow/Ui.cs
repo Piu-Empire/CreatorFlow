@@ -96,6 +96,7 @@ internal static class Ui
             "forbidden" or "not_member" => T("NoAccess"),
             "unauthorized" or "session_expired" => T("ExpiredSession"),
             "not_found" => T("MissingItem"),
+            "tag_exists" => T("SettingsTagExists"),
             "rate_limited" or "quota_exceeded" => T("Limit"),
             "validation_error" or "validation_failed" => T("InvalidInput"),
             _ => T("GenericError")

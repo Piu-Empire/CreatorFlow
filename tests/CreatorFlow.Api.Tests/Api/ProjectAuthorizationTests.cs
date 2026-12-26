@@ -152,6 +152,8 @@ public sealed class ProjectAuthorizationTests
             builder.Services.AddSingleton<IWorkflowRepository>(workflow);
             builder.Services.AddScoped<ProjectService>();
             builder.Services.AddScoped<ProjectMembersService>();
+            builder.Services.AddSingleton<IProjectSettingsRepository>(new EmptyProjectSettingsRepository());
+            builder.Services.AddScoped<ProjectSettingsService>();
             builder.Services.AddScoped(services => workflow.CreateService(services.GetRequiredService<CurrentAuthenticatedUser>()));
             builder.Services.ConfigureHttpJsonOptions(o => o.SerializerOptions.UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow);
             var app = builder.Build();
@@ -170,5 +172,26 @@ public sealed class ProjectAuthorizationTests
         }
 
         public async ValueTask DisposeAsync() { Client.Dispose(); await App.DisposeAsync(); }
+    }
+
+    internal sealed class EmptyProjectSettingsRepository : IProjectSettingsRepository
+    {
+        public Task<string?> GetRoleAsync(long projectId, long userId, CancellationToken token) => Task.FromResult<string?>(null);
+        public Task<IReadOnlyList<ProjectPlatformRecord>> ListPlatformsAsync(long projectId, CancellationToken token) =>
+            Task.FromResult<IReadOnlyList<ProjectPlatformRecord>>([]);
+        public Task<IReadOnlyList<long>> GetActivePlatformIdsAsync(long projectId, CancellationToken token) =>
+            Task.FromResult<IReadOnlyList<long>>([]);
+        public Task ReplacePlatformsAsync(long projectId, IReadOnlyList<long> platformIds, CancellationToken token) => Task.CompletedTask;
+        public Task<IReadOnlyList<ProjectTagRecord>> ListTagsAsync(long projectId, CancellationToken token) =>
+            Task.FromResult<IReadOnlyList<ProjectTagRecord>>([]);
+        public Task<ProjectTagRecord?> FindTagAsync(long projectId, long tagId, CancellationToken token) =>
+            Task.FromResult<ProjectTagRecord?>(null);
+        public Task<ProjectTagRecord?> FindTagByNameAsync(long projectId, string name, CancellationToken token) =>
+            Task.FromResult<ProjectTagRecord?>(null);
+        public Task<ProjectTagRecord> CreateTagAsync(long projectId, string name, CancellationToken token) =>
+            Task.FromResult(new ProjectTagRecord(0, name));
+        public Task<ProjectTagRecord> RenameTagAsync(long tagId, string name, CancellationToken token) =>
+            Task.FromResult(new ProjectTagRecord(tagId, name));
+        public Task DeleteTagAsync(long tagId, CancellationToken token) => Task.CompletedTask;
     }
 }

@@ -94,6 +94,8 @@ builder.Services.AddScoped<CreatorFlow.Api.Services.ContentDetail.ContentDetailS
 builder.Services.AddScoped<CreatorFlow.Api.Repositories.Projects.IProjectRepository, CreatorFlow.Api.Repositories.Projects.ProjectRepository>();
 builder.Services.AddScoped<CreatorFlow.Api.Services.Projects.ProjectService>();
 builder.Services.AddScoped<CreatorFlow.Api.Services.Projects.ProjectMembersService>();
+builder.Services.AddScoped<CreatorFlow.Api.Repositories.Projects.IProjectSettingsRepository, CreatorFlow.Api.Repositories.Projects.ProjectSettingsRepository>();
+builder.Services.AddScoped<CreatorFlow.Api.Services.Projects.ProjectSettingsService>();
 builder.Services.AddSingleton<IAvatarImageProcessor, AvatarImageProcessor>();
 
 builder.Services.AddSingleton<IDbConnectionFactory>(new NpgsqlConnectionFactory(connectionString));

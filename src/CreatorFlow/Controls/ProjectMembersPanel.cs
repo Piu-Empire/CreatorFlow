@@ -1,0 +1,435 @@
+using CreatorFlow.ApiClients;
+using CreatorFlow.Contracts.Projects;
+using CreatorFlow.Controls.ContentLibrary;
+using CreatorFlow.Models.Enums;
+using CreatorFlow.Services;
+using CreatorFlow.Theme;
+
+namespace CreatorFlow.Controls;
+
+/// <summary>
+/// Tab Thành viên inline: mọi member active (Owner/Manager/Creator) đều xem được danh sách,
+/// chỉ Owner có nút đổi vai trò và gỡ thành viên. Wrapper ProjectMembersDialog dùng lại chính panel này.
+/// </summary>
+internal sealed class ProjectMembersPanel : ProjectSettingsCardPanel, IProjectSettingsTabPanel
+{
+    private readonly ProjectApiFacade projects;
+    private CancellationTokenSource loadTokens = new();
+    private readonly CancellationTokenSource mutationTokens = new();
+    private CancellationToken parentToken;
+    private long projectId;
+    private int loadVersion;
+    private int ownerCount;
+    private bool canEdit = true;
+    private bool mutating;
+    private bool loadedOnce;
+    private bool cacheInvalidated;
+    private long loadedProjectId;
+    private ProjectRole loadedRole;
+
+    public event Action<string>? MessageRequested;
+    public event Action? ContentChanged;
+
+    public ProjectMembersPanel(ProjectApiFacade projects) : base("ProjectMembers")
+    {
+        this.projects = projects;
+    }
+
+    public bool IsLoadedFor(long id, ProjectRole role) =>
+        loadedOnce && !cacheInvalidated && loadedProjectId == id && loadedRole == role;
+
+    public void InvalidateCache() => cacheInvalidated = true;
+
+    public void ClearContent()
+    {
+        loadTokens.Cancel();
+        loadTokens.Dispose();
+        loadTokens = new CancellationTokenSource();
+        loadVersion++;
+        loadedOnce = false;
+        cacheInvalidated = false;
+        loadedProjectId = 0;
+        projectId = 0;
+        ownerCount = 0;
+        ClearRows();
+    }
+
+    public async Task LoadAsync(ProjectRole role, long id, CancellationToken token)
+    {
+        loadTokens.Cancel();
+        loadTokens.Dispose();
+        loadTokens = CancellationTokenSource.CreateLinkedTokenSource(token);
+        CancellationToken loadToken = loadTokens.Token;
+        parentToken = token;
+        projectId = id;
+        canEdit = role == ProjectRole.Owner;
+        loadedOnce = false;
+        loadedProjectId = id;
+        loadedRole = role;
+
+        ClearRows();
+        AddTextRow(canEdit ? "OnlyOwnersCanChangeRolesAndRemove" : "SettingsMembersReadOnlyHint");
+        var loading = AddTextRow("LoadingMembers");
+        ApplyLayout();
+        ContentChanged?.Invoke();
+
+        try
+        {
+            ProjectMembersResponse response = await projects.GetMembersAsync(id, loadToken);
+            if (IsDisposed || loadToken.IsCancellationRequested || id != projectId) return;
+
+            ownerCount = response.Members.Count(member => member.Role == "OWNER");
+            ClearRows();
+            AddTextRow(canEdit ? "OnlyOwnersCanChangeRolesAndRemove" : "SettingsMembersReadOnlyHint", bottomGap: 10);
+            var countLabel = new Label
+            {
+                AutoSize = true,
+                Text = string.Format(Ui.T("ProjectMembersDialog_Members"), response.Members.Count),
+                Font = UITheme.FontAuthLabel,
+                ForeColor = UITheme.Neutral600,
+                BackColor = UITheme.White,
+                UseMnemonic = false
+            };
+            AddRow(countLabel, 8);
+            if (response.Members.Count == 0) AddTextRow("NoActiveMembers");
+            foreach (ProjectMemberResponse member in response.Members) AddMemberRow(member);
+
+            loadedOnce = true;
+            cacheInvalidated = false;
+            loadedProjectId = id;
+            loadedRole = role;
+            ApplyLayout();
+            ContentChanged?.Invoke();
+        }
+        catch (OperationCanceledException) when (loadToken.IsCancellationRequested || IsDisposed) { }
+        catch (Exception error) when (error is ApiException or ApiBusinessException)
+        {
+            if (IsDisposed || loadToken.IsCancellationRequested || id != projectId) return;
+            loadedOnce = false;
+            ClearRows();
+            AddTextRow(canEdit ? "OnlyOwnersCanChangeRolesAndRemove" : "SettingsMembersReadOnlyHint", bottomGap: 10);
+            var kind = ProjectSettingsErrorClassifier.Classify(error);
+            AddTextRowText(ProjectSettingsErrorClassifier.Message(error, permissionKey: "OnlyTheOwnerCanManageProjectMembers"), UITheme.Danger);
+            if (ProjectSettingsErrorClassifier.IsRetryable(kind)) AddRetryButton();
+            ApplyLayout();
+            ContentChanged?.Invoke();
+        }
+    }
+
+    private Label AddTextRowText(string text, Color color)
+    {
+        var label = new Label
+        {
+            AutoSize = true,
+            Font = UITheme.FontAuthBody,
+            ForeColor = color,
+            BackColor = UITheme.White,
+            UseMnemonic = false,
+            Text = text,
+            Margin = new Padding(0, 0, 0, S(4))
+        };
+        // Giữ nhãn lỗi trong danh sách nhãn wrap của lớp cha thông qua TrackLabel.
+        TrackLabel(label, text);
+        AddRow(label, 10);
+        return label;
+    }
+
+    private void AddRetryButton()
+    {
+        var retry = new SettingsActionButton
+        {
+            Kind = SettingsButtonKind.Secondary,
+            Text = Ui.T("Reload"),
+            Height = S(36),
+            AutoSize = false,
+            Width = S(112),
+            UseMnemonic = false
+        };
+        retry.Click += async (_, _) =>
+        {
+            if (IsDisposed || projectId <= 0 || mutating) return;
+            ProjectRole role = projects.Context.Current is { } current && current.ProjectId == projectId
+                ? current.Role
+                : loadedRole;
+            await LoadAsync(role, projectId, parentToken);
+        };
+        AddRow(retry, 0);
+    }
+
+    // Dùng trực tiếp từ wrapper ProjectMembersDialog và test layout không cần gọi API.
+    internal void AddMember(ProjectMemberResponse member) => AddMemberRow(member);
+
+    private int RemoveButtonWidth => Math.Max(S(48),
+        TextRenderer.MeasureText(Ui.T("Remove"), UITheme.FontAuthBodySemibold, Size.Empty,
+            TextFormatFlags.SingleLine | TextFormatFlags.NoPadding).Width + S(20));
+
+    private void AddMemberRow(ProjectMemberResponse member)
+    {
+        bool lastOwner = member.Role == "OWNER" && ownerCount <= 1;
+        int rowH = S(84);
+        var row = new Panel
+        {
+            Height = rowH,
+            MinimumSize = new Size(0, rowH),
+            BackColor = UITheme.White,
+            AccessibleName = $"{member.DisplayName}, {RoleLabel(member.Role)}"
+        };
+        var layout = new TableLayoutPanel
+        {
+            Dock = DockStyle.Fill,
+            ColumnCount = 5,
+            RowCount = 1,
+            BackColor = UITheme.White,
+            Padding = new Padding(S(4), S(8), S(4), S(8)),
+            Margin = Padding.Empty
+        };
+        int removeWidth = RemoveButtonWidth;
+        layout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, S(44)));
+        layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+        layout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, canEdit ? S(168) : S(132)));
+        layout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, canEdit ? S(106) : 0));
+        layout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, canEdit ? removeWidth : 0));
+        layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+
+        var avatar = new Panel { Size = new Size(S(40), S(40)), Anchor = AnchorStyles.None, BackColor = UITheme.White, Margin = Padding.Empty };
+        string initials = GetInitials(member.DisplayName);
+        avatar.Paint += (_, e) =>
+        {
+            e.Graphics.Clear(UITheme.White);
+            UITheme.DrawAvatar(e.Graphics, initials, new Rectangle(0, 0, avatar.Width - 1, avatar.Height - 1),
+                UITheme.Black, UITheme.White, UITheme.FontAuthBodySemibold);
+        };
+
+        var identity = new TableLayoutPanel
+        {
+            Dock = DockStyle.Fill,
+            ColumnCount = 1,
+            RowCount = 3,
+            BackColor = UITheme.White,
+            Margin = new Padding(S(10), 0, S(8), 0),
+            Padding = Padding.Empty
+        };
+        identity.RowStyles.Add(new RowStyle(SizeType.Absolute, S(24)));
+        identity.RowStyles.Add(new RowStyle(SizeType.Absolute, S(20)));
+        identity.RowStyles.Add(new RowStyle(SizeType.Absolute, S(20)));
+        identity.Controls.Add(new Label
+        {
+            Text = member.DisplayName, Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleLeft,
+            Font = UITheme.FontAuthFeatureTitle, ForeColor = UITheme.AuthTextPrimary, AutoEllipsis = true, UseMnemonic = false, Margin = Padding.Empty
+        }, 0, 0);
+        identity.Controls.Add(new Label
+        {
+            Text = member.Email, Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleLeft,
+            Font = UITheme.FontAuthFeatureSub, ForeColor = UITheme.AuthTextSecondary, AutoEllipsis = true, UseMnemonic = false, Margin = Padding.Empty
+        }, 0, 1);
+        identity.Controls.Add(new Label
+        {
+            Text = string.Format(Ui.T("MemberSinceLabel"), member.JoinedAt.ToLocalTime().ToString(Ui.DatePattern)),
+            Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleLeft,
+            Font = UITheme.FontAuthError, ForeColor = UITheme.Neutral400, AutoEllipsis = true, UseMnemonic = false, Margin = Padding.Empty
+        }, 0, 2);
+
+        layout.Controls.Add(avatar, 0, 0);
+        layout.Controls.Add(identity, 1, 0);
+
+        if (canEdit)
+        {
+            var role = new ComboBox
+            {
+                DropDownStyle = ComboBoxStyle.DropDownList,
+                IntegralHeight = false,
+                MaxDropDownItems = 3,
+                Enabled = !lastOwner && !mutating,
+                AccessibleName = string.Format(Ui.T("ProjectMembersDialog_RoleOf"), member.DisplayName)
+            };
+            foreach (string code in new[] { "OWNER", "MANAGER", "CREATOR" })
+                role.Items.Add(new Ui.Choice(code, RoleLabel(code)));
+            role.SelectedItem = role.Items.Cast<Ui.Choice>().FirstOrDefault(item => item.Code == member.Role);
+            RoundedSurfacePanel roleSurface = WrapRoleCombo(role, S(158), S(40));
+
+            var change = new ProjectActionButton
+            {
+                Text = Ui.T("ChangeRole"),
+                Size = new Size(S(96), S(40)),
+                Width = S(96),
+                Anchor = AnchorStyles.None,
+                Style = RoundButtonStyle.Primary,
+                Font = UITheme.FontAuthBodySemibold,
+                Enabled = !mutating,
+                Margin = Padding.Empty,
+                AccessibleName = string.Format(Ui.T("ProjectMembersDialog_ChangeRoleFor"), member.DisplayName)
+            };
+            var remove = new ProjectActionButton
+            {
+                Text = Ui.T("Remove"),
+                Size = new Size(removeWidth, S(40)),
+                Width = removeWidth,
+                Anchor = AnchorStyles.None,
+                Style = RoundButtonStyle.DangerGhost,
+                Font = UITheme.FontAuthBodySemibold,
+                Enabled = !lastOwner && !mutating,
+                Margin = Padding.Empty,
+                AccessibleName = string.Format(Ui.T("ProjectMembersDialog_RemoveFromProject"), member.DisplayName)
+            };
+            change.Click += async (_, _) => await ChangeRoleAsync(member, (role.SelectedItem as Ui.Choice)?.Code);
+            remove.Click += async (_, _) => await RemoveMemberAsync(member);
+
+            layout.Controls.Add(roleSurface, 2, 0);
+            layout.Controls.Add(change, 3, 0);
+            layout.Controls.Add(remove, 4, 0);
+        }
+        else
+        {
+            var badge = new Label
+            {
+                Text = RoleLabel(member.Role),
+                AutoSize = false,
+                Size = new Size(S(120), S(32)),
+                TextAlign = ContentAlignment.MiddleCenter,
+                Font = UITheme.FontAuthBodySemibold,
+                ForeColor = UITheme.Neutral700,
+                BackColor = UITheme.Neutral100,
+                Anchor = AnchorStyles.Left,
+                Margin = new Padding(0, S(4), 0, S(4)),
+                UseMnemonic = false
+            };
+            layout.Controls.Add(badge, 2, 0);
+        }
+
+        row.Controls.Add(layout);
+        row.Paint += (_, e) =>
+        {
+            using var pen = new Pen(UITheme.Neutral100);
+            e.Graphics.DrawLine(pen, S(4), row.Height - 1, row.Width - S(4), row.Height - 1);
+        };
+        AddRow(row, 0);
+        layout.PerformLayout();
+        ApplyLayout();
+    }
+
+    private static string RoleLabel(string role) => role switch
+    {
+        "OWNER" => Ui.T("Owner"),
+        "MANAGER" => Ui.T("Manager"),
+        "CREATOR" => Ui.T("Creator"),
+        _ => role
+    };
+
+    private static string GetInitials(string displayName)
+    {
+        string[] parts = displayName.Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        if (parts.Length == 0) return "??";
+        if (parts.Length > 1) return string.Concat(char.ToUpperInvariant(parts[0][0]), char.ToUpperInvariant(parts[^1][0]));
+        return parts[0][..Math.Min(2, parts[0].Length)].ToUpperInvariant();
+    }
+
+    private RoundedSurfacePanel WrapRoleCombo(ComboBox combo, int width, int height)
+    {
+        var clipHost = new Panel { BackColor = UITheme.White };
+        var surface = new RoundedSurfacePanel
+        {
+            Size = new Size(width, height),
+            Anchor = AnchorStyles.None,
+            Margin = Padding.Empty,
+            Radius = S(8),
+            FillColor = UITheme.White,
+            BackColor = UITheme.White,
+            BorderColor = combo.Enabled ? UITheme.Neutral300 : UITheme.Neutral200,
+            BorderWidth = 1f
+        };
+        surface.AttachSprintStyleCombo(clipHost, combo);
+        return surface;
+    }
+
+    private async Task ChangeRoleAsync(ProjectMemberResponse member, string? role)
+    {
+        if (!canEdit || mutating) return;
+        if (string.IsNullOrWhiteSpace(role) || string.Equals(role, member.Role, StringComparison.OrdinalIgnoreCase))
+        {
+            MessageRequested?.Invoke(Ui.T("NoChanges"));
+            return;
+        }
+        await MutateAsync(async token => await projects.UpdateMemberRoleAsync(projectId, member.UserId, role, token),
+            string.Format(Ui.T("ProjectMembersDialog_ChangedRoleForTo"), member.DisplayName, RoleLabel(role)));
+    }
+
+    private async Task RemoveMemberAsync(ProjectMemberResponse member)
+    {
+        if (!canEdit || mutating) return;
+        if (MessageBox.Show(this, string.Format(Ui.T("ProjectMembersDialog_RemoveFromThisProjectThey"), member.DisplayName),
+                Ui.T("RemoveMember"), MessageBoxButtons.YesNo, MessageBoxIcon.Warning) != DialogResult.Yes) return;
+        if (mutating) return;
+        long targetProject = projectId;
+        await MutateAsync(async token => await projects.RemoveMemberAsync(targetProject, member.UserId, token),
+            string.Format(Ui.T("ProjectMembersDialog_RemovedFromProject"), member.DisplayName));
+    }
+
+    private async Task MutateAsync(Func<CancellationToken, Task<ProjectMemberMutationResponse>> operation, string successMessage)
+    {
+        if (!canEdit || mutating || IsDisposed || projectId <= 0) return;
+        long targetProject = projectId;
+        long generation = projects.Context.Generation;
+        int version = loadVersion;
+        mutating = true;
+        Rows.Enabled = false;
+        MessageRequested?.Invoke(Ui.T("SavingChanges"));
+        try
+        {
+            await operation(mutationTokens.Token);
+            if (IsDisposed || mutationTokens.IsCancellationRequested) return;
+            if (targetProject != projectId || generation != projects.Context.Generation || version != loadVersion)
+            {
+                InvalidateCache();
+                return;
+            }
+
+            await projects.RevalidateAsync(mutationTokens.Token);
+            if (IsDisposed || mutationTokens.IsCancellationRequested) return;
+            if (generation != projects.Context.Generation)
+            {
+                // Context.Changed đã được phát (đổi quyền/đổi tên) -> host tự làm mới cache và panel.
+                InvalidateCache();
+                return;
+            }
+            if (projects.Context.Current is not { } current || current.ProjectId != targetProject)
+            {
+                ClearContent();
+                AddTextRowText(Ui.T("NoAccess"), UITheme.Danger);
+                ApplyLayout();
+                ContentChanged?.Invoke();
+                return;
+            }
+
+            await LoadAsync(current.Role, targetProject, parentToken);
+            MessageRequested?.Invoke(successMessage);
+        }
+        catch (OperationCanceledException) when (mutationTokens.IsCancellationRequested || IsDisposed) { }
+        catch (Exception error) when (error is ApiException or ApiBusinessException)
+        {
+            if (IsDisposed || targetProject != projectId) return;
+            // Không coi lỗi/cancel là chưa thực hiện mutation: đọc lại danh sách từ backend để đối soát.
+            ProjectRole role = projects.Context.Current is { } ctx && ctx.ProjectId == targetProject ? ctx.Role : loadedRole;
+            canEdit = role == ProjectRole.Owner;
+            await LoadAsync(role, targetProject, parentToken);
+            if (!IsDisposed)
+                MessageRequested?.Invoke(ProjectSettingsErrorClassifier.Message(error, permissionKey: "OnlyTheOwnerCanManageProjectMembers"));
+        }
+        finally
+        {
+            mutating = false;
+            if (!IsDisposed) Rows.Enabled = true;
+        }
+    }
+
+    protected override void Dispose(bool disposing)
+    {
+        if (disposing)
+        {
+            loadTokens.Cancel();
+            loadTokens.Dispose();
+            mutationTokens.Cancel();
+            mutationTokens.Dispose();
+        }
+        base.Dispose(disposing);
+    }
+}

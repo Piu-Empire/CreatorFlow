@@ -1,12 +1,14 @@
-﻿using System.Drawing.Drawing2D;
+using System.Drawing.Drawing2D;
 using System.Drawing.Text;
 using System.Net;
 using CreatorFlow.ApiClients;
 using CreatorFlow.Contracts.Projects;
 using CreatorFlow.Controls.ContentLibrary;
+using CreatorFlow.Models.Enums;
 using CreatorFlow.Forms.Projects;
 using CreatorFlow.Helpers;
 using CreatorFlow.Services;
+using CreatorFlow.Services.Backends;
 using CreatorFlow.Theme;
 
 namespace CreatorFlow.Controls;
@@ -33,10 +35,12 @@ public sealed class ProjectSettingsControl : UserControl
     private readonly Label targetName;
 
     private readonly Dictionary<TableLayoutPanel, SectionCard> counts = [];
-    private readonly ToolTip tabTips = new();
 
-    private SettingsTabItem? memberEntry;
-    private SettingsTabItem? invitationEntry;
+    private readonly Dictionary<ProjectSettingsTabKind, SettingsTabItem> tabEntries = [];
+    private readonly Dictionary<ProjectSettingsTabKind, IProjectSettingsTabPanel> tabPanels = [];
+    private readonly Dictionary<ProjectSettingsTabKind, (long ProjectId, ProjectRole Role, Task Task)> inflightTabLoads = [];
+    private CancellationTokenSource tabLoadLifetime = new();
+    private ProjectSettingsTabKind activeSettingsTab = ProjectSettingsTabKind.Manage;
     private ProjectResponse? loadedCurrent;
 
     private bool busy;
@@ -49,12 +53,10 @@ public sealed class ProjectSettingsControl : UserControl
     private bool uncertainRestore;
 
     public event Action<long>? SelectRequested;
-    public event EventHandler? MembersRequested;
-    public event EventHandler? InvitationRequested;
     public event EventHandler? CreateRequested;
     public event Action<long>? ProjectUnavailable;
 
-    public ProjectSettingsControl(ProjectApiFacade projects, bool invitationsAvailable = false)
+    public ProjectSettingsControl(ProjectApiFacade projects, bool invitationsAvailable = false, IInvitationBackend? invitationBackend = null)
     {
         this.projects = projects;
         Dock = DockStyle.Fill;
@@ -111,38 +113,66 @@ public sealed class ProjectSettingsControl : UserControl
 
         header = new ProjectPageHeaderControl(Ui.T("ProjectSettings"), Ui.T("SelectAProjectToWorkOn"));
         header.CreateRequested += (_, _) => CreateRequested?.Invoke(this, EventArgs.Empty);
-        header.ReloadRequested += async (_, _) => { if (!busy) await LoadProjectAsync(); };
+        header.ReloadRequested += async (_, _) =>
+        {
+            if (busy) return;
+            foreach (var panel in tabPanels.Values) panel.InvalidateCache();
+            await LoadProjectAsync();
+        };
         header.SizeChanged += (_, _) => RequestLayout();
 
         message = new StatusBanner { Name = "message", Visible = false };
         message.TextChanged += (_, _) => RequestLayout();
         message.VisibleChanged += (_, _) => RequestLayout();
 
+        DoubleBuffered = true;
         tabBar = new SettingsTabBar();
         tabBar.LayoutChanged += (_, _) => RequestLayout();
-        foreach (string title in new[] { "Quản lý dự án", "Thành viên", "Lời mời", "Vai trò & quyền", "Nền tảng", "Tags" })
+        var tabDefinitions = new (ProjectSettingsTabKind Kind, string Key)[]
         {
-            var item = new SettingsTabItem { Text = Ui.Label(title), Selected = title == "Quản lý dự án", AccessibleName = Ui.Label(title) };
-            if (title == "Thành viên")
-            {
-                memberEntry = item;
-                item.Clickable = true;
-                item.Click += (_, _) => MembersRequested?.Invoke(this, EventArgs.Empty);
-            }
-            else if (title == "Lời mời" && invitationsAvailable)
-            {
-                invitationEntry = item;
-                item.Clickable = true;
-                item.Click += (_, _) => InvitationRequested?.Invoke(this, EventArgs.Empty);
-            }
-            else if (title != "Quản lý dự án")
-            {
-                item.Hint = Ui.T("Unavailable");
-                tabTips.SetToolTip(item, Ui.T("Unavailable"));
-            }
+            (ProjectSettingsTabKind.Manage, "ManageProjects"),
+            (ProjectSettingsTabKind.Members, "Members"),
+            (ProjectSettingsTabKind.Invitations, "Invitations"),
+            (ProjectSettingsTabKind.Roles, "RolesAndPermissions"),
+            (ProjectSettingsTabKind.Platforms, "Platforms"),
+            (ProjectSettingsTabKind.Tags, "Tags")
+        };
+        foreach (var (kind, key) in tabDefinitions)
+        {
+            var item = new SettingsTabItem { Clickable = true, Enabled = true, Selected = kind == ProjectSettingsTabKind.Manage };
+            Ui.Observe(item, () => { item.Text = Ui.T(key); item.AccessibleName = item.Text; });
+            ProjectSettingsTabKind target = kind;
+            item.Click += (_, _) => SelectSettingsTab(target);
+            tabEntries[kind] = item;
             tabBar.AddItem(item);
-        }
 
+            IProjectSettingsTabPanel? panel = kind switch
+            {
+                ProjectSettingsTabKind.Members => new ProjectMembersPanel(projects),
+                ProjectSettingsTabKind.Invitations => new ProjectInvitationsPanel(invitationBackend),
+                ProjectSettingsTabKind.Roles or ProjectSettingsTabKind.Platforms or ProjectSettingsTabKind.Tags
+                    => new ProjectSettingsTabContent(projects, kind),
+                _ => null
+            };
+            if (panel is Control panelControl)
+            {
+                panelControl.Visible = false;
+                tabPanels[kind] = panel;
+                panel.MessageRequested += text =>
+                {
+                    if (IsDisposed || activeSettingsTab != target) return;
+                    message.Text = text;
+                    message.Visible = true;
+                    RequestLayout();
+                };
+                panel.ContentChanged += () =>
+                {
+                    if (!IsDisposed && activeSettingsTab == target) RequestLayout();
+                };
+                if (panel is ProjectSettingsTabContent roleContent && kind == ProjectSettingsTabKind.Roles)
+                    roleContent.ChangeRoleRequested += (_, _) => SelectSettingsTab(ProjectSettingsTabKind.Members);
+            }
+        }
         footerBand = new FooterBand();
         summary = new Label
         {
@@ -156,7 +186,8 @@ public sealed class ProjectSettingsControl : UserControl
         };
         footerBand.Controls.Add(summary);
 
-        Controls.AddRange([currentCard, activeCard, archivedCard, danger, footerBand, header, message, tabBar]);
+        Controls.AddRange([currentCard, activeCard, archivedCard, danger, footerBand, header, message, tabBar,
+            .. tabPanels.Values.OfType<Control>()]);
 
         SizeChanged += (_, _) => RequestLayout();
         HandleCreated += (_, _) => RequestLayout();
@@ -194,6 +225,7 @@ public sealed class ProjectSettingsControl : UserControl
         if (arranging || IsDisposed) return;
         if (ClientSize.Width <= S(96) || ClientSize.Height <= S(120)) return;
         arranging = true;
+        SuspendLayout();
         try
         {
             pendingLayout = false;
@@ -239,7 +271,22 @@ public sealed class ProjectSettingsControl : UserControl
             int gap = S(16);
 
             SectionCard[] cards = [currentCard, activeCard, archivedCard];
-            var visibleCards = cards.Where(card => card.Visible).ToArray();
+            bool tabMode = activeSettingsTab != ProjectSettingsTabKind.Manage && !busy;
+            var visibleCards = tabMode ? [] : cards.Where(card => card.Visible).ToArray();
+
+            if (tabMode)
+            {
+                foreach (var card in cards) card.Visible = false;
+                foreach (var panel in tabPanels.Values) ((Control)panel).Visible = false;
+                var activePanel = tabPanels[activeSettingsTab];
+                ((Control)activePanel).Visible = true;
+                int panelH = Math.Clamp(activePanel.PreferredHeight(contentW), S(160), totalH);
+                ((Control)activePanel).SetBounds(left, bodyTop, contentW, panelH);
+                activePanel.ApplyLayout();
+                danger.Visible = false;
+                return;
+            }
+            foreach (var panel in tabPanels.Values) ((Control)panel).Visible = false;
 
             int dangerH = 0;
             if (danger.Visible) dangerH = Math.Min(danger.MeasureNaturalHeight(contentW), totalH);
@@ -268,6 +315,7 @@ public sealed class ProjectSettingsControl : UserControl
         }
         finally
         {
+            ResumeLayout(false);
             arranging = false;
             if (pendingLayout && !IsDisposed)
             {
@@ -307,10 +355,14 @@ public sealed class ProjectSettingsControl : UserControl
 
     private void ResetCardsForData()
     {
-        currentCard.Visible = true;
-        activeCard.Visible = true;
-        archivedCard.Visible = true;
+        bool showCards = activeSettingsTab == ProjectSettingsTabKind.Manage;
+        currentCard.Visible = showCards;
+        activeCard.Visible = showCards;
+        archivedCard.Visible = showCards;
         activeCard.Title = Ui.T("ActiveProjects");
+        bool owner = showCards && loadedCurrent is { CurrentUserRole: "OWNER", Status: "ACTIVE" } &&
+            projects.Context.Current is { Role: ProjectRole.Owner } current && current.ProjectId == loadedCurrent.ProjectId;
+        danger.Visible = owner;
     }
 
     private ProjectListRowControl AddProject(TableLayoutPanel rows, ProjectListItem item, bool current)
@@ -368,16 +420,7 @@ public sealed class ProjectSettingsControl : UserControl
         message.Visible = !string.IsNullOrEmpty(message.Text);
         bool owner = loadedCurrent is { CurrentUserRole: "OWNER", Status: "ACTIVE" } &&
             projects.Context.Current is { Role: CreatorFlow.Models.Enums.ProjectRole.Owner } current && current.ProjectId == loadedCurrent.ProjectId;
-        if (memberEntry is not null)
-        {
-            memberEntry.Enabled = owner && !value && uncertainTarget is null;
-            memberEntry.Text = owner ? Ui.T("Members") : Ui.T("MembersOwnerOnly");
-        }
-        if (invitationEntry is not null)
-        {
-            invitationEntry.Enabled = owner && !value && uncertainTarget is null;
-            invitationEntry.Text = owner ? Ui.T("Invitations") : Ui.T("InvitationsOwnerOnly");
-        }
+        foreach (var entry in tabEntries) entry.Value.Enabled = !value && uncertainTarget is null;
         danger.Visible = owner;
         archive.Enabled = delete.Enabled = owner && !value && uncertainTarget is null;
         targetName.Text = loadedCurrent is null ? "" : Ui.T("CurrentProject3") + loadedCurrent.Name;
@@ -505,7 +548,78 @@ public sealed class ProjectSettingsControl : UserControl
                 }
             }
         }
-        finally { if (Valid()) SetBusy(false); }
+        finally
+        {
+            if (Valid())
+            {
+                SetBusy(false);
+                if (activeSettingsTab != ProjectSettingsTabKind.Manage) await LoadSettingsTabAsync(activeSettingsTab);
+            }
+        }
+    }
+
+    private void SelectSettingsTab(ProjectSettingsTabKind kind)
+    {
+        activeSettingsTab = kind;
+        foreach (var entry in tabEntries) entry.Value.Selected = entry.Key == kind;
+        message.Text = string.Empty;
+        message.Visible = false;
+        ResetCardsForData();
+        RequestLayout();
+        if (kind != ProjectSettingsTabKind.Manage) _ = LoadSettingsTabAsync(kind);
+    }
+
+    private async Task LoadSettingsTabAsync(ProjectSettingsTabKind kind)
+    {
+        if (IsDisposed || busy || lifetime.IsCancellationRequested) return;
+        if (projects.Context.Current is not { } current)
+        {
+            if (activeSettingsTab == kind)
+            {
+                message.Text = Ui.T("NoProjectSelected3");
+                message.Visible = true;
+                RequestLayout();
+            }
+            return;
+        }
+        if (kind == ProjectSettingsTabKind.Manage) return;
+        var panel = tabPanels[kind];
+        if (panel.IsLoadedFor(current.ProjectId, current.Role))
+        {
+            if (activeSettingsTab == kind) RequestLayout();
+            return;
+        }
+        if (inflightTabLoads.TryGetValue(kind, out var running) && !running.Task.IsCompleted &&
+            running.ProjectId == current.ProjectId && running.Role == current.Role)
+        {
+            await running.Task;
+            return;
+        }
+
+        using var linked = CancellationTokenSource.CreateLinkedTokenSource(lifetime.Token, tabLoadLifetime.Token);
+        Task loadTask = panel.LoadAsync(current.Role, current.ProjectId, linked.Token);
+        inflightTabLoads[kind] = (current.ProjectId, current.Role, loadTask);
+        try
+        {
+            await loadTask;
+            if (!IsDisposed && activeSettingsTab == kind) RequestLayout();
+        }
+        catch (OperationCanceledException) when (linked.IsCancellationRequested || lifetime.IsCancellationRequested || IsDisposed) { }
+        catch (Exception error) when (error is ApiException or ApiBusinessException)
+        {
+            panel.InvalidateCache();
+            if (!IsDisposed && activeSettingsTab == kind)
+            {
+                message.Text = ProjectSettingsErrorClassifier.Message(error);
+                message.Visible = true;
+                RequestLayout();
+            }
+        }
+        finally
+        {
+            if (inflightTabLoads.TryGetValue(kind, out var entry) && ReferenceEquals(entry.Task, loadTask))
+                inflightTabLoads.Remove(kind);
+        }
     }
 
     private async Task MutateAsync(bool deleting)
@@ -606,6 +720,10 @@ public sealed class ProjectSettingsControl : UserControl
     private async void ContextChanged(object? sender, EventArgs e)
     {
         if (IsDisposed) return;
+        tabLoadLifetime.Cancel();
+        tabLoadLifetime.Dispose();
+        tabLoadLifetime = new CancellationTokenSource();
+        foreach (var panel in tabPanels.Values) panel.ClearContent();
         loadedCurrent = null;
         SetBusy(true);
         await LoadProjectAsync();
@@ -613,13 +731,21 @@ public sealed class ProjectSettingsControl : UserControl
 
     protected override void Dispose(bool disposing)
     {
-        if (disposing && !released) { released = true; projects.Context.Changed -= ContextChanged; lifetime.Cancel(); lifetime.Dispose(); tabTips.Dispose(); }
+        if (disposing && !released)
+        {
+            released = true;
+            projects.Context.Changed -= ContextChanged;
+            lifetime.Cancel();
+            lifetime.Dispose();
+            tabLoadLifetime.Cancel();
+            tabLoadLifetime.Dispose();
+        }
         base.Dispose(disposing);
     }
 
     // ---------- UI phụ trợ ----------
 
-    private static GraphicsPath CreateTopRoundedPath(Rectangle bounds, int radius)
+    internal static GraphicsPath CreateTopRoundedPath(Rectangle bounds, int radius)
     {
         var path = new GraphicsPath();
         if (bounds.Width <= 0 || bounds.Height <= 0) return path;
@@ -1241,7 +1367,16 @@ public sealed class ProjectSettingsControl : UserControl
         private Color fillColor = UITheme.White;
         private Color targetFill = UITheme.White;
 
-        public bool Selected { get => selected; set { selected = value; Invalidate(); } }
+        public bool Selected
+        {
+            get => selected;
+            set
+            {
+                selected = value;
+                if (!value) fillColor = targetFill = UITheme.White;
+                Invalidate();
+            }
+        }
 
         public bool Clickable
         {

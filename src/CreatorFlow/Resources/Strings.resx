@@ -1147,4 +1147,36 @@ Các thành viên có thể tiếp tục làm việc trong dự án sau khi khô
   <data name="WorkspaceCouldNotLoadStatistics" xml:space="preserve"><value>Không tải được thống kê</value></data>
   <data name="WorkspaceThisCreatorHasNoContentInThis" xml:space="preserve"><value>Người sáng tạo này chưa có nội dung nào trong dự án.</value></data>
   <data name="WorkspaceSearchByTitleOrContentCode" xml:space="preserve"><value>Tìm theo tên hoặc mã nội dung...</value></data>
+  <data name="SettingsRolesIntro" xml:space="preserve"><value>Quyền theo vai trò trong Project. System Admin là quyền cấp hệ thống, tách khỏi vai trò Project.</value></data>
+  <data name="SettingsRolesOwnerFull" xml:space="preserve"><value>Toàn quyền Manager, quản lý thành viên, đổi vai trò, cài đặt dự án, lưu trữ/xóa dự án</value></data>
+  <data name="SettingsRolesManager" xml:space="preserve"><value>Quản lý Ý tưởng / Nội dung, giao Creator, kiểm duyệt nội dung, xem Báo cáo</value></data>
+  <data name="SettingsRolesCreator" xml:space="preserve"><value>Xem việc được giao, cập nhật tiến độ, sửa nội dung được phép, gửi kiểm duyệt</value></data>
+  <data name="SettingsRolesManageHint" xml:space="preserve"><value>Chỉ Owner được đổi vai trò thành viên.</value></data>
+  <data name="SettingsPlatformsIntro" xml:space="preserve"><value>Chọn nền tảng áp dụng cho Project này. Thay đổi có hiệu lực với nội dung mới.</value></data>
+  <data name="SettingsPlatformsEmpty" xml:space="preserve"><value>Chưa có nền tảng nào khả dụng.</value></data>
+  <data name="SettingsPlatformsSaved" xml:space="preserve"><value>Đã lưu cấu hình nền tảng.</value></data>
+  <data name="SettingsPlatformsReadOnly" xml:space="preserve"><value>Chỉ Owner hoặc Manager được thay đổi nền tảng.</value></data>
+  <data name="SettingsPlatformNotReady" xml:space="preserve"><value>Cần apply migration 11_project_platforms.sql trước khi bật/tắt nền tảng theo Project.</value></data>
+  <data name="SettingsTagsIntro" xml:space="preserve"><value>Quản lý Thẻ dùng chung cho Ý tưởng và Nội dung trong Project này.</value></data>
+  <data name="SettingsTagPlaceholder" xml:space="preserve"><value>Nhập tên thẻ...</value></data>
+  <data name="SettingsTagAdd" xml:space="preserve"><value>Thêm thẻ</value></data>
+  <data name="SettingsTagRename" xml:space="preserve"><value>Đổi tên</value></data>
+  <data name="SettingsTagDelete" xml:space="preserve"><value>Xóa thẻ</value></data>
+  <data name="SettingsTagEmpty" xml:space="preserve"><value>Chưa có thẻ nào trong Project này.</value></data>
+  <data name="SettingsTagDeleteConfirm" xml:space="preserve"><value>Xóa thẻ "{0}"? Thẻ đang gắn với Ý tưởng hoặc Nội dung sẽ bị bỏ liên kết.</value></data>
+  <data name="SettingsTagExists" xml:space="preserve"><value>Thẻ này đã tồn tại trong Project.</value></data>
+  <data name="SettingsTagCreated" xml:space="preserve"><value>Đã thêm thẻ.</value></data>
+  <data name="SettingsTagRenamed" xml:space="preserve"><value>Đã đổi tên thẻ.</value></data>
+  <data name="SettingsTagDeleted" xml:space="preserve"><value>Đã xóa thẻ.</value></data>
+  <data name="SettingsTagReadOnly" xml:space="preserve"><value>Chỉ Owner hoặc Manager được quản lý thẻ.</value></data>
+  <data name="SettingsApiNotDeployed" xml:space="preserve"><value>API chưa được deploy phiên bản hỗ trợ tab này.</value></data>
+  <data name="ViewMembers" xml:space="preserve"><value>Xem thành viên</value></data>
+  <data name="SettingsTabLoading" xml:space="preserve"><value>Đang tải dữ liệu...</value></data>
+  <data name="SettingsSchemaNotReady" xml:space="preserve"><value>Cấu hình dữ liệu cài đặt chưa sẵn sàng. Vui lòng áp dụng migration còn thiếu rồi tải lại.</value></data>
+  <data name="SettingsProjectNotFound" xml:space="preserve"><value>Không tìm thấy dự án hoặc bạn không còn quyền truy cập dự án này.</value></data>
+  <data name="SettingsMembersReadOnlyHint" xml:space="preserve"><value>Bạn có thể xem danh sách thành viên. Chỉ Owner được đổi vai trò hoặc gỡ thành viên.</value></data>
+  <data name="SettingsInvitationsOwnerOnlyReason" xml:space="preserve"><value>Chỉ Owner của dự án được gửi lời mời và xem lịch sử lời mời. Bạn có thể xem danh sách thành viên tại tab Thành viên.</value></data>
+  <data name="SettingsInvitationsUnavailable" xml:space="preserve"><value>Dịch vụ lời mời hiện không khả dụng (API chưa được cấu hình hoặc chưa deploy). Vui lòng thử lại sau khi dịch vụ sẵn sàng.</value></data>
+  <data name="SettingsInvitationsLoadFailed" xml:space="preserve"><value>Không thể tải lịch sử lời mời. API lời mời có thể chưa được deploy hoặc dự án không còn tồn tại.</value></data>
+  <data name="SettingsInvitationsIntro" xml:space="preserve"><value>Gửi lời mời cho thành viên mới và theo dõi trạng thái các lời mời đã gửi.</value></data>
 </root>
