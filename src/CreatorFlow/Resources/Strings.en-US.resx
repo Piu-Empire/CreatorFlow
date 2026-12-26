@@ -1142,4 +1142,36 @@
   <data name="WorkspaceCouldNotLoadStatistics" xml:space="preserve"><value>Could not load statistics</value></data>
   <data name="WorkspaceThisCreatorHasNoContentInThis" xml:space="preserve"><value>This creator has no content in this project.</value></data>
   <data name="WorkspaceSearchByTitleOrContentCode" xml:space="preserve"><value>Search by title or content code...</value></data>
+  <data name="SettingsRolesIntro" xml:space="preserve"><value>Permissions by role in this project. System Admin is a system-level permission, separate from project roles.</value></data>
+  <data name="SettingsRolesOwnerFull" xml:space="preserve"><value>All Manager permissions, manage members, change roles, project settings, archive/delete project</value></data>
+  <data name="SettingsRolesManager" xml:space="preserve"><value>Manage ideas/content, assign creators, review content, view reports</value></data>
+  <data name="SettingsRolesCreator" xml:space="preserve"><value>View assigned work, update progress, edit allowed content, submit for review</value></data>
+  <data name="SettingsRolesManageHint" xml:space="preserve"><value>Only the Owner can change member roles.</value></data>
+  <data name="SettingsPlatformsIntro" xml:space="preserve"><value>Choose the platforms enabled for this project. Changes apply to new content.</value></data>
+  <data name="SettingsPlatformsEmpty" xml:space="preserve"><value>No platforms are available.</value></data>
+  <data name="SettingsPlatformsSaved" xml:space="preserve"><value>Platform settings saved.</value></data>
+  <data name="SettingsPlatformsReadOnly" xml:space="preserve"><value>Only the Owner or Manager can change platforms.</value></data>
+  <data name="SettingsPlatformNotReady" xml:space="preserve"><value>Apply migration 11_project_platforms.sql before enabling platforms per project.</value></data>
+  <data name="SettingsTagsIntro" xml:space="preserve"><value>Manage tags shared by ideas and content in this project.</value></data>
+  <data name="SettingsTagPlaceholder" xml:space="preserve"><value>Enter a tag name...</value></data>
+  <data name="SettingsTagAdd" xml:space="preserve"><value>Add tag</value></data>
+  <data name="SettingsTagRename" xml:space="preserve"><value>Rename</value></data>
+  <data name="SettingsTagDelete" xml:space="preserve"><value>Delete tag</value></data>
+  <data name="SettingsTagEmpty" xml:space="preserve"><value>This project has no tags yet.</value></data>
+  <data name="SettingsTagDeleteConfirm" xml:space="preserve"><value>Delete tag "{0}"? Links to ideas or content using this tag will be removed.</value></data>
+  <data name="SettingsTagExists" xml:space="preserve"><value>This tag already exists in the project.</value></data>
+  <data name="SettingsTagCreated" xml:space="preserve"><value>Tag added.</value></data>
+  <data name="SettingsTagRenamed" xml:space="preserve"><value>Tag renamed.</value></data>
+  <data name="SettingsTagDeleted" xml:space="preserve"><value>Tag deleted.</value></data>
+  <data name="SettingsTagReadOnly" xml:space="preserve"><value>Only the Owner or Manager can manage tags.</value></data>
+  <data name="SettingsApiNotDeployed" xml:space="preserve"><value>The deployed API does not yet support this tab.</value></data>
+  <data name="ViewMembers" xml:space="preserve"><value>View members</value></data>
+  <data name="SettingsTabLoading" xml:space="preserve"><value>Loading data...</value></data>
+  <data name="SettingsSchemaNotReady" xml:space="preserve"><value>Settings schema is not ready yet. Apply the missing database migration, then reload.</value></data>
+  <data name="SettingsProjectNotFound" xml:space="preserve"><value>This project no longer exists or you no longer have access to it.</value></data>
+  <data name="SettingsMembersReadOnlyHint" xml:space="preserve"><value>You can view the member list. Only the Owner can change roles or remove members.</value></data>
+  <data name="SettingsInvitationsOwnerOnlyReason" xml:space="preserve"><value>Only the project Owner can send invitations and view invitation history. You can view the member list in the Members tab.</value></data>
+  <data name="SettingsInvitationsUnavailable" xml:space="preserve"><value>The invitation service is currently unavailable (not configured or API not deployed). Please try again once it is available.</value></data>
+  <data name="SettingsInvitationsLoadFailed" xml:space="preserve"><value>Could not load invitation history. The invitations API may not be deployed yet or the project may no longer exist.</value></data>
+  <data name="SettingsInvitationsIntro" xml:space="preserve"><value>Invite new members and track the status of sent invitations.</value></data>
 </root>

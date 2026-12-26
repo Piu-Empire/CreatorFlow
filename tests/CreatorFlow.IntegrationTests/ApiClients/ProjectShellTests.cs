@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Resources;
 using System.Net;
 using System.Net.Http.Json;
 using System.Reflection;
@@ -8,6 +9,7 @@ using CreatorFlow.Contracts.Auth;
 using CreatorFlow.Contracts.Board;
 using CreatorFlow.Contracts.ContentDetail;
 using CreatorFlow.Contracts.Projects;
+using CreatorFlow.Contracts.Invitations;
 using CreatorFlow.Contracts.Users;
 using CreatorFlow.Contracts.Tasks;
 using CreatorFlow.Contracts.Metrics;
@@ -223,9 +225,360 @@ public sealed class ProjectShellTests
             var archived = Field<TableLayoutPanel>(settings, "archivedRows");
             Assert.IsFalse(Descendants(archived).OfType<ProjectListRowControl>().Single().SelectableProject);
             Assert.AreEqual(81L, fixture.Projects.Context.Current!.ProjectId);
-            Assert.AreEqual(4, Descendants(settings).OfType<Label>().Count(label => label.Text == (vi ? "Chưa khả dụng" : "Unavailable")));
-            var members = Descendants(settings).OfType<Label>().Single(label => label.Text.StartsWith(vi ? "Thành viên" : "Members", StringComparison.Ordinal));
-            Assert.AreEqual(owner, members.Enabled);
+            // Phương án A: cả 6 tab đều hiển thị và bật cho mọi role, không còn tab bị gắn nhãn Chưa khả dụng.
+            Assert.AreEqual(0, Descendants(settings).OfType<Label>().Count(label => label.Text == (vi ? "Chưa khả dụng" : "Unavailable")));
+            var members = Descendants(settings).OfType<Label>().Single(label => label.Text == (vi ? "Thành viên" : "Members"));
+            var invitationsTab = Descendants(settings).OfType<Label>().Single(label => label.Text == (vi ? "Lời mời" : "Invitations"));
+            Assert.IsTrue(members.Enabled && invitationsTab.Enabled);
+        });
+    }
+    private static string Resx(string key) => new ResourceManager("CreatorFlow.Resources.Strings",
+        typeof(ProjectSettingsControl).Assembly).GetString(key) ?? key;
+
+    private static HttpResponseMessage BusinessError(HttpStatusCode status, string code) =>
+        new(status) { Content = JsonContent.Create(new { code, title = "Fixture error" }) };
+
+    private static void ClickLabel(Label tab) => tab.GetType().GetMethod("OnClick", BindingFlags.Instance | BindingFlags.NonPublic)!
+        .Invoke(tab, [EventArgs.Empty]);
+
+    private static void PumpUntil(Func<bool> condition)
+    {
+        var deadline = DateTime.UtcNow.AddSeconds(5);
+        while (!condition() && DateTime.UtcNow < deadline)
+        {
+            Application.DoEvents();
+            Thread.Sleep(15);
+        }
+        for (int i = 0; i < 10; i++) Application.DoEvents();
+    }
+
+    private static Control VisiblePanelOf(ProjectSettingsControl settings, string typeName) =>
+        Descendants(settings).First(c => c.GetType().Name == typeName && c.Visible);
+
+    private static Label TabLabel(ProjectSettingsControl settings, string key) =>
+        Descendants(settings).OfType<Label>().Single(l => l.Text == Resx(key));
+
+    [TestMethod]
+    [DataRow("vi-VN", "MANAGER")]
+    [DataRow("vi-VN", "CREATOR")]
+    [DataRow("en-US", "MANAGER")]
+    [DataRow("en-US", "CREATOR")]
+    public void SettingsTabs_NonOwner_CanViewAllTabs_WithoutOwnerControlsOrPopup(string culture, string role)
+    {
+        RunLocalizedSta(culture, vi =>
+        {
+            using var fixture = new UxFixture { CurrentRole = role };
+            fixture.Projects.Context.Apply(new(81, "A", role, "ACTIVE"));
+            var fakeInvites = new FakeInvitationBackend();
+            using var settings = new ProjectSettingsControl(fixture.Projects, true, fakeInvites) { Size = new System.Drawing.Size(1280, 800) };
+            settings.CreateControl(); Complete(settings.LoadProjectAsync());
+
+            foreach (string key in new[] { "ManageProjects", "Members", "Invitations", "RolesAndPermissions", "Platforms", "Tags" })
+                Assert.IsTrue(TabLabel(settings, key).Enabled, key);
+
+            ClickLabel(TabLabel(settings, "Members"));
+            PumpUntil(() => Descendants(VisiblePanelOf(settings, "ProjectMembersPanel")).OfType<Label>().Any(l => l.Text == "Owner One"));
+            var membersPanel = VisiblePanelOf(settings, "ProjectMembersPanel");
+            Assert.IsTrue(Descendants(membersPanel).OfType<Label>().Any(l => l.Text == "Creator One"));
+            Assert.IsFalse(Descendants(membersPanel).OfType<ComboBox>().Any(), "Non-owner must not see role edit ComboBoxes");
+            Assert.IsFalse(Descendants(membersPanel).OfType<Button>().Any(b => b.Text == Resx("Remove") || b.Text == Resx("ChangeRole")));
+
+            ClickLabel(TabLabel(settings, "RolesAndPermissions"));
+            PumpUntil(() => Descendants(settings).OfType<Button>().Any(b => b.Visible && b.Text == Resx("ViewMembers")));
+            Assert.IsFalse(Descendants(settings).OfType<Button>().Any(b => b.Visible && b.Text == Resx("ChangeRole")), "Owner-only ChangeRole must be hidden");
+            Descendants(settings).OfType<Button>().Single(b => b.Visible && b.Text == Resx("ViewMembers")).PerformClick();
+            PumpUntil(() => membersPanel.Visible);
+            Assert.IsTrue(membersPanel.Visible, "View members button switches inline to Members tab");
+
+            ClickLabel(TabLabel(settings, "Invitations"));
+            PumpUntil(() => Descendants(settings).OfType<Label>().Any(l => l.Visible && l.Text == Resx("SettingsInvitationsOwnerOnlyReason")));
+            Assert.AreEqual(0, fakeInvites.GetCalls, "Non-owner must never call Owner-only invitation history");
+            Assert.IsFalse(Application.OpenForms.OfType<Form>().Any(f => f.GetType().Name is "ProjectMembersDialog" or "InviteMemberDialog"));
+        });
+    }
+
+    [TestMethod]
+    [DataRow("vi-VN")]
+    [DataRow("en-US")]
+    public void SettingsTabs_Owner_ChangeRoleAndViewMembers_NavigateInlineAndCacheAvoidsReload(string culture)
+    {
+        RunLocalizedSta(culture, vi =>
+        {
+            using var fixture = new UxFixture();
+            fixture.Projects.Context.Apply(new(81, "A", "OWNER", "ACTIVE"));
+            using var settings = new ProjectSettingsControl(fixture.Projects) { Size = new System.Drawing.Size(1280, 800) };
+            settings.CreateControl(); Complete(settings.LoadProjectAsync());
+
+            ClickLabel(TabLabel(settings, "Members"));
+            PumpUntil(() => Descendants(VisiblePanelOf(settings, "ProjectMembersPanel")).OfType<Label>().Any(l => l.Text == "Owner One"));
+            int getsAfterFirst = fixture.MembersGetCount;
+            Assert.IsTrue(getsAfterFirst >= 1);
+
+            ClickLabel(TabLabel(settings, "RolesAndPermissions"));
+            PumpUntil(() => Descendants(settings).OfType<Button>().Any(b => b.Visible && b.Text == Resx("ChangeRole")));
+            var changeRole = Descendants(settings).OfType<Button>().Single(b => b.Visible && b.Text == Resx("ChangeRole"));
+            changeRole.PerformClick();
+            PumpUntil(() => Descendants(settings).OfType<Panel>().FirstOrDefault(p => p.GetType().Name == "ProjectMembersPanel") is { Visible: true });
+            var membersPanel = Descendants(settings).OfType<Panel>().First(p => p.GetType().Name == "ProjectMembersPanel");
+            Assert.IsTrue(membersPanel.Visible, "Change role button must switch inline to Members tab");
+            Assert.IsTrue(TabLabel(settings, "Members").GetType().GetProperty("Selected")!.GetValue(TabLabel(settings, "Members")) is true);
+            Assert.IsTrue(Descendants(membersPanel).OfType<ComboBox>().Any(), "Owner sees role edit controls");
+            Assert.IsFalse(Application.OpenForms.OfType<Form>().Any(f => f.GetType().Name is "ProjectMembersDialog" or "InviteMemberDialog"), "Inline navigation must not open popup dialogs");
+
+            ClickLabel(TabLabel(settings, "RolesAndPermissions"));
+            PumpUntil(() => TabLabel(settings, "RolesAndPermissions").GetType().GetProperty("Selected")!.GetValue(TabLabel(settings, "RolesAndPermissions")) is true);
+            ClickLabel(TabLabel(settings, "Members"));
+            PumpUntil(() => membersPanel.Visible);
+            Assert.AreEqual(getsAfterFirst, fixture.MembersGetCount, "Revisiting a loaded tab for same project+role should use cache");
+        });
+    }
+
+    [TestMethod]
+    [DataRow("vi-VN")]
+    [DataRow("en-US")]
+    public void SettingsTabs_Invitations_HandleOwnerBackendAndUnavailableStates_AndBlockDoubleSubmit(string culture)
+    {
+        RunLocalizedSta(culture, vi =>
+        {
+            // Owner + dịch vụ null: tab vẫn hiển thị và báo rõ lý do backend chưa khả dụng.
+            using (var fixture = new UxFixture())
+            {
+                fixture.Projects.Context.Apply(new(81, "A", "OWNER", "ACTIVE"));
+                using var settings = new ProjectSettingsControl(fixture.Projects, false, null) { Size = new System.Drawing.Size(1280, 800) };
+                settings.CreateControl(); Complete(settings.LoadProjectAsync());
+                ClickLabel(TabLabel(settings, "Invitations"));
+                PumpUntil(() => Descendants(settings).OfType<Label>().Any(l => l.Visible && l.Text == Resx("SettingsInvitationsUnavailable")));
+                Assert.IsTrue(Descendants(settings).OfType<Label>().Any(l => l.Visible && l.Text == Resx("SettingsInvitationsUnavailable")));
+                var lv = Descendants(settings).OfType<ListView>().Single(l => l.Visible);
+                Assert.AreEqual(4, lv.Columns.Count);
+                Assert.AreEqual(Resx("InviteExpiryHeading"), lv.Columns[3].Text);
+                Assert.IsFalse(Descendants(settings).OfType<Button>().Single(b => b.Visible && b.Text == Resx("SendInvitation")).Enabled);
+            }
+
+            // Owner + dịch vụ sẵn sàng: load lịch sử và chặn gửi lặp khi request đang chạy.
+            using (var fixture = new UxFixture())
+            {
+                fixture.Projects.Context.Apply(new(81, "A", "OWNER", "ACTIVE"));
+                var fake = new FakeInvitationBackend
+                {
+                    OnGet = _ => [ new InvitationResponse(1, 81, "old@example.test", "Creator", "Pending", "An",
+                        DateTime.UtcNow.AddDays(-1), DateTime.UtcNow.AddDays(6), null) ]
+                };
+                var gate = new ManualResetEventSlim(false);
+                fake.OnInvite = (pid, email, role) =>
+                {
+                    gate.Wait(TimeSpan.FromSeconds(3));
+                    return new InvitationResponse(2, pid, email, role, "Pending", "An", DateTime.UtcNow, DateTime.UtcNow.AddDays(7), null);
+                };
+                using var settings = new ProjectSettingsControl(fixture.Projects, true, fake) { Size = new System.Drawing.Size(1280, 800) };
+                settings.CreateControl(); Complete(settings.LoadProjectAsync());
+                ClickLabel(TabLabel(settings, "Invitations"));
+                PumpUntil(() => Descendants(settings).OfType<ListView>().Any(lv => lv.Visible && lv.Items.Count == 1));
+                var panel = VisiblePanelOf(settings, "ProjectInvitationsPanel");
+                Descendants(panel).OfType<TextBox>().Single().Text = "new@example.com";
+                var send = Descendants(panel).OfType<ProjectActionButton>().Single(b => b.Text == Resx("SendInvitation"));
+                send.PerformClick();
+                PumpUntil(() => Volatile.Read(ref fake.InviteCallsField) == 1);
+                send.PerformClick(); // click lặp trong khi mutation thứ nhất đang chạy
+                for (int i = 0; i < 20; i++) Application.DoEvents();
+                Assert.AreEqual(1, Volatile.Read(ref fake.InviteCallsField), "Duplicate invitation submit must be blocked");
+                gate.Set();
+                PumpUntil(() => Descendants(panel).OfType<ListView>().Single().Items.Count == 2);
+                Assert.AreEqual(1, Volatile.Read(ref fake.InviteCallsField));
+                Assert.AreEqual(2, Descendants(panel).OfType<ListView>().Single().Items.Count);
+            }
+        });
+    }
+
+    [TestMethod]
+    public void SettingsTabs_ProjectSwitch_CancelsAndDropsLateMemberResults()
+    {
+        RunSta(() =>
+        {
+            using var fixture = new UxFixture();
+            fixture.Projects.Context.Apply(new(81, "A", "OWNER", "ACTIVE"));
+            var pendingOld = new TaskCompletionSource<HttpResponseMessage>();
+            fixture.MembersResponse = pid => pid == 81
+                ? pendingOld.Task
+                : Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK)
+                    { Content = JsonContent.Create(new ProjectMembersResponse([new(9, "Project83Member", "p83@example.test", "CREATOR", DateTimeOffset.UtcNow)])) });
+
+            using var settings = new ProjectSettingsControl(fixture.Projects) { Size = new System.Drawing.Size(1280, 800) };
+            settings.CreateControl(); Complete(settings.LoadProjectAsync());
+            ClickLabel(TabLabel(settings, "Members"));
+            PumpUntil(() => fixture.MembersGetCount >= 1);
+
+            fixture.Projects.Context.Apply(new(83, "C", "CREATOR", "ACTIVE"));
+            pendingOld.SetResult(new HttpResponseMessage(HttpStatusCode.OK)
+                { Content = JsonContent.Create(new ProjectMembersResponse([new(7, "OldProjectOnlyMember", "old@example.test", "OWNER", DateTimeOffset.UtcNow)])) });
+            PumpUntil(() => !Field<bool>(settings, "busy"));
+            for (int i = 0; i < 40; i++) Application.DoEvents();
+
+            Assert.AreEqual(83L, fixture.Projects.Context.Current!.ProjectId);
+            Assert.IsFalse(Descendants(settings).OfType<Label>().Any(l => l.Visible && l.Text == "OldProjectOnlyMember"),
+                "Late response from old project must not be rendered");
+        });
+    }
+
+    [TestMethod]
+    public void SettingsTabs_RapidTabSwitching_KeepsSingleSelectedTabAndSingleVisiblePanel()
+    {
+        RunSta(() =>
+        {
+            using var fixture = new UxFixture();
+            fixture.Projects.Context.Apply(new(81, "A", "OWNER", "ACTIVE"));
+            using var settings = new ProjectSettingsControl(fixture.Projects) { Size = new System.Drawing.Size(1280, 800) };
+            settings.CreateControl(); Complete(settings.LoadProjectAsync());
+            string[] keys = ["RolesAndPermissions", "Members", "Platforms", "Invitations", "Tags", "ManageProjects"];
+            for (int i = 0; i < 24; i++)
+            {
+                ClickLabel(TabLabel(settings, keys[i % keys.Length]));
+            }
+            PumpUntil(() => !Field<bool>(settings, "busy"));
+            for (int i = 0; i < 60; i++) Application.DoEvents();
+
+            var tabLabels = Descendants(settings).OfType<Label>().Where(l => new[] { Resx("ManageProjects"), Resx("Members"), Resx("Invitations"), Resx("RolesAndPermissions"), Resx("Platforms"), Resx("Tags") }.Contains(l.Text)).ToArray();
+            int selected = tabLabels.Count(l => (bool)l.GetType().GetProperty("Selected", BindingFlags.Instance | BindingFlags.Public)!.GetValue(l)!);
+            Assert.AreEqual(1, selected);
+            Assert.IsTrue(TabLabel(settings, "ManageProjects").GetType().GetProperty("Selected")!.GetValue(TabLabel(settings, "ManageProjects")) is true);
+        });
+    }
+
+    [TestMethod]
+    public void SettingsTabs_ClassifyErrors_DistinguishSchemaDeploymentProjectAndPermission()
+    {
+        RunSta(() =>
+        {
+            // 1. Schema chưa sẵn sàng -> SettingsPlatformNotReady
+            using (var fixture = new UxFixture())
+            {
+                fixture.Projects.Context.Apply(new(81, "A", "OWNER", "ACTIVE"));
+                fixture.PlatformsListResponse = () => Task.FromResult(BusinessError(HttpStatusCode.ServiceUnavailable, "schema_not_ready"));
+                using var settings = new ProjectSettingsControl(fixture.Projects) { Size = new System.Drawing.Size(1280, 800) };
+                settings.CreateControl(); Complete(settings.LoadProjectAsync());
+                ClickLabel(TabLabel(settings, "Platforms"));
+                PumpUntil(() => Descendants(settings).OfType<Label>().Any(l => l.Visible && l.Text == Resx("SettingsPlatformNotReady")));
+                Assert.IsTrue(Descendants(settings).OfType<Label>().Any(l => l.Visible && l.Text == Resx("SettingsPlatformNotReady")));
+            }
+            // 2. 404 không có business code -> API chưa deploy
+            using (var fixture = new UxFixture())
+            {
+                fixture.Projects.Context.Apply(new(81, "A", "OWNER", "ACTIVE"));
+                fixture.TagsListResponse = () => Task.FromResult(new HttpResponseMessage(HttpStatusCode.NotFound));
+                using var settings = new ProjectSettingsControl(fixture.Projects) { Size = new System.Drawing.Size(1280, 800) };
+                settings.CreateControl(); Complete(settings.LoadProjectAsync());
+                ClickLabel(TabLabel(settings, "Tags"));
+                PumpUntil(() => Descendants(settings).OfType<Label>().Any(l => l.Visible && l.Text == Resx("SettingsApiNotDeployed")));
+                Assert.IsTrue(Descendants(settings).OfType<Label>().Any(l => l.Visible && l.Text == Resx("SettingsApiNotDeployed")));
+            }
+            // 3. 404 có code project_not_found -> project không tồn tại / mất quyền, không phải lỗi deploy
+            using (var fixture = new UxFixture())
+            {
+                fixture.Projects.Context.Apply(new(81, "A", "OWNER", "ACTIVE"));
+                fixture.TagsListResponse = () => Task.FromResult(BusinessError(HttpStatusCode.NotFound, "project_not_found"));
+                using var settings = new ProjectSettingsControl(fixture.Projects) { Size = new System.Drawing.Size(1280, 800) };
+                settings.CreateControl(); Complete(settings.LoadProjectAsync());
+                ClickLabel(TabLabel(settings, "Tags"));
+                PumpUntil(() => Descendants(settings).OfType<Label>().Any(l => l.Visible && l.Text == Resx("SettingsProjectNotFound")));
+                Assert.IsTrue(Descendants(settings).OfType<Label>().Any(l => l.Visible && l.Text == Resx("SettingsProjectNotFound")));
+            }
+            // 4. 403 forbidden -> phân quyền (NoAccess)
+            using (var fixture = new UxFixture())
+            {
+                fixture.Projects.Context.Apply(new(81, "A", "OWNER", "ACTIVE"));
+                fixture.TagsListResponse = () => Task.FromResult(BusinessError(HttpStatusCode.Forbidden, "forbidden"));
+                using var settings = new ProjectSettingsControl(fixture.Projects) { Size = new System.Drawing.Size(1280, 800) };
+                settings.CreateControl(); Complete(settings.LoadProjectAsync());
+                ClickLabel(TabLabel(settings, "Tags"));
+                PumpUntil(() => Descendants(settings).OfType<Label>().Any(l => l.Visible && l.Text == Resx("NoAccess")));
+                Assert.IsTrue(Descendants(settings).OfType<Label>().Any(l => l.Visible && l.Text == Resx("NoAccess")));
+            }
+        });
+    }
+
+    private sealed class FakeInvitationBackend : IInvitationBackend
+    {
+        public int InviteCallsField;
+        public int GetCallsField;
+        public int GetCalls => Volatile.Read(ref GetCallsField);
+        public Func<long, IReadOnlyList<InvitationResponse>>? OnGet;
+        public Func<long, string, string, InvitationResponse>? OnInvite;
+
+        public InvitationResponse Invite(long projectId, string email, string role)
+        {
+            Interlocked.Increment(ref InviteCallsField);
+            return OnInvite?.Invoke(projectId, email, role) ?? new InvitationResponse(99, projectId, email, role, "Pending", "An", DateTime.UtcNow, DateTime.UtcNow.AddDays(7), null);
+        }
+
+        public IReadOnlyList<InvitationResponse> GetInvitations(long projectId)
+        {
+            Interlocked.Increment(ref GetCallsField);
+            return OnGet?.Invoke(projectId) ?? [];
+        }
+    }
+
+    [TestMethod]
+    [DataRow("vi-VN")]
+    [DataRow("en-US")]
+    public void SettingsTabs_RolesPlatformsAndTags_AreClickableAndShowLocalizedContent(string culture)
+    {
+        RunLocalizedSta(culture, vi =>
+        {
+            using var fixture = new UxFixture();
+            fixture.Projects.Context.Apply(new(81, "A", "OWNER", "ACTIVE"));
+            using var settings = new ProjectSettingsControl(fixture.Projects) { Size = new System.Drawing.Size(1280, 800) };
+            settings.CreateControl(); Complete(settings.LoadProjectAsync());
+            var currentCard = Field<Panel>(settings, "currentCard");
+            var activeCard = Field<Panel>(settings, "activeCard");
+            var archivedCard = Field<Panel>(settings, "archivedCard");
+            Assert.IsTrue(currentCard.Visible && activeCard.Visible && archivedCard.Visible);
+            string rolesTitle = vi ? "Vai trò và quyền" : "Roles and permissions";
+            string platformsTitle = vi ? "Nền tảng" : "Platforms";
+            string tagsTitle = vi ? "Thẻ" : "Tags";
+            var rolesTab = Descendants(settings).OfType<Label>().Single(l => l.Text == rolesTitle);
+            var platformsTab = Descendants(settings).OfType<Label>().Single(l => l.Text == platformsTitle);
+            var tagsTab = Descendants(settings).OfType<Label>().Single(l => l.Text == tagsTitle);
+            Assert.IsTrue(rolesTab.Enabled && platformsTab.Enabled && tagsTab.Enabled);
+            void Pump() { for (int i = 0; i < 25; i++) Application.DoEvents(); }
+            void ClickTab(Label tab) => tab.GetType().GetMethod("OnClick", BindingFlags.Instance | BindingFlags.NonPublic)!
+                .Invoke(tab, [EventArgs.Empty]);
+
+            ClickTab(rolesTab); Pump();
+            Assert.IsTrue(Descendants(settings).OfType<Label>().Any(l =>
+                l.Text == (vi ? "Toàn quyền Manager, quản lý thành viên, đổi vai trò, cài đặt dự án, lưu trữ/xóa dự án"
+                              : "All Manager permissions, manage members, change roles, project settings, archive/delete project")));
+            var changeRole = Descendants(settings).OfType<Button>().Single(b => b.Text == (vi ? "Đổi vai trò" : "Change role"));
+            Assert.IsTrue(changeRole.Width < 320, "Change role button must not stretch full width");
+            Assert.IsTrue(changeRole.Height >= 32 && changeRole.Height <= 44, "Change role button height must follow button token");
+            var roleCells = Descendants(settings).OfType<Label>().Where(l => l.Text == (vi ? "Chủ dự án" : "Owner") || l.Text == (vi ? "Quản lý" : "Manager")).ToArray();
+            Assert.AreEqual(2, roleCells.Length);
+            Assert.IsTrue(roleCells.All(l => l.Height >= 30), "Role matrix rows must be tall enough to show text without clipping");
+            ClickTab(platformsTab); Pump();
+            Assert.IsTrue(Descendants(settings).OfType<CheckBox>().Any(c => c.Text == "TikTok" && c.Checked));
+            Assert.IsTrue(Descendants(settings).OfType<CheckBox>().Any(c => c.Text == "YouTube" && !c.Checked));
+            ClickTab(tagsTab); Pump();
+            Assert.IsTrue(Descendants(settings).OfType<Label>().Any(l => l.Text == "Marketing"));
+            string[] allTitles =
+            [
+                vi ? "Quản lý dự án" : "Manage projects", vi ? "Thành viên" : "Members",
+                vi ? "Lời mời" : "Invitations", rolesTitle, platformsTitle, tagsTitle
+            ];
+            var manageTab = Descendants(settings).OfType<Label>().Single(l => l.Text == (vi ? "Quản lý dự án" : "Manage projects"));
+            foreach (var tab in new[] { rolesTab, platformsTab, tagsTab, rolesTab, platformsTab, tagsTab })
+            {
+                ClickTab(tab); Pump();
+                int selected = tab.Parent!.Controls.OfType<Label>()
+                    .Where(c => allTitles.Contains(c.Text))
+                    .Count(c => (bool)c.GetType().GetProperty("Selected", BindingFlags.Instance | BindingFlags.Public)!.GetValue(c)!);
+                Assert.AreEqual(1, selected, "Exactly one settings tab must stay selected");
+                Assert.IsFalse(currentCard.Visible || activeCard.Visible || archivedCard.Visible, "Project cards must be hidden in settings tab");
+                var panel = Descendants(settings).FirstOrDefault(c => c.GetType().Name == "ProjectSettingsTabContent" && c.Visible);
+                Assert.IsNotNull(panel, "Active settings tab content must be visible");
+                Assert.IsTrue(panel!.Width > 200 && panel.Height > 100, "Settings tab content must fill the body area");
+            }
+            ClickTab(manageTab); Pump();
+            Assert.IsTrue(currentCard.Visible && activeCard.Visible && archivedCard.Visible, "Project cards must return on manage tab");
+            Assert.IsFalse(Descendants(settings).Any(c => c.GetType().Name == "ProjectSettingsTabContent" && c.Visible));
         });
     }
     [TestMethod]
@@ -774,10 +1127,44 @@ public sealed class ProjectShellTests
     private static void RunSta(Action action)
     {
         Exception? failure = null;
-        var thread = new Thread(() => { try { action(); } catch (Exception error) { failure = error; } });
+        var thread = new Thread(() =>
+        {
+            // Thread STA của test không có message loop thường trực: nếu để AutoInstall bật, DoEvents() đầu tiên
+            // sẽ làm WinForms gỡ WindowsFormsSynchronizationContext và thay bằng SynchronizationContext trần,
+            // khiến continuation sau await chạy trên ThreadPool và chạm control song song với thread STA.
+            // Giữ context WinForms thủ công trên thread này để continuation luôn được post về đúng STA.
+            bool previousAutoInstall = WindowsFormsSynchronizationContext.AutoInstall;
+            SynchronizationContext? previousContext = SynchronizationContext.Current;
+            int staThreadId = Environment.CurrentManagedThreadId;
+            WindowsFormsSynchronizationContext.AutoInstall = false;
+            SynchronizationContext.SetSynchronizationContext(new WindowsFormsSynchronizationContext());
+            try
+            {
+                VerifyAwaitContinuationRunsOnSta(staThreadId);
+                action();
+            }
+            catch (Exception error) { failure = error; }
+            finally
+            {
+                SynchronizationContext.SetSynchronizationContext(previousContext);
+                WindowsFormsSynchronizationContext.AutoInstall = previousAutoInstall;
+            }
+        });
         thread.SetApartmentState(ApartmentState.STA); thread.Start();
         Assert.IsTrue(thread.Join(TimeSpan.FromSeconds(15)), "UX fixture did not finish");
         if (failure is not null) throw new AssertFailedException(failure.ToString());
+    }
+
+    private static void VerifyAwaitContinuationRunsOnSta(int staThreadId)
+    {
+        int continuationThreadId = 0;
+        async Task ProbeAsync()
+        {
+            await Task.Run(() => 0);
+            continuationThreadId = Environment.CurrentManagedThreadId;
+        }
+        Complete(ProbeAsync());
+        Assert.AreEqual(staThreadId, continuationThreadId, "await continuation must resume on the original STA thread");
     }
     private static HttpResponseMessage Error(int status) => new((HttpStatusCode)status)
         { Content = JsonContent.Create(new { code = "fixture_error", title = "Fixture error" }) };
@@ -794,6 +1181,15 @@ public sealed class ProjectShellTests
         public Func<Task<HttpResponseMessage>>? AccessResponse { get; set; }
         public Func<long, Task<HttpResponseMessage>>? DetailResponse { get; set; }
         public string CurrentRole { get; set; } = "OWNER";
+        public int MembersGetCount;
+        public Func<long, Task<HttpResponseMessage>>? MembersResponse { get; set; }
+        public Func<Task<HttpResponseMessage>>? TagsListResponse { get; set; }
+        public Func<Task<HttpResponseMessage>>? PlatformsListResponse { get; set; }
+        public static ProjectMemberResponse[] DefaultMembers() =>
+        [
+            new(1, "Owner One", "owner@example.test", "OWNER", DateTimeOffset.UtcNow.AddDays(-30)),
+            new(2, "Creator One", "creator@example.test", "CREATOR", DateTimeOffset.UtcNow.AddDays(-10))
+        ];
         public static Task<HttpResponseMessage> Detail(long id, string role) => Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK) { Content = JsonContent.Create(new ProjectResponse(id, id == 81 ? "A" : id == 82 ? "Archived B" : "C", "Description", "Owner", role, id == 82 ? "ARCHIVED" : "ACTIVE", DateTimeOffset.UtcNow)) });
         public Func<Task<HttpResponseMessage>>? ListResponse { get; set; }
         public Func<Task<HttpResponseMessage>>? TaskResponse { get; set; }
@@ -835,6 +1231,17 @@ public sealed class ProjectShellTests
                 if (path.EndsWith("/metrics/summary")) return fixture.MetricResponse?.Invoke() ?? Reply(new MetricsSummaryResponse(81, "content", []));
                 if (path.EndsWith("/my-tasks")) return fixture.TaskResponse?.Invoke() ?? Reply(new MyTasksResponse([TaskItem(long.Parse(path.Split('/')[3]))]));
                 if (path == "/api/platforms") return Reply(new PlatformOptionsResponse(["TikTok", "YouTube"]));
+                if (path.StartsWith("/api/projects/") && path.EndsWith("/platforms"))
+                    return fixture.PlatformsListResponse?.Invoke() ?? Reply(new ProjectPlatformsResponse(long.Parse(path.Split('/')[3]),
+                        [new(1, "TIKTOK", "TikTok", true), new(2, "YOUTUBE", "YouTube", false)]));
+                if (path.StartsWith("/api/projects/") && path.EndsWith("/tags") && request.Method == HttpMethod.Get)
+                    return fixture.TagsListResponse?.Invoke() ?? Reply(new ProjectTagsResponse(long.Parse(path.Split('/')[3]), [new(10, "Marketing")]));
+                if (path.StartsWith("/api/projects/") && path.EndsWith("/members") && request.Method == HttpMethod.Get)
+                {
+                    fixture.MembersGetCount++;
+                    return fixture.MembersResponse?.Invoke(long.Parse(path.Split('/')[3]))
+                        ?? Reply(new ProjectMembersResponse(UxFixture.DefaultMembers()));
+                }
                 if (path.EndsWith("/assignable-members")) return Reply(new AssignableMembersResponse([new(7, "Creator One", "Creator")]));
                 if (path == "/api/projects/81/contents" && fixture.ContentBackends)
                     return Reply(new BoardResponse([new BoardCardResponse(901, 81, "CNT-901", "Archived video", "Card description", "Archived", "Low", null, null, ["TikTok"], [], false,
