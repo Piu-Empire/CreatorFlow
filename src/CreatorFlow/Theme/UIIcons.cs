@@ -65,6 +65,21 @@ public static class UIIcons
         g.DrawLines(pen, pts);
     }
 
+    /// <summary>Ngôn ngữ: quả địa cầu với đường kinh tuyến giữa.</summary>
+    public static void Globe(Graphics g, Rectangle r, Color c, float w = 1.6f)
+    {
+        g.SmoothingMode = SmoothingMode.AntiAlias;
+        using var pen = NewPen(c, w);
+        float d = Math.Min(r.Width, r.Height) - 2f;
+        if (d <= 4f) return;
+        float x = r.X + (r.Width - d) / 2f;
+        float y = r.Y + (r.Height - d) / 2f;
+        g.DrawEllipse(pen, x, y, d, d);
+        float meridian = d * 0.44f;
+        g.DrawEllipse(pen, x + (d - meridian) / 2f, y, meridian, d);
+        g.DrawLine(pen, x, y + d / 2f, x + d, y + d / 2f);
+    }
+
     public static void Bell(Graphics g, Rectangle r, Color c, float w = 1.8f)
     {
         g.SmoothingMode = SmoothingMode.AntiAlias;

@@ -51,6 +51,7 @@ internal sealed class ProjectMembersPanel : ProjectSettingsCardPanel, IProjectSe
         loadedProjectId = 0;
         projectId = 0;
         ownerCount = 0;
+        HeaderCount = -1;
         ClearRows();
     }
 
@@ -67,10 +68,18 @@ internal sealed class ProjectMembersPanel : ProjectSettingsCardPanel, IProjectSe
         loadedProjectId = id;
         loadedRole = role;
 
-        ClearRows();
-        AddTextRow(canEdit ? "OnlyOwnersCanChangeRolesAndRemove" : "SettingsMembersReadOnlyHint");
-        var loading = AddTextRow("LoadingMembers");
-        ApplyLayout();
+        BeginRowsUpdate();
+        try
+        {
+            HeaderCount = -1;
+            ClearRows();
+            AddNoticeBannerRow(canEdit ? "OnlyOwnersCanChangeRolesAndRemove" : "SettingsMembersReadOnlyHint");
+            AddTextRow("LoadingMembers");
+        }
+        finally
+        {
+            EndRowsUpdate();
+        }
         ContentChanged?.Invoke();
 
         try
@@ -79,26 +88,34 @@ internal sealed class ProjectMembersPanel : ProjectSettingsCardPanel, IProjectSe
             if (IsDisposed || loadToken.IsCancellationRequested || id != projectId) return;
 
             ownerCount = response.Members.Count(member => member.Role == "OWNER");
-            ClearRows();
-            AddTextRow(canEdit ? "OnlyOwnersCanChangeRolesAndRemove" : "SettingsMembersReadOnlyHint", bottomGap: 10);
-            var countLabel = new Label
+            BeginRowsUpdate();
+            try
             {
-                AutoSize = true,
-                Text = string.Format(Ui.T("ProjectMembersDialog_Members"), response.Members.Count),
-                Font = UITheme.FontAuthLabel,
-                ForeColor = UITheme.Neutral600,
-                BackColor = UITheme.White,
-                UseMnemonic = false
-            };
-            AddRow(countLabel, 8);
-            if (response.Members.Count == 0) AddTextRow("NoActiveMembers");
-            foreach (ProjectMemberResponse member in response.Members) AddMemberRow(member);
+                HeaderCount = response.Members.Count;
+                ClearRows();
+                AddNoticeBannerRow(canEdit ? "OnlyOwnersCanChangeRolesAndRemove" : "SettingsMembersReadOnlyHint", bottomGap: 12);
+                var countLabel = new Label
+                {
+                    AutoSize = true,
+                    Text = string.Format(Ui.T("ProjectMembersDialog_Members"), response.Members.Count),
+                    Font = UITheme.FontAuthLabel,
+                    ForeColor = UITheme.Neutral600,
+                    BackColor = UITheme.White,
+                    UseMnemonic = false
+                };
+                AddRow(countLabel, 8);
+                if (response.Members.Count == 0) AddTextRow("NoActiveMembers");
+                foreach (ProjectMemberResponse member in response.Members) AddMemberRow(member);
+            }
+            finally
+            {
+                EndRowsUpdate();
+            }
 
             loadedOnce = true;
             cacheInvalidated = false;
             loadedProjectId = id;
             loadedRole = role;
-            ApplyLayout();
             ContentChanged?.Invoke();
         }
         catch (OperationCanceledException) when (loadToken.IsCancellationRequested || IsDisposed) { }
@@ -106,12 +123,20 @@ internal sealed class ProjectMembersPanel : ProjectSettingsCardPanel, IProjectSe
         {
             if (IsDisposed || loadToken.IsCancellationRequested || id != projectId) return;
             loadedOnce = false;
-            ClearRows();
-            AddTextRow(canEdit ? "OnlyOwnersCanChangeRolesAndRemove" : "SettingsMembersReadOnlyHint", bottomGap: 10);
-            var kind = ProjectSettingsErrorClassifier.Classify(error);
-            AddTextRowText(ProjectSettingsErrorClassifier.Message(error, permissionKey: "OnlyTheOwnerCanManageProjectMembers"), UITheme.Danger);
-            if (ProjectSettingsErrorClassifier.IsRetryable(kind)) AddRetryButton();
-            ApplyLayout();
+            BeginRowsUpdate();
+            try
+            {
+                HeaderCount = -1;
+                ClearRows();
+                AddNoticeBannerRow(canEdit ? "OnlyOwnersCanChangeRolesAndRemove" : "SettingsMembersReadOnlyHint", bottomGap: 12);
+                var kind = ProjectSettingsErrorClassifier.Classify(error);
+                AddTextRowText(ProjectSettingsErrorClassifier.Message(error, permissionKey: "OnlyTheOwnerCanManageProjectMembers"), UITheme.Danger);
+                if (ProjectSettingsErrorClassifier.IsRetryable(kind)) AddRetryButton();
+            }
+            finally
+            {
+                EndRowsUpdate();
+            }
             ContentChanged?.Invoke();
         }
     }
@@ -167,40 +192,45 @@ internal sealed class ProjectMembersPanel : ProjectSettingsCardPanel, IProjectSe
     {
         bool lastOwner = member.Role == "OWNER" && ownerCount <= 1;
         int rowH = S(84);
-        var row = new Panel
+        var row = new BufferedMemberPanel
         {
             Height = rowH,
             MinimumSize = new Size(0, rowH),
             BackColor = UITheme.White,
             AccessibleName = $"{member.DisplayName}, {RoleLabel(member.Role)}"
         };
-        var layout = new TableLayoutPanel
+        var layout = new BufferedMemberTable
         {
             Dock = DockStyle.Fill,
-            ColumnCount = 5,
+            ColumnCount = 8,
             RowCount = 1,
             BackColor = UITheme.White,
             Padding = new Padding(S(4), S(8), S(4), S(8)),
             Margin = Padding.Empty
         };
         int removeWidth = RemoveButtonWidth;
-        layout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, S(44)));
-        layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
-        layout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, canEdit ? S(168) : S(132)));
-        layout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, canEdit ? S(106) : 0));
+        int actionGap = S(8);
+        layout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, S(44))); // avatar
+        layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100)); // identity
+        layout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, actionGap)); // khoảng cách identity -> vai trò
+        layout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, canEdit ? S(158) : S(132)));
+        layout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, canEdit ? actionGap : 0));
+        layout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, canEdit ? S(102) : 0));
+        layout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, canEdit ? actionGap : 0));
         layout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, canEdit ? removeWidth : 0));
         layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
 
-        var avatar = new Panel { Size = new Size(S(40), S(40)), Anchor = AnchorStyles.None, BackColor = UITheme.White, Margin = Padding.Empty };
+        var avatar = new BufferedMemberPanel { Size = new Size(S(40), S(40)), Anchor = AnchorStyles.None, BackColor = UITheme.White, Margin = Padding.Empty };
         string initials = GetInitials(member.DisplayName);
         avatar.Paint += (_, e) =>
         {
+            e.Graphics.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
             e.Graphics.Clear(UITheme.White);
             UITheme.DrawAvatar(e.Graphics, initials, new Rectangle(0, 0, avatar.Width - 1, avatar.Height - 1),
                 UITheme.Black, UITheme.White, UITheme.FontAuthBodySemibold);
         };
 
-        var identity = new TableLayoutPanel
+        var identity = new BufferedMemberTable
         {
             Dock = DockStyle.Fill,
             ColumnCount = 1,
@@ -250,10 +280,10 @@ internal sealed class ProjectMembersPanel : ProjectSettingsCardPanel, IProjectSe
             var change = new ProjectActionButton
             {
                 Text = Ui.T("ChangeRole"),
-                Size = new Size(S(96), S(40)),
-                Width = S(96),
+                Size = new Size(S(102), S(40)),
+                Width = S(102),
                 Anchor = AnchorStyles.None,
-                Style = RoundButtonStyle.Primary,
+                Style = RoundButtonStyle.Secondary,
                 Font = UITheme.FontAuthBodySemibold,
                 Enabled = !mutating,
                 Margin = Padding.Empty,
@@ -274,9 +304,9 @@ internal sealed class ProjectMembersPanel : ProjectSettingsCardPanel, IProjectSe
             change.Click += async (_, _) => await ChangeRoleAsync(member, (role.SelectedItem as Ui.Choice)?.Code);
             remove.Click += async (_, _) => await RemoveMemberAsync(member);
 
-            layout.Controls.Add(roleSurface, 2, 0);
-            layout.Controls.Add(change, 3, 0);
-            layout.Controls.Add(remove, 4, 0);
+            layout.Controls.Add(roleSurface, 3, 0);
+            layout.Controls.Add(change, 5, 0);
+            layout.Controls.Add(remove, 7, 0);
         }
         else
         {
@@ -293,7 +323,7 @@ internal sealed class ProjectMembersPanel : ProjectSettingsCardPanel, IProjectSe
                 Margin = new Padding(0, S(4), 0, S(4)),
                 UseMnemonic = false
             };
-            layout.Controls.Add(badge, 2, 0);
+            layout.Controls.Add(badge, 3, 0);
         }
 
         row.Controls.Add(layout);
@@ -303,8 +333,11 @@ internal sealed class ProjectMembersPanel : ProjectSettingsCardPanel, IProjectSe
             e.Graphics.DrawLine(pen, S(4), row.Height - 1, row.Width - S(4), row.Height - 1);
         };
         AddRow(row, 0);
-        layout.PerformLayout();
-        ApplyLayout();
+        if (!IsBatching)
+        {
+            layout.PerformLayout();
+            ApplyLayout();
+        }
     }
 
     private static string RoleLabel(string role) => role switch
@@ -332,12 +365,59 @@ internal sealed class ProjectMembersPanel : ProjectSettingsCardPanel, IProjectSe
             Anchor = AnchorStyles.None,
             Margin = Padding.Empty,
             Radius = S(8),
-            FillColor = UITheme.White,
+            FillColor = combo.Enabled ? UITheme.White : UITheme.Neutral100,
             BackColor = UITheme.White,
             BorderColor = combo.Enabled ? UITheme.Neutral300 : UITheme.Neutral200,
             BorderWidth = 1f
         };
         surface.AttachSprintStyleCombo(clipHost, combo);
+
+        bool focused = false;
+        bool hovered = false;
+        Color currentBorder = surface.BorderColor;
+        Color targetBorder = surface.BorderColor;
+
+        void UpdateVisual(bool animate)
+        {
+            if (surface.IsDisposed) return;
+            surface.FillColor = combo.Enabled ? UITheme.White : UITheme.Neutral100;
+            Color next = !combo.Enabled ? UITheme.Neutral200
+                : focused ? UITheme.Neutral900
+                : hovered ? UITheme.Neutral400
+                : UITheme.Neutral300;
+            surface.BorderWidth = combo.Enabled && focused ? 1.5f : 1f;
+            if (!animate || !surface.IsHandleCreated)
+            {
+                currentBorder = targetBorder = next;
+                surface.BorderColor = next;
+                surface.Invalidate();
+                return;
+            }
+            if (next.ToArgb() != targetBorder.ToArgb())
+            {
+                targetBorder = next;
+                Helpers.UiTheme.AnimateColor(surface, currentBorder, next, c =>
+                {
+                    currentBorder = c;
+                    surface.BorderColor = c;
+                }, 120);
+            }
+            else surface.Invalidate();
+        }
+
+        surface.MouseEnter += (_, _) => { hovered = true; UpdateVisual(true); };
+        surface.MouseLeave += (_, _) =>
+        {
+            if (!surface.IsDisposed && surface.IsHandleCreated &&
+                !surface.ClientRectangle.Contains(surface.PointToClient(Cursor.Position)))
+            {
+                hovered = false;
+                UpdateVisual(true);
+            }
+        };
+        combo.GotFocus += (_, _) => { focused = true; UpdateVisual(true); };
+        combo.LostFocus += (_, _) => { focused = false; UpdateVisual(true); };
+        combo.EnabledChanged += (_, _) => UpdateVisual(false);
         return surface;
     }
 
@@ -431,5 +511,24 @@ internal sealed class ProjectMembersPanel : ProjectSettingsCardPanel, IProjectSe
             mutationTokens.Dispose();
         }
         base.Dispose(disposing);
+    }
+
+    private sealed class BufferedMemberPanel : Panel
+    {
+        public BufferedMemberPanel()
+        {
+            SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint |
+                     ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true);
+            DoubleBuffered = true;
+        }
+    }
+
+    private sealed class BufferedMemberTable : TableLayoutPanel
+    {
+        public BufferedMemberTable()
+        {
+            SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true);
+            DoubleBuffered = true;
+        }
     }
 }

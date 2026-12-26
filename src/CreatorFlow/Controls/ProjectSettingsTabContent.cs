@@ -1,3 +1,4 @@
+using System.Drawing.Drawing2D;
 using System.Net;
 using CreatorFlow.ApiClients;
 using CreatorFlow.Contracts.Projects;
@@ -19,40 +20,47 @@ internal enum ProjectSettingsTabKind
 }
 
 /// <summary>
-/// Nội dung 3 tab Vai trò & quyền / Nền tảng / Thẻ trong Cài đặt dự án.
-/// Dùng chung UITheme, SettingsActionButton và Ui.T; mỗi lần LoadAsync tạo control mới
-/// để Ui.Observe và sự kiện được dọn sạch cùng control cũ, không giữ tham chiếu đã dispose.
+/// Nội dung 3 tab Vai trò và quyền / Nền tảng / Thẻ trong Cài đặt dự án.
+/// Kế thừa ProjectSettingsCardPanel để dùng chung khung card, header, pill đếm và bố cục với 2 tab Thành viên / Lời mời.
+/// Mỗi lần LoadAsync dựng lại control mới để Ui.Observe và sự kiện được dọn sạch cùng control cũ.
 /// </summary>
-internal sealed class ProjectSettingsTabContent : Panel, IProjectSettingsTabPanel
+internal sealed class ProjectSettingsTabContent : ProjectSettingsCardPanel, IProjectSettingsTabPanel
 {
     private readonly ProjectApiFacade projects;
     private readonly ProjectSettingsTabKind kind;
-    private readonly Panel body;
-    private readonly TableLayoutPanel rows;
     private readonly List<PlatformCheckBox> platformBoxes = [];
     private readonly List<TagRow> tagRows = [];
-    private RoleMatrix? roleMatrix;
     private CancellationTokenSource loadTokens = new();
-
-    private readonly List<Label> introLabels = [];
+    private readonly CancellationTokenSource mutationTokens = new();
     private CancellationToken parentToken;
     private long projectId;
     private bool isOwner;
     private bool canManage;
     private bool platformsDirty;
-    private SettingsActionButton? savePlatformsButton;
     private bool platformsMutating;
     private bool tagMutating;
-    private SettingsActionButton? addTagButton;
-    private CancellationTokenSource mutationTokens = new();
     private bool loadedOnce;
     private bool cacheInvalidated;
     private long loadedProjectId;
     private ProjectRole loadedRole;
+    private ProjectActionButton? savePlatformsButton;
+    private ProjectActionButton? addTagButton;
 
     public event EventHandler? ChangeRoleRequested;
     public event Action<string>? MessageRequested;
     public event Action? ContentChanged;
+
+    public ProjectSettingsTabContent(ProjectApiFacade projects, ProjectSettingsTabKind kind)
+        : base(kind switch
+        {
+            ProjectSettingsTabKind.Roles => "RolesAndPermissions",
+            ProjectSettingsTabKind.Platforms => "Platforms",
+            _ => "Tags"
+        })
+    {
+        this.projects = projects;
+        this.kind = kind;
+    }
 
     public bool IsLoadedFor(long id, ProjectRole role) =>
         loadedOnce && !cacheInvalidated && loadedProjectId == id && loadedRole == role;
@@ -67,62 +75,16 @@ internal sealed class ProjectSettingsTabContent : Panel, IProjectSettingsTabPane
         loadedOnce = false;
         cacheInvalidated = false;
         loadedProjectId = 0;
+        loadedRole = default;
         projectId = 0;
-        platformsDirty = false;
-        ClearRowControls();
-    }
-
-    private void ClearRowControls()
-    {
         platformBoxes.Clear();
         tagRows.Clear();
-        introLabels.Clear();
-        roleMatrix = null;
-        platformsDirty = false;
         savePlatformsButton = null;
         addTagButton = null;
-        foreach (Control control in rows.Controls.Cast<Control>().ToArray())
-        {
-            rows.Controls.Remove(control);
-            control.Dispose();
-        }
-        rows.RowStyles.Clear();
-        rows.RowCount = 0;
+        platformsDirty = false;
+        HeaderCount = -1;
+        ClearRows();
     }
-
-    public ProjectSettingsTabContent(ProjectApiFacade projects, ProjectSettingsTabKind kind)
-    {
-        this.projects = projects;
-        this.kind = kind;
-        SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint |
-                 ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true);
-        BackColor = UITheme.Neutral50;
-        Margin = Padding.Empty;
-        Padding = Padding.Empty;
-
-        body = new Panel
-        {
-            BackColor = UITheme.White,
-            AutoScroll = true,
-            Margin = Padding.Empty,
-            Padding = Padding.Empty
-        };
-        rows = new TableLayoutPanel
-        {
-            AutoSize = true,
-            AutoSizeMode = AutoSizeMode.GrowAndShrink,
-            Dock = DockStyle.Top,
-            ColumnCount = 1,
-            RowCount = 0,
-            Margin = Padding.Empty,
-            Padding = new Padding(S(20)),
-            BackColor = UITheme.White
-        };
-        body.Controls.Add(rows);
-        Controls.Add(body);
-    }
-
-    private int S(int value) => (int)Math.Round(value * DeviceDpi / 96f);
 
     public async Task LoadAsync(ProjectRole role, long id, CancellationToken token)
     {
@@ -135,13 +97,41 @@ internal sealed class ProjectSettingsTabContent : Panel, IProjectSettingsTabPane
         isOwner = role == ProjectRole.Owner;
         canManage = role is ProjectRole.Owner or ProjectRole.Manager;
         loadedOnce = false;
-        ClearRowControls();
+        loadedProjectId = id;
+        loadedRole = role;
+        platformBoxes.Clear();
+        tagRows.Clear();
+        savePlatformsButton = null;
+        addTagButton = null;
+        platformsDirty = false;
 
-        if (kind == ProjectSettingsTabKind.Roles) BuildRoles();
-        else if (kind == ProjectSettingsTabKind.Platforms) await BuildPlatformsAsync(loadToken);
-        else await BuildTagsAsync(loadToken);
-        if (!IsDisposed && !loadToken.IsCancellationRequested)
+        BeginRowsUpdate();
+        try
         {
+            HeaderCount = -1;
+            ClearRows();
+            if (kind == ProjectSettingsTabKind.Roles) BuildRoles();
+            else if (kind == ProjectSettingsTabKind.Platforms) BuildPlatformsLoading();
+            else BuildTagsLoading();
+        }
+        finally
+        {
+            EndRowsUpdate();
+        }
+
+        if (kind == ProjectSettingsTabKind.Roles)
+        {
+            loadedOnce = true;
+            cacheInvalidated = false;
+            ContentChanged?.Invoke();
+            return;
+        }
+
+        try
+        {
+            if (kind == ProjectSettingsTabKind.Platforms) await LoadPlatformsAsync(loadToken);
+            else await LoadTagsAsync(loadToken);
+            if (IsDisposed || loadToken.IsCancellationRequested || id != projectId) return;
             loadedOnce = true;
             cacheInvalidated = false;
             loadedProjectId = id;
@@ -149,148 +139,120 @@ internal sealed class ProjectSettingsTabContent : Panel, IProjectSettingsTabPane
             ApplyLayout();
             ContentChanged?.Invoke();
         }
-    }
-
-    private void AddRow(Control control, int bottomGap = 16)
-    {
-        control.Margin = new Padding(0, 0, 0, S(bottomGap));
-        control.Dock = DockStyle.Top;
-        rows.RowCount++;
-        rows.Controls.Add(control, 0, rows.RowCount - 1);
-    }
-
-    private void ApplyWidths(int width)
-    {
-        int innerW = Math.Max(80, width - S(40));
-        foreach (var label in introLabels)
+        catch (OperationCanceledException) when (loadToken.IsCancellationRequested || IsDisposed) { }
+        catch (Exception error) when (error is ApiException or ApiBusinessException)
         {
-            label.MaximumSize = new Size(innerW, 0);
-            label.Width = innerW;
+            if (IsDisposed || loadToken.IsCancellationRequested || id != projectId) return;
+            loadedOnce = false;
+            BeginRowsUpdate();
+            try
+            {
+                HeaderCount = -1;
+                ClearRows();
+                platformBoxes.Clear();
+                tagRows.Clear();
+                savePlatformsButton = null;
+                addTagButton = null;
+                if (kind == ProjectSettingsTabKind.Platforms)
+                {
+                    AddNoticeBannerRow("SettingsPlatformsIntro", 12);
+                    AddMessageRow(ProjectSettingsErrorClassifier.Message(error, schemaKey: "SettingsPlatformNotReady"), UITheme.Danger);
+                }
+                else
+                {
+                    AddNoticeBannerRow("SettingsTagsIntro", 12);
+                    AddMessageRow(ProjectSettingsErrorClassifier.Message(error), UITheme.Danger);
+                }
+                AddRetryRow();
+            }
+            finally
+            {
+                EndRowsUpdate();
+            }
+            ContentChanged?.Invoke();
         }
-        foreach (var box in platformBoxes) box.ApplyWidth(innerW);
-        foreach (var tag in tagRows) tag.ApplyWidth(innerW);
-        roleMatrix?.ApplyWidth(innerW);
     }
 
-    /// <summary>Chiều cao vừa đủ cho card nội dung để không kéo dài trắng toàn trang.</summary>
-    public int PreferredHeight(int width)
+    private ProjectActionButton CreateActionButton(string key, RoundButtonStyle style = RoundButtonStyle.Secondary, int height = 40)
     {
-        if (IsDisposed || width <= 2) return S(160);
-        int rowsW = Math.Max(1, width - 2);
-        ApplyWidths(rowsW);
-        rows.Width = rowsW;
-        int content = rows.GetPreferredSize(new Size(rowsW, 0)).Height;
-        return S(48) + content + 1;
-    }
-
-    public void ApplyLayout()
-    {
-        if (IsDisposed || Width <= 2 || Height <= 2) return;
-        int headerH = S(48);
-        Region?.Dispose();
-        using var path = UITheme.CreateRoundedRectanglePath(new Rectangle(0, 0, Width - 1, Height - 1), S(12));
-        Region = new Region(path);
-        body.SetBounds(1, headerH, Math.Max(1, Width - 2), Math.Max(1, Height - headerH - 1));
-        rows.Width = Math.Max(1, body.ClientSize.Width - (body.VerticalScroll.Visible ? SystemInformation.VerticalScrollBarWidth : 0));
-        ApplyWidths(rows.Width);
-        rows.Height = Math.Max(1, rows.GetPreferredSize(new Size(rows.Width, 0)).Height);
-        Invalidate();
-    }
-
-    protected override void OnLayout(LayoutEventArgs e)
-    {
-        base.OnLayout(e);
-        ApplyLayout();
-    }
-
-    protected override void OnPaint(PaintEventArgs e)
-    {
-        if (Width <= 2 || Height <= 2) return;
-        Graphics g = e.Graphics;
-        g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
-        g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.ClearTypeGridFit;
-        g.Clear(UITheme.Neutral50);
-        int headerH = S(48);
-        int pad = S(20);
-        var full = new Rectangle(0, 0, Width - 1, Height - 1);
-        using (var cardPath = UITheme.CreateRoundedRectanglePath(full, S(12)))
-        using (var fill = new SolidBrush(UITheme.White))
-        using (var border = new Pen(UITheme.Neutral200, 1f))
+        var button = new ProjectActionButton
         {
-            g.FillPath(fill, cardPath);
-            using var headerPath = ProjectSettingsControl.CreateTopRoundedPath(new Rectangle(0, 0, Width - 1, headerH), S(12));
-            using var headerFill = new SolidBrush(UITheme.Neutral50);
-            g.FillPath(headerFill, headerPath);
-            using var divider = new Pen(UITheme.Neutral200, 1f);
-            g.DrawLine(divider, 1, headerH - 1, Width - 2, headerH - 1);
-            g.DrawPath(border, cardPath);
-        }
-        string title = kind switch
-        {
-            ProjectSettingsTabKind.Roles => Ui.T("RolesAndPermissions"),
-            ProjectSettingsTabKind.Platforms => Ui.T("Platforms"),
-            _ => Ui.T("Tags")
+            Style = style,
+            Font = UITheme.FontAuthBodySemibold,
+            Height = S(height),
+            UseMnemonic = false
         };
-        TextRenderer.DrawText(g, title, UITheme.FontAuthBodySemibold,
-            new Rectangle(pad, 0, Math.Max(1, Width - pad * 2), headerH), UITheme.AuthTextPrimary,
-            TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine |
-            TextFormatFlags.NoPrefix | TextFormatFlags.NoPadding | TextFormatFlags.EndEllipsis);
+        Ui.Observe(button, () =>
+        {
+            button.Text = Ui.T(key);
+            button.Width = ButtonWidth(button, button.Text);
+        });
+        return button;
     }
 
-    private Label Intro(string key)
+    private int ButtonWidth(ProjectActionButton button, string text) =>
+        Math.Max(S(80),
+            TextRenderer.MeasureText(text, button.Font, Size.Empty,
+                TextFormatFlags.SingleLine | TextFormatFlags.NoPadding | TextFormatFlags.NoPrefix).Width + S(36));
+
+    private static Panel ButtonRow(Control button, int topGap = 0)
+    {
+        var row = new Panel { Height = button.Height + topGap, BackColor = UITheme.White, Margin = Padding.Empty };
+        button.Location = new Point(0, topGap);
+        row.Controls.Add(button);
+        return row;
+    }
+
+    private Label AddMessageRow(string text, Color color)
     {
         var label = new Label
         {
             AutoSize = true,
             Font = UITheme.FontAuthBody,
-            ForeColor = UITheme.AuthTextSecondary,
+            ForeColor = color,
             BackColor = UITheme.White,
             UseMnemonic = false,
+            Text = text,
             Margin = new Padding(0, 0, 0, S(4))
         };
-        Ui.Observe(label, () => { label.Text = Ui.T(key); ApplyLayout(); });
-        introLabels.Add(label);
+        TrackLabel(label, text);
+        AddRow(label, 10);
         return label;
     }
 
-    private SettingsActionButton ActionButton(string key, SettingsButtonKind buttonKind, int height = 36)
+    private void AddRetryRow()
     {
-        var button = new SettingsActionButton
+        var retry = CreateActionButton("Reload");
+        retry.Click += async (_, _) =>
         {
-            Kind = buttonKind,
-            Height = S(height),
-            UseMnemonic = false
+            if (IsDisposed || projectId <= 0) return;
+            ProjectRole role = projects.Context.Current is { } current && current.ProjectId == projectId
+                ? current.Role
+                : loadedRole;
+            await LoadAsync(role, projectId, parentToken);
         };
-        Ui.Observe(button, () => button.Text = Ui.T(key));
-        button.Width = button.PreferredWidth;
-        return button;
+        AddRow(ButtonRow(retry, S(4)), 0);
     }
 
-    // ------------------------- Vai trò & quyền -------------------------
-
-    private Panel ButtonRow(Control button)
-    {
-        var row = new Panel { Height = button.Height, BackColor = UITheme.White, Margin = Padding.Empty };
-        button.Dock = DockStyle.Left;
-        row.Controls.Add(button);
-        return row;
-    }
+    // ------------------------- Vai trò và quyền -------------------------
 
     private void BuildRoles()
     {
-        AddRow(Intro("SettingsRolesIntro"), 20);
-        roleMatrix = new RoleMatrix();
-        AddRow(roleMatrix, 16);
+        HeaderCount = 3;
+        AddNoticeBannerRow("SettingsRolesIntro", 12);
+        var matrix = new RoleMatrix();
+        OnContentWidth(matrix.ApplyWidth);
+        AddRow(matrix, 16);
         if (isOwner)
         {
-            var changeRole = ActionButton("ChangeRole", SettingsButtonKind.Primary);
+            var changeRole = CreateActionButton("ChangeRole");
             changeRole.Click += (_, _) => ChangeRoleRequested?.Invoke(this, EventArgs.Empty);
             AddRow(ButtonRow(changeRole), 0);
         }
         else
         {
-            AddRow(Intro("SettingsRolesManageHint"), 12);
-            var viewMembers = ActionButton("ViewMembers", SettingsButtonKind.Secondary);
+            AddTextRow("SettingsRolesManageHint", UITheme.AuthTextSecondary, UITheme.FontAuthBody, 12);
+            var viewMembers = CreateActionButton("ViewMembers");
             viewMembers.Click += (_, _) => ChangeRoleRequested?.Invoke(this, EventArgs.Empty);
             AddRow(ButtonRow(viewMembers), 0);
         }
@@ -312,30 +274,33 @@ internal sealed class ProjectSettingsTabContent : Panel, IProjectSettingsTabPane
 
         public RoleMatrix()
         {
-            BackColor = UITheme.Neutral200;
+            BackColor = UITheme.White;
             Margin = Padding.Empty;
+            Padding = new Padding(1);
+            SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint |
+                     ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true);
+            DoubleBuffered = true;
+
             grid = new TableLayoutPanel
             {
                 Dock = DockStyle.Fill,
                 ColumnCount = 2,
                 RowCount = 4,
-                BackColor = UITheme.Neutral200,
-                CellBorderStyle = TableLayoutPanelCellBorderStyle.Single,
+                BackColor = UITheme.White,
                 Margin = Padding.Empty,
                 Padding = Padding.Empty
             };
             grid.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, S(170)));
             grid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
-            for (int r = 0; r < 4; r++) grid.RowStyles.Add(new RowStyle(SizeType.Absolute, S(38)));
-            Controls.Add(grid);
-
             for (int r = 0; r < 4; r++)
             {
-                cells[r, 0] = MakeCell(r == 0);
-                cells[r, 1] = MakeCell(r == 0);
+                grid.RowStyles.Add(new RowStyle(SizeType.Absolute, S(42)));
+                cells[r, 0] = MakeCell(r == 0, r == 3, false);
+                cells[r, 1] = MakeCell(r == 0, r == 3, true);
                 grid.Controls.Add(cells[r, 0], 0, r);
                 grid.Controls.Add(cells[r, 1], 1, r);
             }
+            Controls.Add(grid);
             Ui.Observe(this, () =>
             {
                 for (int r = 0; r < 4; r++)
@@ -345,130 +310,162 @@ internal sealed class ProjectSettingsTabContent : Panel, IProjectSettingsTabPane
             });
         }
 
+        private Label MakeCell(bool header, bool lastRow, bool description)
+        {
+            var cell = new Label
+            {
+                AutoSize = false,
+                Dock = DockStyle.Fill,
+                BackColor = header ? UITheme.Neutral50 : UITheme.White,
+                ForeColor = header ? UITheme.Neutral600 : description ? UITheme.Neutral600 : UITheme.AuthTextPrimary,
+                Font = header ? UITheme.FontAuthLabel : description ? UITheme.FontAuthBody : UITheme.FontAuthBodySemibold,
+                Padding = new Padding(S(14), S(10), S(14), S(10)),
+                Margin = Padding.Empty,
+                TextAlign = ContentAlignment.MiddleLeft,
+                UseMnemonic = false
+            };
+            if (!lastRow)
+            {
+                cell.Paint += (_, e) =>
+                {
+                    using var pen = new Pen(UITheme.Neutral100, 1f);
+                    e.Graphics.DrawLine(pen, 0, cell.Height - 1, cell.Width, cell.Height - 1);
+                };
+            }
+            return cell;
+        }
+
+        protected override void OnLayout(LayoutEventArgs e)
+        {
+            base.OnLayout(e);
+            ClipGrid();
+        }
+
+        protected override void OnResize(EventArgs eventargs)
+        {
+            base.OnResize(eventargs);
+            ClipGrid();
+        }
+
+        protected override void OnDpiChangedAfterParent(EventArgs e)
+        {
+            base.OnDpiChangedAfterParent(e);
+            ApplyWidth(Width);
+        }
+
+        private void ClipGrid()
+        {
+            // OnLayout có thể chạy ngay khi constructor còn đang gán Padding, trước khi field grid được tạo.
+            if (grid is null || grid.IsDisposed || grid.Width <= 2 || grid.Height <= 2) return;
+            using var path = UITheme.CreateRoundedRectanglePath(
+                new Rectangle(0, 0, grid.Width - 1, grid.Height - 1), Math.Max(2, S(10) - 1));
+            Region? old = grid.Region;
+            grid.Region = new Region(path);
+            old?.Dispose();
+        }
+
         public void ApplyWidth(int width)
         {
-            if (width <= 2) return;
-            int padX = S(12);
+            if (width <= 2 || IsDisposed) return;
+            int padX = S(14);
             int padY = S(10);
-            int firstCol = S(170);
-            int secondCol = Math.Max(S(160), width - firstCol - 2);
-            int total = 1;
+            int innerW = Math.Max(1, width - 2);
+            int firstCol = Math.Min(S(180), Math.Max(S(120), innerW / 3));
+            int secondCol = Math.Max(S(140), innerW - firstCol);
+            grid.ColumnStyles[0].Width = firstCol;
+            int total = 0;
             for (int r = 0; r < 4; r++)
             {
                 int h0 = TextRenderer.MeasureText(cells[r, 0].Text, cells[r, 0].Font,
                     new Size(Math.Max(40, firstCol - padX * 2), 0), TextFormatFlags.WordBreak | TextFormatFlags.NoPrefix).Height;
                 int h1 = TextRenderer.MeasureText(cells[r, 1].Text, cells[r, 1].Font,
                     new Size(Math.Max(40, secondCol - padX * 2), 0), TextFormatFlags.WordBreak | TextFormatFlags.NoPrefix).Height;
-                int rowH = Math.Max(S(38), Math.Max(h0, h1) + padY * 2);
+                int rowH = Math.Max(S(42), Math.Max(h0, h1) + padY * 2);
                 grid.RowStyles[r].Height = rowH;
-                total += rowH + 1;
+                total += rowH;
             }
-            if (Height != total) Height = total;
+            int wanted = total + 2;
+            if (Height != wanted) Height = wanted;
+            ClipGrid();
         }
 
-        private Label MakeCell(bool header) => new()
+        protected override void OnPaint(PaintEventArgs e)
         {
-            AutoSize = false,
-            Dock = DockStyle.Fill,
-            BackColor = header ? UITheme.Neutral50 : UITheme.White,
-            ForeColor = header ? UITheme.Neutral700 : UITheme.AuthTextPrimary,
-            Font = header ? UITheme.FontLabelBold : UITheme.FontAuthBody,
-            Padding = new Padding(S(12), S(10), S(12), S(10)),
-            Margin = Padding.Empty,
-            TextAlign = ContentAlignment.MiddleLeft,
-            UseMnemonic = false
-        };
+            if (Width <= 2 || Height <= 2) return;
+            Graphics g = e.Graphics;
+            g.SmoothingMode = SmoothingMode.AntiAlias;
+            g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.ClearTypeGridFit;
+            g.Clear(Parent?.BackColor ?? UITheme.White);
+            var rect = new Rectangle(0, 0, Width - 1, Height - 1);
+            using var path = UITheme.CreateRoundedRectanglePath(rect, S(10));
+            using var fill = new SolidBrush(UITheme.White);
+            using var pen = new Pen(UITheme.Neutral200, 1f);
+            g.FillPath(fill, path);
+            g.DrawPath(pen, path);
+        }
     }
 
     // ------------------------- Nền tảng -------------------------
 
-    private async Task BuildPlatformsAsync(CancellationToken token)
+    private void BuildPlatformsLoading()
     {
-        AddRow(Intro("SettingsPlatformsIntro"), 8);
-        var loadingLabel = Intro("SettingsTabLoading");
-        AddRow(loadingLabel, 12);
-        long loadProjectId = projectId;
+        AddNoticeBannerRow("SettingsPlatformsIntro", 12);
+        AddTextRow("SettingsTabLoading", UITheme.AuthTextSecondary, UITheme.FontAuthBody, 0);
+    }
+
+    private async Task LoadPlatformsAsync(CancellationToken token)
+    {
+        var result = await projects.GetPlatformsAsync(projectId, token);
+        if (IsDisposed || token.IsCancellationRequested) return;
+
+        BeginRowsUpdate();
         try
         {
-
-            var result = await projects.GetPlatformsAsync(projectId, token);
-            loadingLabel.Visible = false;
-            if (IsDisposed || token.IsCancellationRequested) return;
+            HeaderCount = result.Platforms.Count;
+            ClearRows();
+            platformBoxes.Clear();
+            savePlatformsButton = null;
+            platformsDirty = false;
+            AddNoticeBannerRow("SettingsPlatformsIntro", 12);
             if (result.Platforms.Count == 0)
             {
-                AddRow(Intro("SettingsPlatformsEmpty"), 16);
+                AddTextRow("SettingsPlatformsEmpty", UITheme.AuthTextSecondary, UITheme.FontAuthBody, 0);
                 return;
             }
             foreach (var item in result.Platforms)
             {
-                var box = new PlatformCheckBox(item) { Enabled = canManage };
+                var box = new PlatformCheckBox(item, canManage) { Enabled = canManage };
                 box.CheckedChanged += (_, _) =>
                 {
                     if (canManage && !IsDisposed)
                     {
                         platformsDirty = true;
-                        if (savePlatformsButton is not null && !savePlatformsButton.IsDisposed) savePlatformsButton.Enabled = true;
-                        ApplyLayout();
+                        if (savePlatformsButton is { IsDisposed: false } save) save.Enabled = true;
                     }
                 };
                 platformBoxes.Add(box);
-                AddRow(box, 4);
+                AddRow(box, 0);
             }
             if (canManage)
             {
-                var save = ActionButton("SaveChanges", SettingsButtonKind.Primary);
+                var save = CreateActionButton("SaveChanges");
                 save.Enabled = false;
                 save.Click += async (_, _) => await UpdatePlatformsAsync(save);
                 savePlatformsButton = save;
-                AddRow(ButtonRow(save), 8);
+                AddRow(ButtonRow(save, S(12)), 0);
             }
-            else AddRow(Intro("SettingsPlatformsReadOnly"), 0);
-            ApplyLayout();
-        }
-        catch (OperationCanceledException) when (token.IsCancellationRequested || IsDisposed) { }
-        catch (Exception error) when (error is ApiException or ApiBusinessException)
-        {
-            loadingLabel.Visible = false;
-            if (!IsDisposed)
+            else
             {
-                AddRow(IntroForMessage(ProjectSettingsErrorClassifier.Message(error, schemaKey: "SettingsPlatformNotReady")), 8);
-                AddRetryRow(loadProjectId);
-                ApplyLayout();
+                AddTextRow("SettingsPlatformsReadOnly", UITheme.AuthTextSecondary, UITheme.FontAuthBody, 0);
             }
+        }
+        finally
+        {
+            EndRowsUpdate();
         }
     }
 
-    private Label IntroForMessage(string text)
-    {
-        var label = new Label
-        {
-            AutoSize = true,
-            Font = UITheme.FontAuthBody,
-            ForeColor = UITheme.AuthTextSecondary,
-            BackColor = UITheme.White,
-            UseMnemonic = false,
-            Text = text,
-            Margin = new Padding(0, 0, 0, S(4))
-        };
-        introLabels.Add(label);
-        return label;
-    }
-
-    private void AddRetryRow(long forProjectId)
-    {
-        var retry = ActionButton("Reload", SettingsButtonKind.Secondary);
-        retry.Click += async (_, _) =>
-        {
-            if (IsDisposed || forProjectId != projectId) return;
-            var currentRole = projects.Context.Current is { ProjectId: var pid } current && pid == forProjectId
-                ? current.Role
-                : (isOwner ? ProjectRole.Owner : ProjectRole.Creator);
-            await LoadAsync(currentRole, forProjectId, parentToken);
-        };
-        AddRow(ButtonRow(retry), 0);
-    }
-
-    private async Task UpdatePlatformsAsync(SettingsActionButton button)
+    private async Task UpdatePlatformsAsync(ProjectActionButton button)
     {
         if (!canManage || !platformsDirty || platformsMutating || button.IsDisposed) return;
         platformsMutating = true;
@@ -505,42 +502,118 @@ internal sealed class ProjectSettingsTabContent : Panel, IProjectSettingsTabPane
 
     private sealed class PlatformCheckBox : CheckBox
     {
+        private bool hover;
+
         public long PlatformId { get; }
 
-        public PlatformCheckBox(ProjectPlatformItem item)
+        public PlatformCheckBox(ProjectPlatformItem item, bool editable)
         {
             PlatformId = item.PlatformId;
             Checked = item.Enabled;
-            Enabled = false;
             AutoSize = false;
-            Height = 36;
+            Height = S(48);
+            MinimumSize = new Size(0, S(48));
             Font = UITheme.FontAuthBody;
             ForeColor = UITheme.AuthTextPrimary;
             BackColor = UITheme.White;
             UseMnemonic = false;
+            Cursor = editable ? Cursors.Hand : Cursors.Default;
+            SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint |
+                     ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true);
             // Tên nền tảng là tên riêng, không dịch theo ngôn ngữ giao diện.
             Text = item.Name;
         }
 
-        public void ApplyWidth(int width) => Width = Math.Max(80, width);
+        private int S(int value) => (int)Math.Round(value * DeviceDpi / 96f);
+
+        protected override void OnMouseEnter(EventArgs e) { base.OnMouseEnter(e); hover = true; Invalidate(); }
+        protected override void OnMouseLeave(EventArgs e) { base.OnMouseLeave(e); hover = false; Invalidate(); }
+        protected override void OnEnabledChanged(EventArgs e)
+        {
+            base.OnEnabledChanged(e);
+            hover = false;
+            Cursor = Enabled ? Cursors.Hand : Cursors.Default;
+            Invalidate();
+        }
+
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            if (Width <= 2 || Height <= 2) return;
+            Graphics g = e.Graphics;
+            g.SmoothingMode = SmoothingMode.AntiAlias;
+            g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.ClearTypeGridFit;
+            g.Clear(Parent?.BackColor ?? UITheme.White);
+
+            int pad = S(4);
+            using (var divider = new Pen(UITheme.Neutral100, 1f))
+                g.DrawLine(divider, pad, Height - 1, Width - pad, Height - 1);
+
+            int box = S(18);
+            int x = pad;
+            int y = (Height - box) / 2;
+            var boxRect = new Rectangle(x, y, box - 1, box - 1);
+            using (var boxPath = UITheme.CreateRoundedRectanglePath(boxRect, S(5)))
+            {
+                if (Checked)
+                {
+                    using var fill = new SolidBrush(Enabled ? UITheme.Black : UITheme.Neutral400);
+                    g.FillPath(fill, boxPath);
+                }
+                else
+                {
+                    using var fill = new SolidBrush(Enabled ? UITheme.White : UITheme.Neutral50);
+                    g.FillPath(fill, boxPath);
+                    Color border = !Enabled ? UITheme.Neutral200 : hover ? UITheme.Neutral900 : UITheme.Neutral300;
+                    using var pen = new Pen(border, 1f);
+                    g.DrawPath(pen, boxPath);
+                }
+                if (Checked)
+                {
+                    using var check = new Pen(UITheme.White, Math.Max(1.6f, 2f * DeviceDpi / 96f))
+                    {
+                        StartCap = LineCap.Round,
+                        EndCap = LineCap.Round,
+                        LineJoin = LineJoin.Round
+                    };
+                    Point[] points =
+                    [
+                        new(x + (int)(box * 0.26), y + (int)(box * 0.52)),
+                        new(x + (int)(box * 0.44), y + (int)(box * 0.70)),
+                        new(x + (int)(box * 0.76), y + (int)(box * 0.30))
+                    ];
+                    g.DrawLines(check, points);
+                }
+            }
+
+            int textX = x + box + S(12);
+            Color fore = Enabled ? UITheme.AuthTextPrimary : UITheme.Neutral400;
+            Font font = Checked && Enabled ? UITheme.FontAuthBodySemibold : UITheme.FontAuthBody;
+            TextRenderer.DrawText(g, Text, font,
+                new Rectangle(textX, 0, Math.Max(1, Width - textX - S(4)), Height), fore,
+                TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine |
+                TextFormatFlags.NoPrefix | TextFormatFlags.EndEllipsis);
+        }
     }
 
     // ------------------------- Thẻ (Tags) -------------------------
 
-    private async Task BuildTagsAsync(CancellationToken token)
+    private void BuildTagsLoading()
     {
-        AddRow(Intro("SettingsTagsIntro"), 12);
-        if (!canManage) AddRow(Intro("SettingsTagReadOnly"), 12);
+        AddNoticeBannerRow("SettingsTagsIntro", 12);
+        if (!canManage) AddNoticeBannerRow("SettingsTagReadOnly", 12);
+        BuildTagsEditor();
+        AddTextRow("SettingsTabLoading", UITheme.AuthTextSecondary, UITheme.FontAuthBody, 0);
+    }
 
-        var inputBorder = new Panel
+    private void BuildTagsEditor()
+    {
+        var inputBorder = new BufferedFieldPanel
         {
             BackColor = UITheme.White,
             ForeColor = UITheme.Neutral300,
             Padding = new Padding(S(12), 0, S(12), 0),
-            Height = S(40),
-            Margin = new Padding(0, 0, S(8), 0),
-            Dock = DockStyle.Left,
-            Width = S(320)
+            Margin = Padding.Empty,
+            Dock = DockStyle.Fill
         };
         var input = new TextBox
         {
@@ -556,9 +629,10 @@ internal sealed class ProjectSettingsTabContent : Panel, IProjectSettingsTabPane
         inputBorder.Height = S(40);
         inputBorder.Margin = new Padding(0, 0, S(8), 0);
 
-        var addButton = ActionButton("SettingsTagAdd", SettingsButtonKind.Primary, 40);
-        addButton.Margin = new Padding(S(8), 0, 0, 0);
-        addButton.Dock = DockStyle.Left;
+        var addButton = CreateActionButton("SettingsTagAdd", RoundButtonStyle.Secondary, 40);
+        addButton.Dock = DockStyle.None;
+        addButton.Anchor = AnchorStyles.Left;
+        addButton.Margin = Padding.Empty;
         addButton.Enabled = canManage;
         addTagButton = addButton;
         addButton.Click += async (_, _) => await CreateTagAsync(input);
@@ -570,45 +644,58 @@ internal sealed class ProjectSettingsTabContent : Panel, IProjectSettingsTabPane
                 await CreateTagAsync(input);
             }
         };
-        var addRow = new Panel { Height = S(40), Margin = new Padding(0, 0, 0, S(16)), BackColor = UITheme.White };
-        addRow.Controls.Add(addButton);
-        addRow.Controls.Add(inputBorder);
-        AddRow(addRow, 16);
+        var addRow = new TableLayoutPanel
+        {
+            Height = S(40),
+            MinimumSize = new Size(0, S(40)),
+            Margin = new Padding(0, 0, 0, S(12)),
+            BackColor = UITheme.White,
+            ColumnCount = 3,
+            RowCount = 1,
+            Padding = Padding.Empty
+        };
+        addRow.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, S(340)));
+        addRow.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, S(8)));
+        addRow.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+        addRow.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+        addRow.Controls.Add(inputBorder, 0, 0);
+        addRow.Controls.Add(addButton, 2, 0);
+        AddRow(addRow, 12);
+    }
 
-        var tagLoading = Intro("SettingsTabLoading");
-        AddRow(tagLoading, 8);
-        long loadProjectId = projectId;
+    private async Task LoadTagsAsync(CancellationToken token)
+    {
+        var result = await projects.GetTagsAsync(projectId, token);
+        if (IsDisposed || token.IsCancellationRequested) return;
+
+        BeginRowsUpdate();
         try
         {
-
-            var result = await projects.GetTagsAsync(projectId, token);
-            tagLoading.Visible = false;
-            if (IsDisposed || token.IsCancellationRequested) return;
+            HeaderCount = result.Tags.Count;
+            ClearRows();
+            tagRows.Clear();
+            addTagButton = null;
+            AddNoticeBannerRow("SettingsTagsIntro", 12);
+            if (!canManage) AddNoticeBannerRow("SettingsTagReadOnly", 12);
+            BuildTagsEditor();
             if (result.Tags.Count == 0)
             {
-                AddRow(Intro("SettingsTagEmpty"), 0);
+                AddTextRow("SettingsTagEmpty", UITheme.AuthTextSecondary, UITheme.FontAuthBody, 0);
                 return;
             }
             foreach (var tag in result.Tags)
             {
-                var row = new TagRow(tag, canManage,
+                var row = new TagRow(tag, canManage, ButtonWidth,
                     async edited => await RenameTagAsync(tag.TagId, edited),
                     async () => await DeleteTagAsync(tag));
+                OnContentWidth(row.ApplyWidth);
                 tagRows.Add(row);
                 AddRow(row, 0);
             }
-            ApplyLayout();
         }
-        catch (OperationCanceledException) when (token.IsCancellationRequested || IsDisposed) { }
-        catch (Exception error) when (error is ApiException or ApiBusinessException)
+        finally
         {
-            tagLoading.Visible = false;
-            if (!IsDisposed)
-            {
-                AddRow(IntroForMessage(ProjectSettingsErrorClassifier.Message(error)), 8);
-                AddRetryRow(loadProjectId);
-                ApplyLayout();
-            }
+            EndRowsUpdate();
         }
     }
 
@@ -717,117 +804,167 @@ internal sealed class ProjectSettingsTabContent : Panel, IProjectSettingsTabPane
         await LoadAsync(role, projectId, parentToken);
     }
 
-    private sealed class TagRow : Panel
+    private sealed class TagPillLabel : Label
     {
+        public TagPillLabel()
+        {
+            SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint |
+                     ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true);
+            AutoSize = false;
+            BackColor = UITheme.White;
+            UseMnemonic = false;
+        }
+
         private int S(int value) => (int)Math.Round(value * DeviceDpi / 96f);
 
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            if (Width <= 2 || Height <= 2) return;
+            Graphics g = e.Graphics;
+            g.SmoothingMode = SmoothingMode.AntiAlias;
+            g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.ClearTypeGridFit;
+            g.Clear(Parent?.BackColor ?? UITheme.White);
+            var rect = new Rectangle(0, 0, Width - 1, Height - 1);
+            using (var path = UITheme.CreateRoundedRectanglePath(rect, S(6)))
+            using (var fill = new SolidBrush(UITheme.Neutral100))
+                g.FillPath(fill, path);
+            TextRenderer.DrawText(g, Text, Font,
+                new Rectangle(S(12), 0, Math.Max(1, Width - S(24)), Height), ForeColor,
+                TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine |
+                TextFormatFlags.NoPadding | TextFormatFlags.NoPrefix | TextFormatFlags.EndEllipsis);
+        }
+    }
+
+    private sealed class TagRow : Panel
+    {
         private readonly bool canManage;
         private readonly Func<string, Task> rename;
         private readonly Func<Task> delete;
-        private readonly Label pill = new();
+        private readonly Func<ProjectActionButton, string, int> measureButton;
+        private readonly TagPillLabel pill = new();
         private readonly TextBox editor = new();
-        private readonly SettingsActionButton renameButton = new();
-        private readonly SettingsActionButton saveButton = new();
-        private readonly SettingsActionButton cancelButton = new();
-        private readonly SettingsActionButton deleteButton = new();
+        private readonly Panel editorHost;
+        private readonly ProjectActionButton renameButton = new();
+        private readonly ProjectActionButton saveButton = new();
+        private readonly ProjectActionButton cancelButton = new();
+        private readonly ProjectActionButton deleteButton = new();
         private bool editing;
 
-        public TagRow(ProjectTagItem tag, bool canManage, Func<string, Task> rename, Func<Task> delete)
+        public TagRow(ProjectTagItem tag, bool canManage, Func<ProjectActionButton, string, int> measureButton,
+            Func<string, Task> rename, Func<Task> delete)
         {
             this.canManage = canManage;
+            this.measureButton = measureButton;
             this.rename = rename;
             this.delete = delete;
             BackColor = UITheme.White;
-            Height = S(48);
+            Height = S(56);
+            MinimumSize = new Size(0, S(56));
             Margin = Padding.Empty;
+            SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint |
+                     ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true);
+            DoubleBuffered = true;
 
-            pill.AutoSize = false;
-            pill.BackColor = UITheme.Neutral100;
-            pill.ForeColor = UITheme.Neutral800;
             pill.Font = UITheme.FontAuthBodySemibold;
-            pill.TextAlign = ContentAlignment.MiddleLeft;
-            pill.Padding = new Padding(S(10), 0, S(10), 0);
+            pill.ForeColor = UITheme.AuthTextPrimary;
             pill.Text = tag.Name;
-            pill.UseMnemonic = false;
 
             editor.BorderStyle = BorderStyle.None;
             editor.Font = UITheme.FontAuthBody;
             editor.ForeColor = UITheme.AuthTextPrimary;
             editor.BackColor = UITheme.White;
             editor.Text = tag.Name;
-            editor.Visible = false;
+            editorHost = new BufferedFieldPanel { Height = S(36), BackColor = UITheme.White, Visible = false };
+            editorHost.Controls.Add(editor);
+            UiTheme.StyleField(editorHost, editor);
+            editorHost.Height = S(36);
 
-            ConfigureButton(renameButton, SettingsButtonKind.Secondary, "SettingsTagRename");
-            ConfigureButton(saveButton, SettingsButtonKind.Primary, "Save");
-            ConfigureButton(cancelButton, SettingsButtonKind.Secondary, "Cancel");
-            ConfigureButton(deleteButton, SettingsButtonKind.Danger, "SettingsTagDelete");
+            ConfigureButton(renameButton, "SettingsTagRename", RoundButtonStyle.Secondary);
+            ConfigureButton(saveButton, "Save", RoundButtonStyle.Secondary);
+            ConfigureButton(cancelButton, "Cancel", RoundButtonStyle.Secondary);
+            ConfigureButton(deleteButton, "SettingsTagDelete", RoundButtonStyle.DangerGhost);
+            saveButton.Visible = false;
+            cancelButton.Visible = false;
             renameButton.Click += (_, _) => BeginEdit();
             saveButton.Click += async (_, _) => { string name = editor.Text.Trim(); EndEdit(); await rename(name); };
             cancelButton.Click += (_, _) => EndEdit();
             deleteButton.Click += async (_, _) => await delete();
 
-            Controls.AddRange([pill, editor, renameButton, saveButton, cancelButton, deleteButton]);
+            Controls.AddRange([pill, editorHost, renameButton, saveButton, cancelButton, deleteButton]);
             ApplyWidth(600);
             Paint += (_, e) =>
             {
                 using var pen = new Pen(UITheme.Neutral100, 1f);
-                e.Graphics.DrawLine(pen, 0, 0, Width, 0);
+                e.Graphics.DrawLine(pen, S(4), Height - 1, Width - S(4), Height - 1);
             };
         }
 
-        private void ConfigureButton(SettingsActionButton button, SettingsButtonKind kind, string key)
+        private int S(int value) => (int)Math.Round(value * DeviceDpi / 96f);
+
+        private void ConfigureButton(ProjectActionButton button, string key, RoundButtonStyle kind)
         {
-            button.Kind = kind;
-            button.Height = S(32);
+            button.Style = kind;
+            button.Font = UITheme.FontAuthBodySemibold;
+            button.Height = S(36);
             button.UseMnemonic = false;
-            Ui.Observe(button, () => { button.Text = Ui.T(key); button.Width = button.PreferredWidth; ApplyWidth(Width); });
-            button.Width = button.PreferredWidth;
+            Ui.Observe(button, () =>
+            {
+                button.Text = Ui.T(key);
+                button.Width = measureButton(button, button.Text);
+                ApplyWidth(Width);
+            });
         }
 
         private void BeginEdit()
         {
             editing = true;
+            editor.Text = pill.Text;
             pill.Visible = false;
             renameButton.Visible = false;
             deleteButton.Visible = false;
-            editor.Visible = true;
+            editorHost.Visible = true;
             saveButton.Visible = true;
             cancelButton.Visible = true;
+            ApplyWidth(Width);
             editor.Focus();
             editor.SelectAll();
-            ApplyWidth(Width);
         }
 
         private void EndEdit()
         {
             editing = false;
-            editor.Visible = false;
+            editorHost.Visible = false;
             saveButton.Visible = false;
             cancelButton.Visible = false;
             pill.Visible = true;
-            renameButton.Visible = canManage;
-            deleteButton.Visible = canManage;
+            renameButton.Visible = canManage && !editing;
+            deleteButton.Visible = canManage && !editing;
             ApplyWidth(Width);
         }
 
         public void ApplyWidth(int width)
         {
-            if (width <= 2) return;
-            int pad = S(16);
+            if (width <= 2 || IsDisposed) return;
+            int pad = S(4);
             int gap = S(8);
-            int pillW = Math.Max(S(120), Math.Min(S(320), width / 2));
-            pill.SetBounds(pad, (Height - S(32)) / 2, pillW, S(32));
-            int nameW = Math.Max(S(120), width - pad * 2 - renameButton.Width - deleteButton.Width - gap * 2);
-            editor.SetBounds(pad, (Height - S(32)) / 2, Math.Min(nameW, S(320)), S(32));
+            int rowH = S(56);
+            if (Height != rowH) Height = rowH;
+
             int right = width - pad;
-            deleteButton.Left = right - deleteButton.Width;
-            deleteButton.Top = (Height - deleteButton.Height) / 2;
-            renameButton.Left = deleteButton.Left - gap - renameButton.Width;
-            renameButton.Top = (Height - renameButton.Height) / 2;
-            saveButton.Left = right - saveButton.Width;
-            saveButton.Top = (Height - saveButton.Height) / 2;
-            cancelButton.Left = saveButton.Left - gap - cancelButton.Width;
-            cancelButton.Top = (Height - cancelButton.Height) / 2;
+            deleteButton.Location = new Point(right - deleteButton.Width, (rowH - deleteButton.Height) / 2);
+            renameButton.Location = new Point(deleteButton.Left - gap - renameButton.Width, (rowH - renameButton.Height) / 2);
+            saveButton.Location = new Point(right - saveButton.Width, (rowH - saveButton.Height) / 2);
+            cancelButton.Location = new Point(saveButton.Left - gap - cancelButton.Width, (rowH - cancelButton.Height) / 2);
+
+            int actionsW = Math.Max(renameButton.Width + gap + deleteButton.Width, saveButton.Width + gap + cancelButton.Width);
+            int maxPill = Math.Max(S(72), width - pad * 2 - actionsW - gap * 2);
+            int textW = TextRenderer.MeasureText(pill.Text, pill.Font, Size.Empty,
+                TextFormatFlags.SingleLine | TextFormatFlags.NoPadding | TextFormatFlags.NoPrefix).Width;
+            int pillW = Math.Clamp(textW + S(24), Math.Min(S(48), maxPill), maxPill);
+            pill.SetBounds(pad, (rowH - S(32)) / 2, pillW, S(32));
+
+            int editorW = Math.Max(S(120), cancelButton.Left - gap - pad);
+            editorHost.SetBounds(pad, (rowH - S(36)) / 2, editorW, S(36));
             renameButton.Visible = canManage && !editing;
             deleteButton.Visible = canManage && !editing;
         }
@@ -835,7 +972,23 @@ internal sealed class ProjectSettingsTabContent : Panel, IProjectSettingsTabPane
 
     protected override void Dispose(bool disposing)
     {
-        if (disposing) { loadTokens.Cancel(); mutationTokens.Cancel(); mutationTokens.Dispose(); }
+        if (disposing)
+        {
+            loadTokens.Cancel();
+            loadTokens.Dispose();
+            mutationTokens.Cancel();
+            mutationTokens.Dispose();
+        }
         base.Dispose(disposing);
+    }
+
+    private sealed class BufferedFieldPanel : Panel
+    {
+        public BufferedFieldPanel()
+        {
+            SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint |
+                     ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true);
+            DoubleBuffered = true;
+        }
     }
 }
