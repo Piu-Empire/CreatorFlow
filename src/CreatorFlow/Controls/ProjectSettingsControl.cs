@@ -558,15 +558,39 @@ public sealed class ProjectSettingsControl : UserControl
         }
     }
 
+    private const int WmSetRedraw = 0x000B;
+
     private void SelectSettingsTab(ProjectSettingsTabKind kind)
     {
+        if (IsDisposed) return;
+        if (activeSettingsTab == kind && tabEntries.TryGetValue(kind, out var currentEntry) && currentEntry.Selected)
+            return;
+
         activeSettingsTab = kind;
         foreach (var entry in tabEntries) entry.Value.Selected = entry.Key == kind;
-        message.Text = string.Empty;
-        message.Visible = false;
-        ResetCardsForData();
-        RequestLayout();
-        if (kind != ProjectSettingsTabKind.Manage) _ = LoadSettingsTabAsync(kind);
+
+        bool canFreeze = IsHandleCreated && !IsDisposed;
+        if (canFreeze)
+            ProjectSettingsCardPanel.SendMessage(Handle, WmSetRedraw, IntPtr.Zero, IntPtr.Zero);
+        try
+        {
+            message.Text = string.Empty;
+            message.Visible = false;
+            ResetCardsForData();
+            // Khởi tạo trạng thái tải đồng bộ của tab ngay bên trong khối đóng băng WM_SETREDRAW
+            // để khung thẻ được đo chiều cao và vẽ trọn vẹn trong đúng 1 khung hình duy nhất, không nháy co giãn 2 nhịp.
+            if (kind != ProjectSettingsTabKind.Manage) _ = LoadSettingsTabAsync(kind);
+            RequestLayout();
+        }
+        finally
+        {
+            if (canFreeze && !IsDisposed && IsHandleCreated)
+            {
+                ProjectSettingsCardPanel.SendMessage(Handle, WmSetRedraw, new IntPtr(1), IntPtr.Zero);
+                Invalidate(true);
+                Update();
+            }
+        }
     }
 
     private async Task LoadSettingsTabAsync(ProjectSettingsTabKind kind)
@@ -765,7 +789,7 @@ public sealed class ProjectSettingsControl : UserControl
         return path;
     }
 
-    private static GraphicsPath CreateBottomRoundedPath(Rectangle bounds, int radius)
+    internal static GraphicsPath CreateBottomRoundedPath(Rectangle bounds, int radius)
     {
         var path = new GraphicsPath();
         if (bounds.Width <= 0 || bounds.Height <= 0) return path;
@@ -1372,8 +1396,10 @@ public sealed class ProjectSettingsControl : UserControl
             get => selected;
             set
             {
+                if (selected == value) return;
                 selected = value;
-                if (!value) fillColor = targetFill = UITheme.White;
+                fillColor = targetFill = UITheme.White;
+                UiTheme.AnimateColor(this, UITheme.White, UITheme.White, _ => { }, 0);
                 Invalidate();
             }
         }

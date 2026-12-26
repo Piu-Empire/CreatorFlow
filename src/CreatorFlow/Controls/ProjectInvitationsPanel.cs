@@ -1,3 +1,4 @@
+using System.Drawing.Drawing2D;
 using System.Net.Mail;
 using CreatorFlow.Contracts.Invitations;
 using CreatorFlow.Controls.ContentLibrary;
@@ -35,8 +36,12 @@ internal sealed class ProjectInvitationsPanel : ProjectSettingsCardPanel, IProje
     private ProjectActionButton? btnInvite;
     private Label? formMessage;
     private Label? listTitle;
+    private Panel? listHost;
     private ListView? lvInvitations;
+    private ImageList? rowHeightImages;
     private bool disposingState;
+    private bool fittingListHeight;
+    private int desiredListHeight = 200;
 
     public event Action<string>? MessageRequested;
     public event Action? ContentChanged;
@@ -44,6 +49,36 @@ internal sealed class ProjectInvitationsPanel : ProjectSettingsCardPanel, IProje
     public ProjectInvitationsPanel(IInvitationBackend? service) : base("Invitations")
     {
         this.service = service;
+        Body.Resize += (_, _) => FitListHeight();
+    }
+
+    protected override int MeasureRowsHeight(int rowsW)
+    {
+        int measured = base.MeasureRowsHeight(rowsW);
+        if (listHost is { IsDisposed: false } && listHost.Height != desiredListHeight)
+            measured += desiredListHeight - listHost.Height;
+        return measured;
+    }
+
+    private void FitListHeight()
+    {
+        if (fittingListHeight || disposingState || IsDisposed || !Visible || listHost is null || listHost.IsDisposed ||
+            Rows is null || Rows.IsDisposed || Body is null || Body.IsDisposed) return;
+        if (Rows.Width <= S(4) || Body.ClientSize.Height <= S(40) || !Rows.Controls.Contains(listHost)) return;
+        int fullHeight = Rows.GetPreferredSize(new Size(Rows.Width, 0)).Height;
+        int others = fullHeight - listHost.Height - listHost.Margin.Vertical;
+        int available = Body.ClientSize.Height - others;
+        int desired = available >= desiredListHeight ? available : Math.Max(S(140), desiredListHeight);
+        if (listHost.Height == desired) return;
+        fittingListHeight = true;
+        try
+        {
+            listHost.Height = desired;
+        }
+        finally
+        {
+            fittingListHeight = false;
+        }
     }
 
     // Chỉ wrapper InviteMemberDialog dùng để dựng sẵn form khi chưa chạy LoadAsync (test layout / Designer).
@@ -70,6 +105,7 @@ internal sealed class ProjectInvitationsPanel : ProjectSettingsCardPanel, IProje
         cacheInvalidated = false;
         loadedProjectId = 0;
         projectId = 0;
+        HeaderCount = -1;
         ClearRows();
     }
 
@@ -86,28 +122,38 @@ internal sealed class ProjectInvitationsPanel : ProjectSettingsCardPanel, IProje
         loadedProjectId = id;
         loadedRole = role;
 
-        ClearRows();
-        if (!isOwner)
+        BeginRowsUpdate();
+        try
         {
-            // Non-owner không gọi GetInvitations: hiển thị rõ lý do tab chưa dùng được cho vai trò này.
-            AddTextRow("SettingsInvitationsOwnerOnlyReason", UITheme.AuthTextSecondary, UITheme.FontAuthBody, 0);
-            loadedOnce = true;
-            cacheInvalidated = false;
-            ApplyLayout();
-            ContentChanged?.Invoke();
-            return;
+            HeaderCount = -1;
+            ClearRows();
+            if (!isOwner)
+            {
+                // Non-owner không gọi GetInvitations: hiển thị rõ lý do tab chưa dùng được cho vai trò này.
+                AddTextRow("SettingsInvitationsOwnerOnlyReason", UITheme.AuthTextSecondary, UITheme.FontAuthBody, 0);
+                loadedOnce = true;
+                cacheInvalidated = false;
+            }
+            else
+            {
+                BuildOwnerForm();
+                SetFormEnabled(false);
+                ShowMessage(Ui.T("LoadingInvitations2"), MessageKind.Info);
+                if (service is null)
+                {
+                    ShowUnavailable();
+                    loadedOnce = true;
+                    cacheInvalidated = false;
+                }
+            }
+        }
+        finally
+        {
+            EndRowsUpdate();
         }
 
-        BuildOwnerForm();
-        SetFormEnabled(false);
-        ShowMessage(Ui.T("LoadingInvitations2"), MessageKind.Info);
-
-        if (service is null)
+        if (!isOwner || service is null)
         {
-            ShowUnavailable();
-            loadedOnce = true;
-            cacheInvalidated = false;
-            ApplyLayout();
             ContentChanged?.Invoke();
             return;
         }
@@ -167,7 +213,7 @@ internal sealed class ProjectInvitationsPanel : ProjectSettingsCardPanel, IProje
 
     private void BuildOwnerForm()
     {
-        AddTextRow("SettingsInvitationsIntro", UITheme.AuthTextSecondary, UITheme.FontAuthBody, 10);
+        AddTextRow("SettingsInvitationsIntro", UITheme.AuthTextSecondary, UITheme.FontAuthBody, 8);
 
         AddTextRow("InviteeEmail", UITheme.Neutral600, UITheme.FontAuthLabel, 4);
         txtEmail = new TextBox
@@ -179,11 +225,11 @@ internal sealed class ProjectInvitationsPanel : ProjectSettingsCardPanel, IProje
             MaxLength = 255,
             Enabled = canInvite && service is not null
         };
-        emailBorder = new Panel { Height = S(40), MinimumSize = new Size(0, S(40)), BackColor = UITheme.White, Padding = new Padding(S(10), S(10), S(10), 0) };
+        emailBorder = new BufferedHostPanel { Height = S(40), MinimumSize = new Size(0, S(40)), BackColor = UITheme.White, Padding = new Padding(S(10), S(10), S(10), 0) };
         emailBorder.Controls.Add(txtEmail);
         UiTheme.StyleField(emailBorder, txtEmail);
         emailBorder.Height = S(40);
-        AddRow(emailBorder, 12);
+        AddRow(emailBorder, 10);
 
         AddTextRow("ProjectRole", UITheme.Neutral600, UITheme.FontAuthLabel, 4);
         cboRole = new ComboBox
@@ -200,7 +246,7 @@ internal sealed class ProjectInvitationsPanel : ProjectSettingsCardPanel, IProje
         {
             Text = Ui.T("SendInvitation"),
             Size = new Size(S(148), S(40)),
-            Style = RoundButtonStyle.Primary,
+            Style = RoundButtonStyle.Secondary,
             Font = UITheme.FontAuthBodySemibold,
             Enabled = canInvite && service is not null,
             Margin = Padding.Empty
@@ -217,7 +263,7 @@ internal sealed class ProjectInvitationsPanel : ProjectSettingsCardPanel, IProje
         var actionRow = new Panel { Height = S(40), MinimumSize = new Size(0, S(40)), BackColor = UITheme.White };
         var roleSurface = new RoundedSurfacePanel
         {
-            Size = new Size(S(220), S(40)),
+            Size = new Size(S(240), S(40)),
             Location = new Point(0, 0),
             Radius = S(8),
             FillColor = UITheme.White,
@@ -226,10 +272,11 @@ internal sealed class ProjectInvitationsPanel : ProjectSettingsCardPanel, IProje
             BorderWidth = 1f
         };
         roleSurface.AttachSprintStyleCombo(new Panel { BackColor = UITheme.White }, cboRole);
-        btnInvite.Location = new Point(S(236), 0);
+        WireMonochromeComboHover(roleSurface, cboRole);
+        btnInvite.Location = new Point(S(254), 0);
         actionRow.Controls.Add(roleSurface);
         actionRow.Controls.Add(btnInvite);
-        AddRow(actionRow, 10);
+        AddRow(actionRow, 8);
 
         formMessage = new Label
         {
@@ -242,39 +289,219 @@ internal sealed class ProjectInvitationsPanel : ProjectSettingsCardPanel, IProje
         };
         TrackLabel(formMessage, string.Empty);
         formMessage.Text = string.Empty;
-        AddRow(formMessage, 12);
+        AddRow(formMessage, 8);
 
         listTitle = new Label
         {
             AutoSize = true,
-            Font = UITheme.FontAuthLabel,
-            ForeColor = UITheme.Neutral600,
+            Font = UITheme.FontAuthFeatureTitle,
+            ForeColor = UITheme.AuthTextPrimary,
             BackColor = UITheme.White,
             UseMnemonic = false,
             Text = string.Format(Ui.T("InviteMemberDialog_SentInvitations"), 0)
         };
-        AddRow(listTitle, 6);
+        AddRow(listTitle, 8);
+
+        rowHeightImages?.Dispose();
+        rowHeightImages = new ImageList { ImageSize = new Size(1, S(44)) };
 
         lvInvitations = new ListView
         {
             View = View.Details,
             FullRowSelect = true,
             MultiSelect = false,
+            GridLines = false,
+            OwnerDraw = true,
+            ShowItemToolTips = true,
             HeaderStyle = ColumnHeaderStyle.Nonclickable,
             Font = UITheme.FontAuthBody,
             BackColor = UITheme.White,
             ForeColor = UITheme.AuthTextPrimary,
-            BorderStyle = BorderStyle.FixedSingle,
-            Height = S(190),
-            MinimumSize = new Size(0, S(190)),
+            BorderStyle = BorderStyle.None,
+            SmallImageList = rowHeightImages,
             UseCompatibleStateImageBehavior = false
         };
-        lvInvitations.Columns.Add("Email", S(210));
-        lvInvitations.Columns.Add(Ui.T("Role"), S(110));
-        lvInvitations.Columns.Add(Ui.T("Status"), S(110));
-        lvInvitations.Columns.Add(Ui.T("InviteExpiryHeading"), S(150));
-        AddRow(lvInvitations, 0);
+        lvInvitations.Columns.Add("Email", S(240));
+        lvInvitations.Columns.Add(Ui.T("Role"), S(140));
+        lvInvitations.Columns.Add(Ui.T("Status"), S(140));
+        lvInvitations.Columns.Add(Ui.T("InviteExpiryHeading"), S(170));
+        lvInvitations.DrawColumnHeader += DrawInvitationColumnHeader;
+        lvInvitations.DrawItem += (_, _) => { };
+        lvInvitations.DrawSubItem += DrawInvitationSubItem;
+        lvInvitations.ClientSizeChanged += (_, _) => ResizeInvitationColumns();
+
+        desiredListHeight = S(180);
+        listHost = new BufferedHostPanel
+        {
+            Height = desiredListHeight,
+            MinimumSize = new Size(0, S(140)),
+            BackColor = UITheme.White,
+            Padding = new Padding(1)
+        };
+        listHost.Controls.Add(lvInvitations);
+        lvInvitations.Dock = DockStyle.Fill;
+        listHost.Paint += (_, e) =>
+        {
+            if (listHost.Width <= 2 || listHost.Height <= 2) return;
+            e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
+            e.Graphics.Clear(UITheme.White);
+            using var path = UITheme.CreateRoundedRectanglePath(
+                new Rectangle(0, 0, listHost.Width - 1, listHost.Height - 1), S(10));
+            using var pen = new Pen(UITheme.Neutral200, 1f);
+            e.Graphics.DrawPath(pen, path);
+        };
+        listHost.SizeChanged += (_, _) =>
+        {
+            if (listHost.Width <= 4 || listHost.Height <= 4 || lvInvitations.IsDisposed) return;
+            // Không cắt Region trên chính listHost để giữ trọn đường cong anti-alias 4 góc của khung viền #E5E5E5;
+            // chỉ cắt Region của lvInvitations bên trong (đã lùi Padding = 1px) để nền chữ nhật không đè mất 4 góc.
+            SetRoundedRegion(lvInvitations, Math.Max(2, S(10) - 1));
+            ResizeInvitationColumns();
+        };
+        OnContentWidth(innerW =>
+        {
+            if (listHost.IsDisposed) return;
+            if (listHost.Width != innerW) listHost.Width = innerW;
+            ResizeInvitationColumns();
+        });
+
+        AddRow(listHost, 0);
         SetFormEnabled(canInvite && service is not null && !mutating);
+    }
+
+    private void ResizeInvitationColumns()
+    {
+        if (lvInvitations is null || lvInvitations.IsDisposed || lvInvitations.Columns.Count < 4) return;
+        int clientW = lvInvitations.ClientSize.Width;
+        if (clientW <= 0 && listHost is { IsDisposed: false }) clientW = Math.Max(0, listHost.Width - 2);
+        int usable = Math.Max(S(320), clientW);
+        int roleW = Math.Max(S(110), (int)Math.Round(usable * 0.20));
+        int statusW = Math.Max(S(110), (int)Math.Round(usable * 0.20));
+        int expiresW = Math.Max(S(130), (int)Math.Round(usable * 0.22));
+        int emailW = Math.Max(S(140), usable - roleW - statusW - expiresW);
+        lvInvitations.Columns[0].Width = emailW;
+        lvInvitations.Columns[1].Width = roleW;
+        lvInvitations.Columns[2].Width = statusW;
+        lvInvitations.Columns[3].Width = expiresW;
+    }
+
+    private void DrawInvitationColumnHeader(object? sender, DrawListViewColumnHeaderEventArgs e)
+    {
+        using (var bg = new SolidBrush(UITheme.Neutral50))
+            e.Graphics.FillRectangle(bg, e.Bounds);
+
+        var textRect = new Rectangle(e.Bounds.X + S(14), e.Bounds.Y,
+            Math.Max(0, e.Bounds.Width - S(18)), e.Bounds.Height);
+        TextRenderer.DrawText(e.Graphics, e.Header?.Text ?? string.Empty, UITheme.FontAuthLabel,
+            textRect, UITheme.Neutral600,
+            TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
+
+        using var line = new Pen(UITheme.Neutral200, 1f);
+        e.Graphics.DrawLine(line, e.Bounds.Left, e.Bounds.Bottom - 1, e.Bounds.Right, e.Bounds.Bottom - 1);
+    }
+
+    private void DrawInvitationSubItem(object? sender, DrawListViewSubItemEventArgs e)
+    {
+        bool selected = e.Item?.Selected == true;
+        Color rowColor = selected ? UITheme.Neutral100 : UITheme.White;
+        using (var bg = new SolidBrush(rowColor))
+            e.Graphics.FillRectangle(bg, e.Bounds);
+
+        if (selected && e.ColumnIndex == 0)
+        {
+            using var bar = new SolidBrush(UITheme.Black);
+            e.Graphics.FillRectangle(bar, new Rectangle(e.Bounds.X, e.Bounds.Y + S(6), S(3), Math.Max(2, e.Bounds.Height - S(12))));
+        }
+
+        string cellText = e.SubItem?.Text ?? string.Empty;
+        if (e.ColumnIndex == 2 && cellText.Length > 0)
+        {
+            e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
+            Size sz = TextRenderer.MeasureText(cellText, UITheme.FontAuthLabel, Size.Empty,
+                TextFormatFlags.SingleLine | TextFormatFlags.NoPadding | TextFormatFlags.NoPrefix);
+            int pillH = S(24);
+            int pillW = Math.Min(Math.Max(S(44), sz.Width + S(18)), Math.Max(S(44), e.Bounds.Width - S(20)));
+            var pillRect = new Rectangle(e.Bounds.X + S(14), e.Bounds.Y + (e.Bounds.Height - pillH) / 2, pillW, pillH);
+            using (var pillPath = UITheme.CreateRoundedRectanglePath(pillRect, S(6)))
+            using (var pillBg = new SolidBrush(UITheme.Neutral100))
+                e.Graphics.FillPath(pillBg, pillPath);
+            TextRenderer.DrawText(e.Graphics, cellText, UITheme.FontAuthLabel, pillRect, UITheme.Neutral700,
+                TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine |
+                TextFormatFlags.EndEllipsis | TextFormatFlags.NoPadding | TextFormatFlags.NoPrefix);
+        }
+        else
+        {
+            bool primary = e.ColumnIndex == 0;
+            Font font = primary ? UITheme.FontAuthBodySemibold : UITheme.FontAuthBody;
+            Color color = selected || primary ? UITheme.AuthTextPrimary : UITheme.Neutral600;
+            var textRect = new Rectangle(e.Bounds.X + S(14), e.Bounds.Y,
+                Math.Max(0, e.Bounds.Width - S(18)), e.Bounds.Height);
+            TextRenderer.DrawText(e.Graphics, cellText, font, textRect, color,
+                TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
+        }
+
+        using var divider = new Pen(UITheme.Neutral100, 1f);
+        e.Graphics.DrawLine(divider, e.Bounds.Left, e.Bounds.Bottom - 1, e.Bounds.Right, e.Bounds.Bottom - 1);
+    }
+
+    private static void SetRoundedRegion(Control control, int radius)
+    {
+        if (control.Width <= 0 || control.Height <= 0) return;
+        using var path = UITheme.CreateRoundedRectanglePath(new Rectangle(0, 0, control.Width, control.Height), radius);
+        Region? old = control.Region;
+        control.Region = new Region(path);
+        old?.Dispose();
+    }
+
+    private static void WireMonochromeComboHover(RoundedSurfacePanel surface, ComboBox combo)
+    {
+        bool focused = false;
+        bool hovered = false;
+        Color currentBorder = UITheme.Neutral300;
+        Color targetBorder = UITheme.Neutral300;
+
+        void UpdateVisual(bool animate)
+        {
+            if (surface.IsDisposed) return;
+            surface.FillColor = combo.Enabled ? UITheme.White : UITheme.Neutral100;
+            Color next = !combo.Enabled ? UITheme.Neutral200
+                : focused ? UITheme.Neutral900
+                : hovered ? UITheme.Neutral400
+                : UITheme.Neutral300;
+            surface.BorderWidth = combo.Enabled && focused ? 1.5f : 1f;
+            if (!animate || !surface.IsHandleCreated)
+            {
+                currentBorder = targetBorder = next;
+                surface.BorderColor = next;
+                surface.Invalidate();
+                return;
+            }
+            if (next.ToArgb() != targetBorder.ToArgb())
+            {
+                targetBorder = next;
+                UiTheme.AnimateColor(surface, currentBorder, next, c =>
+                {
+                    currentBorder = c;
+                    surface.BorderColor = c;
+                }, 120);
+            }
+            else surface.Invalidate();
+        }
+
+        surface.MouseEnter += (_, _) => { hovered = true; UpdateVisual(true); };
+        surface.MouseLeave += (_, _) =>
+        {
+            if (!surface.IsDisposed && surface.IsHandleCreated &&
+                !surface.ClientRectangle.Contains(surface.PointToClient(Cursor.Position)))
+            {
+                hovered = false;
+                UpdateVisual(true);
+            }
+        };
+        combo.GotFocus += (_, _) => { focused = true; UpdateVisual(true); };
+        combo.LostFocus += (_, _) => { focused = false; UpdateVisual(true); };
+        combo.EnabledChanged += (_, _) => UpdateVisual(false);
+        UpdateVisual(false);
     }
 
     private void PopulateInvitations(IReadOnlyList<InvitationResponse> invitations)
@@ -354,8 +581,18 @@ internal sealed class ProjectInvitationsPanel : ProjectSettingsCardPanel, IProje
 
     private void UpdateListTitle()
     {
-        if (listTitle is { IsDisposed: false } && lvInvitations is not null)
-            listTitle.Text = string.Format(Ui.T("InviteMemberDialog_SentInvitations"), lvInvitations.Items.Count);
+        if (lvInvitations is not null)
+        {
+            int count = lvInvitations.Items.Count;
+            HeaderCount = count;
+            if (listTitle is { IsDisposed: false })
+                listTitle.Text = string.Format(Ui.T("InviteMemberDialog_SentInvitations"), count);
+            int headerH = S(34);
+            int rowH = S(44);
+            desiredListHeight = Math.Clamp(headerH + Math.Max(2, count) * rowH + S(6), S(140), S(360));
+            if (listHost is { IsDisposed: false } && listHost.Height != desiredListHeight)
+                listHost.Height = desiredListHeight;
+        }
     }
 
     private void ShowMessage(string? text, MessageKind kind)
@@ -364,7 +601,7 @@ internal sealed class ProjectInvitationsPanel : ProjectSettingsCardPanel, IProje
         formMessage.ForeColor = kind switch
         {
             MessageKind.Error => UITheme.Danger,
-            MessageKind.Success => UITheme.Success,
+            MessageKind.Success => UITheme.AuthTextPrimary,
             _ => UITheme.Neutral600
         };
         formMessage.Text = text ?? string.Empty;
@@ -404,7 +641,19 @@ internal sealed class ProjectInvitationsPanel : ProjectSettingsCardPanel, IProje
             disposingState = true;
             try { loadTokens.Cancel(); } catch (ObjectDisposedException) { }
             loadTokens.Dispose();
+            rowHeightImages?.Dispose();
+            rowHeightImages = null;
         }
         base.Dispose(disposing);
+    }
+
+    private sealed class BufferedHostPanel : Panel
+    {
+        public BufferedHostPanel()
+        {
+            SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint |
+                     ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true);
+            DoubleBuffered = true;
+        }
     }
 }

@@ -2807,6 +2807,10 @@ internal class RoundedSurfacePanel : RoundedPanel
     [System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)]
     public bool ClipRoundedCorners { get; set; }
 
+    /// <summary>Cho phép control tự vẽ nội dung thay cho dòng giá trị mặc định của combobox gắn kèm.</summary>
+    [System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)]
+    public Action<Graphics, Rectangle>? ContentPainter { get; set; }
+
     public RoundedSurfacePanel()
     {
         Radius = 8;
@@ -2945,6 +2949,11 @@ internal class RoundedSurfacePanel : RoundedPanel
         if (attachedCombo is ComboBox combo)
         {
             e.Graphics.TextRenderingHint = TextRenderingHint.ClearTypeGridFit;
+            if (ContentPainter is not null)
+            {
+                ContentPainter(e.Graphics, ClientRectangle);
+                return;
+            }
             float scale = DeviceDpi / 96f;
             int padL = (int)Math.Round(12 * scale);
             int padR = (int)Math.Round(36 * scale);
