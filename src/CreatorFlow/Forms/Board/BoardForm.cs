@@ -236,6 +236,24 @@ public partial class BoardForm : Form, IMessageFilter
         };
     }
 
+    protected override void OnLoad(EventArgs e)
+    {
+        Rectangle area = Screen.FromControl(this).WorkingArea;
+        if (WindowState == FormWindowState.Normal && (Width > area.Width || Height > area.Height))
+        {
+            // Keep the restored window inside the work area, including its title bar.
+            MinimumSize = new Size(Math.Min(MinimumSize.Width, area.Width), Math.Min(MinimumSize.Height, area.Height));
+            int width = Math.Min(Width, area.Width);
+            int height = Math.Min(Height, area.Height);
+            Bounds = new Rectangle(area.X + (area.Width - width) / 2, area.Y + (area.Height - height) / 2, width, height);
+
+            if (DeviceDpi >= 120) // 125% of 96 DPI
+                WindowState = FormWindowState.Maximized;
+        }
+
+        base.OnLoad(e);
+    }
+
     /// <summary>SCRUM-59: Content mới được tạo từ AI Repurpose → tải lại Board và báo cho người dùng.</summary>
     private void OnContentRepurposed(object? sender, ContentRepurposedEventArgs e)
     {
