@@ -132,8 +132,12 @@ public sealed class ApiContentDetailBackend(ApiClient api, UserSession session) 
             response.References.Select(ToModel).ToList());
     }
 
-    public void ChangeStatus(long contentId, ContentStatus next) =>
-        ApiTaskCall.Run(() => api.ChangeContentStatusAsync(contentId, new ChangeContentStatusRequest(next.ToString()), ApiTaskCall.BearerOf(session)), session);
+    public void ChangeStatus(long contentId, ContentStatus next, bool publishedConfirmed = false)
+    {
+        var request = new ChangeContentStatusRequest(next.ToString(), PublishedConfirmed: publishedConfirmed,
+            UtcOffsetMinutes: publishedConfirmed ? (int)DateTimeOffset.Now.Offset.TotalMinutes : 0);
+        ApiTaskCall.Run(() => api.ChangeContentStatusAsync(contentId, request, ApiTaskCall.BearerOf(session)), session);
+    }
 
     public void SubmitForReview(long contentId) =>
         ApiTaskCall.Run(() => api.SubmitReviewAsync(contentId, new SubmitReviewRequest(), ApiTaskCall.BearerOf(session)), session);

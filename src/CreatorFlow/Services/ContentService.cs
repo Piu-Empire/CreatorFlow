@@ -253,16 +253,18 @@ public class ContentService
     public void Update(long contentId, ContentDraft draft, long userId)
     {
         Normalize(draft);
-        Validate(draft);
-        ResolvePlatforms(draft);
-
         var content = _contentRepo.GetById(contentId)
             ?? throw new InvalidOperationException($"Không tìm thấy Content #{contentId}.");
 
         var role = EnsureIsProjectMember(content.ProjectId, userId);
 
+        if (content.Status == ContentStatus.Published && draft.PlannedPublishAt != content.PlannedPublishAt?.Date)
+            throw new ContentValidationException("Nội dung đã xuất bản nên không thể thay đổi lịch đăng.", "published_schedule_locked");
         if (content.Status == ContentStatus.Published)
             throw new ContentValidationException("Nội dung đã Published nên không thể chỉnh sửa.");
+
+        Validate(draft);
+        ResolvePlatforms(draft);
 
         if (role == ProjectRole.Creator && content.CreatedByUserId != userId)
             throw new UnauthorizedWorkflowActionException("Creator chỉ được sửa nội dung do chính mình tạo.");

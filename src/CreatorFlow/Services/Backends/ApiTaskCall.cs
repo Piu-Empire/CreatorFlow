@@ -79,6 +79,6 @@ internal static class ApiTaskCall
     {
         HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden => new UnauthorizedWorkflowActionException(ex.Message),
         HttpStatusCode.NotFound => new InvalidOperationException(ex.Message),
-        _ => new ContentValidationException(ex.Message),
+        _ => new ContentValidationException(ex.Message, ex.Code),
     };
 }

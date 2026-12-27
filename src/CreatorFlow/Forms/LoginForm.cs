@@ -79,7 +79,10 @@ public partial class LoginForm : Form
     private void RegisterLink_LinkClicked(object? sender, LinkLabelLinkClickedEventArgs e) =>
         RegisterRequested?.Invoke(this, EventArgs.Empty);
 
-    private async void LoginButton_Click(object? sender, EventArgs e)
+    private async void LoginButton_Click(object? sender, EventArgs e) =>
+        await SubmitLoginAsync(token => _authService!.LoginAsync(emailTextBox.Text, passwordTextBox.Text, token));
+
+    private async Task SubmitLoginAsync(Func<CancellationToken, Task<LoginResult>> login)
     {
         if (_loginCancellation is not null || _isClosing)
         {
@@ -96,8 +99,7 @@ public partial class LoginForm : Form
         try
         {
             if (_authService is null) return;
-            LoginResult result = await _authService.LoginAsync(
-                emailTextBox.Text, passwordTextBox.Text, cancellation.Token);
+            LoginResult result = await login(cancellation.Token);
 
             if (_isClosing || IsDisposed || cancellation.IsCancellationRequested)
             {
@@ -172,6 +174,9 @@ public partial class LoginForm : Form
     private void SetBusy(bool busy)
     {
         loginButton.SetLoading(busy, Ui.T("SigningIn"));
+#if DEBUG
+        if (_devActions is not null) _devActions.Enabled = !busy;
+#endif
         emailTextBox.Enabled = !busy;
         passwordTextBox.Enabled = !busy;
         registerLink.Enabled = !busy;

@@ -35,7 +35,19 @@ using Microsoft.AspNetCore.Http.Features;
 using System.Text.Json.Serialization;
 
 var builder = WebApplication.CreateBuilder(args);
+if (args.Contains("--seed-dev", StringComparer.OrdinalIgnoreCase))
+{
+    Environment.ExitCode = args is ["--seed-dev"]
+        ? await CreatorFlow.Api.Services.Demo.DevSeedCommand.RunAsync(builder.Environment, builder.Configuration)
+        : 1;
+    return;
+}
 string connectionString = DatabaseConfiguration.GetConnectionString(builder.Configuration);
+#if DEBUG
+using var devCertificate = args is ["--dev-local"]
+    ? await CreatorFlow.Api.Services.Demo.LocalDevHost.ConfigureAsync(builder, connectionString)
+    : null;
+#endif
 JwtConfiguration jwt = JwtConfiguration.Load(builder.Configuration);
 PasswordResetConfiguration? mail = PasswordResetConfiguration.Load(builder.Configuration);
 builder.WebHost.ConfigureKestrel(options => options.Limits.MaxRequestBodySize = 2097152 + 65536);
@@ -146,6 +158,16 @@ app.MapIdeaEndpoints();
 app.MapBoardEndpoints();
 app.MapGlobalSearchEndpoints();
 app.MapContentDetailEndpoints();
+#if DEBUG
+if (devCertificate is not null)
+{
+    await app.StartAsync();
+    Console.WriteLine("READY " + devCertificate.GetCertHashString(System.Security.Cryptography.HashAlgorithmName.SHA256));
+    await Console.In.ReadLineAsync();
+    await app.StopAsync();
+    return;
+}
+#endif
 app.Run();
 
 public partial class Program { }

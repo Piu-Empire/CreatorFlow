@@ -229,6 +229,10 @@ public partial class BoardForm
         {
             _ = RefreshContentLibraryAfterChangeAsync(libraryPage);
         }
+        else if (_calendar is not null && _projects is not null)
+        {
+            _ = LoadServerBoardAsync();
+        }
         else
         {
             if (_projects is not null) _reopenContentId = _selectedContentId;

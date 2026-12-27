@@ -92,9 +92,18 @@ public static class CalendarDateLogic
         return chips;
     }
 
-    /// <summary>Content không có ngày nào thì vào khu "Chưa xếp lịch".</summary>
+    private static bool IsActive(ContentBoardCard card) =>
+        card.Status is not (ContentStatus.Published or ContentStatus.Archived);
+
+    public static List<ContentBoardCard> DueSoon(IEnumerable<ContentBoardCard> cards, DateTime today) =>
+        cards.Where(c => IsActive(c) && c.Deadline is DateTime due &&
+                due.Date >= today.Date && due.Date <= today.Date.AddDays(2))
+            .DistinctBy(c => c.ContentId)
+            .OrderBy(c => c.Deadline!.Value.Date).ThenBy(c => c.ContentId).ToList();
+
     public static List<ContentBoardCard> Unscheduled(IEnumerable<ContentBoardCard> cards) =>
-        cards.Where(c => !c.Deadline.HasValue && !c.PlannedPublishAt.HasValue)
+        cards.Where(c => IsActive(c) && !c.PlannedPublishAt.HasValue)
+            .DistinctBy(c => c.ContentId)
             .OrderBy(c => c.ContentId).ToList();
 
     /// <summary>Gom chip theo ngày, mỗi ngày sắp deadline trước, publish sau.</summary>

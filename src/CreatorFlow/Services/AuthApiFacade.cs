@@ -13,6 +13,16 @@ namespace CreatorFlow.Services;
 public sealed class AuthApiFacade(ApiClient api, UserSession session)
 {
     public UserSession Session => session;
+#if DEBUG
+    internal bool LocalDevEnabled => api.LocalDevPassword is not null;
+    public Task<LoginResult> LoginLocalAsync(string role, CancellationToken token = default)
+    {
+        var member = Demo.DemoProject.Members.SingleOrDefault(m => m.Role == role);
+        if (member is null || api.LocalDevPassword is not { } password)
+            throw new InvalidOperationException("Local login unavailable.");
+        return LoginAsync(member.Email, password, token);
+    }
+#endif
 
     public async Task<GlobalSearchResponse?> SearchGlobalAsync(string query, int limit = 30, CancellationToken token = default)
     {

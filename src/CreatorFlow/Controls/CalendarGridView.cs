@@ -1,5 +1,6 @@
 using System.Drawing.Drawing2D;
 using CreatorFlow.Theme;
+using CreatorFlow.Controls.ContentLibrary;
 
 namespace CreatorFlow.Controls;
 
@@ -14,13 +15,15 @@ public class CalendarGridView : Control
     private int CellPad => S(8);
     private int UnscheduledRowH => S(34);
     private int UnscheduledHeaderH => S(36);
-    private int UnscheduledRowGap => S(8);
     private int UnscheduledColGap => S(10);
     private int MoreH => S(18);
     private static int Edge(int total, int parts, int i) => (int)((long)total * i / parts);
     private Rectangle _hoverRect;
     private string _tipText = string.Empty;
-    private int _unschedTop;
+    private int _dayTop, _unschedTop, _dueTop;
+    private readonly ThinScrollBarControl _dayBar = new() { Visible = false };
+    private readonly ThinScrollBarControl _unscheduledBar = new();
+    private readonly ThinScrollBarControl _dueBar = new();
 
     private readonly List<(Rectangle Rect, long ContentId, string Label)> _chipHits = new();
     private readonly List<(Rectangle Rect, DateTime Date)> _moreHits = new();
@@ -33,19 +36,8 @@ public class CalendarGridView : Control
     /// <summary>Số cột thẻ "Chưa xếp lịch" theo bề rộng hiện tại.</summary>
     private int UnscheduledColumns => Width >= S(620) ? 3 : Width >= S(380) ? 2 : 1;
 
-    /// <summary>Chiều cao dải chưa xếp lịch theo đúng số dòng vẽ (không chiếm thừa).</summary>
-    private int FooterHeight
-    {
-        get
-        {
-            if (Unscheduled.Count == 0) return 0;
-            int visible = Math.Min(3, Unscheduled.Count);
-            int cols = Math.Max(1, UnscheduledColumns);
-            int rows = (visible + cols - 1) / cols;
-            return UnscheduledHeaderH + rows * UnscheduledRowH
-                + Math.Max(0, rows - 1) * UnscheduledRowGap + S(8);
-        }
-    }
+    private int GroupHeight => UnscheduledHeaderH + UnscheduledRowH + S(6);
+    private int FooterHeight => (Unscheduled.Count > 0 ? GroupHeight : 0) + (DueSoon.Count > 0 ? GroupHeight : 0);
 
     /// <summary>Tên thứ theo lịch Việt Nam (tuần bắt đầu Thứ 2).</summary>
     private static string WeekdayName(DateTime date) => WeekdayNames[((int)date.DayOfWeek + 6) % 7];
@@ -56,7 +48,17 @@ public class CalendarGridView : Control
 
     public Dictionary<DateTime, List<CalendarChip>> ChipsByDate { get; set; } = new();
 
-    public List<Models.ContentBoardCard> Unscheduled { get; set; } = new();
+    public List<Models.ContentBoardCard> Unscheduled { get; private set; } = new();
+    internal List<Models.ContentBoardCard> DueSoon { get; private set; } = new();
+
+    internal void SetGroups(List<Models.ContentBoardCard> unscheduled, List<Models.ContentBoardCard> dueSoon, bool preserveScroll)
+    {
+        Unscheduled = unscheduled;
+        DueSoon = dueSoon;
+        if (!preserveScroll) _dayTop = _unschedTop = _dueTop = 0;
+        _hoverRect = Rectangle.Empty;
+        Invalidate();
+    }
 
     public event Action<long>? ChipClicked;
 
@@ -69,6 +71,13 @@ public class CalendarGridView : Control
         BackColor = UITheme.White;
         Cursor = Cursors.Default;
         Font = UITheme.FontAuthBody;
+        Controls.AddRange([_dayBar, _unscheduledBar, _dueBar]);
+        _dayBar.SetHostHovered(true);
+        _dayBar.ScrollRequested += ScrollDay;
+        _unscheduledBar.SetHostHovered(true);
+        _dueBar.SetHostHovered(true);
+        _unscheduledBar.ScrollRequested += offset => { _unschedTop = offset; Invalidate(); };
+        _dueBar.ScrollRequested += offset => { _dueTop = offset; Invalidate(); };
     }
 
     protected override void Dispose(bool disposing)
@@ -102,11 +111,31 @@ public class CalendarGridView : Control
         if (_hoverRect != Rectangle.Empty) { _hoverRect = Rectangle.Empty; Invalidate(); }
     }
 
+    private void ScrollDay(int offset)
+    {
+        _dayTop = offset;
+        _hoverRect = Rectangle.Empty;
+        _tip.SetToolTip(this, _tipText = string.Empty);
+        Invalidate();
+    }
+
     protected override void OnMouseWheel(MouseEventArgs e)
     {
         base.OnMouseWheel(e);
-        if (Unscheduled.Count <= 3 || e.Y < Height - FooterHeight) return;
-        _unschedTop = Math.Clamp(_unschedTop + (e.Delta < 0 ? 1 : -1), 0, Unscheduled.Count - 3);
+        if (e.Y < Height - FooterHeight)
+        {
+            if (View == CalendarView.Day && _dayBar.Visible && e.Y >= _dayBar.Top)
+            {
+                ScrollDay(_dayTop - Math.Sign(e.Delta));
+                if (e is HandledMouseEventArgs handled) handled.Handled = true;
+            }
+            return;
+        }
+        int step = -Math.Sign(e.Delta) * UnscheduledColumns;
+        if (DueSoon.Count > 0 && e.Y >= Height - GroupHeight)
+            _dueTop += step;
+        else
+            _unschedTop += step;
         Invalidate();
     }
 
@@ -133,7 +162,9 @@ public class CalendarGridView : Control
         _chipHits.Clear();
         _moreHits.Clear();
         _viewHeight = Math.Max(0, Height - FooterHeight);
-        _unschedTop = Math.Clamp(_unschedTop, 0, Math.Max(0, Unscheduled.Count - 3));
+        if (View != CalendarView.Day) _dayBar.Visible = false;
+        _unschedTop = Math.Clamp(_unschedTop, 0, Math.Max(0, Unscheduled.Count - UnscheduledColumns));
+        _dueTop = Math.Clamp(_dueTop, 0, Math.Max(0, DueSoon.Count - UnscheduledColumns));
         switch (View)
         {
             case CalendarView.Month: PaintMonth(g); break;
@@ -141,7 +172,8 @@ public class CalendarGridView : Control
             default: PaintDay(g); break;
         }
 
-        PaintUnscheduled(g, Height);
+        PaintGroup(g, _viewHeight, Unscheduled, _unschedTop, _unscheduledBar, false);
+        PaintGroup(g, Height - GroupHeight, DueSoon, _dueTop, _dueBar, true);
     }
 
     /// <summary>Chiều cao vùng vẽ lưới (trừ dải chưa xếp lịch).</summary>
@@ -251,22 +283,30 @@ public class CalendarGridView : Control
         y += S(22);
         PaintDateNumber(g, date, new Rectangle(x, y, S(220), S(26)), true);
         y += S(34);
-        TextRenderer.DrawText(g, Ui.T("AllDay"), UITheme.FontAuthLabel,
+        List<CalendarChip> chips = Chips(date);
+        int listTop = y + S(26);
+        int available = Math.Max(0, _viewHeight - S(8) - listTop);
+        int stride = ChipH + S(6);
+        int rows = (available + S(6)) / stride;
+        int maxTop = Math.Max(0, chips.Count - rows);
+        _dayTop = Math.Clamp(_dayTop, 0, maxTop);
+        _dayBar.SetBounds(Width - S(16), listTop, S(14), available);
+        _dayBar.UpdateMetrics(chips.Count, rows, _dayTop);
+        string title = Ui.T("AllDay") + (maxTop > 0 ? Ui.T("ScrollForMore") : string.Empty);
+        TextRenderer.DrawText(g, title, UITheme.FontAuthLabel,
             new Rectangle(x, y, Math.Max(1, Width - x * 2), S(20)), UITheme.Neutral600,
             TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.NoPrefix);
-        y += S(26);
+        y = listTop;
 
         using (var linePen = new Pen(UITheme.Neutral200, 1f))
             g.DrawLine(linePen, x, y - S(4), Math.Max(x, Width - x), y - S(4));
 
-        List<CalendarChip> chips = Chips(date);
-        int chipW = Math.Min(Math.Max(1, Width - x * 2), S(560));
-        foreach (CalendarChip chip in chips)
+        int chipW = Math.Min(Math.Max(1, Width - x * 2 - (maxTop > 0 ? S(16) : 0)), S(560));
+        for (int i = _dayTop; i < Math.Min(chips.Count, _dayTop + rows); i++)
         {
             var rect = new Rectangle(x, y, chipW, ChipH);
-            if (rect.Bottom > _viewHeight - S(8)) break;
-            PaintChip(g, chip, rect);
-            y += ChipH + S(6);
+            PaintChip(g, chips[i], rect);
+            y += stride;
         }
 
         if (chips.Count == 0)
@@ -275,39 +315,35 @@ public class CalendarGridView : Control
                 TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.NoPrefix);
     }
 
-    // ---------- Dải "Chưa xếp lịch" (AC5) ----------
-
-    /// <summary>Vẽ dải cuối màn hình cho content không có ngày nào.</summary>
-    private void PaintUnscheduled(Graphics g, int bottom)
+    /// <summary>Mỗi nhóm dưới lịch có một hàng thẻ và thanh cuộn riêng.</summary>
+    private void PaintGroup(Graphics g, int top, List<Models.ContentBoardCard> cards, int offset,
+        ThinScrollBarControl bar, bool due)
     {
-        if (Unscheduled.Count == 0) return;
-        int top = bottom - FooterHeight;
+        if (cards.Count == 0) { bar.Visible = false; return; }
+        bar.SetBounds(Width - S(16), top + 1, S(14), GroupHeight - 2);
+        bar.UpdateMetrics(cards.Count, UnscheduledColumns, offset);
         using (var linePen = new Pen(UITheme.Neutral200, 1f))
             g.DrawLine(linePen, 0, top, Width, top);
-        string title = string.Format(Ui.T("CalendarGridView_Unscheduled"), Unscheduled.Count)
-            + (Unscheduled.Count > 3 ? Ui.T("ScrollForMore") : string.Empty);
+        string title = string.Format(Ui.T(due ? "CalendarDueSoon" : "CalendarGridView_Unscheduled"), cards.Count)
+            + (cards.Count > UnscheduledColumns ? Ui.T("ScrollForMore") : string.Empty);
         TextRenderer.DrawText(g, title, UITheme.FontAuthLabel,
             new Rectangle(CellPad + S(4), top, Math.Max(1, Width - CellPad * 2), UnscheduledHeaderH), UITheme.Neutral600,
             TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.NoPrefix);
 
         int cols = Math.Max(1, UnscheduledColumns);
         int gap = UnscheduledColGap;
-        int availW = Math.Max(1, Width - CellPad * 2 - S(8));
+        int availW = Math.Max(1, Width - CellPad * 2 - S(16));
         int cardW = Math.Max(S(80), (availW - gap * (cols - 1)) / cols);
         int y = top + UnscheduledHeaderH;
-        int index = 0;
-        foreach (Models.ContentBoardCard card in Unscheduled.Skip(_unschedTop).Take(3))
+        int col = 0;
+        foreach (var card in cards.Skip(offset).Take(cols))
         {
-            int col = index % cols;
-            int row = index / cols;
-            int x = CellPad + S(4) + col * (cardW + gap);
-            var rect = new Rectangle(x, y + row * (UnscheduledRowH + UnscheduledRowGap), cardW, UnscheduledRowH);
-            PaintUnscheduledRow(g, card, rect);
-            index++;
+            int x = CellPad + S(4) + col++ * (cardW + gap);
+            PaintGroupCard(g, card, new Rectangle(x, y, cardW, UnscheduledRowH), due);
         }
     }
 
-    private void PaintUnscheduledRow(Graphics g, Models.ContentBoardCard card, Rectangle rect)
+    private void PaintGroupCard(Graphics g, Models.ContentBoardCard card, Rectangle rect, bool due)
     {
         bool hover = rect == _hoverRect;
         using (var path = UITheme.CreateRoundedRectanglePath(rect, S(8)))
@@ -329,7 +365,7 @@ public class CalendarGridView : Control
         int textRight = rect.Right - S(12);
         if (textLeft >= textRight) return;
 
-        string code = card.Code ?? string.Empty;
+        string code = due ? $"{card.Deadline?.ToString(Ui.DatePattern)} · {card.Code}" : card.Code ?? string.Empty;
         if (code.Length > 0)
         {
             int codeW = TextRenderer.MeasureText(code, UITheme.FontAuthLabel, Size.Empty,
@@ -353,7 +389,7 @@ public class CalendarGridView : Control
                     | TextFormatFlags.SingleLine | TextFormatFlags.NoPrefix);
         }
 
-        string tip = card.Code + " · " + card.Title + Ui.T("NoDate");
+        string tip = code + " · " + card.Title;
         _chipHits.Add((rect, card.ContentId, tip));
     }
 

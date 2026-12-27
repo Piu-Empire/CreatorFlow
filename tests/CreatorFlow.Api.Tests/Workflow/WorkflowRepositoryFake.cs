@@ -45,7 +45,14 @@ internal sealed class WorkflowRepositoryFake : IWorkflowRepository
     }
 
     public Task<WorkflowContent?> ChangeStatusAsync(long contentId, WorkflowContentStatus from, WorkflowContentStatus to,
-        long changedBy, string? note, CancellationToken cancellationToken = default) => Save(contentId, changedBy, to);
+        long changedBy, string? note, CancellationToken cancellationToken = default, DateTime? expectedPlan = null, DateTime? publishDate = null)
+    {
+        var current = Contents[contentId];
+        if (current.Status != from || current.PlannedPublishAt != expectedPlan)
+            return Task.FromResult<WorkflowContent?>(null);
+        Contents[contentId] = current with { PlannedPublishAt = current.PlannedPublishAt ?? publishDate };
+        return Save(contentId, changedBy, to);
+    }
     public Task<WorkflowContent?> SubmitReviewAsync(long contentId, long submittedBy, string? note,
         CancellationToken cancellationToken = default) => Save(contentId, submittedBy, WorkflowContentStatus.Review);
     public Task<WorkflowContent?> DecideReviewAsync(long contentId, long reviewerId, bool approve, string? feedback,

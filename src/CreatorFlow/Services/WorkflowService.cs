@@ -82,7 +82,7 @@ public class WorkflowService
     /// Muốn gửi duyệt (EDITING→REVIEW) dùng SubmitForReview.
     /// Muốn duyệt/từ chối (REVIEW→...) dùng ApproveReview / RejectReview.
     /// </summary>
-    public void ChangeStatus(long contentId, ContentStatus newStatus, long changedByUserId, string? note = null)
+    public void ChangeStatus(long contentId, ContentStatus newStatus, long changedByUserId, string? note = null, bool publishedConfirmed = false)
     {
         var content = GetContentOrThrow(contentId);
 
@@ -94,6 +94,9 @@ public class WorkflowService
             throw new InvalidWorkflowTransitionException(content.Status, newStatus);
 
         EnsureIsProjectMember(content.ProjectId, changedByUserId);
+
+        if (newStatus == ContentStatus.Published && content.PlannedPublishAt is null && !publishedConfirmed)
+            throw new ContentValidationException("Cần xác nhận nội dung đã đăng.", "publish_conflict");
 
         ApplyStatusChange(content, newStatus, changedByUserId, note);
     }
@@ -231,7 +234,8 @@ public class WorkflowService
     {
         var oldStatus = content.Status;
 
-        _contentRepo.UpdateStatus(content.Id, newStatus);
+        _contentRepo.UpdateStatus(content.Id, newStatus,
+            newStatus == ContentStatus.Published && content.PlannedPublishAt is null ? DateTime.Today : null);
 
         _historyRepo.Add(new ContentStatusHistory
         {

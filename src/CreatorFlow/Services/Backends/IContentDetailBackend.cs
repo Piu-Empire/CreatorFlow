@@ -40,7 +40,7 @@ public interface IContentDetailBackend
     ContentReferenceList SaveReferenceChanges(long contentId, IReadOnlyList<ContentReferenceAddition> additions,
         IReadOnlyList<long> deletedReferenceIds);
 
-    void ChangeStatus(long contentId, ContentStatus next);
+    void ChangeStatus(long contentId, ContentStatus next, bool publishedConfirmed = false);
 
     void SubmitForReview(long contentId);
 

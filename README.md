@@ -2,6 +2,20 @@
 
 CreatorFlow là hệ thống hỗ trợ Creator và nhóm sáng tạo nội dung quản lý, lập kế hoạch, sản xuất, kiểm duyệt và theo dõi hiệu suất nội dung đa nền tảng.
 
+## Thử giao diện với dữ liệu mẫu
+
+Từ thư mục gốc trên Windows có .NET 10 SDK, chạy:
+
+```powershell
+dotnet run --project src/CreatorFlow -- --demo
+```
+
+Ứng dụng mở thẳng Bảng sản xuất của CreatorFlow Demo Project với quyền Owner. Có 35 nội dung, 25 ý tưởng, bài chờ duyệt và các mốc hạn tính theo ngày chạy. Thử Kho nội dung, Ngân hàng ý tưởng, Lịch xuất bản và Chi tiết nội dung. Đóng cửa sổ rồi mở lại để khôi phục mẫu. Chế độ này chỉ dùng RAM, không cần tài khoản hoặc PostgreSQL. Các chức năng cần máy chủ như email, AI trực tuyến và thông báo chưa được mô phỏng.
+
+Để thử đăng nhập, phân quyền Owner, Manager, Creator và lưu thay đổi qua API local, làm theo [hướng dẫn seed dev](docs/DATABASE_SETUP.md#dev-local). Lệnh chạy thường vẫn yêu cầu đăng nhập và sử dụng cấu hình API hiện hành.
+
+Sau khi đã seed PostgreSQL local và lưu thông tin thử nghiệm trên Windows, mở **CreatorFlow Dev** hoặc chạy `.\scripts\Start-CreatorFlowDev.ps1` để chọn Owner, Manager hoặc Creator. Xem [đăng nhập nhanh và cách tắt](docs/DATABASE_SETUP.md#quick-dev).
+
 ## Công nghệ
 
 - C# / .NET 10
@@ -34,7 +48,7 @@ WinForms Client → REST API → CreatorFlow.Api → Service → Repository → 
 
 `CreatorFlow.Api` (.NET 10) giữ connection factory, configuration và PlanRepository đã chuyển từ SCRUM-16. `CreatorFlow.Contracts` chỉ chứa DTO giao tiếp; WinForms reference Contracts, không reference API. Solution vẫn là `CreatorFlow.slnx`.
 
-SCRUM-61 nối composition root của ứng dụng với các API backend cho Board, Content/Script, Idea, Tasks, Review, Project, Metrics và Notifications. WinForms không reference Npgsql, không mở PostgreSQL và không cần `ConnectionStrings:CreatorFlow`; các implementation DB legacy của client đã được loại bỏ. Một số constructor/service/in-memory thuần còn phục vụ fixture kiểm tra hành vi cũ; Program không khởi tạo chúng và không dùng chúng làm fallback khi API lỗi. Cây bản sao `src/CreatorFlow/CreatorFlow/` và archive được giữ nguyên, bản sao tiếp tục bị exclude khỏi compile.
+SCRUM-61 nối composition root của ứng dụng với các API backend cho Board, Content/Script, Idea, Tasks, Review, Project, Metrics và Notifications. WinForms không reference Npgsql, không mở PostgreSQL và không cần `ConnectionStrings:CreatorFlow`; các implementation DB legacy của client đã được loại bỏ. Các repository trong RAM phục vụ kiểm thử và chế độ `--demo` được chọn tường minh. Khi API lỗi, ứng dụng giữ luồng xử lý lỗi hiện hành. Cây bản sao `src/CreatorFlow/CreatorFlow/` và archive được giữ nguyên, bản sao tiếp tục bị exclude khỏi compile.
 
 AI Idea/Title/Outline/Script hiện vẫn dùng cổng AI POC phía client đã có trên develop; SCRUM-61 chuyển phần đọc Content/Script phục vụ AI sang CreatorFlow.Api. Chuyển lời gọi nhà cung cấp AI sang Backend là bước riêng, không coi đã hoàn tất trong task này. AI chỉ tạo preview, không tự lưu.
 

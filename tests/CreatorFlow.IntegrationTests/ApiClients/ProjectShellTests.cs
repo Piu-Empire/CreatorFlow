@@ -35,6 +35,134 @@ namespace CreatorFlow.IntegrationTests.ApiClients;
 [TestCategory("ProjectShell")]
 public sealed class ProjectShellTests
 {
+#if DEBUG
+    [TestMethod]
+    public void LocalDevSession_RejectsMissingCredentialsAndNormalClient()
+    {
+        Assert.ThrowsExactly<InvalidOperationException>(() => ApiClient.CreateLocalDev(null, "AA=="));
+        Assert.ThrowsExactly<InvalidOperationException>(() => ApiClient.CreateLocalDev(new string('A', 64), null));
+        using var fixture = new UxFixture();
+        var auth = new AuthApiFacade(fixture.Api, fixture.Session);
+        Assert.ThrowsExactly<InvalidOperationException>(() => { _ = auth.LoginLocalAsync("Owner"); });
+    }
+
+    private static string LocalDevPin()
+    {
+        string? pin = Environment.GetEnvironmentVariable("CREATORFLOW_TEST_LOCAL_PIN");
+        if (string.IsNullOrEmpty(pin)) Assert.Inconclusive("Run Start-CreatorFlowDev.ps1 -Verify.");
+        return pin;
+    }
+
+    private static ApiClient LocalDevClient(string pin)
+    {
+        var path = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+            "CreatorFlow", "creatorflow_dev.clixml");
+        var encrypted = System.Xml.Linq.XDocument.Load(path).Descendants().Single(n => n.Name.LocalName == "SS").Value;
+        byte[] data = System.Security.Cryptography.ProtectedData.Unprotect(Convert.FromHexString(encrypted), null,
+            System.Security.Cryptography.DataProtectionScope.CurrentUser);
+        try
+        {
+            string encoded = Convert.ToBase64String(System.Text.Encoding.Convert(System.Text.Encoding.Unicode, System.Text.Encoding.UTF8, data));
+            return ApiClient.CreateLocalDev(pin, encoded);
+        }
+        finally { Array.Clear(data); }
+    }
+
+    [TestMethod, TestCategory("ApiLive")]
+    public async Task LocalDevSession_AuthenticatesSeedRolesAndRejectsInvalidCredentials()
+    {
+        string pin = LocalDevPin();
+        using var api = LocalDevClient(pin);
+        var session = new UserSession();
+        var auth = new AuthApiFacade(api, session);
+        using var projects = new ProjectApiFacade(api, session);
+        foreach (string role in new[] { "Manager", "Creator", "Owner" })
+        {
+            var login = await auth.LoginLocalAsync(role);
+            Assert.IsTrue(login.Succeeded, role);
+            Assert.AreEqual(role.ToLowerInvariant() + "@creatorflow.dev", session.CurrentUser!.Email);
+            var project = (await projects.ListAsync(default)).Items.Single(p => p.Name == "CreatorFlow Demo Project");
+            var access = await projects.AccessAsync(project.ProjectId, default);
+            Assert.AreEqual(role.ToUpperInvariant(), access.CurrentUserRole);
+            projects.Context.Apply(access);
+            auth.Logout();
+            Assert.IsFalse(session.IsAuthenticated);
+            Assert.IsNull(projects.Context.Current);
+        }
+        using var wrongPassword = ApiClient.CreateLocalDev(pin, Convert.ToBase64String(Guid.NewGuid().ToByteArray()));
+        var denied = await new AuthApiFacade(wrongPassword, session).LoginLocalAsync("Creator");
+        Assert.IsFalse(denied.Succeeded);
+        Assert.IsFalse(session.IsAuthenticated);
+        using var wrongPin = ApiClient.CreateLocalDev(new string('0', 64), "YQ==");
+        var rejected = await new AuthApiFacade(wrongPin, session).LoginLocalAsync("Owner");
+        Assert.IsFalse(rejected.Succeeded);
+        Assert.IsFalse(session.IsAuthenticated);
+    }
+
+    [TestMethod, TestCategory("ApiLive")]
+    public async Task LocalDevSession_OwnerKeepsCalendarWhenOpeningDetail()
+    {
+        using var api = LocalDevClient(LocalDevPin());
+        var session = new UserSession();
+        var auth = new AuthApiFacade(api, session);
+        using var projects = new ProjectApiFacade(api, session);
+        Assert.IsTrue((await auth.LoginLocalAsync("Owner")).Succeeded, "Owner login failed");
+        var project = (await projects.ListAsync(default)).Items.Single(p => p.Name == "CreatorFlow Demo Project");
+        var access = await projects.AccessAsync(project.ProjectId, default);
+        Assert.AreEqual("OWNER", access.CurrentUserRole);
+        RunCalendarSta(async stage =>
+        {
+            BoardForm? shell = null;
+            try
+            {
+                stage("Create board");
+                CurrentSession.CurrentUserId = session.CurrentUser!.UserId;
+                CurrentSession.CurrentUserName = session.CurrentUser.DisplayName;
+                projects.Context.Apply(access);
+                shell = new BoardForm(auth, projects, new ScriptService(api, session, new NotConfiguredAiService()),
+                    new ApiMyTaskBackend(api, session), new ApiIdeaBackend(api, session), new ApiBoardBackend(api, session),
+                    new ApiContentDetailBackend(api, session), new ApiAssignmentBackend(api, session),
+                    new ApiReviewQueueBackend(api, session), new ApiNotificationBackend(api, session),
+                    new ApiMetricBackend(api, session), new ProjectInvitationService(api, session), new InvitationInboxService(api, session));
+                Field<System.Windows.Forms.Timer>(shell, "_projectTimer").Stop();
+                _ = shell.Handle;
+                await VerifyCalendarDetailAsync(shell, "CNT-002", stage);
+            }
+            catch (Exception error)
+            {
+                stage($"Calendar failed before cleanup: {error}");
+                throw;
+            }
+            finally
+            {
+                try
+                {
+                    if (shell != null)
+                    {
+                        stage("Close board");
+                        try { shell.Close(); }
+                        finally
+                        {
+                            if (!shell.IsDisposed)
+                            {
+                                stage("Dispose board");
+                                shell.Dispose();
+                            }
+                        }
+                        Assert.IsTrue(shell.IsDisposed);
+                    }
+                }
+                finally
+                {
+                    stage("Logout");
+                    auth.Logout();
+                    CurrentSession.CurrentUserId = 0;
+                    CurrentSession.CurrentUserName = string.Empty;
+                }
+            }
+        });
+    }
+#endif
     [TestMethod]
     [DataRow("vi-VN", 0, 0)]
     [DataRow("en-US", 0, 0)]
@@ -818,6 +946,100 @@ public sealed class ProjectShellTests
         });
     }
     [TestMethod]
+    public void IntegratedCalendar_OpensServerContentAndKeepsCalendarAfterClosingDetail()
+    {
+        RunCalendarSta(async stage =>
+        {
+            using var fixture = new UxFixture(contentBackends: true);
+            fixture.Projects.Context.Apply(new(81, "A", "OWNER", "ACTIVE"));
+            await VerifyCalendarDetailAsync(fixture.Shell, "CNT-902", stage);
+            CollectionAssert.Contains(fixture.Paths, "/api/contents/902");
+        });
+    }
+
+    private static void RunCalendarSta(Func<Action<string>, Task> verify)
+    {
+        var stages = new System.Collections.Concurrent.ConcurrentQueue<string>();
+        var closing = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        Exception? failure = null;
+        bool completed = false;
+        void Stage(string step)
+        {
+            stages.Enqueue(step);
+            if (step == "Close board") closing.TrySetResult();
+        }
+        var thread = new Thread(() =>
+        {
+            try
+            {
+                using var dispatcher = new Control();
+                _ = dispatcher.Handle;
+                dispatcher.BeginInvoke(new Action(async () =>
+                {
+                    try { await verify(Stage); completed = true; }
+                    catch (Exception error) { failure = error; }
+                    finally { Application.ExitThread(); }
+                }));
+                Application.Run();
+            }
+            catch (Exception error) { failure ??= error; }
+            finally { closing.TrySetResult(); }
+        }) { IsBackground = true };
+        thread.SetApartmentState(ApartmentState.STA);
+        thread.Start();
+        Assert.IsTrue(closing.Task.Wait(TimeSpan.FromSeconds(50)), $"Calendar UI timeout: {string.Join(" -> ", stages)}");
+        Assert.IsTrue(thread.Join(TimeSpan.FromSeconds(10)), $"Calendar cleanup timeout: {string.Join(" -> ", stages)}");
+        if (failure != null) throw new AssertFailedException($"{string.Join(" -> ", stages)}: {failure}");
+        Assert.IsTrue(completed, "Calendar message loop exited before verification finished");
+    }
+
+    private static async Task VerifyCalendarDetailAsync(BoardForm shell, string code, Action<string> stage)
+    {
+        stage("Open calendar");
+        const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
+        typeof(BoardForm).GetMethod("OpenCalendar", flags)!.Invoke(shell, null);
+        var calendar = Field<CalendarControl>(shell, "_calendar");
+        var detail = Field<ContentDetailPanel>(shell, "_contentDetailPanel");
+        var grid = Field<CalendarGridView>(calendar, "_grid");
+        var search = Field<TextBox>(Field<Control>(calendar, "searchBox"), "box");
+        async Task WaitForAsync(Func<bool> ready, string step)
+        {
+            stage(step);
+            var timer = System.Diagnostics.Stopwatch.StartNew();
+            while (!ready() && timer.Elapsed < TimeSpan.FromSeconds(12))
+                await Task.Delay(15);
+            Assert.IsTrue(ready(), $"{step} ({code}), current={Field<ContentBoardCard?>(detail, "_current")?.Code}, " +
+                $"loading={Field<bool>(detail, "_isLoading")}, loaded={Field<bool>(detail, "_detailLoaded")}, " +
+                $"calendarDisposed={calendar.IsDisposed}, unavailable={calendar.UnavailableReason}");
+        }
+
+        await WaitForAsync(() => calendar.CardProvider!()?.Any(c => c.Code == code) == true, "Load calendar cards");
+        var card = calendar.CardProvider!()!.Single(c => c.Code == code);
+        var date = card.Deadline?.Date ?? DateTime.Today.AddDays(-1);
+        Field<Action<DateTime>>(grid, "MoreClicked")(date);
+        search.Text = code;
+        void AssertCalendar()
+        {
+            Assert.IsFalse(calendar.IsDisposed);
+            Assert.AreSame(calendar, Field<CalendarControl>(shell, "_calendar"));
+            Assert.AreEqual(CalendarView.Day, grid.View);
+            Assert.AreEqual(date, grid.CursorDate.Date);
+            Assert.AreEqual(code, search.Text);
+        }
+
+        AssertCalendar();
+        Field<Action<long>>(grid, "ChipClicked")(card.ContentId);
+        await WaitForAsync(() => Field<ContentBoardCard?>(detail, "_current")?.ContentId == card.ContentId &&
+            !Field<bool>(detail, "_isLoading") && Field<bool>(detail, "_detailLoaded"), "Load details");
+        Assert.AreEqual(card.ContentId, Field<ContentBoardCard?>(detail, "_current")?.ContentId);
+        Assert.IsTrue(Field<bool>(detail, "_detailLoaded"));
+        AssertCalendar();
+        typeof(BoardForm).GetMethod("CloseDrawer", flags)!.Invoke(shell, null);
+        await WaitForAsync(() => Field<ContentBoardCard?>(detail, "_current") is null, "Close details");
+        AssertCalendar();
+    }
+
+    [TestMethod]
     public void IntegratedCalendar_IsUnavailableAndDisposedOnProjectSwitch()
     {
         RunSta(() =>
@@ -1124,7 +1346,7 @@ public sealed class ProjectShellTests
             action(culture == "vi-VN");
         });
 
-    private static void RunSta(Action action)
+    private static void RunSta(Action action, int timeoutSeconds = 15)
     {
         Exception? failure = null;
         var thread = new Thread(() =>
@@ -1151,7 +1373,7 @@ public sealed class ProjectShellTests
             }
         });
         thread.SetApartmentState(ApartmentState.STA); thread.Start();
-        Assert.IsTrue(thread.Join(TimeSpan.FromSeconds(15)), "UX fixture did not finish");
+        Assert.IsTrue(thread.Join(TimeSpan.FromSeconds(timeoutSeconds)), "UX fixture did not finish");
         if (failure is not null) throw new AssertFailedException(failure.ToString());
     }
 
@@ -1243,6 +1465,13 @@ public sealed class ProjectShellTests
                         ?? Reply(new ProjectMembersResponse(UxFixture.DefaultMembers()));
                 }
                 if (path.EndsWith("/assignable-members")) return Reply(new AssignableMembersResponse([new(7, "Creator One", "Creator")]));
+                if (path == "/api/projects/81/board" && fixture.ContentBackends)
+                    return Reply(new BoardResponse([new BoardCardResponse(902, 81, "CNT-902", "Calendar video", "Card description", "Ready", "Low",
+                        DateOnly.FromDateTime(DateTime.Today), null, ["TikTok"], [], false, [])]));
+                if (path == "/api/contents/902") return Reply(new ContentDetailResponse(902, 81, "CNT-902", "Calendar video", "Detail description", "Video", "Ready", "Low", null, null, 42, ["TikTok"], "Owner"));
+                if (path == "/api/contents/902/references") return Reply(new ContentReferencesResponse(902, false, []));
+                if (path == "/api/contents/902/script") return Reply(new ScriptResponse(902, 81, string.Empty, "v1", true, false, null));
+                if (path == "/api/contents/902/activity") return Reply(new ActivityResponse(902, []));
                 if (path == "/api/projects/81/contents" && fixture.ContentBackends)
                     return Reply(new BoardResponse([new BoardCardResponse(901, 81, "CNT-901", "Archived video", "Card description", "Archived", "Low", null, null, ["TikTok"], [], false,
                         [new BoardAssigneeResponse(901, 7, "Creator One", "InProgress", 45, null)])]));

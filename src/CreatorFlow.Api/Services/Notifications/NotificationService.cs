@@ -33,7 +33,8 @@ public sealed class NotificationService(
     // Hạn trong vòng bao nhiêu ngày thì coi là "sắp tới hạn".
     private const int NearDays = 2;
 
-    private DateOnly Today => DateOnly.FromDateTime(timeProvider.GetUtcNow().UtcDateTime);
+    private static readonly TimeSpan VietnamOffset = TimeSpan.FromHours(7);
+    private DateOnly Today => DateOnly.FromDateTime(timeProvider.GetUtcNow().ToOffset(VietnamOffset).Date);
 
     // ------------------------------------------------------------------ đọc
 
@@ -154,7 +155,7 @@ public sealed class NotificationService(
     }
 
     /// <summary>
-    /// Bảo đảm mỗi assignment đang tới hạn/trễ của người gọi có đúng một thông báo cho mỗi ngày (UTC).
+    /// Bảo đảm mỗi assignment đang tới hạn/trễ của người gọi có đúng một thông báo cho mỗi ngày theo giờ Việt Nam.
     /// Khoá theo ngày nên thông báo trễ hạn sẽ được nhắc lại vào ngày khác, nhưng không trùng trong cùng ngày.
     /// </summary>
     private async Task EnsureDeadlineNotificationsAsync(long userId, CancellationToken token)

@@ -29,9 +29,22 @@ static class Program
         CurrentSession.CurrentProjectId = 0;
         CurrentSession.CurrentProjectName = string.Empty;
 
+        if (args is ["--demo"])
+        {
+            using var demo = Demo.OfflineDemo.CreateBoard();
+            Application.Run(demo);
+            return;
+        }
+
         try
         {
+#if DEBUG
+            using var api = args is ["--dev-local"]
+                ? ApiClient.StartLocalDev()
+                : ApiClient.Create(ApiClientConfiguration.Load());
+#else
             using var api = ApiClient.Create(ApiClientConfiguration.Load());
+#endif
             var session = new UserSession();
             AIOptions aiOptions = AIFactory.FromEnvironment();
             var aiService = new AIService(new HttpClient(), aiOptions);

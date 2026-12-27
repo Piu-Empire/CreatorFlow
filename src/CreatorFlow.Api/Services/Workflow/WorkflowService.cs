@@ -52,8 +52,22 @@ public sealed class WorkflowService(
         if (!SimpleTransitions.TryGetValue(content.Status, out var expected) || expected != target)
             return InvalidTransition<ContentStatusResponse>(content.Status, target);
 
+        DateTime? publishDate = null;
+        if (target == WorkflowContentStatus.Published && content.PlannedPublishAt is null)
+        {
+            if (!request.PublishedConfirmed)
+                return AuthOperationResult<ContentStatusResponse>.Fail("publish_conflict", "Cần xác nhận nội dung đã đăng.", status: 409);
+            if (request.UtcOffsetMinutes is < -720 or > 840)
+                return Validation<ContentStatusResponse>("Múi giờ không hợp lệ.", "utcOffsetMinutes");
+
+            // Lấy ngày tại máy người dùng từ đồng hồ máy chủ, lưu ngày thuần ở 00:00 UTC như Content Detail.
+            publishDate = DateTime.UtcNow.AddMinutes(request.UtcOffsetMinutes).Date;
+        }
+
         WorkflowContent? updated = await repository.ChangeStatusAsync(
-            contentId, content.Status, target, user.UserId, request.Note, token);
+            contentId, content.Status, target, user.UserId, request.Note, token, content.PlannedPublishAt, publishDate);
+        if (updated is null && target == WorkflowContentStatus.Published)
+            return AuthOperationResult<ContentStatusResponse>.Fail("publish_conflict", "Lịch hoặc trạng thái đã thay đổi.", status: 409);
         return updated is null
             ? Conflict<ContentStatusResponse>("Trạng thái vừa bị thay đổi, hãy tải lại.")
             : new(ToResponse(updated));

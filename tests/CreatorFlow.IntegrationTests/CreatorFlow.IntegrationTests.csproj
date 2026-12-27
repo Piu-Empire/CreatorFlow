@@ -28,4 +28,7 @@
   <ItemGroup>
     <None Include="../../src/CreatorFlow/Resources/Strings*.resx" Link="ResourceSources/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
+  <ItemGroup>
+    <Compile Include="../../src/Demo/DemoProject.cs" Link="Shared/DemoProject.cs" />
+  </ItemGroup>
 </Project>

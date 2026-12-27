@@ -35,6 +35,23 @@ public sealed class ContentDetailServiceTests
 
     private static DateOnly Today => DateOnly.FromDateTime(DateTime.UtcNow);
 
+    [TestMethod]
+    public async Task PublishedSchedule_AddChangeOrRemove_ReturnsSpecificLock()
+    {
+        var f = new Fixture(OwnerId);
+        var row = f.Repo.Rows[PublishedContent];
+        var day = new DateOnly(2026, 12, 25);
+        foreach (var (before, after) in new (DateOnly?, DateOnly?)[]
+                 { (null, day), (day, day.AddDays(1)), (day, null) })
+        {
+            row.Detail = row.Detail with { PlannedPublishAt = before };
+            var result = await f.Service.UpdateAsync(PublishedContent, Upd(planned: after));
+            Assert.AreEqual(409, result.Status);
+            Assert.AreEqual("published_schedule_locked", result.ErrorCode);
+        }
+        Assert.AreEqual(0, f.Repo.UpdateCalls);
+    }
+
     private static UpdateContentRequest Upd(string title = "Tiêu đề mới", string? description = "mô tả", string? type = "Reel",
         string priority = "High", DateOnly? deadline = null, DateOnly? planned = null, params string[] platforms) =>
         new(title, description, type, priority, deadline, planned, platforms);

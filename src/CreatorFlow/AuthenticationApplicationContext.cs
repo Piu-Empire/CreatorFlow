@@ -72,6 +72,9 @@ internal sealed class AuthenticationApplicationContext : ApplicationContext
     private void ShowLogin(string? email = null, string? message = null)
     {
         var form = new LoginForm(auth, email, message);
+#if DEBUG
+        if (auth.LocalDevEnabled) form.EnableLocalDev(auth);
+#endif
         form.RegisterRequested += (_, _) => ShowRegister();
         form.EmailVerificationRequested += ShowVerify;
         form.ForgotPasswordRequested += ShowForgot;
