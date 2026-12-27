@@ -9,22 +9,53 @@ namespace CreatorFlow.Api.Tests.Services;
 public sealed class ProjectMembersServiceTests
 {
     [TestMethod]
-    public async Task ListMembers_IsOwnerOnlyAndReturnsActiveProjectMembers()
+    public async Task ListMembers_ActiveMembersCanReadNonMembersAndSystemAdminCannotBypass()
     {
         var repo = new ProjectFake();
         repo.Members.Add(new(8, 56, "Inactive", "inactive@example.test", "CREATOR", DateTimeOffset.UtcNow, false));
         var service = new ProjectMembersService(repo, ProjectServiceTests.Actor());
 
         var result = await service.ListAsync(8, default);
-
         Assert.AreEqual(200, result.Status);
         Assert.AreEqual(2, result.Value!.Members.Count);
         Assert.IsTrue(result.Value.Members.Any(member => member.UserId == 42 && member.Email == "project@example.test"));
-        repo.Project = ProjectFake.Record("MANAGER");
-        Assert.AreEqual(403, (await service.ListAsync(8, default)).Status);
+
+        // Hợp đồng DTO chỉ chứa các trường hiển thị cần thiết, không có dữ liệu xác thực/nhạy cảm dư thừa.
+        CollectionAssert.AreEquivalent(
+            new[] { "UserId", "DisplayName", "Email", "Role", "JoinedAt" },
+            typeof(ProjectMemberResponse).GetProperties().Select(p => p.Name).ToArray());
+
+        foreach (string role in new[] { "MANAGER", "CREATOR" })
+        {
+            repo.Project = ProjectFake.Record(role);
+            var read = await service.ListAsync(8, default);
+            Assert.AreEqual(200, read.Status, role + " active phải đọc được danh sách");
+            Assert.AreEqual(403, (await service.UpdateRoleAsync(8, 55, new("MANAGER"), default)).Status);
+            Assert.AreEqual(403, (await service.RemoveAsync(8, 55, default)).Status);
+        }
+
+        // Non-member / membership inactive (fake trả null) không đọc được; chưa login 401.
         repo.Project = null;
         Assert.AreEqual(404, (await service.ListAsync(8, default)).Status);
         Assert.AreEqual(401, (await new ProjectMembersService(repo, new()).ListAsync(8, default)).Status);
+
+        // System Admin không có membership active không được tự động vượt quyền Project role.
+        var adminNoMembership = new CreatorFlow.Api.Authentication.CurrentAuthenticatedUser
+        {
+            User = new CreatorFlow.Api.Models.Auth.User
+            {
+                UserId = 999, Email = "admin@example.test", DisplayName = "Admin", PasswordHash = "unused",
+                AccountStatus = CreatorFlow.Api.Models.Auth.AccountStatus.Active, IsSystemAdmin = true
+            }
+        };
+        Assert.AreEqual(404, (await new ProjectMembersService(repo, adminNoMembership).ListAsync(8, default)).Status);
+        // System Admin có membership CREATOR thì đọc theo quyền member nhưng vẫn không được ghi.
+        repo.Project = ProjectFake.Record("CREATOR");
+        var adminCreator = new ProjectMembersService(repo, ProjectServiceTests.Actor(admin: true));
+        Assert.AreEqual(200, (await adminCreator.ListAsync(8, default)).Status);
+        Assert.AreEqual(403, (await adminCreator.UpdateRoleAsync(8, 55, new("MANAGER"), default)).Status);
+        Assert.AreEqual(403, (await adminCreator.RemoveAsync(8, 55, default)).Status);
+        Assert.AreEqual(0, repo.WriteCount);
     }
 
     [TestMethod]

@@ -1,7 +1,6 @@
 ﻿using CreatorFlow.ApiClients;
 using CreatorFlow.Controls;
 using CreatorFlow.Contracts.Projects;
-using CreatorFlow.Forms.ProjectSettings;
 using CreatorFlow.Services;
 using CreatorFlow.Theme;
 
@@ -162,10 +161,8 @@ public partial class BoardForm
     private async Task ShowProjectSettingsAsync()
     {
         if (_projects is null || IsDisposed || !CanLeaveProjectPage()) return;
-        var settings = new ProjectSettingsControl(_projects, _invitationService is not null);
+        var settings = new ProjectSettingsControl(_projects, _invitationService is not null, _invitationService);
         settings.SelectRequested += async id => await SelectProjectAsync(id);
-        settings.MembersRequested += (_, _) => OpenProjectMembers();
-        settings.InvitationRequested += (_, _) => OpenProjectSettings();
         settings.CreateRequested += async (_, _) => await CreateProjectAsync();
         settings.ProjectUnavailable += target =>
         {
@@ -176,13 +173,6 @@ public partial class BoardForm
         ShowProjectPage(settings, "Cài đặt dự án");
         if (ReferenceEquals(_projectPage, settings)) _sidebarControl.SetActiveMenu("Project Settings");
         await settings.LoadProjectAsync();
-    }
-
-    private void OpenProjectMembers()
-    {
-        if (_projects?.Context.Current is not { Role: CreatorFlow.Models.Enums.ProjectRole.Owner } project || !CanLeaveProjectPage()) return;
-        using var dialog = new ProjectMembersDialog(_projects, project.ProjectId, project.Name);
-        ShowWithActiveMenu("Project Settings", () => dialog.ShowDialog(this));
     }
 
     private bool _selectingProject;

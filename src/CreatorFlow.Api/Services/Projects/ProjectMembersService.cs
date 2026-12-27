@@ -5,7 +5,7 @@ using CreatorFlow.Contracts.Projects;
 
 namespace CreatorFlow.Api.Services.Projects;
 
-/// <summary>Owner-only member administration. Roles are read from and written to project_members.</summary>
+/// <summary>Active project members (OWNER/MANAGER/CREATOR) can read the member list; only OWNER administers roles/removal.</summary>
 public sealed class ProjectMembersService(IProjectRepository repository, CurrentAuthenticatedUser current)
 {
     private sealed class Rejected(string code, string message, int status, string? field = null) : Exception(message)
@@ -63,7 +63,9 @@ public sealed class ProjectMembersService(IProjectRepository repository, Current
         if (projectId <= 0) throw new Rejected("validation", "Project không hợp lệ.", 400);
         ProjectMembersRecord members = await repository.ListMembersAsync(projectId, UserId(), token) ??
             throw new Rejected("project_not_found", "Project không tồn tại hoặc bạn không có quyền truy cập.", 404);
-        Owner(members.ActorRole);
+        // Quyền đọc gắn với membership active trong project_members (SQL đã lọc actor.is_active); System Admin không tự động bypass.
+        if (members.ActorRole is not ("OWNER" or "MANAGER" or "CREATOR"))
+            throw new Rejected("forbidden", "Bạn không có quyền xem danh sách thành viên của Project.", 403);
         return new ProjectMembersResponse(members.Members.Select(member => new ProjectMemberResponse(
             member.UserId, member.DisplayName, member.Email, member.Role, member.JoinedAt)).ToArray());
     });

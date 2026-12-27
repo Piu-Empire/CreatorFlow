@@ -13,6 +13,7 @@ Checksum dưới đây là SHA256 UTF-8 không BOM của nội dung sau chuẩn 
 | database/07_idea_bank.sql | Migration | Sau 01; bắt buộc cho Idea Bank API (`ideas.note`, `idea_tags`) | 21b732e090ae4ee30f9602186435ad3d27a73dc4b68ac4571a88dd0dcca78ef5 |
 | database/08_platform_catalog_and_sprint.sql | Migration | Sau 07; nạp/bật catalog platform, thêm `contents.sprint` và xác minh ngay trong cùng transaction | 49fa57958ab84a263b93b6ed6dce0aba54427b2791e6444cbca39b80592998b6 |
 | database/09_notifications.sql | Migration | Sau 08; bắt buộc cho Notification API (SCRUM-50): thêm `notifications.dedupe_key` + unique index có điều kiện, xác minh trong cùng transaction; **chạy lại mỗi khi file đổi** | ba2cca0fccafba59f3a9243c74ed926b1b2ef693301970f97e20a4814b66bd4c |
+| database/11_project_platforms.sql | Migration | Sau 10; bắt buộc cho tab Nền tảng trong Cài đặt dự án: tạo `project_platforms` + backfill platform active, xác minh trong cùng transaction; **chưa apply, chờ duyệt/backup** | 55a85638f9192b535df071914ee64705a7771b9d7c68d08433057417d5b5c729 |
 | database/02_seed.sql | Optional DEV seed | Không tự apply; DEV_HASH identities không dùng nghiệm thu Auth | 071d8e84dd8e8c85aa4cf1f045cabd07681f75d1976b74f8e5b250a5ccd2f79b |
 | database/03_verify.sql | Verification | Baseline; không chạy negative write samples comment | 89984d66dea04f667ad63bfc7d71848585a4e78f2b74b32d07c45650388af3d8 |
 | database/verify_auth_schema.sql | Verification | Read-only sau 01/04/05/06; không seed/migrate | a5fcfb9274e5d80debca8ae30251080167fbf812e4185107113aa25a44c9d133 |

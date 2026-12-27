@@ -14,6 +14,18 @@ public static class ProjectEndpoints
         group.MapGet("/{id:long}/members", async (long id, ProjectMembersService service, CancellationToken token) => Http(await service.ListAsync(id, token)));
         group.MapPut("/{id:long}/members/{userId:long}/role", async (long id, long userId, UpdateProjectMemberRoleRequest input,
             ProjectMembersService service, CancellationToken token) => Http(await service.UpdateRoleAsync(id, userId, input, token)));
+        group.MapGet("/{id:long}/platforms", async (long id, ProjectSettingsService service, CancellationToken token) =>
+            Http(await service.GetPlatformsAsync(id, token)));
+        group.MapPut("/{id:long}/platforms", async (long id, UpdateProjectPlatformsRequest input, ProjectSettingsService service, CancellationToken token) =>
+            Http(await service.UpdatePlatformsAsync(id, input, token)));
+        group.MapGet("/{id:long}/tags", async (long id, ProjectSettingsService service, CancellationToken token) =>
+            Http(await service.GetTagsAsync(id, token)));
+        group.MapPost("/{id:long}/tags", async (long id, CreateProjectTagRequest input, ProjectSettingsService service, CancellationToken token) =>
+            Http(await service.CreateTagAsync(id, input, token)));
+        group.MapPut("/{id:long}/tags/{tagId:long}", async (long id, long tagId, RenameProjectTagRequest input,
+            ProjectSettingsService service, CancellationToken token) => Http(await service.RenameTagAsync(id, tagId, input, token)));
+        group.MapDelete("/{id:long}/tags/{tagId:long}", async (long id, long tagId, ProjectSettingsService service, CancellationToken token) =>
+            Http(await service.DeleteTagAsync(id, tagId, token)));
         group.MapDelete("/{id:long}/members/{userId:long}", async (long id, long userId, ProjectMembersService service, CancellationToken token) =>
             Http(await service.RemoveAsync(id, userId, token)));
         group.MapPost("/", async (CreateProjectRequest input, ProjectService service, CancellationToken token) =>

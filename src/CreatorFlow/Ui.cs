@@ -1,5 +1,8 @@
+using System.Drawing.Drawing2D;
 using System.Globalization;
 using System.Resources;
+using CreatorFlow.Controls.ContentLibrary;
+using CreatorFlow.Theme;
 
 namespace CreatorFlow;
 
@@ -52,17 +55,105 @@ internal static class Ui
 
     public static FlowLayoutPanel LanguagePicker()
     {
-        var row = new FlowLayoutPanel { AutoSize = true, WrapContents = false, BackColor = Color.White };
-        var caption = new Label { AutoSize = true, Margin = new Padding(4, 7, 6, 0) };
-        var choices = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Width = 125 };
+        var row = new FlowLayoutPanel
+        {
+            AutoSize = true,
+            AutoSizeMode = AutoSizeMode.GrowAndShrink,
+            WrapContents = false,
+            BackColor = UITheme.Neutral50,
+            Margin = Padding.Empty,
+            Padding = Padding.Empty
+        };
+
+        var choices = new ComboBox
+        {
+            DropDownStyle = ComboBoxStyle.DropDownList,
+            IntegralHeight = false,
+            MaxDropDownItems = 2
+        };
         choices.Items.AddRange(["Tiếng Việt", "English"]);
-        row.Controls.AddRange([caption, choices]);
+
+        var clipHost = new Panel { BackColor = UITheme.White };
+        var surface = new RoundedSurfacePanel
+        {
+            Size = new Size(216, 54),
+            Margin = Padding.Empty,
+            Radius = 14,
+            FillColor = UITheme.White,
+            BackColor = UITheme.Neutral50,
+            BorderColor = UITheme.Neutral300,
+            BorderWidth = 1f
+        };
+        surface.AttachSprintStyleCombo(clipHost, choices);
+        // ContentPainter tự vẽ badge chevron tròn riêng -> tắt ShowChevron của RoundedPanel để không vẽ đè 2 mũi tên chồng nhau.
+        surface.ShowChevron = false;
+        surface.ContentPainter = (graphics, bounds) =>
+            PaintLanguagePicker(graphics, bounds, choices, T("Language"));
+
+        void RefreshSize()
+        {
+            if (surface.IsDisposed) return;
+            string caption = T("Language");
+            string value = choices.SelectedItem?.ToString() ?? string.Empty;
+            Size size = MeasureLanguagePickerSize(caption, value);
+            surface.Radius = Math.Max(10, (int)Math.Round(size.Height * 0.26));
+            if (surface.Size != size) surface.Size = size;
+            choices.AccessibleName = surface.AccessibleName = caption;
+            surface.Invalidate();
+        }
+
+        bool hovered = false;
+        bool focused = false;
+        Color currentBorder = surface.BorderColor;
+        Color targetBorder = surface.BorderColor;
+        void UpdateBorder(bool animate = true)
+        {
+            if (surface.IsDisposed) return;
+            Color next = focused ? UITheme.Neutral900
+                : hovered ? UITheme.Neutral400
+                : UITheme.Neutral300;
+            surface.BorderWidth = focused ? 1.5f : 1f;
+            if (!animate || !surface.IsHandleCreated)
+            {
+                currentBorder = targetBorder = next;
+                surface.BorderColor = next;
+                surface.Invalidate();
+                return;
+            }
+            if (next.ToArgb() != targetBorder.ToArgb())
+            {
+                targetBorder = next;
+                Helpers.UiTheme.AnimateColor(surface, currentBorder, next, c =>
+                {
+                    currentBorder = c;
+                    surface.BorderColor = c;
+                }, 120);
+            }
+            else surface.Invalidate();
+        }
+        surface.MouseEnter += (_, _) => { if (!hovered) { hovered = true; UpdateBorder(); } };
+        surface.MouseLeave += (_, _) =>
+        {
+            if (!surface.IsDisposed && surface.IsHandleCreated &&
+                !surface.ClientRectangle.Contains(surface.PointToClient(Cursor.Position)))
+            {
+                hovered = false;
+                UpdateBorder();
+            }
+        };
+        choices.GotFocus += (_, _) => { focused = true; UpdateBorder(); };
+        choices.LostFocus += (_, _) => { focused = false; UpdateBorder(); };
+
+        row.Controls.Add(surface);
         Observe(row, () =>
         {
             choices.SelectedIndex = English ? 1 : 0;
-            choices.AccessibleName = caption.Text = T("Language");
+            RefreshSize();
         });
-        choices.SelectionChangeCommitted += (_, _) =>
+        surface.HandleCreated += (_, _) => RefreshSize();
+        surface.DpiChangedAfterParent += (_, _) => RefreshSize();
+        surface.DpiChangedBeforeParent += (_, _) => RefreshSize();
+        choices.SelectedIndexChanged += (_, _) =>
         {
             if ((choices.SelectedIndex == 1) == English) return;
             Apply(choices.SelectedIndex == 1);
@@ -85,6 +176,65 @@ internal static class Ui
         return row;
     }
 
+    private const TextFormatFlags PickerTextFlags =
+        TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine |
+        TextFormatFlags.EndEllipsis | TextFormatFlags.NoPadding | TextFormatFlags.NoPrefix;
+
+    private static Size MeasureLanguagePickerSize(string caption, string value)
+    {
+        const TextFormatFlags flags = TextFormatFlags.SingleLine | TextFormatFlags.NoPadding | TextFormatFlags.NoPrefix;
+        int captionH = TextRenderer.MeasureText("Ag", UITheme.FontAuthError, Size.Empty, flags).Height;
+        int valueH = TextRenderer.MeasureText("Ag", UITheme.FontAuthBodySemibold, Size.Empty, flags).Height;
+        int gap = Math.Max(2, (int)Math.Round(valueH * 0.14));
+        int height = Math.Max(52, (int)Math.Round((captionH + valueH + gap) / 0.62));
+        int captionW = TextRenderer.MeasureText(caption, UITheme.FontAuthError, Size.Empty, flags).Width;
+        int valueW = TextRenderer.MeasureText(value, UITheme.FontAuthBodySemibold, Size.Empty, flags).Width;
+        int textW = Math.Max(captionW, valueW);
+        int chrome = (int)Math.Round(height * (0.22 + 0.64 + 0.24 + 0.12 + 0.12 + 0.54 + 0.22));
+        return new Size(Math.Max((int)Math.Round(height * 3.8), chrome + textW), height);
+    }
+
+    private static void PaintLanguagePicker(Graphics g, Rectangle bounds, ComboBox combo, string caption)
+    {
+        if (bounds.Width <= 8 || bounds.Height <= 8) return;
+        int H = bounds.Height;
+        int Scaled(double ratio) => Math.Max(1, (int)Math.Round(H * ratio));
+
+        g.SmoothingMode = SmoothingMode.AntiAlias;
+        int badge = Scaled(0.64);
+        var badgeRect = new Rectangle(Scaled(0.22), (H - badge) / 2, badge, badge);
+        using (var badgeBrush = new SolidBrush(combo.Enabled ? UITheme.Neutral900 : UITheme.Neutral300))
+            g.FillEllipse(badgeBrush, badgeRect);
+        int globe = Scaled(0.36);
+        UIIcons.Globe(g, new Rectangle(
+            badgeRect.X + (badge - globe) / 2, badgeRect.Y + (badge - globe) / 2, globe, globe),
+            UITheme.White, 1.7f);
+
+        int plate = Scaled(0.54);
+        var plateRect = new Rectangle(bounds.Width - Scaled(0.22) - plate, (H - plate) / 2, plate, plate);
+        using (var platePath = UITheme.CreateRoundedRectanglePath(plateRect, plate / 2))
+        using (var plateBrush = new SolidBrush(UITheme.Neutral100))
+            g.FillPath(plateBrush, platePath);
+        int chevron = Scaled(0.28);
+        UIIcons.Chevron(g, new Rectangle(
+            plateRect.X + (plate - chevron) / 2, plateRect.Y + (plate - chevron) / 2, chevron, chevron),
+            ChevronDir.Down, UITheme.Neutral700, 1.8f);
+
+        const TextFormatFlags flags = TextFormatFlags.SingleLine | TextFormatFlags.NoPadding | TextFormatFlags.NoPrefix;
+        int captionH = TextRenderer.MeasureText("Ag", UITheme.FontAuthError, Size.Empty, flags).Height;
+        int valueH = TextRenderer.MeasureText("Ag", UITheme.FontAuthBodySemibold, Size.Empty, flags).Height;
+        int gap = Math.Max(2, (int)Math.Round(valueH * 0.14));
+        int blockTop = Math.Max(0, (H - captionH - valueH - gap) / 2);
+        int padL = Scaled(0.22) + badge + Scaled(0.24);
+        int textW = Math.Max(4, bounds.Width - padL - plate - Scaled(0.22) - Scaled(0.12));
+
+        var captionRect = new Rectangle(padL, blockTop, textW, captionH);
+        TextRenderer.DrawText(g, caption, UITheme.FontAuthError, captionRect, UITheme.AuthTextSecondary, PickerTextFlags);
+        var valueRect = new Rectangle(padL, blockTop + captionH + gap, textW, valueH);
+        TextRenderer.DrawText(g, combo.SelectedItem?.ToString() ?? string.Empty, UITheme.FontAuthBodySemibold,
+            valueRect, combo.Enabled ? UITheme.AuthTextPrimary : UITheme.Neutral400, PickerTextFlags);
+    }
+
     public static string Error(Exception error) => error switch
     {
         ApiClients.ApiBusinessException business => business.Code switch
@@ -96,6 +246,7 @@ internal static class Ui
             "forbidden" or "not_member" => T("NoAccess"),
             "unauthorized" or "session_expired" => T("ExpiredSession"),
             "not_found" => T("MissingItem"),
+            "tag_exists" => T("SettingsTagExists"),
             "rate_limited" or "quota_exceeded" => T("Limit"),
             "validation_error" or "validation_failed" => T("InvalidInput"),
             _ => T("GenericError")

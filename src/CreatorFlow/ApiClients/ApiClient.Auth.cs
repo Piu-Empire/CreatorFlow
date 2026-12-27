@@ -87,7 +87,7 @@ public sealed partial class ApiClient
             if (root.TryGetProperty("code", out var codeValue) && codeValue.ValueKind == JsonValueKind.String)
             {
                 string? value = codeValue.GetString();
-                string[] allowed = ["validation", "email_in_use", "email_unavailable", "reset_unavailable", "invalid_credentials", "account_ineligible", "email_verification_required", "verification_request_failed", "invalid_verification", "reset_request_failed", "invalid_reset", "unauthorized", "avatar_not_found", "avatar_unavailable", "service_unavailable", "forbidden", "not_found", "project_not_found", "project_archived", "project_not_archived", "member_not_found", "last_owner_required", "owner_inconsistent", "self_lock", "last_active_admin", "self_report", "duplicate_report"];
+                string[] allowed = ["validation", "email_in_use", "email_unavailable", "reset_unavailable", "invalid_credentials", "account_ineligible", "email_verification_required", "verification_request_failed", "invalid_verification", "reset_request_failed", "invalid_reset", "unauthorized", "avatar_not_found", "avatar_unavailable", "service_unavailable", "forbidden", "not_found", "project_not_found", "project_archived", "project_not_archived", "member_not_found", "last_owner_required", "owner_inconsistent", "self_lock", "last_active_admin", "self_report", "duplicate_report", "tag_exists", "schema_not_ready"];
                 if (value is not null && allowed.Contains(value))
                 {
                     code = value;

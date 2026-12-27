@@ -43,6 +43,18 @@ public sealed class ProjectApiFacade : IDisposable
         Send<ProjectMemberMutationResponse>(HttpMethod.Put, $"api/projects/{projectId}/members/{userId}/role", new UpdateProjectMemberRoleRequest(role), token);
     public Task<ProjectMemberMutationResponse> RemoveMemberAsync(long projectId, long userId, CancellationToken token) =>
         Send<ProjectMemberMutationResponse>(HttpMethod.Delete, $"api/projects/{projectId}/members/{userId}", null, token);
+    public Task<ProjectPlatformsResponse> GetPlatformsAsync(long id, CancellationToken token) =>
+        Send<ProjectPlatformsResponse>(HttpMethod.Get, $"api/projects/{id}/platforms", null, token);
+    public Task<ProjectPlatformsResponse> UpdatePlatformsAsync(long id, IReadOnlyList<long> platformIds, CancellationToken token) =>
+        Send<ProjectPlatformsResponse>(HttpMethod.Put, $"api/projects/{id}/platforms", new UpdateProjectPlatformsRequest(platformIds), token);
+    public Task<ProjectTagsResponse> GetTagsAsync(long id, CancellationToken token) =>
+        Send<ProjectTagsResponse>(HttpMethod.Get, $"api/projects/{id}/tags", null, token);
+    public Task<ProjectTagItem> CreateTagAsync(long id, string name, CancellationToken token) =>
+        Send<ProjectTagItem>(HttpMethod.Post, $"api/projects/{id}/tags", new CreateProjectTagRequest(name), token);
+    public Task<ProjectTagItem> RenameTagAsync(long id, long tagId, string name, CancellationToken token) =>
+        Send<ProjectTagItem>(HttpMethod.Put, $"api/projects/{id}/tags/{tagId}", new RenameProjectTagRequest(name), token);
+    public Task<ProjectMutationResponse> DeleteTagAsync(long id, long tagId, CancellationToken token) =>
+        Send<ProjectMutationResponse>(HttpMethod.Delete, $"api/projects/{id}/tags/{tagId}", null, token);
 
     public async Task<bool> RevalidateAsync(CancellationToken token)
     {
@@ -105,6 +117,12 @@ public sealed class ProjectApiFacade : IDisposable
                 member.UserId > 0 && !string.IsNullOrWhiteSpace(member.DisplayName) && !string.IsNullOrWhiteSpace(member.Email) &&
                 IsRole(member.Role) && member.JoinedAt != default),
             ProjectMemberMutationResponse mutation => mutation.ProjectId > 0 && mutation.UserId > 0 && IsRole(mutation.Role),
+            ProjectPlatformsResponse platforms => platforms.ProjectId > 0 && platforms.Platforms is not null &&
+                platforms.Platforms.All(item => item is not null && item.PlatformId > 0 &&
+                    !string.IsNullOrWhiteSpace(item.Code) && !string.IsNullOrWhiteSpace(item.Name)),
+            ProjectTagsResponse tags => tags.ProjectId > 0 && tags.Tags is not null &&
+                tags.Tags.All(item => item is not null && item.TagId > 0 && !string.IsNullOrWhiteSpace(item.Name)),
+            ProjectTagItem tag => tag.TagId > 0 && !string.IsNullOrWhiteSpace(tag.Name),
             _ => false
         };
         if (!valid) throw InvalidResponse();

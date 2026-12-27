@@ -28,6 +28,8 @@ public sealed class ProjectRoutingTests
         var builder = WebApplication.CreateBuilder(); builder.WebHost.UseTestServer();
         var repo = new ProjectFake(); builder.Services.AddSingleton<IProjectRepository>(repo);
         builder.Services.AddScoped(_ => ProjectServiceTests.Actor()); builder.Services.AddScoped<ProjectService>(); builder.Services.AddScoped<ProjectMembersService>();
+        builder.Services.AddSingleton<CreatorFlow.Api.Repositories.Projects.IProjectSettingsRepository>(new ProjectAuthorizationTests.EmptyProjectSettingsRepository());
+        builder.Services.AddScoped<CreatorFlow.Api.Services.Projects.ProjectSettingsService>();
         builder.Services.AddAuthentication("fixture").AddScheme<AuthenticationSchemeOptions, FixtureAuth>("fixture", _ => { });
         builder.Services.AddAuthorization();
         builder.Services.ConfigureHttpJsonOptions(o => o.SerializerOptions.UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow);
@@ -57,7 +59,8 @@ public sealed class ProjectRoutingTests
         Assert.AreEqual("ACTIVE", repo.Project!.Status);
         repo.Project = ProjectFake.Record("CREATOR");
         Assert.AreEqual(HttpStatusCode.Forbidden, (await client.DeleteAsync("/api/projects/8")).StatusCode);
-        Assert.AreEqual(HttpStatusCode.Forbidden, (await client.GetAsync("/api/projects/8/members")).StatusCode);
+        Assert.AreEqual(HttpStatusCode.OK, (await client.GetAsync("/api/projects/8/members")).StatusCode);
+        Assert.AreEqual(HttpStatusCode.Forbidden, (await client.PutAsJsonAsync("/api/projects/8/members/55/role", new { role = "MANAGER" })).StatusCode);
         repo.Project = null;
         Assert.AreEqual(HttpStatusCode.NotFound, (await client.GetAsync("/api/projects/8/access")).StatusCode);
         string list = await client.GetStringAsync("/api/projects?userId=99"); Assert.IsFalse(list.Contains("Team"));

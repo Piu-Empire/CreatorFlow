@@ -30,7 +30,7 @@ public partial class LoginForm : Form
         var picker = Ui.LanguagePicker();
         Controls.Add(picker);
         picker.BringToFront();
-        void PlacePicker() => picker.Location = new Point(Math.Max(0, ClientSize.Width - picker.Width - 16), 8);
+        void PlacePicker() => picker.Location = new Point(Math.Max(0, ClientSize.Width - picker.Width - 24), 16);
         SizeChanged += (_, _) => PlacePicker();
         picker.SizeChanged += (_, _) => PlacePicker();
         PlacePicker();
