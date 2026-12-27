@@ -181,10 +181,8 @@ public partial class IdeaEditDialog : Form
             var tagFlow = new FlowLayoutPanel
             {
                 Location = new Point(padX, y),
-                Width = innerW,
-                AutoSize = true,
-                AutoSizeMode = AutoSizeMode.GrowAndShrink,
-                MaximumSize = new Size(innerW, 0),
+                AutoSize = false,
+                Size = new Size(innerW, 0),
                 BackColor = UITheme.White,
                 Margin = Padding.Empty,
                 Padding = Padding.Empty,
@@ -198,10 +196,11 @@ public partial class IdeaEditDialog : Form
                 tagFlow.Controls.Add(chip);
             }
             Controls.Add(tagFlow);
-            tagFlow.PerformLayout();
+            int flowH = MeasureTagFlowHeight(tagFlow, innerW);
+            tagFlow.SetBounds(padX, y, innerW, flowH);
             txtTags.TextChanged += (_, _) => RefreshTagChips();
 
-            y += Math.Max(S(38), tagFlow.Height) + rowGap;
+            y += flowH + rowGap;
         }
         else
         {
@@ -249,6 +248,34 @@ public partial class IdeaEditDialog : Form
         int totalH = y + btnH + padTop;
         ClientSize = new Size(padX * 2 + innerW, totalH);
         ResumeLayout(true);
+    }
+
+    /// <summary>Đo chiều cao thực của flow chip khi đã cố định chiều rộng; fallback xếp dòng thủ công nếu flow trả về rỗng.</summary>
+    private int MeasureTagFlowHeight(FlowLayoutPanel tagFlow, int innerW)
+    {
+        Size preferred = tagFlow.GetPreferredSize(new Size(innerW, 0));
+        if (preferred.Height > 0) return preferred.Height;
+
+        int rows = 1;
+        int lineW = 0;
+        int rowH = 0;
+        int totalH = 0;
+        foreach (Control chip in tagFlow.Controls)
+        {
+            int chipW = chip.Width + chip.Margin.Horizontal;
+            int chipH = chip.Height + chip.Margin.Vertical;
+            if (lineW > 0 && lineW + chipW > innerW)
+            {
+                totalH += rowH;
+                rows++;
+                lineW = 0;
+                rowH = 0;
+            }
+            lineW += chipW;
+            rowH = Math.Max(rowH, chipH);
+        }
+        totalH += rowH;
+        return rows > 0 ? totalH : S(38);
     }
 
     private RoundedFieldBox WrapTextBox(TextBox tb, int x, int y, int w, int h, bool multiline)
