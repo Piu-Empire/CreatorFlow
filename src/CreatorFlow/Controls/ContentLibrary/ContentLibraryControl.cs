@@ -54,6 +54,13 @@ public sealed partial class ContentLibraryControl : UserControl
         Margin = Padding.Empty,
         Cursor = Cursors.Hand,
     };
+    private readonly SettingsActionButton refreshButton = new()
+    {
+        Name = "refreshButton",
+        Text = Ui.T("Refresh"),
+        Kind = SettingsButtonKind.Secondary,
+        Margin = Padding.Empty,
+    };
 
     private readonly System.Windows.Forms.Timer queryDebounceTimer;
     private readonly ToolTip filterToolTip;
@@ -240,10 +247,8 @@ public sealed partial class ContentLibraryControl : UserControl
         dotLabel.Visible = false;
         countSurface.Visible = false;
 
-        var refresh = new ProjectActionButton { Text = Ui.T("Refresh"), Style = RoundButtonStyle.Secondary };
-        refresh.Click += (_, _) => RefreshQuery();
-        headerPanel.SizeChanged += (_, _) => refresh.SetBounds(headerPanel.Width - S(112), 0, S(112), S(36));
-        headerPanel.Controls.Add(refresh);
+        refreshButton.Click += (_, _) => RefreshQuery();
+        headerPanel.Controls.Add(refreshButton);
         headerPanel.Controls.Add(titleLabel);
         headerPanel.Controls.Add(descriptionLabel);
         headerPanel.Controls.Add(workspaceBadge);
@@ -969,8 +974,13 @@ public sealed partial class ContentLibraryControl : UserControl
 
     private int MeasureAndLayoutHeader(int contentW, bool applyBounds)
     {
-        // Giống y hệt ModulePageHeaderControl ("Bảng sản xuất") & DashboardControl ("Tổng quan"):
-        // Tiêu đề 24pt Semibold #0A0A0A -> cách 8px -> Mô tả 10pt Regular #737373, thẳng mép trái 0px, không badge thừa
+        // Giống y hệt ModulePageHeaderControl ("Bảng sản xuất"), DashboardControl ("Tổng quan") và ProjectPageHeaderControl:
+        // Tiêu đề 24pt Semibold #0A0A0A -> cách 8px -> Mô tả 10pt Regular #737373, nút Làm mới Secondary cao 40px căn phải.
+        int buttonH = S(40);
+        int buttonW = Math.Max(S(112), refreshButton.PreferredWidth);
+        bool narrow = contentW < S(520) || contentW - buttonW - S(24) < S(220);
+        int textW = Math.Max(S(120), narrow ? contentW : contentW - buttonW - S(24));
+
         Size titleMeasured = TextRenderer.MeasureText(
             titleLabel.Text,
             UITheme.FontAuthTitle,
@@ -979,22 +989,37 @@ public sealed partial class ContentLibraryControl : UserControl
         int titleH = titleMeasured.Height;
 
         int subtitleTop = titleH + S(8);
-        descriptionLabel.MaximumSize = new Size(contentW, 0);
+        descriptionLabel.MaximumSize = new Size(textW, 0);
         Size descMeasured = TextRenderer.MeasureText(
             descriptionLabel.Text,
             UITheme.FontAuthBody,
-            new Size(contentW, 0),
+            new Size(textW, 0),
             TextFormatFlags.WordBreak | TextFormatFlags.NoPadding | TextFormatFlags.NoPrefix);
         int descH = Math.Max(descriptionLabel.PreferredHeight, descMeasured.Height);
+        int titleBlockH = subtitleTop + descH;
 
         if (applyBounds)
         {
             titleLabel.Location = new Point(-S(3), 0);
             descriptionLabel.Location = new Point(-S(2), subtitleTop);
             descH = Math.Max(descH, descriptionLabel.Height);
+            titleBlockH = subtitleTop + descH;
+
+            if (narrow)
+            {
+                refreshButton.SetBounds(0, titleBlockH + S(12), buttonW, buttonH);
+                return titleBlockH + S(12) + buttonH;
+            }
+
+            int buttonY = Math.Max(0, (titleH - buttonH) / 2);
+            refreshButton.SetBounds(contentW - buttonW, buttonY, buttonW, buttonH);
+        }
+        else if (narrow)
+        {
+            return titleBlockH + S(12) + buttonH;
         }
 
-        return subtitleTop + descH;
+        return Math.Max(titleBlockH, buttonH);
     }
 
     private int MeasureAndLayoutToolbar(int contentW, float scale, int boxH, int gap, bool applyBounds)

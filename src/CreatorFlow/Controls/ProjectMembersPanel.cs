@@ -205,7 +205,7 @@ internal sealed class ProjectMembersPanel : ProjectSettingsCardPanel, IProjectSe
             ColumnCount = 8,
             RowCount = 1,
             BackColor = UITheme.White,
-            Padding = new Padding(S(4), S(8), S(4), S(8)),
+            Padding = new Padding(S(4), S(8), canEdit ? S(4) : 0, S(8)),
             Margin = Padding.Empty
         };
         int removeWidth = RemoveButtonWidth;
@@ -310,18 +310,10 @@ internal sealed class ProjectMembersPanel : ProjectSettingsCardPanel, IProjectSe
         }
         else
         {
-            var badge = new Label
+            var badge = new RoleBadge(RoleLabel(member.Role))
             {
-                Text = RoleLabel(member.Role),
-                AutoSize = false,
-                Size = new Size(S(120), S(32)),
-                TextAlign = ContentAlignment.MiddleCenter,
-                Font = UITheme.FontAuthBodySemibold,
-                ForeColor = UITheme.Neutral700,
-                BackColor = UITheme.Neutral100,
-                Anchor = AnchorStyles.Left,
+                Anchor = AnchorStyles.Right,
                 Margin = new Padding(0, S(4), 0, S(4)),
-                UseMnemonic = false
             };
             layout.Controls.Add(badge, 3, 0);
         }
@@ -511,6 +503,68 @@ internal sealed class ProjectMembersPanel : ProjectSettingsCardPanel, IProjectSe
             mutationTokens.Dispose();
         }
         base.Dispose(disposing);
+    }
+
+    private sealed class RoleBadge : Control
+    {
+        public RoleBadge(string text)
+        {
+            SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint |
+                     ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true);
+            DoubleBuffered = true;
+            Font = UITheme.FontAuthLabel;
+            ForeColor = UITheme.Neutral600;
+            BackColor = UITheme.White;
+            TabStop = false;
+            AccessibleName = text;
+            Text = text;
+            UpdateMetrics();
+        }
+
+        private int S(int px) => (int)Math.Round(px * DeviceDpi / 96f);
+
+        private void UpdateMetrics()
+        {
+            int textW = TextRenderer.MeasureText(Text, Font, Size.Empty,
+                TextFormatFlags.SingleLine | TextFormatFlags.NoPadding | TextFormatFlags.NoPrefix).Width;
+            Size = new Size(Math.Max(S(40), textW + S(20)), S(24));
+        }
+
+        protected override void OnHandleCreated(EventArgs e)
+        {
+            base.OnHandleCreated(e);
+            UpdateMetrics();
+        }
+
+        protected override void OnParentChanged(EventArgs e)
+        {
+            base.OnParentChanged(e);
+            UpdateMetrics();
+        }
+
+        protected override void OnDpiChangedAfterParent(EventArgs e)
+        {
+            base.OnDpiChangedAfterParent(e);
+            UpdateMetrics();
+            Invalidate();
+        }
+
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            if (Width <= 2 || Height <= 2) return;
+            Graphics g = e.Graphics;
+            g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+            g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.ClearTypeGridFit;
+            g.Clear(Parent?.BackColor ?? UITheme.White);
+
+            var pill = new Rectangle(0, 0, Width - 1, Height - 1);
+            using var path = UITheme.CreateRoundedRectanglePath(pill, S(6));
+            using var fill = new SolidBrush(UITheme.Neutral100);
+            g.FillPath(fill, path);
+            TextRenderer.DrawText(g, Text, Font, pill, ForeColor,
+                TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter |
+                TextFormatFlags.SingleLine | TextFormatFlags.NoPadding | TextFormatFlags.NoPrefix);
+        }
     }
 
     private sealed class BufferedMemberPanel : Panel

@@ -1121,36 +1121,15 @@ public sealed class DashboardControl : UserControl
 
             int pad = S(24);
             int innerW = Math.Max(S(100), Width - pad * 2);
-            int y = pad;
 
-            // Header + badge đếm tổng số bài cần chú ý (đứng yên khi cuộn)
-            int titleH = TextRenderer.MeasureText(g, Ui.T("NeedsAttention"), UITheme.FontAuthBodySemibold, Size.Empty, TextFormatFlags.SingleLine | TextFormatFlags.NoPadding).Height;
             Size titleSize = TextRenderer.MeasureText(g, Ui.T("NeedsAttention"), UITheme.FontAuthBodySemibold, Size.Empty, TextFormatFlags.SingleLine | TextFormatFlags.NoPadding);
-            TextRenderer.DrawText(g, Ui.T("NeedsAttention"), UITheme.FontAuthBodySemibold,
-                new Rectangle(pad, y, titleSize.Width + S(4), titleH), UITheme.AuthTextPrimary,
-                TextFormatFlags.Left | TextFormatFlags.SingleLine | TextFormatFlags.NoPadding);
+            int titleH = titleSize.Height;
+            int subTop = pad + titleH + S(4);
+            int subH = TextRenderer.MeasureText(g, Ui.T("ItemsOverdueOrDueInTheNext"), UITheme.FontAuthError, new Size(innerW, int.MaxValue), TextFormatFlags.SingleLine | TextFormatFlags.NoPadding).Height;
+            int listTop = subTop + subH + S(16);
 
-            string badgeText = _totalCount.ToString(CultureInfo.CurrentCulture);
-            Size badgeSz = TextRenderer.MeasureText(g, badgeText, UITheme.FontAuthLabel, Size.Empty, TextFormatFlags.NoPadding);
-            int badgeW = Math.Max(S(22), badgeSz.Width + S(12));
-            int badgeH = S(20);
-            var badgeRect = new Rectangle(pad + titleSize.Width + S(8), y + (titleH - badgeH) / 2, badgeW, badgeH);
-            Color badgeBg = _totalCount > 0 ? UITheme.AuthBannerErrorBg : UITheme.Neutral100;
-            Color badgeFg = _totalCount > 0 ? UITheme.Danger : UITheme.Neutral600;
-            DrawFlatCard(g, badgeRect, 10, badgeBg, badgeBg, scale);
-            TextRenderer.DrawText(g, badgeText, UITheme.FontAuthLabel, badgeRect, badgeFg,
-                TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
+            _viewportRect = new Rectangle(pad, listTop, innerW, Math.Max(S(40), Height - pad - listTop));
 
-            y += titleH + S(4);
-            int subH = TextRenderer.MeasureText(g, Ui.T("ItemsOverdueOrDueInTheNext"), UITheme.FontAuthError, new Size(innerW, 0), TextFormatFlags.SingleLine | TextFormatFlags.NoPadding).Height;
-            TextRenderer.DrawText(g, Ui.T("ItemsOverdueOrDueInTheNext"), UITheme.FontAuthError,
-                new Rectangle(pad, y, innerW, subH), UITheme.AuthTextSecondary,
-                TextFormatFlags.Left | TextFormatFlags.SingleLine | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPadding);
-            y += subH + S(16);
-
-            _viewportRect = new Rectangle(pad, y, innerW, Math.Max(S(40), Height - pad - y));
-
-            // Trạng thái trống: căn giữa dọc + ngang trong phần thân còn lại của khối
             if (_rows.Length == 0)
             {
                 _maxScroll = 0;
@@ -1159,96 +1138,132 @@ public sealed class DashboardControl : UserControl
                 TextRenderer.DrawText(g, Ui.T("AllContentIsOnSchedule"), UITheme.FontAuthBody,
                     _viewportRect, UITheme.AuthTextSecondary,
                     TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.WordBreak | TextFormatFlags.NoPadding);
-                return;
-            }
-
-            // Danh sách toàn bộ bài cần chú ý, cuộn mượt bằng con lăn chuột hoặc thanh cuộn mảnh 4px
-            int rowH = S(46);
-            int rowGap = S(8);
-            int totalListH = _rows.Length * rowH + Math.Max(0, _rows.Length - 1) * rowGap;
-            _maxScroll = Math.Max(0, totalListH - _viewportRect.Height);
-            _scrollOffset = Math.Clamp(_scrollOffset, 0, _maxScroll);
-
-            int scrollReserve = _maxScroll > 0 ? S(10) : 0;
-            int rowW = Math.Max(S(100), innerW - scrollReserve);
-            _rowH = rowH;
-            _rowGap = rowGap;
-            _rowW = rowW;
-
-            GraphicsState savedState = g.Save();
-            g.SetClip(_viewportRect);
-
-            int rowY = _viewportRect.Top - _scrollOffset;
-            for (int i = 0; i < _rows.Length; i++)
-            {
-                AttentionRow row = _rows[i];
-                if (rowY + rowH >= _viewportRect.Top && rowY <= _viewportRect.Bottom)
-                {
-                    var rowRect = new Rectangle(pad, rowY, rowW, rowH);
-                    float hp = i < _rowHoverProgress.Length ? Math.Clamp(_rowHoverProgress[i], 0f, 1f) : (i == _hoveredRowIndex ? 1f : 0f);
-                    Color rowBorder = Color.FromArgb(
-                        (int)Math.Round(UITheme.Neutral200.R + (UITheme.Neutral900.R - UITheme.Neutral200.R) * hp),
-                        (int)Math.Round(UITheme.Neutral200.G + (UITheme.Neutral900.G - UITheme.Neutral200.G) * hp),
-                        (int)Math.Round(UITheme.Neutral200.B + (UITheme.Neutral900.B - UITheme.Neutral200.B) * hp));
-                    DrawFlatCard(g, rowRect, 8, UITheme.White, rowBorder, scale);
-
-                    int rxPad = S(12);
-                    // 1. Nhãn hạn chót: giữ nguyên chiều rộng theo nội dung, sát mép phải hàng
-                    Size dueSz = TextRenderer.MeasureText(g, row.DueBadge, UITheme.FontAuthLabel, Size.Empty, TextFormatFlags.SingleLine | TextFormatFlags.NoPadding);
-                    int dueW = dueSz.Width + S(14);
-                    int dueH = S(22);
-                    var dueRect = new Rectangle(rowRect.Right - rxPad - dueW, rowRect.Top + (rowH - dueH) / 2, dueW, dueH);
-                    Color dueBg = row.IsOverdue ? UITheme.AuthBannerErrorBg : UITheme.Neutral100;
-                    Color dueFg = row.IsOverdue ? UITheme.Danger : UITheme.Neutral600;
-                    DrawFlatCard(g, dueRect, 6, dueBg, dueBg, scale);
-                    TextRenderer.DrawText(g, row.DueBadge, UITheme.FontAuthLabel, dueRect, dueFg,
-                        TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.NoPadding);
-
-                    // 2. Badge giai đoạn: đặt ngay bên trái nhãn hạn chót, không bị đẩy ra ngoài
-                    Size stageSz = TextRenderer.MeasureText(g, row.StageLabel, UITheme.FontAuthError, Size.Empty, TextFormatFlags.SingleLine | TextFormatFlags.NoPadding);
-                    int stageW = stageSz.Width + S(12);
-                    int stageH = S(22);
-                    var stageRect = new Rectangle(dueRect.Left - S(8) - stageW, rowRect.Top + (rowH - stageH) / 2, stageW, stageH);
-                    DrawFlatCard(g, stageRect, 4, UITheme.Neutral100, UITheme.Neutral100, scale);
-                    TextRenderer.DrawText(g, row.StageLabel, UITheme.FontAuthError, stageRect, UITheme.Neutral600,
-                        TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.NoPadding);
-
-                    // 3. Tên content: tự co và cắt "…" trong phần còn lại
-                    int titleMaxW = Math.Max(S(40), stageRect.Left - (rowRect.Left + rxPad) - S(10));
-                    TextRenderer.DrawText(g, row.Title, UITheme.FontAuthBodySemibold,
-                        new Rectangle(rowRect.Left + rxPad, rowRect.Top, titleMaxW, rowH),
-                        UITheme.AuthTextPrimary,
-                        TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPadding | TextFormatFlags.NoPrefix);
-                }
-
-                rowY += rowH + rowGap;
-            }
-
-            g.Restore(savedState);
-
-            // Thanh cuộn mảnh 4px bo tròn bên phải vùng danh sách
-            if (_maxScroll > 0)
-            {
-                int trackW = S(4);
-                int trackX = _viewportRect.Right - trackW;
-                int thumbH = Math.Max(S(28), (int)Math.Round(_viewportRect.Height * (_viewportRect.Height / (double)totalListH)));
-                int trackRange = Math.Max(1, _viewportRect.Height - thumbH);
-                int thumbY = _viewportRect.Top + (int)Math.Round((_scrollOffset / (double)_maxScroll) * trackRange);
-                _thumbRect = new Rectangle(trackX - S(4), thumbY, trackW + S(8), thumbH);
-
-                Color thumbColor = _isDraggingThumb
-                    ? UITheme.Neutral600
-                    : (_isHovered ? UITheme.Neutral400 : UITheme.Neutral300);
-
-                g.SmoothingMode = SmoothingMode.AntiAlias;
-                using GraphicsPath thumbPath = CreateRoundedRectF(new RectangleF(trackX, thumbY, trackW, thumbH), trackW / 2f);
-                using var thumbBrush = new SolidBrush(thumbColor);
-                g.FillPath(thumbBrush, thumbPath);
             }
             else
             {
-                _thumbRect = Rectangle.Empty;
+                // Danh sách toàn bộ bài cần chú ý, cuộn mượt bằng con lăn chuột hoặc thanh cuộn mảnh 4px
+                int rowH = S(46);
+                int rowGap = S(8);
+                int totalListH = _rows.Length * rowH + Math.Max(0, _rows.Length - 1) * rowGap;
+                _maxScroll = Math.Max(0, totalListH - _viewportRect.Height);
+                _scrollOffset = Math.Clamp(_scrollOffset, 0, _maxScroll);
+
+                int scrollReserve = _maxScroll > 0 ? S(10) : 0;
+                int rowW = Math.Max(S(100), innerW - scrollReserve);
+                _rowH = rowH;
+                _rowGap = rowGap;
+                _rowW = rowW;
+
+                GraphicsState savedState = g.Save();
+                g.SetClip(_viewportRect);
+
+                int rowY = _viewportRect.Top - _scrollOffset;
+                for (int i = 0; i < _rows.Length; i++)
+                {
+                    AttentionRow row = _rows[i];
+                    if (rowY + rowH >= _viewportRect.Top && rowY <= _viewportRect.Bottom)
+                    {
+                        var rowRect = new Rectangle(pad, rowY, rowW, rowH);
+                        float hp = i < _rowHoverProgress.Length ? Math.Clamp(_rowHoverProgress[i], 0f, 1f) : (i == _hoveredRowIndex ? 1f : 0f);
+                        Color rowBorder = Color.FromArgb(
+                            (int)Math.Round(UITheme.Neutral200.R + (UITheme.Neutral900.R - UITheme.Neutral200.R) * hp),
+                            (int)Math.Round(UITheme.Neutral200.G + (UITheme.Neutral900.G - UITheme.Neutral200.G) * hp),
+                            (int)Math.Round(UITheme.Neutral200.B + (UITheme.Neutral900.B - UITheme.Neutral200.B) * hp));
+                        DrawFlatCard(g, rowRect, 8, UITheme.White, rowBorder, scale);
+
+                        int rxPad = S(12);
+                        const TextFormatFlags clippedBadgeFlags =
+                            TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter |
+                            TextFormatFlags.SingleLine | TextFormatFlags.NoPadding |
+                            TextFormatFlags.PreserveGraphicsClipping;
+
+                        // 1. Nhãn hạn chót: giữ nguyên chiều rộng theo nội dung, sát mép phải hàng
+                        Size dueSz = TextRenderer.MeasureText(g, row.DueBadge, UITheme.FontAuthLabel, Size.Empty, TextFormatFlags.SingleLine | TextFormatFlags.NoPadding);
+                        int dueW = dueSz.Width + S(14);
+                        int dueH = S(22);
+                        var dueRect = new Rectangle(rowRect.Right - rxPad - dueW, rowRect.Top + (rowH - dueH) / 2, dueW, dueH);
+                        Color dueBg = row.IsOverdue ? UITheme.AuthBannerErrorBg : UITheme.Neutral100;
+                        Color dueFg = row.IsOverdue ? UITheme.Danger : UITheme.Neutral600;
+                        DrawFlatCard(g, dueRect, 6, dueBg, dueBg, scale);
+                        TextRenderer.DrawText(g, row.DueBadge, UITheme.FontAuthLabel, dueRect, dueFg, clippedBadgeFlags);
+
+                        // 2. Badge giai đoạn: đặt ngay bên trái nhãn hạn chót, không bị đẩy ra ngoài
+                        Size stageSz = TextRenderer.MeasureText(g, row.StageLabel, UITheme.FontAuthError, Size.Empty, TextFormatFlags.SingleLine | TextFormatFlags.NoPadding);
+                        int stageW = stageSz.Width + S(12);
+                        int stageH = S(22);
+                        var stageRect = new Rectangle(dueRect.Left - S(8) - stageW, rowRect.Top + (rowH - stageH) / 2, stageW, stageH);
+                        DrawFlatCard(g, stageRect, 4, UITheme.Neutral100, UITheme.Neutral100, scale);
+                        TextRenderer.DrawText(g, row.StageLabel, UITheme.FontAuthError, stageRect, UITheme.Neutral600, clippedBadgeFlags);
+
+                        // 3. Tên content: tự co và cắt "…" trong phần còn lại
+                        int titleMaxW = Math.Max(S(40), stageRect.Left - (rowRect.Left + rxPad) - S(10));
+                        TextRenderer.DrawText(g, row.Title, UITheme.FontAuthBodySemibold,
+                            new Rectangle(rowRect.Left + rxPad, rowRect.Top, titleMaxW, rowH),
+                            UITheme.AuthTextPrimary,
+                            TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine |
+                            TextFormatFlags.EndEllipsis | TextFormatFlags.NoPadding | TextFormatFlags.NoPrefix |
+                            TextFormatFlags.PreserveGraphicsClipping);
+                    }
+
+                    rowY += rowH + rowGap;
+                }
+
+                g.Restore(savedState);
+
+                // Che sạch dải header phía trên và dải đệm dưới của card để tuyệt đối không còn vệt chữ GDI lọt ra ngoài
+                using (var maskBrush = new SolidBrush(UITheme.White))
+                {
+                    if (_viewportRect.Top > 2)
+                        g.FillRectangle(maskBrush, new Rectangle(pad, 2, innerW, _viewportRect.Top - 2));
+                    int bottomMaskH = (Height - 2) - _viewportRect.Bottom;
+                    if (bottomMaskH > 0)
+                        g.FillRectangle(maskBrush, new Rectangle(pad, _viewportRect.Bottom, innerW, bottomMaskH));
+                }
+
+                // Thanh cuộn mảnh 4px bo tròn bên phải vùng danh sách
+                if (_maxScroll > 0)
+                {
+                    int trackW = S(4);
+                    int trackX = _viewportRect.Right - trackW;
+                    int thumbH = Math.Max(S(28), (int)Math.Round(_viewportRect.Height * (_viewportRect.Height / (double)totalListH)));
+                    int trackRange = Math.Max(1, _viewportRect.Height - thumbH);
+                    int thumbY = _viewportRect.Top + (int)Math.Round((_scrollOffset / (double)_maxScroll) * trackRange);
+                    _thumbRect = new Rectangle(trackX - S(4), thumbY, trackW + S(8), thumbH);
+
+                    Color thumbColor = _isDraggingThumb
+                        ? UITheme.Neutral600
+                        : (_isHovered ? UITheme.Neutral400 : UITheme.Neutral300);
+
+                    g.SmoothingMode = SmoothingMode.AntiAlias;
+                    using GraphicsPath thumbPath = CreateRoundedRectF(new RectangleF(trackX, thumbY, trackW, thumbH), trackW / 2f);
+                    using var thumbBrush = new SolidBrush(thumbColor);
+                    g.FillPath(thumbBrush, thumbPath);
+                }
+                else
+                {
+                    _thumbRect = Rectangle.Empty;
+                }
             }
+
+            // Vẽ Header + badge đếm tổng số bài cần chú ý SAU cùng để luôn sắc nét và đứng yên trên lớp danh sách cuộn
+            TextRenderer.DrawText(g, Ui.T("NeedsAttention"), UITheme.FontAuthBodySemibold,
+                new Rectangle(pad, pad, titleSize.Width + S(4), titleH), UITheme.AuthTextPrimary,
+                TextFormatFlags.Left | TextFormatFlags.SingleLine | TextFormatFlags.NoPadding);
+
+            string badgeText = _totalCount.ToString(CultureInfo.CurrentCulture);
+            Size badgeSz = TextRenderer.MeasureText(g, badgeText, UITheme.FontAuthLabel, Size.Empty, TextFormatFlags.NoPadding);
+            int badgeW = Math.Max(S(22), badgeSz.Width + S(12));
+            int badgeH = S(20);
+            var badgeRect = new Rectangle(pad + titleSize.Width + S(8), pad + (titleH - badgeH) / 2, badgeW, badgeH);
+            Color badgeBg = _totalCount > 0 ? UITheme.AuthBannerErrorBg : UITheme.Neutral100;
+            Color badgeFg = _totalCount > 0 ? UITheme.Danger : UITheme.Neutral600;
+            DrawFlatCard(g, badgeRect, 10, badgeBg, badgeBg, scale);
+            TextRenderer.DrawText(g, badgeText, UITheme.FontAuthLabel, badgeRect, badgeFg,
+                TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
+
+            TextRenderer.DrawText(g, Ui.T("ItemsOverdueOrDueInTheNext"), UITheme.FontAuthError,
+                new Rectangle(pad, subTop, innerW, subH), UITheme.AuthTextSecondary,
+                TextFormatFlags.Left | TextFormatFlags.SingleLine | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPadding);
         }
     }
 

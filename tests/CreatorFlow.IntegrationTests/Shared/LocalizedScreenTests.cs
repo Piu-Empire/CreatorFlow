@@ -65,13 +65,14 @@ public sealed class LocalizedScreenTests
             var type = typeof(AdminPlansControl);
             var previous = Children(plans).Single(c => c.Text == (vi ? "Trước" : "Previous"));
             var next = Children(plans).Single(c => c.Text == (vi ? "Tiếp" : "Next"));
-            var label = (Label)type.GetField("_pageLabel", flags)!.GetValue(plans)!;
+            // Trang Admin mới gộp "x-y / tổng · Trang n/N" vào một nhãn tóm tắt nằm bên trái cụm nút phân trang.
+            var label = (Label)type.GetField("_summaryLabel", flags)!.GetValue(plans)!;
             void CheckBounds()
             {
-                Assert.IsTrue(label.Right < previous.Left && previous.Right < next.Left, label.Text);
+                Assert.IsTrue(label.Right <= previous.Left && previous.Right < next.Left, label.Text);
                 Assert.IsTrue(label.Parent!.ClientRectangle.Contains(label.Bounds));
                 Assert.IsTrue(next.Parent!.ClientRectangle.Contains(next.Bounds));
-                Assert.IsFalse(label.Bounds.IntersectsWith(label.Parent.Controls[0].Bounds));
+                Assert.IsTrue(previous.Parent!.ClientRectangle.Contains(previous.Bounds));
             }
             foreach (var (total, page) in new[] { (1, 0), (250000, 1234), (250000, 12499), (0, 0) })
             {
@@ -132,18 +133,26 @@ public sealed class LocalizedScreenTests
                 Assert.AreEqual(page is AdminReportsControl ? (vi ? "Chưa xử lý" : "Open") :
                     (vi ? "Đang hoạt động" : "Active"), filter.Items[1]);
                 Assert.IsFalse(filter.Items.Any(s => s.Contains('_')));
-                var header = Children(page).OfType<BadgeLabel>().First().Parent!;
+                // Header mới gồm tiêu đề + mô tả + thanh công cụ, kế tiếp là các thẻ bảng; tất cả đặt tay theo tọa độ.
                 foreach (int width in new[] { 1056, 1320, 1584 })
                 {
                     form.ClientSize = new Size(width, 840);
-                    var labels = header.Controls.OfType<Label>().OrderBy(c => c.Top).ToArray();
-                    Assert.IsTrue(labels[0].Bottom <= labels[1].Top);
-                    var toolbar = header.Controls.OfType<FlowLayoutPanel>().Single();
-                    Assert.IsTrue(toolbar.Bottom <= header.ClientSize.Height && toolbar.Top >= labels[1].Bottom);
-                    var gridArea = page.Controls.Cast<Control>().Single(c => c.Dock == DockStyle.Fill);
-                    Assert.IsTrue(gridArea.Top >= header.Bottom && gridArea.Height > 0, page.GetType().Name);
-                    foreach (var pager in page.Controls.Cast<Control>().Where(c => c.Dock == DockStyle.Bottom))
-                        Assert.IsTrue(gridArea.Bottom <= pager.Top);
+                    page.PerformLayout();
+                    var labels = page.Controls.OfType<Label>().OrderBy(c => c.Top).ToArray();
+                    Assert.IsTrue(labels.Length >= 2, page.GetType().Name);
+                    Assert.IsTrue(labels[0].Bottom <= labels[1].Top, page.GetType().Name);
+                    var search = page.Controls.Cast<Control>().Single(c => c.GetType().Name == "AdminSearchField");
+                    Assert.IsTrue(search.Top >= labels[1].Bottom, page.GetType().Name);
+                    var cards = page.Controls.Cast<Control>().Where(c => c.GetType().Name == "AdminCardPanel")
+                        .OrderBy(c => c.Top).ToArray();
+                    Assert.IsTrue(cards.Length >= 1, page.GetType().Name);
+                    foreach (var card in cards)
+                    {
+                        Assert.IsTrue(card.Top >= search.Bottom && card.Height > 0, page.GetType().Name);
+                        Assert.IsTrue(card.Right <= page.ClientSize.Width, page.GetType().Name);
+                    }
+                    for (int i = 1; i < cards.Length; i++)
+                        Assert.IsTrue(cards[i - 1].Bottom <= cards[i].Top, page.GetType().Name);
                 }
             }
         });
@@ -161,13 +170,26 @@ public sealed class LocalizedScreenTests
             var data = new AdminStatisticsResponse(new(4, 4, 0, 0, 1), new(2, 0),
                 [new("SCRIPT", 1)], [], [new("IN_REVIEW", 1)], DateTimeOffset.Now);
             typeof(AdminStatisticsControl).GetMethod("Render", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(page, [data]);
-            string[] values = Children(page).OfType<DataGridView>().SelectMany(g => g.Rows.Cast<DataGridViewRow>())
-                .Select(r => r.Cells[0].Value!.ToString()!).ToArray();
+            // Bảng và thẻ KPI mới tự vẽ bằng GDI+, nên đọc dữ liệu trực tiếp từ các hàng đã nạp.
+            const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
+            var tables = ((System.Collections.IEnumerable)typeof(AdminStatisticsControl).GetField("_tables", flags)!.GetValue(page)!)
+                .Cast<object>().ToArray();
+            string[] values = tables.SelectMany(table =>
+                    ((System.Collections.IEnumerable)table.GetType().GetField("_rows", flags)!.GetValue(table)!).Cast<object>())
+                .Select(row => ((string[])row.GetType().GetProperty("Cells")!.GetValue(row)!)[0]).ToArray();
             CollectionAssert.Contains(values, vi ? "Kịch bản" : "Script");
             CollectionAssert.Contains(values, vi ? "Đang xem xét" : "Under review");
-            var counts = Children(page).OfType<Label>().Single(l => l.Text.StartsWith(vi ? "Hoạt động 4" : "Active 4"));
-            Assert.IsTrue(counts.Height >= TextRenderer.MeasureText(counts.Text, counts.Font,
-                new Size(counts.Width, int.MaxValue), TextFormatFlags.WordBreak).Height);
+
+            var cards = ((System.Collections.IEnumerable)typeof(AdminStatisticsControl).GetField("_statCards", flags)!.GetValue(page)!)
+                .Cast<Control>().ToArray();
+            // Render chỉ nạp dữ liệu, bố cục thẻ KPI chỉ được tính khi trang đã có dữ liệu.
+            typeof(AdminStatisticsControl).GetField("_hasData", flags)!.SetValue(page, true);
+            typeof(AdminStatisticsControl).GetMethod("ArrangePage", flags)!.Invoke(page, null);
+            var usersCard = cards[0];
+            string subtitle = (string)usersCard.GetType().GetProperty("Subtitle")!.GetValue(usersCard)!;
+            StringAssert.StartsWith(subtitle, vi ? "Hoạt động 4" : "Active 4");
+            Assert.IsTrue(usersCard.Height >= (int)usersCard.GetType().GetMethod("PreferredHeightForWidth")!
+                .Invoke(usersCard, [usersCard.Width])!);
         });
 
     [TestMethod]
