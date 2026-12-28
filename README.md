@@ -14,7 +14,15 @@ dotnet run --project src/CreatorFlow -- --demo
 
 Để thử đăng nhập, phân quyền Owner, Manager, Creator và lưu thay đổi qua API local, làm theo [hướng dẫn seed dev](docs/DATABASE_SETUP.md#dev-local). Lệnh chạy thường vẫn yêu cầu đăng nhập và sử dụng cấu hình API hiện hành.
 
-Sau khi đã seed PostgreSQL local và lưu thông tin thử nghiệm trên Windows, mở **CreatorFlow Dev** hoặc chạy `.\scripts\Start-CreatorFlowDev.ps1` để chọn Owner, Manager hoặc Creator. Xem [đăng nhập nhanh và cách tắt](docs/DATABASE_SETUP.md#quick-dev).
+## Đăng nhập nhanh cho nhóm trên Windows
+
+Cài .NET 10 SDK và chạy PostgreSQL 15+ tại `127.0.0.1:5432`. Sau khi pull, mở PowerShell ở thư mục gốc và chạy cùng một lệnh cho lần đầu và các lần sau.
+
+```powershell
+.\scripts\Start-CreatorFlowDev.ps1
+```
+
+Lần đầu có thể cần mạng để tải gói. Nếu được hỏi, nhập tài khoản PostgreSQL local và mật khẩu ẩn. Chỉ gõ `YES` sau khi kiểm tra đúng database riêng `creatorflow_dev` và danh sách thao tác. Nếu chưa có database, tài khoản cần quyền tạo database. Khi thấy **DEV LOCAL**, chọn Owner, Manager hoặc Creator rồi chọn dự án. Xem [hướng dẫn và xử lý lỗi](docs/DATABASE_SETUP.md#quick-dev).
 
 ## Công nghệ
 

@@ -5,14 +5,14 @@ Tài liệu này dành cho thành viên mới clone/pull CreatorFlow về máy v
 <a id="dev-local"></a>
 ## Đăng nhập dev local với dữ liệu mẫu
 
-Nếu chỉ cần thử giao diện, dùng `dotnet run --project src/CreatorFlow -- --demo`. Chế độ này bỏ qua cấu hình API và không ghi PostgreSQL.
+Để đăng nhập nhanh sau khi pull trên Windows, dùng [một lệnh cho nhóm](#quick-dev). Các bước chuẩn bị thủ công dưới đây dành cho người muốn tự chạy backend. Nếu chỉ cần thử giao diện, dùng `dotnet run --project src/CreatorFlow -- --demo`. Chế độ này bỏ qua cấu hình API và không ghi PostgreSQL.
 
 ### Chuẩn bị database riêng
 
 Các bước dưới đây dành cho database **creatorflow_dev** trên máy dev. Kiểm tra đúng host, cổng, tên database và quyền ghi trước khi thao tác. Nếu đang dùng dữ liệu chung, dừng lại và chuẩn bị database riêng. Hướng dẫn seed cũ ở các mục sau áp dụng cho luồng khác.
 
 1. Trên PostgreSQL local, chuẩn bị database trống tên `creatorflow_dev`. Chỉ thực hiện sau khi được phép. Dùng tài khoản PostgreSQL có quyền phù hợp trên database này.
-2. Trên đúng database, áp dụng `database/01_schema.sql` rồi các script **04, 05, 06, 07, 08, 09, 10** theo thứ tự, mỗi script một lần. Bỏ qua 02 và 03. Script 08 cung cấp bốn nền tảng. Lệnh seed không tạo database hoặc chạy migration.
+2. Trên database mới trống đã được duyệt, áp dụng `database/01_schema.sql` rồi các script **04, 05, 06, 07, 08, 09, 10, 11** theo thứ tự, mỗi script một lần. Bỏ qua 02 và 03. Script 08 cung cấp bốn nền tảng. Script 11 tạo bảng nền tảng của dự án. Lệnh seed thủ công không tạo database hoặc chạy migration.
 3. Trong terminal PowerShell riêng cho backend, cấu hình User Secrets của `src/CreatorFlow.Api` hoặc biến môi trường theo phiên. `ConnectionStrings__CreatorFlow` cần một host duy nhất là `localhost`, `127.0.0.1` hoặc `::1`, cổng PostgreSQL local và database `creatorflow_dev`. Không dùng tunnel, Render hay database dùng chung. Không lưu mật khẩu, chuỗi kết nối hay khóa JWT vào repository hoặc lịch sử lệnh.
 4. Để chạy API, cấu hình `Jwt__Issuer`, `Jwt__Audience` và `Jwt__SigningKey` nếu chưa có. SigningKey phải là Base64 của ít nhất 32 byte ngẫu nhiên. Lệnh seed riêng chỉ cần cấu hình database. Tài khoản mẫu đã xác minh email nên không cần SMTP để đăng nhập.
 
@@ -56,20 +56,23 @@ dotnet run --project src/CreatorFlow
 <a id="quick-dev"></a>
 ### Đăng nhập nhanh trên máy dev Windows
 
-Chạy từ thư mục gốc bằng tài khoản Windows đã lưu thông tin dev. Cần .NET 10 SDK, các dependency đã restore, User Secrets của API cho PostgreSQL local cổng 5432 và JWT, cùng bộ seed trong creatorflow_dev. Shortcut **CreatorFlow Dev** gọi cùng script.
+Trên Windows, dùng PowerShell 5.1 trở lên, .NET 10 SDK và PostgreSQL 15+ đang chạy trực tiếp tại `127.0.0.1:5432`. Không dùng tunnel hay máy chủ chung. Cần kết nối NuGet nếu chưa tải đủ gói. Từ thư mục gốc, chạy lệnh sau cho cả lần đầu và những lần sau.
 
 ```powershell
 .\scripts\Start-CreatorFlowDev.ps1
 ```
 
-Script dùng tệp `%LOCALAPPDATA%\CreatorFlow\creatorflow_dev.clixml` đã mã hóa theo tài khoản Windows. Nếu chưa có tệp, lưu mật khẩu đã dùng khi seed qua hộp nhập ẩn bên dưới. Không ghi đè tệp có sẵn.
+1. Launcher build Debug và kiểm tra cấu hình dev riêng, rồi tìm kết nối local trong User Secrets của API. Nếu thiếu, nhập tên tài khoản PostgreSQL và mật khẩu ẩn. Tài khoản cần quyền tạo database nếu chưa có `creatorflow_dev`, hoặc quyền tạo bảng và ghi dữ liệu trên database trống. Launcher không cài phần mềm và không sửa User Secrets.
+2. Kiểm tra đích và thao tác hiện trên terminal. Chỉ gõ `YES` nếu đây là PostgreSQL riêng trên máy. Enter để hủy. Launcher có thể tạo `creatorflow_dev` thông qua database bảo trì `postgres`, áp dụng 01 và 04–11 cho database trống rồi seed một lần. Nếu đã có schema đầy đủ và chỉ có danh mục chuẩn, launcher chỉ đề nghị seed.
+3. Với database đã seed hợp lệ, launcher giữ dữ liệu và mật khẩu. Nếu thiếu thông tin mẫu đã lưu, nhập mật khẩu dùng chung khi seed ba tài khoản. Bản cũ thiếu riêng migration 11 vẫn có thể đăng nhập nhưng cài đặt nền tảng dự án cần được nâng cấp riêng. Launcher không tự nâng cấp database có dữ liệu.
 
-```powershell
-$dir = Join-Path $env:LOCALAPPDATA CreatorFlow
-New-Item -ItemType Directory -Force -Path $dir | Out-Null
-Get-Credential -UserName 'owner@creatorflow.dev' -Message 'Mật khẩu tài khoản mẫu local' |
-    Export-Clixml -Path (Join-Path $dir 'creatorflow_dev.clixml') -NoClobber
-```
+Thông tin đăng nhập PostgreSQL nhập mới và tài khoản mẫu được mã hóa theo tài khoản Windows trong `%LOCALAPPDATA%\CreatorFlow` với tên `postgres_dev.clixml` và `creatorflow_dev.clixml`. Không chia sẻ hay commit các file này. Mật khẩu mẫu được tạo ngẫu nhiên khi khởi tạo mới. Khóa JWT chỉ dùng cho phiên Dev. Sau lần đầu có thể dùng shortcut **CreatorFlow Dev** nếu đã có.
+
+**Khi gặp lỗi**
+
+- Nếu kết nối thất bại, kiểm tra dịch vụ PostgreSQL, cổng, quyền và thông tin đã lưu. Khi cấu hình API trỏ ra ngoài local, launcher dừng. Không dùng thông tin của máy chủ chung để thiết lập.
+- Nếu mất kết nối lúc khởi tạo, giữ nguyên `creatorflow_dev.pending.clixml` và chạy lại. Launcher kiểm tra trạng thái trước khi dùng lại mật khẩu tạm. Nếu schema dở dang, ghi lại tên script báo lỗi và nhờ người phụ trách kiểm tra các bước đã commit. Không chạy lại toàn bộ SQL hoặc xóa database.
+- Nếu sai mật khẩu hoặc có cả file tạm và file chính, kiểm tra đúng tài khoản Windows và nguồn thông tin đăng nhập. Launcher không ghi đè file hoặc đặt lại mật khẩu.
 
 Launcher build Debug vào bin/LocalDev và mở API Development tại `https://127.0.0.1:5187` với chứng chỉ riêng của phiên. API kiểm tra dấu seed trước khi client mở. Khi thấy **DEV LOCAL**, chọn vai trò rồi chọn dự án. Đăng xuất để đổi vai trò. Thay đổi sẽ được lưu vào PostgreSQL. Đóng cửa sổ để kết thúc phiên API riêng. Nếu cổng bận, đóng phiên dev cũ hoặc kiểm tra tiến trình đang giữ cổng. Không dùng lại API lạ. Nếu sai mật khẩu, kiểm tra thông tin đã lưu và đăng nhập thủ công. Nếu API dừng, mở lại shortcut.
 

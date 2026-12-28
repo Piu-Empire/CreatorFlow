@@ -35,6 +35,24 @@ using Microsoft.AspNetCore.Http.Features;
 using System.Text.Json.Serialization;
 
 var builder = WebApplication.CreateBuilder(args);
+if (args.Contains("--setup-local", StringComparer.OrdinalIgnoreCase))
+{
+    Environment.ExitCode = 1;
+#if DEBUG
+    if (args is ["--setup-local"] && builder.Environment.IsDevelopment())
+        Environment.ExitCode = await CreatorFlow.Api.Services.Demo.LocalDevSetupCommand.RunAsync();
+#endif
+    return;
+}
+#if DEBUG
+if (args is ["--dev-local"] && Environment.GetEnvironmentVariable("CREATORFLOW_LOCAL_STDIN") == "1")
+{
+    builder.Configuration["ConnectionStrings:CreatorFlow"] =
+        CreatorFlow.Api.Services.Demo.LocalDevSetupCommand.ReadTarget().ConnectionString;
+    builder.Configuration["Jwt:Issuer"] ??= "CreatorFlow.Local";
+    builder.Configuration["Jwt:Audience"] ??= "CreatorFlow.Local.Client";
+}
+#endif
 if (args.Contains("--seed-dev", StringComparer.OrdinalIgnoreCase))
 {
     Environment.ExitCode = args is ["--seed-dev"]

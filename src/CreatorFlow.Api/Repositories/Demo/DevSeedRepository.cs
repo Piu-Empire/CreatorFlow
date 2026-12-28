@@ -92,6 +92,12 @@ internal sealed class DevSeedRepository(IDbConnectionFactory factory) : IDevSeed
         long project = await Scalar<long>(connection, """
             INSERT INTO projects(project_name, owner_id) VALUES (@name, @owner) RETURNING project_id
             """, ("name", DemoProject.Name), ("owner", owner));
+        // Migration 11 only backfills projects that existed when it ran.
+        if (await Scalar<bool>(connection, "SELECT to_regclass('public.project_platforms') IS NOT NULL"))
+            await Execute(connection, """
+                INSERT INTO project_platforms(project_id, platform_id)
+                SELECT @project, platform_id FROM platforms WHERE is_active
+                """, ("project", project));
         foreach (var member in DemoProject.Members)
             await Execute(connection, """
                 INSERT INTO project_members(project_id, user_id, role) VALUES (@project, @member, @role::project_role)
