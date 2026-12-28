@@ -32,7 +32,9 @@ public sealed class DevSeedDatabaseTests
                     WHERE m.project_id=p.project_id AND m.is_active AND NOT u.is_system_admin
                       AND u.account_status='ACTIVE' AND u.email_verified_at IS NOT NULL),
                    (SELECT COUNT(*) FROM reviews r JOIN contents c ON c.content_id=r.content_id
-                    WHERE c.project_id=p.project_id AND c.status='REVIEW' AND r.status='PENDING')
+                    WHERE c.project_id=p.project_id AND c.status='REVIEW' AND r.status='PENDING'),
+                   (SELECT COUNT(*) FROM project_platforms pp JOIN platforms pf USING (platform_id)
+                    WHERE pp.project_id=p.project_id AND pf.is_active)
             FROM projects p JOIN audit_logs l ON l.entity_id=p.project_id AND l.entity_type='project'
             WHERE l.action='CREATORFLOW_DEV_SEED_V1'
             """, connection);
@@ -43,5 +45,7 @@ public sealed class DevSeedDatabaseTests
         Assert.AreEqual(7L, reader.GetInt64(2));
         Assert.AreEqual(3L, reader.GetInt64(3));
         Assert.AreEqual(5L, reader.GetInt64(4));
+        Assert.AreEqual(4L, reader.GetInt64(5));
+        Assert.IsFalse(await reader.ReadAsync());
     }
 }

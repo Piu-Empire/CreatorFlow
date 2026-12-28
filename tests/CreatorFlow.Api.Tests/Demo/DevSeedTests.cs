@@ -12,6 +12,31 @@ public sealed class DevSeedTests
 {
 #if DEBUG
     [TestMethod]
+    [DataRow(true, true, false, "READY")]
+    [DataRow(true, false, false, "LEGACY")]
+    [DataRow(false, true, true, "SEED")]
+    [DataRow(false, true, false, "UNSAFE")]
+    [DataRow(false, false, true, "UNSAFE")]
+    public void ExistingSchemaRequiresRecognizedSeedOrCleanCatalog(bool seeded, bool platforms, bool clean, string expected)
+    {
+        Assert.AreEqual(expected, LocalDevSetupCommand.Decide(seeded, platforms, clean));
+    }
+
+    [TestMethod]
+    [DataRow("CREATE", "CONFIRM CREATE", true)]
+    [DataRow("SCHEMA", "CONFIRM SCHEMA", true)]
+    [DataRow("SEED", "CONFIRM SEED", true)]
+    [DataRow("CREATE", "CONFIRM SEED", false)]
+    [DataRow("SEED", "", false)]
+    [DataRow("SCHEMA", null, false)]
+    [DataRow("READY", "CONFIRM READY", false)]
+    [DataRow("UNSAFE", "CONFIRM UNSAFE", false)]
+    public void ConfirmationOnlyAppliesToTheDisplayedOperation(string state, string? reply, bool expected)
+    {
+        Assert.AreEqual(expected, LocalDevSetupCommand.Confirmed(state, reply));
+    }
+
+    [TestMethod]
     [DataRow("Development", "127.0.0.1", 5432, "creatorflow_dev", "public", true)]
     [DataRow("Production", "127.0.0.1", 5432, "creatorflow_dev", "public", false)]
     [DataRow("Development", "db.example.test", 5432, "creatorflow_dev", "public", false)]
