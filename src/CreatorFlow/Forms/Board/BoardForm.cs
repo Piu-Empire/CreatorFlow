@@ -772,9 +772,9 @@ public partial class BoardForm : Form, IMessageFilter
     // ==========================================================
     private void OpenCreateContentDialog(ContentStatus initialStatus = ContentStatus.Idea)
     {
-        // New Content is available over Profile; its modal opens above the profile page.
-        // Other workspaces keep their existing navigation/unsaved-state behavior.
-        if (!HasProjectContext || _admin is not null || _reports is not null || _adminPlans is not null || _adminStatistics is not null) return;
+        // New Content is available over Profile and Admin pages when a Project is selected;
+        // its modal opens above the current page and returns to Board on success.
+        if (!HasProjectContext) return;
         bool viaApi = _projects is not null;
         if (viaApi && (_detailBackend is null || _assignmentBackend is null)) { ShowUnavailableModule(Ui.T("CreateContent3")); return; }
 
@@ -819,6 +819,10 @@ public partial class BoardForm : Form, IMessageFilter
                 library.RefreshQuery(afterCreate: true);
             else
             {
+                CloseAdmin();
+                CloseReports();
+                CloseAdminPlans();
+                CloseAdminStatistics();
                 CloseCalendar();
                 CloseDashboard();
                 CloseProfile();
@@ -1246,6 +1250,7 @@ public partial class BoardForm : Form, IMessageFilter
         admin.BringToFront();
         _sidebarControl.SetActiveMenu("Quản trị người dùng");
         _topHeaderControl.SetAuthenticatedPage("Quản trị hệ thống");
+        UpdateProjectContext();
         await admin.LoadUsersAsync();
     }
 
@@ -1281,6 +1286,7 @@ public partial class BoardForm : Form, IMessageFilter
         reports.BringToFront();
         _sidebarControl.SetActiveMenu("Báo cáo vi phạm");
         _topHeaderControl.SetAuthenticatedPage("Báo cáo vi phạm");
+        UpdateProjectContext();
         await reports.LoadReportsAsync();
     }
 
@@ -1316,6 +1322,7 @@ public partial class BoardForm : Form, IMessageFilter
         plans.BringToFront();
         _sidebarControl.SetActiveMenu("Gói dịch vụ");
         _topHeaderControl.SetAuthenticatedPage("Gói dịch vụ");
+        UpdateProjectContext();
         await plans.LoadAsync();
     }
 
@@ -1351,6 +1358,7 @@ public partial class BoardForm : Form, IMessageFilter
         statistics.BringToFront();
         _sidebarControl.SetActiveMenu("Thống kê hệ thống");
         _topHeaderControl.SetAuthenticatedPage("Thống kê hệ thống");
+        UpdateProjectContext();
         await statistics.LoadAsync();
     }
 

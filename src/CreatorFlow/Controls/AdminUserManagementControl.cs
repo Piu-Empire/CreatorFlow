@@ -1,107 +1,87 @@
 using CreatorFlow.Contracts.Admin;
+using CreatorFlow.Controls.Admin;
 using CreatorFlow.Services;
 using CreatorFlow.Theme;
 
 namespace CreatorFlow.Controls;
 
-/// <summary>Màn hình quản trị người dùng theo style guide: header card, grid pill, pager.</summary>
+/// <summary>Màn hình quản trị người dùng theo chuẩn Monochrome Editorial.</summary>
 public class AdminUserManagementControl : UserControl
 {
     private const int PageSize = 20;
+    private const int ActionColumn = 7;
 
     private readonly AuthApiFacade _auth;
     private readonly ToastNotification? _toast;
     private readonly CancellationTokenSource _lifetime = new();
-    private readonly RoundedPanel _headerCard = new();
-    private readonly RoundedPanel _searchBox = new();
-    private readonly TextBox _txtSearch = new();
     private static readonly string[] StatusCodes = ["ACTIVE", "LOCKED", "DISABLED"];
+
+    private readonly Label _title = new();
+    private readonly AdminTagLabel _tag = new();
+    private readonly Label _desc = new();
+    private readonly AdminSearchField _search = new();
     private readonly SegmentedControl _segStatus = new();
-    private readonly RoundedButton _btnRefresh = new();
-    private readonly RoundedPanel _gridCard = new();
-    private readonly DataGridView _grid = new();
-    private readonly Panel _statePanel = new();
-    private readonly Panel _stateBox = new();
-    private readonly Label _stateTitle = new();
-    private readonly Label _stateSub = new();
-    private readonly Panel _stateBtnWrap = new();
-    private readonly RoundedButton _stateButton = new();
-    private readonly Panel _pager = new();
+    private readonly SettingsActionButton _btnRefresh = new();
+    private readonly AdminCardPanel _card = new();
+    private readonly AdminTable _table;
+    private readonly AdminStatePanel _state = new();
+    private readonly AdminFooterPanel _footer = new();
     private readonly Label _summaryLabel = new();
-    private readonly RoundedButton _btnPrev = new();
-    private readonly RoundedButton _btnNext = new();
+    private readonly SettingsActionButton _btnPrev = new();
+    private readonly SettingsActionButton _btnNext = new();
     private readonly Label _pageLabel = new();
+
     private List<AdminUserSummaryResponse> _rows = new();
     private int _totalCount;
     private int _page;
-    private int _hoverRow = -1;
     private bool _busy;
     private string _stateAction = string.Empty;
+
+    private bool _arranging;
+    private bool _pendingLayout;
+    private bool _scrollSyncScheduled;
+    private int _layoutRetryBudget;
 
     public AdminUserManagementControl(AuthApiFacade auth, ToastNotification? toast = null)
     {
         _auth = auth;
         _toast = toast;
-        BackColor = UITheme.Neutral50;
+
+        SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint |
+                 ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true);
+        SuspendLayout();
         Dock = DockStyle.Fill;
-        Padding = new Padding(24, 20, 24, 20);
-        BuildHeader();
-        BuildGrid();
-        BuildPager();
-        Controls.Add(_gridCard);
-        Controls.Add(_pager);
-        Controls.Add(_headerCard);
-    }
+        BackColor = UITheme.Neutral50;
+        Font = UITheme.FontAuthBody;
+        Padding = Padding.Empty;
+        AutoScroll = true;
+        DoubleBuffered = true;
+        Name = "AdminUserManagementControl";
+        Size = new Size(1600, 900);
 
-    // ---------- Header card (mục 26 style guide) ----------
+        _title.Text = Ui.T("UserManagement");
+        _title.AutoSize = false;
+        _title.Font = UITheme.FontAuthTitle;
+        _title.ForeColor = UITheme.AuthTextPrimary;
+        _title.BackColor = UITheme.Neutral50;
+        _title.UseMnemonic = false;
 
-    private void BuildHeader()
-    {
-        _headerCard.FillColor = UITheme.White;
-        _headerCard.BorderColor = UITheme.Neutral200;
-        _headerCard.Radius = 12;
-        _headerCard.Dock = DockStyle.Top;
-        _headerCard.Height = 168;
-        _headerCard.Margin = new Padding(0, 0, 0, 12);
+        _tag.Text = Ui.T("SystemAdmin");
+        _tag.BackColor = UITheme.Neutral50;
 
-        var title = new Label
-        {
-            Text = Ui.T("UserManagement"),
-            Font = UITheme.FontPageTitle,
-            ForeColor = UITheme.Ink,
-            AutoSize = true,
-            Location = new Point(20, 12),
-        };
-        int titleWidth = TextRenderer.MeasureText(title.Text, title.Font).Width;
-        var badge = new BadgeLabel(Ui.T("SystemAdmin"), UITheme.Neutral800, UITheme.White)
-        {
-            Location = new Point(20 + titleWidth + 12, 22),
-        };
-        var desc = new Label
-        {
-            Text = Ui.T("FindLockAndUnlockUserAccounts"),
-            Font = UITheme.FontBody,
-            ForeColor = UITheme.Neutral600,
-            AutoSize = true,
-            Location = new Point(20, title.Bottom + 4),
-        };
+        _desc.Text = Ui.T("FindLockAndUnlockUserAccounts");
+        _desc.AutoSize = false;
+        _desc.Font = UITheme.FontAuthBody;
+        _desc.ForeColor = UITheme.AuthTextSecondary;
+        _desc.BackColor = UITheme.Neutral50;
+        _desc.UseMnemonic = false;
 
-        _searchBox.FillColor = UITheme.White;
-        _searchBox.BorderColor = UITheme.Neutral300;
-        _searchBox.Radius = 8;
-        _searchBox.Size = new Size(250, 36);
-        _txtSearch.PlaceholderText = Ui.T("SearchByEmailOrName");
-        _txtSearch.Font = UITheme.FontBody;
-        _txtSearch.BorderStyle = BorderStyle.None;
-        _txtSearch.BackColor = UITheme.White;
-        _txtSearch.Location = new Point(12, 8);
-        _txtSearch.Width = 226;
-        _txtSearch.KeyDown += (_, e) =>
-        {
-            if (e.KeyCode == Keys.Enter) { e.SuppressKeyPress = true; _page = 0; _ = LoadUsersAsync(); }
-        };
-        _searchBox.Controls.Add(_txtSearch);
+        _search.BackColor = UITheme.Neutral50;
+        _search.PlaceholderText = Ui.T("SearchByEmailOrName");
+        _search.InputAccessibleName = Ui.T("SearchByEmailOrName");
+        _search.SearchSubmitted += (_, _) => { _page = 0; _ = LoadUsersAsync(); };
 
+        _segStatus.Height = 40;
         _segStatus.Items.Clear();
         _segStatus.Items.Add(Ui.T("All"));
         _segStatus.Items.AddRange(StatusCodes.Select(Ui.AdminStatus));
@@ -109,235 +89,240 @@ public class AdminUserManagementControl : UserControl
         _segStatus.SelectedIndexChanged += (_, _) => { _page = 0; _ = LoadUsersAsync(); };
 
         _btnRefresh.Text = Ui.T("Refresh");
-        _btnRefresh.Style = RoundButtonStyle.Primary;
-        _btnRefresh.Size = new Size(110, 36);
+        _btnRefresh.Kind = SettingsButtonKind.Secondary;
+        _btnRefresh.Height = 40;
         _btnRefresh.Click += (_, _) => _ = LoadUsersAsync();
 
-        var toolbar = new FlowLayoutPanel
+        _table = new AdminTable(Ui.T("UserManagement"));
+        _table.SetColumns(
+        [
+            new AdminTableColumn("ID", 7),
+            new AdminTableColumn(Ui.T("DisplayNameHeading"), 18),
+            new AdminTableColumn("EMAIL", 23),
+            new AdminTableColumn(Ui.T("RoleHeading"), 11),
+            new AdminTableColumn(Ui.T("StatusHeading"), 12),
+            new AdminTableColumn(Ui.T("JOINED"), 15),
+            new AdminTableColumn(Ui.T("LASTSIGNIN"), 15),
+            new AdminTableColumn(Ui.T("ActionsHeading"), 11),
+        ]);
+        _table.CellClicked += (row, col) =>
         {
-            FlowDirection = FlowDirection.LeftToRight,
-            WrapContents = true,
-            AutoSize = true,
-            AutoSizeMode = AutoSizeMode.GrowAndShrink,
-            Location = new Point(20, desc.Bottom + 10),
-            BackColor = UITheme.White,
-        };
-        _searchBox.Margin = new Padding(0, 0, 12, 0);
-        _segStatus.Margin = new Padding(0, 0, 12, 0);
-        toolbar.Controls.Add(_searchBox);
-        toolbar.Controls.Add(_segStatus);
-        toolbar.Controls.Add(_btnRefresh);
-
-        _headerCard.Controls.Add(title);
-        _headerCard.Controls.Add(badge);
-        _headerCard.Controls.Add(desc);
-        _headerCard.Controls.Add(toolbar);
-        AdminHeader.Arrange(_headerCard, title, desc, toolbar);
-    }
-
-    // ---------- Grid card (mục 11) + states (mục 13) ----------
-
-    private void BuildGrid()
-    {
-        _gridCard.FillColor = UITheme.White;
-        _gridCard.BorderColor = UITheme.Neutral200;
-        _gridCard.Radius = 12;
-        _gridCard.Dock = DockStyle.Fill;
-        _gridCard.Padding = new Padding(12);
-
-        _grid.Dock = DockStyle.Fill;
-        _grid.BackgroundColor = UITheme.White;
-        _grid.BorderStyle = BorderStyle.None;
-        _grid.CellBorderStyle = DataGridViewCellBorderStyle.Single;
-        _grid.GridColor = UITheme.Neutral200;
-        _grid.RowHeadersVisible = false;
-        _grid.AllowUserToAddRows = false;
-        _grid.AllowUserToDeleteRows = false;
-        _grid.ReadOnly = true;
-        _grid.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
-        _grid.MultiSelect = false;
-        _grid.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
-        _grid.Font = UITheme.FontBody;
-        _grid.RowTemplate.Height = 42;
-        _grid.EnableHeadersVisualStyles = false;
-        _grid.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
-        _grid.ColumnHeadersHeight = 36;
-        _grid.ColumnHeadersDefaultCellStyle.Font = UITheme.FontLabelBold;
-        _grid.ColumnHeadersDefaultCellStyle.ForeColor = UITheme.Ink;
-        _grid.ColumnHeadersDefaultCellStyle.BackColor = ColorTranslator.FromHtml("#FAFAFA");
-        _grid.ColumnHeadersDefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleLeft;
-        _grid.AlternatingRowsDefaultCellStyle.BackColor = ColorTranslator.FromHtml("#FAFAFA");
-        _grid.DefaultCellStyle.SelectionBackColor = ColorTranslator.FromHtml("#F0F3FF");
-        _grid.DefaultCellStyle.SelectionForeColor = UITheme.Ink;
-        _grid.AutoGenerateColumns = false;
-        foreach (DataGridViewColumn column in new DataGridViewColumn[]
-        {
-            new DataGridViewTextBoxColumn { Name = "Id", HeaderText = "ID", FillWeight = 10 },
-            new DataGridViewTextBoxColumn { Name = "Name", HeaderText = Ui.T("DisplayNameHeading"), FillWeight = 22 },
-            new DataGridViewTextBoxColumn { Name = "Email", HeaderText = "EMAIL", FillWeight = 28 },
-            new DataGridViewTextBoxColumn { Name = "Role", HeaderText = Ui.T("RoleHeading"), FillWeight = 14 },
-            new DataGridViewTextBoxColumn { Name = "Status", HeaderText = Ui.T("StatusHeading"), FillWeight = 18 },
-            new DataGridViewTextBoxColumn { Name = "Created", HeaderText = Ui.T("JOINED"), FillWeight = 18 },
-            new DataGridViewTextBoxColumn { Name = "LastLogin", HeaderText = Ui.T("LASTSIGNIN"), FillWeight = 18 },
-            new DataGridViewTextBoxColumn { Name = "Action", HeaderText = Ui.T("ActionsHeading"), FillWeight = 14 },
-        })
-        {
-            // Khóa sắp xếp: _rows tra theo RowIndex nên thứ tự grid không được đổi.
-            column.SortMode = DataGridViewColumnSortMode.NotSortable;
-            _grid.Columns.Add(column);
-        }
-
-        _grid.CellPainting += Grid_CellPainting;
-        _grid.CellClick += Grid_CellClick;
-        _grid.CellMouseEnter += (_, e) =>
-        {
-            if (e.RowIndex != _hoverRow)
-            {
-                int previous = _hoverRow;
-                _hoverRow = e.RowIndex;
-                if (previous >= 0 && previous < _grid.Rows.Count) _grid.InvalidateRow(previous);
-                if (_hoverRow >= 0 && _hoverRow < _grid.Rows.Count) _grid.InvalidateRow(_hoverRow);
-            }
-        };
-        _grid.CellMouseLeave += (_, _) =>
-        {
-            if (_hoverRow >= 0)
-            {
-                int previous = _hoverRow;
-                _hoverRow = -1;
-                if (previous < _grid.Rows.Count) _grid.InvalidateRow(previous);
-            }
-        };
-        _grid.RowPrePaint += (_, e) =>
-        {
-            if (e.RowIndex == _hoverRow && (e.State & DataGridViewElementStates.Selected) == 0)
-            {
-                using var brush = new SolidBrush(ColorTranslator.FromHtml("#F0F3FF"));
-                e.Graphics.FillRectangle(brush, e.RowBounds);
-                e.PaintCells(e.ClipBounds, DataGridViewPaintParts.All & ~DataGridViewPaintParts.Background);
-                e.Handled = true;
-            }
+            if (col == ActionColumn) _ = OnActionAsync(row);
         };
 
-        _statePanel.Dock = DockStyle.Fill;
-        _statePanel.BackColor = UITheme.White;
-        _statePanel.Visible = false;
-        _stateBox.Size = new Size(460, 180);
-        _stateBox.BackColor = UITheme.White;
-        _stateTitle.Font = UITheme.FontH3;
-        _stateTitle.ForeColor = UITheme.Ink;
-        _stateTitle.Dock = DockStyle.Top;
-        _stateTitle.Height = 40;
-        _stateTitle.TextAlign = ContentAlignment.MiddleCenter;
-        _stateSub.Font = UITheme.FontBody;
-        _stateSub.ForeColor = UITheme.Neutral600;
-        _stateSub.Dock = DockStyle.Top;
-        _stateSub.Height = 48;
-        _stateSub.TextAlign = ContentAlignment.TopCenter;
-        _stateBtnWrap.Dock = DockStyle.Top;
-        _stateBtnWrap.Height = 52;
-        _stateBtnWrap.BackColor = UITheme.White;
-        _stateButton.Anchor = AnchorStyles.None;
-        _stateButton.Style = RoundButtonStyle.Secondary;
-        _stateButton.Size = new Size(130, 36);
-        _stateButton.Click += (_, _) =>
+        _state.ActionClicked += (_, _) =>
         {
             if (_stateAction == "retry") _ = LoadUsersAsync();
             else if (_stateAction == "clear")
             {
-                _txtSearch.Text = string.Empty;
+                _search.Clear();
                 _segStatus.SelectedIndex = 0;
                 _page = 0;
                 _ = LoadUsersAsync();
             }
         };
-        _stateBtnWrap.Controls.Add(_stateButton);
-        _stateBox.Controls.Add(_stateBtnWrap);
-        _stateBox.Controls.Add(_stateSub);
-        _stateBox.Controls.Add(_stateTitle);
-        _statePanel.Controls.Add(_stateBox);
-        _statePanel.Resize += (_, _) => ArrangeState();
 
-        _gridCard.Controls.Add(_grid);
-        _gridCard.Controls.Add(_statePanel);
-    }
-
-    private void ArrangeState()
-    {
-        // Căn cả khối vào giữa panel: không đo chữ, không bao giờ văng ra ngoài.
-        _stateBox.Location = new Point(
-            Math.Max(0, (_statePanel.Width - _stateBox.Width) / 2),
-            Math.Max(0, (_statePanel.Height - _stateBox.Height) / 2));
-        _stateButton.Location = new Point(
-            Math.Max(0, (_stateBtnWrap.Width - _stateButton.Width) / 2), 6);
-    }
-
-    private void ShowState(string mode, string title, string sub, string? buttonText, string action)
-    {
-        _stateAction = action;
-        _stateTitle.Text = title;
-        _stateSub.Text = sub;
-        _stateButton.Visible = buttonText is not null;
-        if (buttonText is not null) _stateButton.Text = buttonText;
-        _statePanel.Visible = mode != "data";
-        _grid.Visible = mode == "data" || mode == "loading";
-        if (_statePanel.Visible) ArrangeState();
-    }
-
-    // ---------- Pager (mục 22) ----------
-
-    private void BuildPager()
-    {
-        _pager.Height = 48;
-        _pager.Dock = DockStyle.Bottom;
-        _pager.Margin = new Padding(0, 12, 0, 0);
-        _pager.BackColor = UITheme.Neutral50;
-
-        _summaryLabel.Font = UITheme.FontBody;
+        _summaryLabel.AutoSize = false;
+        _summaryLabel.AutoEllipsis = true;
+        _summaryLabel.Font = UITheme.FontAuthBody;
         _summaryLabel.ForeColor = UITheme.Neutral600;
-        _summaryLabel.AutoSize = true;
-        _summaryLabel.Dock = DockStyle.Left;
-        _summaryLabel.TextAlign = ContentAlignment.MiddleLeft;
+        _summaryLabel.BackColor = UITheme.Neutral50;
+        _summaryLabel.UseMnemonic = false;
 
-        var pagerButtons = new FlowLayoutPanel
-        {
-            FlowDirection = FlowDirection.LeftToRight,
-            WrapContents = false,
-            AutoSize = true,
-            AutoSizeMode = AutoSizeMode.GrowAndShrink,
-            Dock = DockStyle.Right,
-        };
         _btnPrev.Text = Ui.T("Previous");
-        _btnPrev.Style = RoundButtonStyle.Secondary;
-        _btnPrev.Size = new Size(90, 32);
-        _btnPrev.Margin = new Padding(0, 6, 8, 0);
+        _btnPrev.Kind = SettingsButtonKind.Secondary;
+        _btnPrev.Height = 32;
         _btnPrev.Click += (_, _) => { if (_page > 0) { _page--; _ = LoadUsersAsync(); } };
-        _pageLabel.Font = UITheme.FontBodyBold;
-        _pageLabel.ForeColor = UITheme.Ink;
-        _pageLabel.AutoSize = true;
-        _pageLabel.Margin = new Padding(0, 12, 8, 0);
-        _btnNext.Text = Ui.T("Next");
-        _btnNext.Style = RoundButtonStyle.Secondary;
-        _btnNext.Size = new Size(90, 32);
-        _btnNext.Margin = new Padding(0, 6, 0, 0);
-        _btnNext.Click += (_, _) => { _page++; _ = LoadUsersAsync(); };
-        pagerButtons.Controls.Add(_btnPrev);
-        pagerButtons.Controls.Add(_pageLabel);
-        pagerButtons.Controls.Add(_btnNext);
 
-        _pager.Controls.Add(_summaryLabel);
-        _pager.Controls.Add(pagerButtons);
+        _pageLabel.AutoSize = false;
+        _pageLabel.Font = UITheme.FontAuthBodySemibold;
+        _pageLabel.ForeColor = UITheme.AuthTextPrimary;
+        _pageLabel.BackColor = UITheme.Neutral50;
+        _pageLabel.TextAlign = ContentAlignment.MiddleCenter;
+        _pageLabel.UseMnemonic = false;
+
+        _btnNext.Text = Ui.T("Next");
+        _btnNext.Kind = SettingsButtonKind.Secondary;
+        _btnNext.Height = 32;
+        _btnNext.Click += (_, _) => { _page++; _ = LoadUsersAsync(); };
+
+        _card.Controls.Add(_table);
+        _card.Controls.Add(_state);
+        _card.Controls.Add(_footer);
+        _footer.Controls.Add(_summaryLabel);
+        _footer.Controls.Add(_btnPrev);
+        _footer.Controls.Add(_pageLabel);
+        _footer.Controls.Add(_btnNext);
+
+        Controls.Add(_title);
+        Controls.Add(_tag);
+        Controls.Add(_desc);
+        Controls.Add(_search);
+        Controls.Add(_segStatus);
+        Controls.Add(_btnRefresh);
+        Controls.Add(_card);
+
+        ResumeLayout(true);
+
+        SizeChanged += (_, _) => RequestLayout();
+        HandleCreated += (_, _) => RequestLayout();
+        VisibleChanged += (_, _) => { if (Visible) RequestLayout(); };
+        DpiChangedAfterParent += (_, _) => RequestLayout();
+        _state.Resize += (_, _) => { if (_state.Visible) _state.ArrangeNow(); };
     }
 
-    private void RenderPager()
+    // ---------- Layout ----------
+
+    private int S(int value) => AdminLayout.S(this, value);
+
+    private void RequestLayout()
     {
-        int totalPages = Math.Max(1, (_totalCount + PageSize - 1) / PageSize);
-        int from = _totalCount == 0 ? 0 : _page * PageSize + 1;
-        int to = Math.Min(_totalCount, (_page + 1) * PageSize);
-        _summaryLabel.Text = string.Format(Ui.T("AdminUserManagementControl_AccountsOf"), from, to, _totalCount);
-        _pageLabel.Text = $"{Ui.T("Page")} {_page + 1}/{totalPages}";
-        _btnPrev.Enabled = _page > 0;
-        _btnNext.Enabled = (_page + 1) * PageSize < _totalCount;
+        if (IsDisposed) return;
+        if (_arranging) { _pendingLayout = true; return; }
+        ArrangePage();
+    }
+
+    private void ScheduleScrollSync()
+    {
+        if (_scrollSyncScheduled || IsDisposed || !IsHandleCreated) return;
+        _scrollSyncScheduled = true;
+        BeginInvoke(new Action(() =>
+        {
+            _scrollSyncScheduled = false;
+            if (IsDisposed) return;
+            AdjustFormScrollbars(AutoScroll);
+        }));
+    }
+
+    private void ArrangePage()
+    {
+        if (_arranging || IsDisposed) return;
+        if (ClientSize.Width <= S(96) || ClientSize.Height <= S(120)) return;
+
+        _arranging = true;
+        try
+        {
+            _pendingLayout = false;
+            int marginTop = S(14);
+            int marginBottom = S(28);
+            Rectangle area = AdminLayout.ContentBounds(this, 0, AutoScrollPosition.Y);
+            int left = area.Left;
+            int contentW = Math.Max(S(280), Math.Min(S(1440), ClientSize.Width - S(32) * 2));
+            int y = marginTop;
+
+            int scrollY = AutoScrollPosition.Y;
+
+            int titleH = Math.Max(S(36), AdminLayout.MeasureLine(_title.Text, _title.Font));
+            _title.SetBounds(left, y + scrollY, contentW, titleH);
+            int titleW = Math.Min(contentW, AdminLayout.MeasureTextWidth(_title.Text, _title.Font) + S(8));
+            int tagW = _tag.PreferredWidth;
+            int tagH = _tag.PreferredHeight;
+            _tag.SetBounds(left + titleW + S(12), y + scrollY + (titleH - tagH) / 2, tagW, tagH);
+            y += titleH + S(2);
+
+            int descH = Math.Max(S(20), AdminLayout.MeasureWrapped(_desc.Text, _desc.Font, contentW));
+            _desc.SetBounds(left, y + scrollY, contentW, descH);
+            y += descH + S(14);
+
+            int toolbarH = ArrangeToolbar(left, y, contentW, scrollY);
+            y += toolbarH + S(16);
+
+            int availableH = ClientSize.Height - y - marginBottom;
+            int cardH = Math.Max(S(420), availableH);
+            _card.SetBounds(left, y + scrollY, contentW, cardH);
+            ArrangeCard(contentW, cardH);
+
+            int totalHeight = y + cardH + marginBottom;
+            var target = new Size(0, totalHeight);
+            if (AutoScrollMinSize != target)
+            {
+                AutoScrollMinSize = target;
+                ScheduleScrollSync();
+            }
+        }
+        finally
+        {
+            _arranging = false;
+            if (_pendingLayout && !IsDisposed)
+            {
+                _pendingLayout = false;
+                if (IsHandleCreated) BeginInvoke(new Action(RequestLayout));
+                else if (_layoutRetryBudget++ < 8) RequestLayout();
+                else _layoutRetryBudget = 0;
+            }
+            else
+            {
+                _layoutRetryBudget = 0;
+            }
+        }
+    }
+
+    private int ArrangeToolbar(int left, int top, int contentW, int scrollY)
+    {
+        int controlH = S(40);
+        int gap = S(10);
+        int refreshW = Math.Max(S(112), _btnRefresh.PreferredWidth);
+        int segW = Math.Min(Math.Max(S(120), _segStatus.MeasureTotalWidth()), contentW);
+        int searchMin = S(220);
+        int searchPref = S(360);
+
+        if (contentW >= searchMin + gap + segW + gap + refreshW)
+        {
+            int rightX = left + contentW;
+            int refreshX = rightX - refreshW;
+            int segX = refreshX - gap - segW;
+            int searchW = Math.Clamp(segX - gap - left, searchMin, searchPref);
+            _search.SetBounds(left, top + scrollY, searchW, controlH);
+            _segStatus.SetBounds(segX, top + scrollY, segW, controlH);
+            _btnRefresh.SetBounds(refreshX, top + scrollY, refreshW, controlH);
+            return controlH;
+        }
+
+        _search.SetBounds(left, top + scrollY, contentW, controlH);
+        int row2Y = top + controlH + gap;
+        if (segW + gap + refreshW <= contentW)
+        {
+            int rightX = left + contentW;
+            _btnRefresh.SetBounds(rightX - refreshW, row2Y + scrollY, refreshW, controlH);
+            _segStatus.SetBounds(rightX - refreshW - gap - segW, row2Y + scrollY, segW, controlH);
+            return controlH * 2 + gap;
+        }
+
+        _segStatus.SetBounds(left, row2Y + scrollY, contentW, controlH);
+        int row3Y = row2Y + controlH + gap;
+        _btnRefresh.SetBounds(left + contentW - refreshW, row3Y + scrollY, refreshW, controlH);
+        return controlH * 3 + gap * 2;
+    }
+
+    private void ArrangeCard(int cardW, int cardH)
+    {
+        int padX = S(20);
+        int footerH = S(48);
+        int footerTop = cardH - 1 - footerH;
+        int bodyH = Math.Max(1, footerTop - 1);
+        int innerW = Math.Max(1, cardW - 2);
+
+        _table.SetBounds(1, 1, innerW, bodyH);
+        _state.SetBounds(1, 1, innerW, bodyH);
+        _footer.SetBounds(1, footerTop, innerW, footerH);
+        _card.ClipChildren();
+        if (_state.Visible) _state.ArrangeNow();
+
+        int btnH = S(32);
+        int btnY = (footerH - btnH) / 2;
+        int nextW = Math.Max(S(84), _btnNext.PreferredWidth);
+        int prevW = Math.Max(S(84), _btnPrev.PreferredWidth);
+        int pageW = Math.Max(S(92), AdminLayout.MeasureTextWidth(_pageLabel.Text, _pageLabel.Font) + S(16));
+        int right = innerW - padX;
+
+        _btnNext.SetBounds(right - nextW, btnY, nextW, btnH);
+        _pageLabel.SetBounds(right - nextW - S(8) - pageW, (footerH - S(24)) / 2, pageW, S(24));
+        _btnPrev.SetBounds(right - nextW - S(8) - pageW - S(8) - prevW, btnY, prevW, btnH);
+
+        int summaryX = padX;
+        int summaryRight = right - nextW - S(8) - pageW - S(8) - prevW - S(16);
+        int summaryW = Math.Max(0, summaryRight - summaryX);
+        _summaryLabel.SetBounds(summaryX, (footerH - S(24)) / 2, summaryW, S(24));
     }
 
     // ---------- Dữ liệu ----------
@@ -348,16 +333,32 @@ public class AdminUserManagementControl : UserControl
         if (_busy) return false;
         _busy = true;
         SetLoading(true);
-        ShowState("loading", Ui.T("Loading"), Ui.T("PleaseWait"), null, string.Empty);
+        bool hasRows = _rows.Count > 0;
+        if (!hasRows)
+        {
+            _table.Visible = false;
+            _stateAction = string.Empty;
+            _state.ShowState(Ui.T("Loading"), Ui.T("PleaseWait"), null);
+        }
         try
         {
             AdminUsersResult result = await _auth.GetAdminUsersAsync(
-                string.IsNullOrWhiteSpace(_txtSearch.Text) ? null : _txtSearch.Text.Trim(),
+                string.IsNullOrWhiteSpace(_search.QueryText) ? null : _search.QueryText,
                 SelectedStatus(), PageSize, _page * PageSize, _lifetime.Token);
             if (IsDisposed || _lifetime.IsCancellationRequested) return false;
             if (!result.Succeeded || result.Response is null)
             {
-                ShowState("error", Ui.T("UnableToLoadData"), result.ErrorMessage ?? Ui.T("CheckYourConnectionAndTryAgain"), Ui.T("Retry"), "retry");
+                if (hasRows)
+                {
+                    Notify(Ui.T("UnableToLoadData"), result.ErrorMessage ?? Ui.T("CheckYourConnectionAndTryAgain"), warning: true);
+                }
+                else
+                {
+                    _table.Visible = false;
+                    _stateAction = "retry";
+                    _state.ShowState(Ui.T("UnableToLoadData"),
+                        result.ErrorMessage ?? Ui.T("CheckYourConnectionAndTryAgain"), Ui.T("Retry"), danger: true);
+                }
                 return false;
             }
 
@@ -365,14 +366,18 @@ public class AdminUserManagementControl : UserControl
             _totalCount = result.Response.TotalCount;
             if (_rows.Count == 0)
             {
-                ShowState("empty", Ui.T("NoAccountsYet"), Ui.T("TryAnotherKeywordOrStatus"), Ui.T("ClearFilters2"), "clear");
+                _table.SetRows([]);
+                _table.Visible = false;
+                _stateAction = "clear";
+                _state.ShowState(Ui.T("NoAccountsYet"), Ui.T("TryAnotherKeywordOrStatus"), Ui.T("ClearFilters2"));
                 RenderPager();
                 return true;
             }
 
             RenderRows();
+            _table.Visible = true;
+            _state.Visible = false;
             RenderPager();
-            ShowState("data", string.Empty, string.Empty, null, string.Empty);
             return true;
         }
         catch (OperationCanceledException) when (_lifetime.IsCancellationRequested) { return false; }
@@ -384,7 +389,7 @@ public class AdminUserManagementControl : UserControl
 
     private void SetLoading(bool loading)
     {
-        _txtSearch.Enabled = !loading;
+        _search.Enabled = !loading;
         _segStatus.Enabled = !loading;
         _btnRefresh.Enabled = !loading;
         _btnPrev.Enabled = !loading && _page > 0;
@@ -394,83 +399,80 @@ public class AdminUserManagementControl : UserControl
 
     private void RenderRows()
     {
-        _grid.Rows.Clear();
+        var rows = new List<AdminTableRow>(_rows.Count);
         foreach (AdminUserSummaryResponse row in _rows)
         {
-            _grid.Rows.Add(row.UserId, row.DisplayName, row.Email, string.Empty, string.Empty,
+            bool actionable = IsActionable(row);
+            rows.Add(new AdminTableRow(
+            [
+                row.UserId.ToString(),
+                row.DisplayName,
+                row.Email,
+                row.IsSystemAdmin ? Ui.T("AdminShortLabel") : Ui.T("AccountUserLabel"),
+                StatusText(row.AccountStatus),
                 row.CreatedAt.LocalDateTime.ToString(Ui.DatePattern + " HH:mm"),
                 row.LastLoginAt is null ? "—" : row.LastLoginAt.Value.LocalDateTime.ToString(Ui.DatePattern + " HH:mm"),
-                string.Empty);
+                actionable ? ActionText(row) : "—",
+            ],
+            [
+                AdminCellKind.Muted,
+                AdminCellKind.Strong,
+                AdminCellKind.Text,
+                row.IsSystemAdmin ? AdminCellKind.BadgeStrong : AdminCellKind.Badge,
+                StatusKind(row.AccountStatus),
+                AdminCellKind.Muted,
+                AdminCellKind.Muted,
+                actionable ? AdminCellKind.Action : AdminCellKind.ActionDisabled,
+            ]));
         }
+        _table.SetRows(rows);
     }
+
+    private static string StatusText(string code) => code switch
+    {
+        "ACTIVE" => Ui.T("Active2"),
+        "LOCKED" => Ui.T("Locked2"),
+        _ => Ui.T("Disabled3"),
+    };
+
+    private static AdminCellKind StatusKind(string code) => code switch
+    {
+        "ACTIVE" => AdminCellKind.Badge,
+        "LOCKED" => AdminCellKind.BadgeDanger,
+        _ => AdminCellKind.BadgeMuted,
+    };
 
     private string ActionText(AdminUserSummaryResponse row)
     {
-        // Tài khoản của chính mình và DISABLED không thao tác ở màn hình này (xem AC2/AC3).
         if (row.UserId == _auth.Session.CurrentUser?.UserId || row.AccountStatus == "DISABLED") return "—";
         return row.AccountStatus == "LOCKED" ? Ui.T("Unlock") : Ui.T("Lock");
     }
 
     private bool IsActionable(AdminUserSummaryResponse row) => ActionText(row) != "—";
 
-    // ---------- Vẽ pill (mục 9) ----------
-
-    private void Grid_CellPainting(object? sender, DataGridViewCellPaintingEventArgs e)
+    private void RenderPager()
     {
-        if (e.RowIndex < 0 || e.RowIndex >= _rows.Count || e.Graphics is null) return;
-        string? name = _grid.Columns[e.ColumnIndex].Name;
-        if (name != "Status" && name != "Role" && name != "Action") return;
-        AdminUserSummaryResponse row = _rows[e.RowIndex];
-
-        if (name == "Action" && !IsActionable(row))
-        {
-            e.PaintBackground(e.ClipBounds, true);
-            TextRenderer.DrawText(e.Graphics, "—", UITheme.FontBody, e.CellBounds, UITheme.Neutral400,
-                TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine);
-            e.Handled = true;
-            return;
-        }
-
-        (string text, Color bg, Color fg, bool ghost) = name switch
-        {
-            "Status" => row.AccountStatus switch
-            {
-                "ACTIVE" => (Ui.T("Active2"), ColorTranslator.FromHtml("#D1FAE5"), ColorTranslator.FromHtml("#065F46"), false),
-                "LOCKED" => (Ui.T("Locked2"), UITheme.DangerBg, UITheme.PriorityHighText, false),
-                _ => (Ui.T("Disabled3"), UITheme.Neutral200, UITheme.Neutral600, false),
-            },
-            "Role" => row.IsSystemAdmin
-                ? (Ui.T("AdminShortLabel"), UITheme.Black, UITheme.White, false)
-                : (Ui.T("AccountUserLabel"), UITheme.Neutral100, UITheme.Neutral600, false),
-            _ => (ActionText(row), UITheme.White, UITheme.Neutral800, true),
-        };
-        e.PaintBackground(e.ClipBounds, true);
-        var rect = new Rectangle(e.CellBounds.X + 10, e.CellBounds.Y + 9, e.CellBounds.Width - 20, e.CellBounds.Height - 18);
-        UITheme.DrawBadge(e.Graphics, text, bg, fg, rect, UITheme.FontMicro);
-        if (ghost)
-        {
-            using var pen = new Pen(UITheme.Neutral200, 1f);
-            using var path = UITheme.CreateRoundedRectanglePath(rect, rect.Height / 2);
-            e.Graphics.DrawPath(pen, path);
-        }
-
-        e.Handled = true;
+        int totalPages = Math.Max(1, (_totalCount + PageSize - 1) / PageSize);
+        int from = _totalCount == 0 ? 0 : _page * PageSize + 1;
+        int to = Math.Min(_totalCount, (_page + 1) * PageSize);
+        _summaryLabel.Text = string.Format(Ui.T("AdminUserManagementControl_AccountsOf"), from, to, _totalCount);
+        _pageLabel.Text = $"{Ui.T("Page")} {_page + 1}/{totalPages}";
+        _btnPrev.Enabled = !_busy && _page > 0;
+        _btnNext.Enabled = !_busy && (_page + 1) * PageSize < _totalCount;
     }
 
-    private async void Grid_CellClick(object? sender, DataGridViewCellEventArgs e)
+    private async Task OnActionAsync(int rowIndex)
     {
-        if (e.RowIndex < 0 || e.RowIndex >= _rows.Count || _busy) return;
-        if (_grid.Columns[e.ColumnIndex].Name != "Action") return;
-        AdminUserSummaryResponse row = _rows[e.RowIndex];
+        if (_busy || rowIndex < 0 || rowIndex >= _rows.Count) return;
+        AdminUserSummaryResponse row = _rows[rowIndex];
         if (row.UserId == _auth.Session.CurrentUser?.UserId)
         {
-            ShowState("error", Ui.T("CannotLockYourOwnAccount"), Ui.T("YouCannotChangeYourOwnAccountHere"), Ui.T("Retry"), "retry");
+            Notify(Ui.T("CannotLockYourOwnAccount"), Ui.T("YouCannotChangeYourOwnAccountHere"), warning: false);
             return;
         }
-
         if (!IsActionable(row))
         {
-            ShowState("error", Ui.T("ActionUnavailable"), Ui.T("YouCannotChangeDisabledAccountsHere"), Ui.T("Retry"), "retry");
+            Notify(Ui.T("ActionUnavailable"), Ui.T("YouCannotChangeDisabledAccountsHere"), warning: false);
             return;
         }
 
@@ -491,11 +493,11 @@ public class AdminUserManagementControl : UserControl
             if (IsDisposed || _lifetime.IsCancellationRequested) return;
             if (!result.Succeeded)
             {
-                ShowState("error", Ui.T("ActionFailed"), result.ErrorMessage ?? Ui.T("CheckYourConnectionAndTryAgain"), Ui.T("Retry"), "retry");
+                Notify(Ui.T("ActionFailed"), result.ErrorMessage ?? Ui.T("CheckYourConnectionAndTryAgain"), warning: true);
                 return;
             }
 
-            // Chỉ báo thành công khi tải lại cũng thành công, tránh grid cũ + tin vui giả.
+            _busy = false;
             if (await LoadUsersAsync())
             {
                 _toast?.ShowToast(this, Ui.T("Saved"));
@@ -503,6 +505,25 @@ public class AdminUserManagementControl : UserControl
         }
         catch (OperationCanceledException) when (_lifetime.IsCancellationRequested) { }
         finally { if (!IsDisposed) { _busy = false; SetLoading(false); } }
+    }
+
+    private void Notify(string title, string message, bool warning)
+    {
+        string text = string.IsNullOrWhiteSpace(message) ? title : message;
+        if (_toast is not null)
+        {
+            _toast.ShowToast(this, text);
+            return;
+        }
+        MessageBox.Show(this, text, title, MessageBoxButtons.OK,
+            warning ? MessageBoxIcon.Warning : MessageBoxIcon.Information);
+    }
+
+    protected override void OnPaint(PaintEventArgs e)
+    {
+        base.OnPaint(e);
+        using var brush = new SolidBrush(UITheme.Neutral50);
+        e.Graphics.FillRectangle(brush, ClientRectangle);
     }
 
     protected override void Dispose(bool disposing)
